@@ -1,57 +1,30 @@
--- === 3.8 === ---:
-- x - improve run to heal
-- x - improve Assist tactic to be less aggressive
-- x - add Guard(Support) Tactic
-- x - cancel on going requests when running to heal
-- x - check for cover where to heal better
-- x - remove "player equipment" as option for equipment
-- x - revert push order to act like old ways
+-- === 3.8.1 === ---:
+- x - add position check for player when using the grenade launcher
+- x - add new command "Over There" that acts like "Contact" but with "ThatDirection" gesture and no voice
+- x - needs confirmation that enemy is not hearing the command
+- x - investigate possible bug with many followers spawning and ending up being hostile to each other (5 to start with)
+- x - add busy hands check for grenades
 
-- x - improve cover scan
-- x - improve enemy search
-- x - improve cover to cover
-- x - improve guard to cover
+- x - ping team and over there needs to be silent from the enemy's perspective
 
-- x - improve awareness
+- x - fix suppfire looking in the opposite direction
 
-- x - dog fight seems to semi-crouch the bot, see if you can make them aim and shoot while standing
-- x - add look direction commands
-
-- x - make bot go in search mode if player is looking down at a maxim 25m distance
-- x - - should be done while in combat also
-
-- x - bots in assist mode to turn hostile if your shoot them (turning hostile can be done through BotMemoryClass > method_7)
-
-- x - keep combat layer on while bot is healing even if enemy dies (helps prevent healing stuck bug)
-
-- x - revamp holder tactic to stop having them check for position if player is not moving and for them to stay in place if no cover is found
-- x - see bug with them not moving even when under attack - they should try to cover
-
-- x - make bot auto aquire enemy is he is speaking too close
-
-- x - make ping status read the bot's tactic from the config instead of from the logic
-- x - enemy.Search and moveCloserToBoss needs improvements
-
-- x - add Support Tactic
-- x - use BigPipe's logic regarding suppression fire
-- x - attempt to fix busy hands bug
-
-- investigate error with swag
-- #inprogress - make bots obey "regroup" call when BTR is close
-- x - make pickup grenades go in pockets or vest first
+- x - track AIAgent Error made from GetDecision
+- x - debug more the UpdateLook error
 
 -- === 3.9 === ---:
-- player level to determine if he can pick up any extra followers and how many (maximum 3, disable configuration regarding this)
-- scav karma and level to determine with how many followers can the player spawn (maxium 3) and extra pickups (maximum 2 extras)
-
 - add punishment for players intentionally killing their teammates
 - - check if in combat or out of combat the kill was done
-
 - remove from player's inventory any equipment he looted from his dead teammates
+
+- player level to determine if he can pick up any extra followers and how many (maximum 3, disable configuration regarding this)
+- scav karma and level to determine with how many followers can the player spawn (maxium 3) and extra pickups (maximum 2 extras)
 
 - add detection for when enemy ise about to engage the player or any teamember (patch SET EnemyInfo.IsVisible and check if the enemy is a teammate and the distance is close enough for engagement)
 
 - see if we can make bot swap weapons when asked to loot (DeadBodyWork)
+
+- see if bot's kills can count as player's kill
 
 - fix glitchy behavior of boss followers
 - goons send messages at the end of the raid
@@ -64,20 +37,7 @@
 - add "hold fire/fire at will" commands
 
 ==================================================================================
-RELEASE NOTES (3.8) - Grenadier Squad ready, how's your throwing arm?:
-- added a new tactic - Support - with this tactic the follower will frequently provide suppression fire. If it has grenades it will use them (SAIN does not affect them) and if has a grenade launcher as seconday weapon it will use that on its own or when asked to do suppression fire.
-- removed "Player Equipment" as option for equipment for bots. When clonning player equipment people have reported to have delays in spawn. Because you can simply save your current equipment as a preset loadout - this is removed and you can use that instead.
-- bots can now be called to your position when BTR is nearby. As part of the game logic, bots hide when BTR is around so they don't get ran over. But this also makes them no longer follow you until BTR leaves the area. Now you can call them to your position to get them out of BTR radius.
-- made "Spread Out" command functional. Bot will run towards some cover when this is executed.
-- updated "Contact" command to now take into consideration any visible part of the enemy instead of just the head and torso
-- all direction commands are now functional (under ENEMY group)
-- "That Direction" has a new function. You can look at something, maximum 25 m distance, and do the gesture. This is will make the nearest bot to go there to investigate.
-- "Holder" tactic has been revamp to stop bots from continously checking for where to place themselves while the player is not moving. 
-- scav followers and picked up followers will turn hostile on friendly fire
-- some improvements on the cover search logic in an effort to reduce the situations where bots end up running in a wall
-- spawned follower's level now affects some of it's skills (PMC only)
-- improved awareness
-- bug fixes 
+RELEASE NOTES (3.9) 
 
 
 ==================================================================================

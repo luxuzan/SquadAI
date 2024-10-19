@@ -21,6 +21,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 
 using friendlyPMC.Utils;
+using friendlyPMC.Components;
 
 namespace friendlyPMC
 {
@@ -45,7 +46,13 @@ namespace friendlyPMC
 
     public enum CustomPhrases
     {
-        TeamStatus = 200
+        TeamStatus = 200,
+        OverThere = 201,
+    }
+
+    public enum CustomGestures
+    {
+        OverThere = 201,
     }
 
     public class FollowerUtils
@@ -65,7 +72,7 @@ namespace friendlyPMC
         }
     }
 
-    [BepInPlugin("xyz.pit.companion", "friendlyPMC", "3.8.0")]
+    [BepInPlugin("xyz.pit.companion", "friendlyPMC", "3.8.1")]
     [BepInDependency("xyz.drakia.bigbrain")]
     [BepInDependency("com.Arys.UnityToolkit")]
     public class friendlyPMC : BaseUnityPlugin
@@ -76,7 +83,7 @@ namespace friendlyPMC
 
         public static Dictionary<GameObject, HashSet<Material>> objectsMaterials = new Dictionary<GameObject, HashSet<Material>>();
 
-        private static Dictionary<string, object> optionsLang = new Dictionary<string, object>
+        public static Dictionary<string, object> optionsLang = new Dictionary<string, object>
         {
             { "baseSettings", "Base Settings" },
             { "miscSettings", "Miscellaneous" },
@@ -86,7 +93,7 @@ namespace friendlyPMC
             { "equipOptions", new string[]
                 {
                     "Default",
-                } 
+                }
             },
             {
                 "tacticOptions", new string[]
@@ -104,7 +111,7 @@ namespace friendlyPMC
                     "Player"
                 }
             },
-            {  
+            {
                 "statusSound" , new Dictionary<string,string>{
                     { "Name", "Report Status Volume"},
                     { "Description", "Volume of the radio sound when triggering report status"}
@@ -167,7 +174,7 @@ namespace friendlyPMC
             {
                 "memberTactic", new Dictionary<string,string>{
                     { "Name", "Squad Member {0} Tactic"},
-                    { "Description", "Set Squad member fight tactic. Default is a combination of Pusher and Holder. Pusher tries to push the enemy often. Holder will stay in place around the boss. Marksman will try to get a position from where he can shoot preferably from behind the player, at a distance and will not push even if ordered"}
+                    { "Description", "Set Squad member fight tactic. Default is a combination of Pusher and Holder. Pusher tries to push the enemy often. Holder will stay in place around the boss. Marksman will try to get a position from where he can shoot preferably from behind the player, at a distance and will not push even if ordered. Support will provide fequent suppression fire and is able to use grenades and the grenade launcher as secondary weapon"}
                 }
             },
             {
@@ -243,6 +250,14 @@ namespace friendlyPMC
                 {
                     { "Name", "Enemy Report" },
                     { "Description", "Shortcut key for triggering the Contact call" }
+                }
+            },
+            {
+                "gestures", new Dictionary<string,string>
+                {
+                    { "OverThere", "Over There" },
+                    { "TeamStatus", "Status Report" },
+                    { "OnRepeatedContact", "Contact" }
                 }
             }
         };
@@ -338,11 +353,6 @@ namespace friendlyPMC
             new AIDataContructPatch().Enable();
             new AIBossPlayerPatch().Enable();
 
-            new QuickPanelPatch().Enable();
-            new GestureMenuPatch().Enable();
-            new GestureMenuAvailablePhrasesPatch().Enable();
-            new EPhraseTriggerPatch().Enable();
-
             var harmony = new Harmony("xyz.pit.companion");
 
             harmony.PatchAll(typeof(LocalGameCtorPatch).Assembly);
@@ -410,6 +420,7 @@ namespace friendlyPMC
                     {
                         if (follower != null && follower.GetBot().HealthController.IsAlive)
                         {
+                            (follower.GetBot().Brain.BaseBrain as FollowerBrain).HandsReset();
                             follower.GetBot().WeaponManager.Selector.TakePrevWeapon();
                         }
                     }
@@ -425,7 +436,15 @@ namespace friendlyPMC
             ConfigSet();
 
             harmony.PatchAll(typeof(ConfigurationManagerPatch).Assembly);
-            
+
+            new QuickPanelPatch().Enable();
+
+            new GestureMenuPatch().Enable();
+            new GestureMenuAvailablePhrasesPatch().Enable();
+            new EPhraseTriggerPatch().Enable();
+
+            //new FirearmControllerGesturePatch().Enable();
+
             // patch sain in regards to Squad 
             SAINPatch.PatchSAINIfInstalled(harmony);
             // some error catchers here - they do not seem related to this mod
@@ -434,7 +453,7 @@ namespace friendlyPMC
             // patch hearing
             new HearingSensorPatch().Enable();
             new BulletImpactPatch().Enable();
-            new PlayerSayPatch().Enable();
+            harmony.PatchAll(typeof(PlayerSayPatch).Assembly);
         }
 
         public void GetEquipmentBuilds()
