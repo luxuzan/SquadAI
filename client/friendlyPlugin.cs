@@ -72,7 +72,7 @@ namespace friendlyPMC
         }
     }
 
-    [BepInPlugin("xyz.pit.companion", "friendlyPMC", "3.8.1")]
+    [BepInPlugin("xyz.pit.companion", "friendlyPMC", "3.8.2")]
     [BepInDependency("xyz.drakia.bigbrain")]
     [BepInDependency("com.Arys.UnityToolkit")]
     public class friendlyPMC : BaseUnityPlugin
@@ -357,7 +357,6 @@ namespace friendlyPMC
 
             harmony.PatchAll(typeof(LocalGameCtorPatch).Assembly);
             harmony.PatchAll(typeof(BaseLocalGameVmethod4Patch).Assembly); // spawn patch
-            harmony.PatchAll(typeof(GoalEnemyTracePatch).Assembly);
 
             ConsoleScreen.Processor.RegisterCommand("followerstome", delegate ()
             {
@@ -453,7 +452,8 @@ namespace friendlyPMC
             // patch hearing
             new HearingSensorPatch().Enable();
             new BulletImpactPatch().Enable();
-            harmony.PatchAll(typeof(PlayerSayPatch).Assembly);
+            new PlayerSayPatch().Enable();
+            new GamePlayerOwnerPatch().Enable();
         }
 
         public void GetEquipmentBuilds()
