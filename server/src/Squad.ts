@@ -82,6 +82,7 @@ import { objectCopy, objectForEach } from "./Utils";
 import { IGetRaidConfigurationRequestData } from "@spt/models/eft/match/IGetRaidConfigurationRequestData";
 import { IAdditionalHostilitySettings } from "@spt/models/eft/common/ILocationBase";
 import { HashUtil } from "@spt/utils/HashUtil";
+import { SaveServer } from "@spt/servers/SaveServer";
 
 class friendlyPMC {
 	config = {
@@ -618,6 +619,14 @@ class friendlyPMC {
 				}),
 				new RouteAction("/client/friend/list", async (url: string, info: any, sessionID: string, output: string): Promise<IGetBodyResponseData<IGetFriendListDataResponse>> => {
 					const list = dialogueController.getFriendList(sessionID);
+
+					const profile = profileHelper.getPmcProfile(sessionID);
+					const knightTrader = profile.TradersInfo["67768b19fa281ca31708b187"];
+
+					if (knightTrader.disabled) {
+						return httpResponseUtil.getBody(list);
+					}
+
 					try {
 						const knightFriend = this.knightBot;
 						const bigPipeFriend = this.bigPipeBot;
@@ -638,8 +647,6 @@ class friendlyPMC {
 							list.Friends.push(friend);
 						}
 
-						const profile = profileHelper.getPmcProfile(sessionID);
-
 						// check what quests the player has completed to know if we allow the Goons to be in his friend list
 						let hasKnightQuest = false;
 						let hasBigPipeQuest = false;
@@ -658,7 +665,7 @@ class friendlyPMC {
 						});
 
 						// low standing will result in the rest of the goons not being available
-						if (profile.TradersInfo["67768b19fa281ca31708b187"].standing < 0.5) {
+						if (knightTrader.standing < 0.5) {
 							hasBigPipeQuest = false;
 							hasBirdEyeQuest = false;
 						}
@@ -704,7 +711,6 @@ class friendlyPMC {
 
 		container.register<PitQuestItemEventRouter>("PitQuestItemEventRouter", { useClass: PitQuestItemEventRouter }, { lifecycle: Lifecycle.Singleton });
 		this.questItemEvent = container.resolve<PitQuestItemEventRouter>("PitQuestItemEventRouter");
-
 		const folder = path.basename(path.dirname(__dirname));
 		this.modFolderName = folder;
 		this.knightTrader = new KnightTrader(folder, preSptModLoader, imageRouter, traderConfig, ragfairConfig, jsonUtil);
@@ -719,6 +725,8 @@ class friendlyPMC {
 		const databaseServer = container.resolve<DatabaseServer>("DatabaseServer");
 		this.databaseServer = databaseServer;
 		const databaseImporter = container.resolve<ImporterUtil>("ImporterUtil");
+
+		const saveServer = container.resolve<SaveServer>("SaveServer");
 
 		const tables = databaseServer.getTables();
 		// get the language files - english is default
@@ -786,6 +794,9 @@ class friendlyPMC {
 
 		// add new traders to the database
 		this.knightTrader.AddToDb(tables);
+		objectForEach(saveServer.getProfiles(), profile => {
+			profile.characters.pmc.TradersInfo[this.knightTrader.traderBase._id].disabled = !this.knightTrader.traderSettings ? false : !this.knightTrader.traderSettings.enabled;
+		});
 		//this.generalTrader.AddToDb(tables); // not for 3.9
 
 		// add new chat bots to the database
@@ -812,6 +823,8 @@ class friendlyPMC {
 		this.birdEyeBot = birdEyeBot;
 
 		container.resolve<DialogueController>("DialogueController").registerChatBot(knightBot);
+
+		this.questItemEvent.setKnightChatBot(knightBot, this.knightTrader);
 	}
 
 	originalGenerateBot: BotGenerator["generateBot"];

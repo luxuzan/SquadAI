@@ -33,6 +33,11 @@ export class BigPipeChatBot extends KnightChatBot {
 	public acceptInvite(sessionId: string) {
 		const profile = this.getChatBot();
 
+		if (this._PlayerHasHostileQuests(sessionId)) {
+			this._DenyInvite(sessionId);
+			return;
+		}
+
 		const notification: IWsGroupMatchInviteAccept = {
 			type: NotificationEventType.GROUP_MATCH_INVITE_ACCEPT,
 			eventId: this.hashUtil.generate(),

@@ -203,19 +203,19 @@ namespace friendlyPMC.Patches
                     {
                         Profile bossProfile = BossPlayers.GetBoss(aggressor.ProfileId).Player().Profile;
 
-                        foreach (var data in bossProfile.QuestsData)
+                        if (bossProfile.TryGetTraderInfo(Utils.Props.KnightTrader, out var traderInfo) && !traderInfo.Disabled)
                         {
-                            if (Utils.Props.Quests["Knight"][0] == data.Id && data.Status == EFT.Quests.EQuestStatus.Success)
+                            foreach (var data in bossProfile.QuestsData)
                             {
-
-                                if (bossProfile.TryGetTraderInfo("67768b19fa281ca31708b187", out var traderInfo))
+                                if (Utils.Props.Quests["Knight"][0] == data.Id && data.Status == EFT.Quests.EQuestStatus.Success)
                                 {
-                                    double standing = bossProfile.GetTraderStanding("67768b19fa281ca31708b187");
+
+                                    double standing = bossProfile.GetTraderStanding(Utils.Props.KnightTrader);
                                     traderInfo.SetStanding(Math.Max(0.1, standing - 0.1));
                                     Modules.Logger.LogInfo("Penalize standing with Knight trader for killing a Goon");
-                                }
 
-                                break;
+                                    break;
+                                }
                             }
                         }
                     }

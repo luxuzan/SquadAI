@@ -30,6 +30,12 @@
             "Knight": ["Sunt gata!", "Hai să le spargem capetele!", "Fără curaj, fără glorie! Hai să facem asta!", "Sunt în!", "Hai să începem!", "Rock and roll!", "Contează pe mine!", "Hai să mergem!", "Încarcă și pregătește-te, baby!", "Wax on, wax off. Ne vedem acolo!"],
             "BigPipe": ["Sunt gata!", "Contează pe mine!", "Cowabunga! Hai să rock-uim!", "Hai să aprindem atmosfera!", "Să-i prăjim!", "Este timpul, baby!", "Rock and roll!", "Sunt în!", "În sfârșit! Un pic de acțiune, ne vedem acolo!", "Hai să facem asta!"],
             "BirdEye": ["Un foc, o țintă. Hai să o facem cum trebuie.", "Precizia este cheia. Hai să facem asta.", "Nu-ți face griji, voi fi acolo... înainte să-și dea seama.", "Fără grabă – răbdarea câștigă ziua.", "Nu ratez niciodată. Niciodată.", "Când vântul se schimbă, la fel și eu. Ne vedem acolo.", "Gata!", "Voi fi ultimul lucru pe care nu l-au văzut niciodată venind."]
+        },
+        "hostileRaid": {  
+            "Knight": ["Serios? Tu chiar vorbești serios?", "Cum să-ți spun... NU!", "Ha! Asta e bună!", "Uau... ce tupeu...", "Sigur... du-te înainte, noi te prindem din urmă. Noi sau gloanțele noastre!"]  
+        },  
+        "hostileQuests": {  
+            "Knight": ["Ce-i asta, vânătoare de capete? Bine, rookie, hai să vedem ce știi!", "Vrei să te bați? Bine... SĂ VEDEM CE POȚI!", "Ha! Ok, vino și încearcă-ți norocul!", "Eh, dezamăgitor... dar un mercenar rămâne mercenar. Hai, arată-mi ce poți!", "Bine atunci, hai să vedem dacă reziști!"]  
         }
     },
 

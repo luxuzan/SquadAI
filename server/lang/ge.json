@@ -30,7 +30,14 @@
             "Knight": ["Ich bin bereit!", "Lass uns Köpfe einschlagen!", "Kein Mut, kein Ruhm! Lass uns loslegen!", "Ich bin dabei!", "Los geht's!", "Rock'n'Roll!", "Zähl auf mich!", "Auf geht's!", "Laden und entsichern, Baby!", "Wax on, wax off. Wir sehen uns dort!"],
             "BigPipe": ["Ich bin bereit!", "Zähl auf mich!", "Cowabunga! Lass uns rocken!", "Lass uns loslegen!", "Lass sie uns rauchen!", "Es ist Zeit, Baby!", "Rock'n'Roll!", "Ich bin dabei!", "Endlich! Etwas Action, wir sehen uns dort!", "Los geht's!"],
             "BirdEye": ["Ein Schuss, ein Treffer. Lass es uns richtig machen.", "Präzision ist der Schlüssel. Lass uns loslegen.", "Keine Sorge, ich werde da sein... bevor sie es überhaupt bemerken.", "Kein Stress – Geduld gewinnt den Tag.", "Ich verfehle nie. Niemals.", "Wenn sich der Wind dreht, tue ich es auch. Wir sehen uns dort.", "Bereit!", "Ich werde das Letzte sein, was sie nie kommen sahen."]
+        },
+       "hostileRaid": {  
+            "Knight": ["Vergiss es!", "Das ist jetzt nicht dein Ernst, oder?", "Wie wär’s mit: Nein!", "Ha! Du bist echt lustig!", "Wow... was für eine Dreistigkeit...", "Klar... geh nur vor, wir holen dich ein. Entweder wir oder unsere Kugeln!"]  
+        },  
+        "hostileQuests": {  
+            "Knight": ["Was ist das hier? Kopfgeldjäger-Training? Na schön, Anfänger, zeig mal, was du drauf hast!", "Du willst also kämpfen? Gut... DANN MAL LOS!", "Ha! Na gut, komm und hol’s dir!", "Tja, enttäuschend... aber ein Söldner bleibt ein Söldner. Na los, ich warte!", "Alles klar, dann los! Mal sehen, ob du standhältst!"]  
         }
+
     },
 
 	"baseSettings": "Grundlegende Einstellungen",

@@ -37,8 +37,23 @@ namespace friendlyPMC.Patches
         public static bool PlayerHasKnightQuest(Profile playerProfile)
         {
             if (playerProfile.QuestsData == null) return false;
+
+            if (playerProfile.TryGetTraderInfo(Utils.Props.KnightTrader, out var traderInfo))
+            {
+                if (traderInfo.Disabled) return false;
+            }
+
             foreach (var data in playerProfile.QuestsData)
             {
+                if (Utils.Props.QuestsHostile["Knight"].Contains(data.Id))
+                {
+                    if (data.Status == EFT.Quests.EQuestStatus.Started)
+                    {
+                        return false;
+
+                    }
+                }
+
                 if (data.Id == Utils.Props.Quests["Knight"][0])
                 {
                     if (data.Status == EFT.Quests.EQuestStatus.Success || data.Status == EFT.Quests.EQuestStatus.Started)
@@ -189,7 +204,7 @@ namespace friendlyPMC.Patches
                 }
             }
 
-            if(person != null && Utils.Props.BossFollowersType.Contains(person.Profile.Info.Settings.Role))
+            if (person != null && Utils.Props.BossFollowersType.Contains(person.Profile.Info.Settings.Role))
             {
                 Modules.Logger.LogTrace("Adding rogue as enemy because " + cause);
             }
@@ -289,7 +304,7 @@ namespace friendlyPMC.Patches
             }
 
             initialBot.Settings.GetFriendlyBotTypes().AddRange(Utils.Props.friendlyBotTypes);
-            
+
             initialBot.Settings.GetEnemyBotTypes().RemoveAll(x => Utils.Props.friendlyBotTypes.Contains(x));
         }
     }

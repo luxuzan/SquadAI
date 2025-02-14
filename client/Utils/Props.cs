@@ -71,6 +71,8 @@ namespace friendlyPMC.Utils
             WildSpawnType.followerBirdEye
         };
 
+        public static String KnightTrader = "67768b19fa281ca31708b187";
+
         public static Dictionary<string, List<string>> Quests = new Dictionary<string, List<string>>
         {
             {
@@ -101,6 +103,24 @@ namespace friendlyPMC.Utils
                     "6776899afa281ca31708b17e",
                     "677689ebfa281ca31708b180",
                     "67768a41fa281ca31708b182"
+                }
+            }
+        };
+
+        public static Dictionary<string, List<string>> QuestsHostile = new Dictionary<string, List<string>>
+        {
+            {
+                "Knight",
+                new List<string>
+                {
+                    "649570491bb4d158bc4d0168",
+                    "6658a15615cbb1b2c6014d5b",
+                    "66e01ad6835f78499f049180",
+                    "626bdcc3a371ee3a7a3514c5",
+                    "647710905320c660d91c15a5",
+                    "6179ad0a6e9dd54ac275e3f2",
+                    "6613f307fca4f2f386029409",
+                    "6615141bfda04449120269a7"
                 }
             }
         };

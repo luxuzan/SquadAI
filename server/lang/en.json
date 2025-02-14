@@ -33,8 +33,14 @@
 			"Knight": ["I'm ready to go!", "Let's bust some heads!", "No guts, no glory! Let's bring it!", "I'm in!", "Let's do this!", "Rock and roll!", "Count me in!", "Let's roll!", "Lock and load, baby!", "Wax on, wax off. I'll see you there!"],
 			"BigPipe": ["I'm ready to go!", "Count me in!", "Cowabunga! Let's rock!", "Let's light it up!", "Let's smoke'em!", "It's go time, baby!", "Rock and roll!", "I'm in!", "Finally! Some action, I'll see you there!", "Let's do this!"],
 			"BirdEye": ["One shot, one kill. Let's make it count.", "Precision is key. Let's do this.", "Don't worry, I'll be there... before they even know it.", "No rush—patience wins the day.", "I don't miss. Ever.", "When the wind shifts, so do I. See you there.", "Ready!", "I'll be the last thing they never saw coming."]
-		}
-	},
+		},
+        "hostileRaid": {
+            "Knight": ["Nope, not happening", "You must be joking right now!", "How about NO!","Ha! You're funny!","Wow... the nerve...","Sure... in fact, you go on ahead, we'll find you. Either us or our bullets."]
+        },
+        "hostileQuests" : {
+            "Knight": ["What is this? Bounty hunting? Ok rookie, let's see what you got.", "So you wanna fight, huh? Ok... LET'S FIGHT!", "Ha! Ok, come and get it!", "Well that a disappointment, but a merc will always be a merc. Come and get it!", "Alright then, let's go! Get you some of this right here!"]
+        }
+    },
 
 	"baseSettings": "Base Settings",
 	"miscSettings": "Miscellaneous",

@@ -1462,8 +1462,9 @@ namespace friendlyPMC.Patches
 
             });
 
-            if (boss.realPlayer.Profile.TryGetTraderInfo("67768b19fa281ca31708b187", out var traderInfo))
+            if (boss.realPlayer.Profile.TryGetTraderInfo(Utils.Props.KnightTrader, out var traderInfo))
             {
+                if (traderInfo.Disabled) return;
                 boss.Followers.ForEach(bot =>
                 {
                     if (
@@ -1472,7 +1473,7 @@ namespace friendlyPMC.Patches
                         (bot.IsRole(WildSpawnType.followerBirdEye) && birdEyeIncrease)
                     )
                     {
-                        double standing = boss.realPlayer.Profile.GetTraderStanding("67768b19fa281ca31708b187");
+                        double standing = boss.realPlayer.Profile.GetTraderStanding(Utils.Props.KnightTrader);
                         if (standing < maxStanding)
                         {
                             traderInfo.SetStanding(Math.Min(maxStanding, standing + 0.05));

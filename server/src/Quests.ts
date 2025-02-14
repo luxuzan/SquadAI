@@ -8,6 +8,8 @@ import fs from "fs";
 import { EventOutputHolder } from "@spt/routers/EventOutputHolder";
 import { IAcceptQuestRequestData } from "@spt/models/eft/quests/IAcceptQuestRequestData";
 import { RandomUtil } from "@spt/utils/RandomUtil";
+import { KnightChatBot } from "./KnightChat";
+import { KnightTrader } from "./Trader";
 
 export const Quests = {
 	"677687f2fa281ca31708b17a": {
@@ -26,6 +28,14 @@ export class PitQuestItemEventRouter extends ItemEventRouterDefinition {
 
 	constructor(@inject("EventOutputHolder") protected eventOutputHolder: EventOutputHolder, @inject("DatabaseService") protected databaseService: DatabaseService, @inject("RandomUtil") protected randomUtil: RandomUtil) {
 		super();
+	}
+
+	private _KnightChatBot: KnightChatBot;
+	private _KnightTrader: KnightTrader;
+
+	setKnightChatBot(knightChatBot: KnightChatBot, knightTrader: KnightTrader) {
+		this._KnightChatBot = knightChatBot;
+		this._KnightTrader = knightTrader;
 	}
 
 	public override getHandledRoutes(): HandledRoute[] {
@@ -72,6 +82,9 @@ export class PitQuestItemEventRouter extends ItemEventRouterDefinition {
 
 			// - save progress
 			if (this.mydb.progress) fs.writeFileSync(this.mydbplace + "progress.json", JSON.stringify(this.mydb.progress, null, 4));
+
+			// - check if player accepted a hostile quest to Knight
+			if (!pmcData.TradersInfo[this._KnightTrader.traderBase._id]?.disabled) this._KnightChatBot.reactToQuestAccept(sessionID, info.qid);
 		} else if (eventAction == "QuestComplete") {
 			if (!this.mydb?.progress || !this.mydb.progress[sessionID]) return;
 
