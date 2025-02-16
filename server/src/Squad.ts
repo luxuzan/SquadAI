@@ -83,6 +83,7 @@ import { IGetRaidConfigurationRequestData } from "@spt/models/eft/match/IGetRaid
 import { IAdditionalHostilitySettings } from "@spt/models/eft/common/ILocationBase";
 import { HashUtil } from "@spt/utils/HashUtil";
 import { SaveServer } from "@spt/servers/SaveServer";
+import { SquadChatBot } from "./SquadChat";
 
 class friendlyPMC {
 	config = {
@@ -111,6 +112,8 @@ class friendlyPMC {
 	knightBot: KnightChatBot;
 	bigPipeBot: BigPipeChatBot;
 	birdEyeBot: BirdEyeChatBot;
+
+	squadBot: SquadChatBot;
 
 	profileHelper: ProfileHelper;
 
@@ -394,6 +397,7 @@ class friendlyPMC {
 
 					for (const condition of info.Info.conditions) {
 						const raidSettings = botController["getMostRecentRaidSettings"]();
+
 						const botGenerationDetails = botController["getBotGenerationDetailsForWave"](condition, pmcProfile, false, raidSettings, botController["botConfig"].presetBatch[condition.Role], botController["botHelper"].isBotPmc(condition.Role));
 
 						const preparedBotBase = botGenerator["getPreparedBotBase"](
@@ -623,6 +627,17 @@ class friendlyPMC {
 					const profile = profileHelper.getPmcProfile(sessionID);
 					const knightTrader = profile.TradersInfo["67768b19fa281ca31708b187"];
 
+					// Fika is removing Squad from the friend list, so we need to add him back
+					let friend = this.squadBot.getChatBot();
+					if (list.Friends.findIndex(f => f.aid == friend.aid) == -1) {
+						list.Friends.push(friend);
+					}
+					this.squadBot.getSquadList().forEach(squad => {
+						if (list.Friends.findIndex(f => f.aid == squad.aid) == -1) {
+							list.Friends.push(squad);
+						}
+					});
+
 					if (knightTrader.disabled) {
 						return httpResponseUtil.getBody(list);
 					}
@@ -810,6 +825,12 @@ class friendlyPMC {
 			lifecycle: Lifecycle.Singleton,
 		});
 
+		// add the squad manager to the database
+		container.register<SquadChatBot>("SquadChatBot", SquadChatBot, {
+			lifecycle: Lifecycle.Singleton,
+		});
+		this.squadBot = container.resolve<SquadChatBot>("SquadChatBot");
+
 		const knightBot = container.resolve<KnightChatBot>("KnightChatBot");
 		knightBot.SetLang(this.lang);
 		this.knightBot = knightBot;
@@ -823,6 +844,7 @@ class friendlyPMC {
 		this.birdEyeBot = birdEyeBot;
 
 		container.resolve<DialogueController>("DialogueController").registerChatBot(knightBot);
+		container.resolve<DialogueController>("DialogueController").registerChatBot(this.squadBot);
 
 		this.questItemEvent.setKnightChatBot(knightBot, this.knightTrader);
 	}
@@ -849,6 +871,10 @@ class friendlyPMC {
 		if (request.accountId == this.knightBot.getChatBot().aid.toString()) return this.knightBot.PlayerVisualRepresentation(sessionId);
 		else if (request.accountId == this.bigPipeBot.getChatBot().aid.toString()) return this.bigPipeBot.PlayerVisualRepresentation(sessionId);
 		else if (request.accountId == this.birdEyeBot.getChatBot().aid.toString()) return this.birdEyeBot.PlayerVisualRepresentation(sessionId);
+
+		const visualization = this.squadBot.getSquadProfileVisualization(sessionId, request.accountId);
+		if (visualization) return visualization;
+
 		return this.originalGetOtherProfile(sessionId, request);
 	}
 

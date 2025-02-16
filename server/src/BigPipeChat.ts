@@ -75,7 +75,7 @@ export class BigPipeChatBot extends KnightChatBot {
 
 			// Send message off to player so they get it in client
 			const notificationMessage = this.mailSendService["notifierHelper"].createNewMessageNotification(message);
-			this.mailSendService["notificationSendHelper"].sendMessage(details.recipientId, notificationMessage);
+			this.notificationSendHelper.sendMessage(details.recipientId, notificationMessage);
 		}, 1000);
 	}
 }
