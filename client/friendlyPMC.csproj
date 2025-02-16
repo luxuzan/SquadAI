@@ -251,6 +251,7 @@
     <Compile Include="Utils\PingTeamates.cs" />
     <Compile Include="Utils\Props.cs" />
     <Compile Include="Utils\Quests.cs" />
+    <Compile Include="Utils\SpawnHelper.cs" />
     <Compile Include="Utils\Utils.cs" />
   </ItemGroup>
   <ItemGroup>

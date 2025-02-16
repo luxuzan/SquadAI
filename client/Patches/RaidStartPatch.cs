@@ -1,5 +1,6 @@
 ﻿using EFT;
 using EFT.UI.Matchmaker;
+using friendlyPMC.Utils;
 using HarmonyLib;
 using Newtonsoft.Json;
 using SPT.Common.Http;
@@ -26,6 +27,8 @@ namespace friendlyPMC.Patches
         {
             bool badGuy = friendlyPMC.badGuy.Value;
 
+            Utils.SpawnHelper.spawnMemberIds.Clear();
+
             if (MainMenuControllerPatch.GroupPlayers != null)
             {
                 foreach (var player in MainMenuControllerPatch.GroupPlayers)
@@ -41,6 +44,14 @@ namespace friendlyPMC.Patches
                     else if (player.Id == "677c4e0cc7a538c4210d4d49")
                     {
                         Utils.Utils.FlagSet("spawnBirdEye", true);
+                    }
+                    else
+                    {
+                        Utils.Utils.FlagSet("spawnKnight", false);
+                        Utils.Utils.FlagSet("spawnBigPipe", false);
+                        Utils.Utils.FlagSet("spawnBirdEye", false);
+                        Utils.SpawnHelper.spawnMemberIds.AddRange(MainMenuControllerPatch.GroupPlayers.Select(x => x.AccountId));
+                        break;
                     }
                 }
             }

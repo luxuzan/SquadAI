@@ -1,9 +1,8 @@
--- === 4.0.0 === ---:
+-- === 3.11.0 === ---:
 - x - make Rogues turn hostile on the player when the player has a quest that requires killing them
 - x - add option to disable the knight trader
 - attempt to make transit work while in a group with followers (this needs profile and equipment saving of the bot in order to restore it after transit)
 - add "hold fire/fire at will" commands
-- check if having "friendlyPMC" flag off can cause followers to not see all enemies
 - check is SVM static loot multiplier can cause issue with Knight's quest
 - switch to squad manager terminal for followers
 

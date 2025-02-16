@@ -387,11 +387,93 @@ class friendlyPMC {
 
 					return httpResponseUtil.emptyResponse();
 				}),
-				new RouteAction("/client/game/bot/followergenerate", (url: string, info: { Info: IGenerateBotsRequestData; Preset?: string; Custom?: { Body?: string; Feet?: string; Equipment?: string; Nickname?: string; English?: boolean; Voice?: string; Health?: number } }, sessionID: string, output: string): any => {
-					const pmcProfile = profileHelper.getPmcProfile(sessionID);
-					const playerProfile = profileHelper.getFullProfile(sessionID);
+				new RouteAction("/client/game/bot/followergenerate", (url: string, info: { Info?: IGenerateBotsRequestData; MemberId?: string; Custom?: { English?: boolean; Voice?: string; Health?: number } }, sessionID: string, output: string): any => {
+					const custom = info?.Custom;
 
-					const custom = info.Custom;
+					const BotCustomize = (bot: IBotBase) => {
+						if (custom?.Health) {
+							objectForEach(bot.Health.BodyParts, (part, key) => {
+								part.Health.Maximum = part.Health.Maximum * custom.Health;
+								part.Health.Current = part.Health.Maximum;
+							});
+						}
+
+						// skills adjustment
+						const skillsToAdjust = ["Health", "Vitality", "RecoilControl", "HeavyVests", "LightVests", "StressResistance", "Perception", "Launcher", "Throwing"];
+
+						const botLevel = bot.Info.Level;
+
+						const maxHealth = 2700;
+						const maxVitality = 2500;
+						const maxRecoil = 4500;
+						const maxHeavy = 1500;
+						const maxLight = 1500;
+						const maxStress = 2500;
+						const maxPerception = 4000;
+
+						const healthIncrement = 40;
+						const vitalityIncrement = 30;
+						const recoilIncrement = 50;
+						const heavyIncrement = 20;
+						const lightIncrement = 20;
+
+						const stressIncrement = 20;
+						const perceptionIncrement = 40;
+
+						skillsToAdjust.forEach(skill => {
+							let botSkill = bot.Skills.Common.find(s => s.Id == skill);
+
+							if (!botSkill) {
+								botSkill = {
+									Id: skill,
+									Progress: 0,
+								};
+								bot.Skills.Common.push(botSkill);
+							}
+
+							switch (skill) {
+								case "Health":
+									botSkill.Progress = Math.min(0 + healthIncrement * botLevel, maxHealth);
+									break;
+								case "Vitality":
+									botSkill.Progress = Math.min(0 + vitalityIncrement * botLevel, maxVitality);
+									break;
+								case "RecoilControl":
+									botSkill.Progress = Math.min(0 + recoilIncrement * botLevel, maxRecoil);
+									break;
+								case "HeavyVests":
+									botSkill.Progress = Math.min(0 + heavyIncrement * botLevel, maxHeavy);
+									break;
+								case "LightVests":
+									botSkill.Progress = Math.min(0 + lightIncrement * botLevel, maxLight);
+									break;
+								case "StressResistance":
+									botSkill.Progress = Math.min(0 + stressIncrement * botLevel, maxStress);
+									break;
+								case "Perception":
+									botSkill.Progress = Math.min(0 + perceptionIncrement * botLevel, maxPerception);
+									break;
+								case "Launcher":
+								case "Throwing":
+									botSkill.Progress = Math.min(0 + recoilIncrement * botLevel, maxRecoil);
+									break;
+							}
+						});
+
+						if (custom.Voice && pmcProfile.Info.Side.toLowerCase() == "bear") {
+							bot.Info.Voice = this.randomUtil.getArrayValue(["Bear_1_Eng", "Bear_2_Eng"]);
+						}
+					};
+
+					if (info.MemberId) {
+						const raidSquad = this.squadBot.getRaidSquad(sessionID);
+						const member = raidSquad.find(m => m.aid.toString() == info.MemberId);
+						if (!member) return httpResponseUtil.emptyResponse();
+						BotCustomize(member);
+						return httpResponseUtil.getBody([member]);
+					}
+					// scav generation, probably
+					const pmcProfile = profileHelper.getPmcProfile(sessionID);
 
 					const conditionPromises: IBotBase[] = [];
 
@@ -426,23 +508,6 @@ class friendlyPMC {
 						}
 
 						if (botGenerationDetails.isPmc && custom) {
-							if (custom.Body) {
-								botJsonTemplateClone.appearance.body = {};
-								botJsonTemplateClone.appearance.body[custom.Body] = 1;
-								preparedBotBase.Customization.Body = custom.Body;
-							}
-							if (custom.Feet) {
-								botJsonTemplateClone.appearance.feet = {};
-								botJsonTemplateClone.appearance.feet[custom.Feet] = 1;
-								preparedBotBase.Customization.Feet = custom.Feet;
-							}
-
-							if (custom.Nickname) {
-								botJsonTemplateClone.firstName = [custom.Nickname];
-								botGenerationDetails.playerName = custom.Nickname;
-								preparedBotBase.Info.Nickname = custom.Nickname;
-							}
-
 							if (custom.Voice && pmcProfile.Info.Side.toLowerCase() == "bear") {
 								botJsonTemplateClone.appearance.voice = {};
 								botJsonTemplateClone.appearance.voice["Bear_1_Eng"] = 1;
@@ -454,63 +519,6 @@ class friendlyPMC {
 						const bot = botGenerator["generateBot"](sessionID, preparedBotBase, botJsonTemplateClone, botGenerationDetails);
 
 						if (botGenerationDetails.isPmc) {
-							// force name change
-							if (custom?.Nickname) bot.Info.Nickname = custom.Nickname;
-							// force clothing change
-							if (custom?.Body) bot.Customization.Body = custom.Body;
-							if (custom?.Feet) bot.Customization.Feet = custom.Feet;
-							// equipment change
-							if (custom?.Equipment) {
-								const equipment = playerProfile.userbuilds.equipmentBuilds?.find(e => e.Name == custom.Equipment);
-								if (equipment) {
-									let eid = equipment.Items[0]._id;
-									let clonedBuild = objectCopy(equipment.Items);
-									let newid = this.hashUtil.generate();
-									clonedBuild[0]._id = newid;
-									clonedBuild.forEach(item => {
-										if (item.parentId == eid) {
-											item.parentId = newid;
-										}
-									});
-
-									// go through all the items and ensure their ids are unique in the clonedBuild, exclude the first item
-									// check the parent id of any item to update it to the new id should the item have a parent an item for which we just changed the id
-									clonedBuild.forEach(item => {
-										if (item._id == newid) return;
-										const _pid = item._id;
-										item._id = this.hashUtil.generate();
-										clonedBuild.forEach(i => {
-											if (i.parentId == _pid) i.parentId = item._id;
-										});
-									});
-
-									bot.Inventory.equipment = newid;
-									// remember bot's tag and secured container so we can add them back later
-									const botSpecialItems = bot.Inventory.items.filter(item => {
-										if (!item.slotId) return false;
-										const id = item.slotId.toLowerCase();
-										return id.toLowerCase().includes("dogtag") || id.includes("secured") || item.slotId.includes("special");
-									});
-									// switch out the equipment and put back the special items
-									bot.Inventory.items = clonedBuild
-										.filter(item => {
-											if (!item.slotId) return true;
-											return !item.slotId.includes("SpecialSlot") && !item.slotId.includes("SecuredContainer");
-										})
-										.concat(
-											botSpecialItems.map(item => {
-												if (item.slotId.includes("SpecialSlot")) {
-													let id = clonedBuild.find(i => i.slotId == "Pockets")?._id;
-													if (!id) item.parentId = newid;
-													else item.parentId = id;
-												} else item.parentId = newid;
-
-												return item;
-											})
-										);
-								}
-							}
-
 							// health change
 							if (custom?.Health) {
 								objectForEach(bot.Health.BodyParts, (part, key) => {
@@ -518,68 +526,6 @@ class friendlyPMC {
 									part.Health.Current = part.Health.Maximum;
 								});
 							}
-
-							// skills adjustment
-							const skillsToAdjust = ["Health", "Vitality", "RecoilControl", "HeavyVests", "LightVests", "StressResistance", "Perception", "Launcher", "Throwing"];
-
-							const botLevel = bot.Info.Level;
-
-							const maxHealth = 2700;
-							const maxVitality = 2500;
-							const maxRecoil = 4500;
-							const maxHeavy = 1500;
-							const maxLight = 1500;
-							const maxStress = 2500;
-							const maxPerception = 4000;
-
-							const healthIncrement = 40;
-							const vitalityIncrement = 30;
-							const recoilIncrement = 50;
-							const heavyIncrement = 20;
-							const lightIncrement = 20;
-
-							const stressIncrement = 20;
-							const perceptionIncrement = 40;
-
-							skillsToAdjust.forEach(skill => {
-								let botSkill = bot.Skills.Common.find(s => s.Id == skill);
-
-								if (!botSkill) {
-									botSkill = {
-										Id: skill,
-										Progress: 0,
-									};
-									bot.Skills.Common.push(botSkill);
-								}
-
-								switch (skill) {
-									case "Health":
-										botSkill.Progress = Math.min(0 + healthIncrement * botLevel, maxHealth);
-										break;
-									case "Vitality":
-										botSkill.Progress = Math.min(0 + vitalityIncrement * botLevel, maxVitality);
-										break;
-									case "RecoilControl":
-										botSkill.Progress = Math.min(0 + recoilIncrement * botLevel, maxRecoil);
-										break;
-									case "HeavyVests":
-										botSkill.Progress = Math.min(0 + heavyIncrement * botLevel, maxHeavy);
-										break;
-									case "LightVests":
-										botSkill.Progress = Math.min(0 + lightIncrement * botLevel, maxLight);
-										break;
-									case "StressResistance":
-										botSkill.Progress = Math.min(0 + stressIncrement * botLevel, maxStress);
-										break;
-									case "Perception":
-										botSkill.Progress = Math.min(0 + perceptionIncrement * botLevel, maxPerception);
-										break;
-									case "Launcher":
-									case "Throwing":
-										botSkill.Progress = Math.min(0 + recoilIncrement * botLevel, maxRecoil);
-										break;
-								}
-							});
 						}
 
 						conditionPromises.push(bot);
@@ -587,6 +533,10 @@ class friendlyPMC {
 					const res = httpResponseUtil.getBody(conditionPromises);
 
 					return res;
+				}),
+
+				new RouteAction("/client/game/bot/followertactic", (url: string, info: any, sessionID: string, output: string): any => {
+					return httpResponseUtil.noBody(this.squadBot.getBotsTactics(sessionID));
 				}),
 
 				new RouteAction("/singleplayer/pitlang", (url: string, info: any, sessionID: string, output: string): any => {
@@ -600,8 +550,6 @@ class friendlyPMC {
 				}),
 				new RouteAction("/client/match/group/invite/send", async (url: string, info: any, sessionID: string, output: string): Promise<IGetBodyResponseData<string>> => {
 					const aid = info.to;
-
-					// Knight or BigPipe should accept the invite
 					const knightFriend = this.knightBot;
 					const pipeFriend = this.bigPipeBot;
 					const birdEyeFriend = this.birdEyeBot;
@@ -618,7 +566,8 @@ class friendlyPMC {
 						setTimeout(() => {
 							birdEyeFriend.acceptInvite(sessionID);
 						}, 2000);
-					}
+					} else this.squadBot.acceptInvite(sessionID, aid);
+
 					return this.matchCallbacks.sendGroupInvite(url, info, sessionID);
 				}),
 				new RouteAction("/client/friend/list", async (url: string, info: any, sessionID: string, output: string): Promise<IGetBodyResponseData<IGetFriendListDataResponse>> => {
@@ -632,9 +581,21 @@ class friendlyPMC {
 					if (list.Friends.findIndex(f => f.aid == friend.aid) == -1) {
 						list.Friends.push(friend);
 					}
-					this.squadBot.getSquadList().forEach(squad => {
+					this.squadBot.getSquadList(sessionID).forEach(squad => {
 						if (list.Friends.findIndex(f => f.aid == squad.aid) == -1) {
-							list.Friends.push(squad);
+							list.Friends.push({
+								_id: squad._id,
+								aid: squad.aid,
+								Info: {
+									Nickname: squad.Info.Nickname,
+									Side: squad.Info.Side,
+									Level: squad.Info.Level,
+									MemberCategory: squad.Info.MemberCategory,
+									SelectedMemberCategory: squad.Info.SelectedMemberCategory,
+								},
+								//@ts-ignore
+								GameVersion: squad.GameVersion,
+							});
 						}
 					});
 
@@ -830,6 +791,7 @@ class friendlyPMC {
 			lifecycle: Lifecycle.Singleton,
 		});
 		this.squadBot = container.resolve<SquadChatBot>("SquadChatBot");
+		this.squadBot.SetDatabaseLocation(this.myDBFolder);
 
 		const knightBot = container.resolve<KnightChatBot>("KnightChatBot");
 		knightBot.SetLang(this.lang);

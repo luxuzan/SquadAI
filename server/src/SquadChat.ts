@@ -10,7 +10,7 @@ import { NotificationEventType } from "@spt/models/enums/NotificationEventType";
 import { IWsNotificationEvent } from "@spt/models/eft/ws/IWsNotificationEvent";
 import { IGroupCharacter } from "@spt/models/eft/match/IGroupCharacter";
 
-import { IUserDialogInfo } from "@spt/models/eft/profile/ISptProfile";
+import { IUserDialogDetails, IUserDialogInfo } from "@spt/models/eft/profile/ISptProfile";
 import { MessageType } from "@spt/models/enums/MessageType";
 import { HashUtil } from "@spt/utils/HashUtil";
 import { ProfileHelper } from "@spt/helpers/ProfileHelper";
@@ -25,13 +25,40 @@ import { BotLevelGenerator } from "@spt/generators/BotLevelGenerator";
 import { GameEditions } from "@spt/models/enums/GameEditions";
 import { ISendMessageDetails } from "@spt/models/spt/dialog/ISendMessageDetails";
 
+import { ILogger } from "@spt/models/spt/utils/ILogger";
+import { IBotBase } from "@spt/models/eft/common/tables/IBotBase";
+import { objectCopy } from "./Utils";
+
+import fs from "fs";
+import { IPmcData } from "@spt/models/eft/common/IPmcData";
+
+export interface IBotDialogInfo extends IUserDialogInfo {
+	Info: IUserDialogDetails & {
+		Tactic: string;
+	};
+}
+
 @injectable()
 export class SquadChatBot implements IDialogueChatBot {
-	private _squadList: IUserDialogInfo[] = [];
+	private _squadList: { [key: string]: IBotDialogInfo[] } = {};
 	private _squadProfilesVisualizations: { [key: string]: IGetOtherProfileResponse[] } = {};
+	private _squadProfiles: { [key: string]: IBotBase[] } = {};
+	private _raidSquad: { [key: string]: { aid: string; tactic: string }[] } = {};
+
+	private _database: string;
+
+	private _commands: {
+		[key: string]: {
+			description: string;
+			handler: (sessionId: string, params?: string[]) => void;
+			params?: string[];
+			paramsrequired?: boolean;
+		};
+	} = {};
 
 	//prettier-ignore
 	public constructor(
+        @inject("WinstonLogger") protected logUtil: ILogger,
         @inject("MailSendService") protected mailSendService: MailSendService, 
         @inject("ProfileHelper") protected profileHelper: ProfileHelper, 
         @inject("NotificationSendHelper") protected notificationSendHelper: NotificationSendHelper, 
@@ -41,6 +68,75 @@ export class SquadChatBot implements IDialogueChatBot {
         @inject("BotLevelGenerator") protected botLevelGenerator: BotLevelGenerator,
         @inject("BotController") protected botController: BotController
     ) {
+
+        this._commands["generate"] = {
+            description:"Generate a new squad member",
+            handler:(sessionId:string,params?:string[])=>{
+                let nickname = params && params[0] ? params[0] : null;
+                console.log("Generating member with nickname: " + nickname);
+				this._GenerateMember(sessionId, nickname);
+            },
+            params:["nickname"],
+            paramsrequired:false
+        };
+
+        this._commands["equip"] = {
+            description:"Equip a squad member",
+            handler:(sessionId:string, params:string[])=>{
+				let nickname = params[0];
+				let equipment = params[1];
+
+				const profile = this._squadProfiles[sessionId].find(profile => profile.Info.Nickname == nickname);
+				if (!profile) {
+                    setTimeout(() => {
+					    this._sendMessage(sessionId, "Member not found.");
+                    },500);
+					return;
+				}
+
+				if(this._EquipMember(sessionId, profile, equipment)) {
+                    setTimeout(() => {
+                        this._sendMessage(sessionId, "Equipped " + nickname + " with " + equipment);
+                    },500);
+
+                    this._SaveProfile(sessionId, profile);
+                }
+            },
+            params:["nickname", "equipment"],
+            paramsrequired:true
+        };
+
+        this._commands["tactic"] = {
+            description:"Set a tactic for a squad member",
+            handler:(sessionId:string, params:string[])=>{
+                let nickname = params[0];
+                let tactic = params[1];
+                let availableTactics = ["default", "marksman", "support","push","hold"];
+                if (!tactic || !availableTactics.includes(tactic.toLowerCase())) {
+                    this._sendMessage(sessionId, "Invalid tactic. Available tactics: " + availableTactics.join(", "));
+                    return;
+                }
+                const profile = this._squadList[sessionId].find(profile => profile.Info.Nickname == nickname);
+                if (!profile) {
+                    setTimeout(() => {
+                        this._sendMessage(sessionId, "Member not found.");
+                    },500);
+                    return;
+                }
+
+                profile.Info.Tactic = tactic.toLowerCase();
+                const bot = this._squadProfiles[sessionId].find(bot => bot.aid == profile.aid);
+                bot.Info["Tactic"] = tactic.toLowerCase();
+
+                setTimeout(() => {
+                    this._sendMessage(sessionId, "Tactic set for " + nickname + " to " + tactic);
+                },500);
+
+                this._SaveProfile(sessionId, bot);
+            },
+            params:["nickname", "tactic"],
+            paramsrequired:true
+        }
         
     }
 
@@ -58,25 +154,135 @@ export class SquadChatBot implements IDialogueChatBot {
 		};
 	}
 
-	getSquadList() {
-		return this._squadList;
+	getSquadList(sessionID: string) {
+		return this._squadList[sessionID] || [];
 	}
 
 	getSquadProfileVisualization(sessionID: string, aid: string) {
-		return this._squadProfilesVisualizations[sessionID]?.find(profile => profile.aid.toString() === aid);
+		let visualization = this._squadProfilesVisualizations[sessionID]?.find(profile => profile.aid.toString() == aid);
+
+		if (!visualization) return null;
+
+		let profile = this._squadProfiles[sessionID].find(profile => profile.aid.toString() == aid);
+		if (!profile) return null;
+
+		visualization.equipment.Id = profile.Inventory.items.find(item => item._tpl == ItemTpl.INVENTORY_DEFAULT)._id;
+		visualization.equipment.Items = profile.Inventory.items;
+
+		return visualization;
+	}
+
+	getRaidSquad(sessionID: string) {
+		let squad = this._raidSquad[sessionID] || [];
+		return this._squadProfiles[sessionID].filter(profile => {
+			let good = false;
+			for (let member of squad) {
+				if (member.aid == profile.aid.toString()) {
+					good = true;
+					break;
+				}
+			}
+			return good;
+		});
+	}
+
+	getBotsTactics(sessionID: string) {
+		return this.getSquadList(sessionID).map(profile => {
+			let tc = profile.Info.Tactic.toLowerCase();
+			return {
+				aid: profile.aid.toString(),
+				tactic: tc.charAt(0).toUpperCase() + tc.slice(1),
+			};
+		});
 	}
 
 	public handleMessage(sessionId: string, request: ISendMessageRequest): string {
-		if (request.text == "/generate") {
-			let nickname = request.text.split(" ")[1];
-			this._GenerateMember(sessionId, nickname);
+		try {
+			if (request.text.startsWith("/")) {
+				let command = request.text.split(" ")[0].substring(1);
+				let params = request.text.split(" ").slice(1);
+				console.log("Received command: " + command + " with params: ", params);
+				if (this._commands[command]) {
+					if (this._commands[command].paramsrequired && (!params || params.length < this._commands[command].params.length)) {
+						this._sendMessage(sessionId, "Invalid command. Usage: /" + command + " <" + this._commands[command].params.join("> <") + ">");
+						return request.dialogId;
+					}
+					this._commands[command].handler(sessionId, params);
+				} else {
+					this._sendMessage(sessionId, "Invalid command. Available commands: /" + Object.keys(this._commands).join(", /"));
+				}
+			}
+		} catch (e) {
+			this.logUtil.error(e);
+			this._sendMessage(sessionId, "An error occurred while processing your command.");
 		}
 
 		return request.dialogId;
 	}
 
+	private _sendMessage(sessionId: string, msg: string) {
+		const profile = this.getChatBot();
+		let messageText = msg;
+		const details: ISendMessageDetails = {
+			recipientId: sessionId,
+			sender: MessageType.USER_MESSAGE,
+			senderDetails: profile,
+			//@prettier-ignore
+			messageText: messageText,
+		};
+		const senderDialog = this.mailSendService["getDialog"](details);
+
+		senderDialog.Users = senderDialog.Users || [];
+		senderDialog.Users.push(profile);
+		senderDialog.new++;
+
+		const message = this.mailSendService["createDialogMessage"](senderDialog._id, details);
+		senderDialog.messages.push(message);
+
+		// Send message off to player so they get it in client
+		const notificationMessage = this.mailSendService["notifierHelper"].createNewMessageNotification(message);
+		this.notificationSendHelper.sendMessage(details.recipientId, notificationMessage);
+	}
+
+	public acceptInvite(sessionId: string, aid: string) {
+		const profile = this._squadList[sessionId].find(profile => profile.aid.toString() == aid);
+		if (profile) {
+			const notification = {
+				type: NotificationEventType.GROUP_MATCH_INVITE_ACCEPT,
+				eventId: this.hashUtil.generate(),
+				Info: profile.Info,
+				_id: profile._id,
+				aid: profile.aid,
+				isLeader: false,
+				isReady: true,
+			};
+			setTimeout(() => {
+				this.notificationSendHelper.sendMessage(sessionId, notification);
+			}, 1000);
+
+			this._raidSquad[sessionId] = this._raidSquad[sessionId] || [];
+			this._raidSquad[sessionId].push({
+				aid: profile.aid.toString(),
+				tactic: "default",
+			});
+
+			return true;
+		}
+		return false;
+	}
+
 	private _GenerateMember(sessionId: string, nickname?: string) {
 		const pmcProfile = this.profileHelper.getPmcProfile(sessionId);
+
+		if (nickname) {
+			const existingProfile = this._squadProfilesVisualizations[sessionId]?.find(profile => profile.info.nickname == nickname);
+			if (existingProfile) {
+				setTimeout(() => {
+					this._sendMessage(sessionId, "Member already exists in squad.");
+				}, 500);
+				return;
+			}
+		}
 
 		const result = this.botGenerator.prepareAndGenerateBot(sessionId, {
 			isPmc: true,
@@ -100,20 +306,116 @@ export class SquadChatBot implements IDialogueChatBot {
 			result.Info.Nickname = nickname;
 		}
 
+		const info = this._AddProfile(sessionId, result, pmcProfile);
+
+		const notification = {
+			type: NotificationEventType.FRIEND_LIST_REQUEST_ACCEPTED,
+			eventId: this.hashUtil.generate(),
+			_id: info._id,
+			aid: info.aid,
+			profile: {
+				_id: info._id,
+				aid: info.aid,
+				Info: {
+					Nickname: info.Info.Nickname,
+					Side: info.Info.Side,
+					Level: info.Info.Level,
+					MemberCategory: info.Info.MemberCategory,
+					SelectedMemberCategory: info.Info.MemberCategory,
+					Ignored: false,
+					Banned: false,
+				},
+			},
+		};
+		this.notificationSendHelper.sendMessage(sessionId, notification);
+
+		setTimeout(() => {
+			let messageText = "Added " + info.Info.Nickname + " to your squad. Check friends list for details.";
+			this._sendMessage(sessionId, messageText);
+		}, 1000);
+
+		this._SaveProfile(sessionId, result);
+	}
+
+	private _EquipMember(sessionID: string, bot: IBotBase, equipid: string) {
+		//const pmcProfile = this.profileHelper.getPmcProfile(sessionID);
+		const playerProfile = this.profileHelper.getFullProfile(sessionID);
+
+		const equipment = playerProfile.userbuilds.equipmentBuilds?.find(e => e.Name == equipid);
+		if (!equipment) return false;
+
+		let eid = equipment.Items[0]._id;
+		let clonedBuild = objectCopy(equipment.Items);
+		let newid = this.hashUtil.generate();
+		clonedBuild[0]._id = newid;
+		clonedBuild.forEach(item => {
+			if (item.parentId == eid) {
+				item.parentId = newid;
+			}
+		});
+
+		// go through all the items and ensure their ids are unique in the clonedBuild, exclude the first item
+		// check the parent id of any item to update it to the new id should the item have a parent an item for which we just changed the id
+		clonedBuild.forEach(item => {
+			if (item._id == newid) return;
+			const _pid = item._id;
+			item._id = this.hashUtil.generate();
+			clonedBuild.forEach(i => {
+				if (i.parentId == _pid) i.parentId = item._id;
+			});
+		});
+
+		bot.Inventory.equipment = newid;
+		// remember bot's tag and secured container so we can add them back later
+		const botSpecialItems = bot.Inventory.items.filter(item => {
+			if (!item.slotId) return false;
+			const id = item.slotId.toLowerCase();
+			return id.toLowerCase().includes("dogtag") || id.includes("secured") || item.slotId.includes("special");
+		});
+		// switch out the equipment and put back the special items
+		bot.Inventory.items = clonedBuild
+			.filter(item => {
+				if (!item.slotId) return true;
+				return !item.slotId.includes("SpecialSlot") && !item.slotId.includes("SecuredContainer");
+			})
+			.concat(
+				botSpecialItems.map(item => {
+					if (item.slotId.includes("SpecialSlot")) {
+						let id = clonedBuild.find(i => i.slotId == "Pockets")?._id;
+						if (!id) item.parentId = newid;
+						else item.parentId = id;
+					} else item.parentId = newid;
+
+					return item;
+				})
+			);
+
+		return true;
+	}
+
+	private _AddProfile(sessionId: string, profile: IBotBase, pmcProfile?: IPmcData) {
+		this._squadProfiles[sessionId] = this._squadProfiles[sessionId] || [];
+		this._squadProfiles[sessionId].push(profile);
+
+		profile.Info["Tactic"] = profile.Info["Tactic"] || "default";
+
 		const info = {
-			_id: result._id,
-			aid: result.aid,
+			_id: profile._id,
+			aid: profile.aid,
 			Info: {
-				Level: result.Info.Level,
+				Level: profile.Info.Level,
 				MemberCategory: MemberCategory.DEFAULT,
 				SelectedMemberCategory: MemberCategory.DEFAULT,
-				Nickname: result.Info.Nickname,
-				Side: result.Info.Side,
+				Nickname: profile.Info.Nickname,
+				Side: profile.Info.Side,
+				Tactic: profile.Info["Tactic"],
 			},
 			GameVersion: GameEditions.EDGE_OF_DARKNESS,
 		};
 
-		this._squadList.push(info);
+		this._squadList[sessionId] = this._squadList[sessionId] || [];
+		this._squadList[sessionId].push(info);
+
 		this._squadProfilesVisualizations[sessionId] = this._squadProfilesVisualizations[sessionId] || [];
 		this._squadProfilesVisualizations[sessionId].push({
 			id: info._id,
@@ -121,75 +423,70 @@ export class SquadChatBot implements IDialogueChatBot {
 			info: {
 				nickname: info.Info.Nickname,
 				side: info.Info.Side,
-				experience: result.Info.Experience,
+				experience: profile.Info.Experience,
 				memberCategory: info.Info.MemberCategory,
-				bannedState: pmcProfile.Info.BannedState,
-				bannedUntil: pmcProfile.Info.BannedUntil,
-				registrationDate: pmcProfile.Info.RegistrationDate,
+				bannedState: pmcProfile ? pmcProfile.Info.BannedState : profile.Info.BannedState,
+				bannedUntil: pmcProfile ? pmcProfile.Info.BannedUntil : profile.Info.BannedUntil,
+				registrationDate: pmcProfile ? pmcProfile.Info.RegistrationDate : profile.Info.RegistrationDate,
 			},
 			customization: {
-				head: result.Customization.Head,
-				body: result.Customization.Body,
-				feet: result.Customization.Feet,
-				hands: result.Customization.Hands,
+				head: profile.Customization.Head,
+				body: profile.Customization.Body,
+				feet: profile.Customization.Feet,
+				hands: profile.Customization.Hands,
 			},
-			skills: pmcProfile.Skills,
+			skills: pmcProfile ? pmcProfile.Skills : profile.Skills,
 			equipment: {
 				// Default inventory tpl
-				Id: result.Inventory.items.find(item => item._tpl === ItemTpl.INVENTORY_DEFAULT)._id,
-				Items: result.Inventory.items,
+				Id: profile.Inventory.items.find(item => item._tpl == ItemTpl.INVENTORY_DEFAULT)._id,
+				Items: profile.Inventory.items,
 			},
-			achievements: pmcProfile.Achievements,
+			achievements: pmcProfile ? pmcProfile.Achievements : profile.Achievements,
 			favoriteItems: [],
 			pmcStats: {
 				eft: {
-					totalInGameTime: pmcProfile.Stats.Eft.TotalInGameTime,
-					overAllCounters: pmcProfile.Stats.Eft.OverallCounters,
+					totalInGameTime: pmcProfile ? pmcProfile.Stats.Eft.TotalInGameTime : profile.Stats.Eft.TotalInGameTime,
+					overAllCounters: pmcProfile ? pmcProfile.Stats.Eft.OverallCounters : profile.Stats.Eft.OverallCounters,
 				},
 			},
 			scavStats: {
 				eft: {
-					totalInGameTime: pmcProfile.Stats.Eft.TotalInGameTime,
-					overAllCounters: pmcProfile.Stats.Eft.OverallCounters,
+					totalInGameTime: pmcProfile ? pmcProfile.Stats.Eft.TotalInGameTime : profile.Stats.Eft.TotalInGameTime,
+					overAllCounters: pmcProfile ? pmcProfile.Stats.Eft.OverallCounters : profile.Stats.Eft.OverallCounters,
 				},
 			},
 		});
 
-		setTimeout(() => {
-			const profile = this.getChatBot();
-			let messageText = "Added " + info.Info.Nickname + " to your squad. Check friends list for details.";
-			const details: ISendMessageDetails = {
-				recipientId: sessionId,
-				sender: MessageType.USER_MESSAGE,
-				senderDetails: profile,
-				//@prettier-ignore
-				messageText: messageText,
-			};
-			const senderDialog = this.mailSendService["getDialog"](details);
+		return info;
+	}
 
-			senderDialog.Users = senderDialog.Users || [];
-			senderDialog.Users.push(profile);
-			senderDialog.new++;
+	private _SaveProfile(sessionId: string, profile: IBotBase) {
+		try {
+			if (!fs.existsSync(this._database + `squad/${sessionId}`)) fs.mkdirSync(this._database + `squad/${sessionId}`, { recursive: true });
+			fs.writeFile(this._database + `squad/${sessionId}/${profile.aid}.json`, JSON.stringify(profile, null, 4), err => {
+				if (err) this.logUtil.error(err.message);
+			});
+		} catch (e) {
+			this.logUtil.error(e);
+		}
+	}
 
-			const message = this.mailSendService["createDialogMessage"](senderDialog._id, details);
-			senderDialog.messages.push(message);
+	public SetDatabaseLocation(database: string) {
+		this._database = database;
 
-			// Send message off to player so they get it in client
-			const notificationMessage = this.mailSendService["notifierHelper"].createNewMessageNotification(message);
-			this.notificationSendHelper.sendMessage(details.recipientId, notificationMessage);
+		const squadDir = `${this._database}/squad/`;
 
-			setTimeout(() => {
-				const notification = {
-					type: NotificationEventType.FRIEND_LIST_REQUEST_ACCEPTED,
-					eventId: this.hashUtil.generate(),
-					Info: info.Info,
-					_id: info._id,
-					aid: info.aid,
-					isLeader: false,
-					isReady: true,
-				};
-				this.notificationSendHelper.sendMessage(sessionId, notification);
-			}, 200);
-		}, 1000);
+		if (fs.existsSync(this._database + `squad/`)) {
+			fs.readdirSync(this._database + `squad/`).forEach(sessionId => {
+				const sessionDir = `${squadDir}/${sessionId}`;
+				if (fs.lstatSync(sessionDir).isDirectory()) {
+					fs.readdirSync(sessionDir).forEach(file => {
+						const filePath = `${sessionDir}/${file}`;
+						const profile = JSON.parse(fs.readFileSync(filePath, "utf-8"));
+						this._AddProfile(sessionId, profile);
+					});
+				}
+			});
+		}
 	}
 }
