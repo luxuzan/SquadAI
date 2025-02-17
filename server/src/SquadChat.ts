@@ -73,7 +73,6 @@ export class SquadChatBot implements IDialogueChatBot {
             description:"Generate a new squad member",
             handler:(sessionId:string,params?:string[])=>{
                 let nickname = params && params[0] ? params[0] : null;
-                console.log("Generating member with nickname: " + nickname);
 				this._GenerateMember(sessionId, nickname);
             },
             params:["nickname"],
@@ -201,7 +200,6 @@ export class SquadChatBot implements IDialogueChatBot {
 			if (request.text.startsWith("/")) {
 				let command = request.text.split(" ")[0].substring(1);
 				let params = request.text.split(" ").slice(1);
-				console.log("Received command: " + command + " with params: ", params);
 				if (this._commands[command]) {
 					if (this._commands[command].paramsrequired && (!params || params.length < this._commands[command].params.length)) {
 						this._sendMessage(sessionId, "Invalid command. Usage: /" + command + " <" + this._commands[command].params.join("> <") + ">");
@@ -413,6 +411,17 @@ export class SquadChatBot implements IDialogueChatBot {
 			GameVersion: GameEditions.EDGE_OF_DARKNESS,
 		};
 
+		profile.Info = Object.assign(profile.Info, info.Info);
+		profile.Info.BannedState = pmcProfile ? pmcProfile.Info.BannedState : profile.Info.BannedState;
+		profile.Info.BannedUntil = pmcProfile ? pmcProfile.Info.BannedUntil : profile.Info.BannedUntil;
+		profile.Info.RegistrationDate = pmcProfile ? pmcProfile.Info.RegistrationDate : profile.Info.RegistrationDate;
+		profile.Achievements = pmcProfile ? pmcProfile.Achievements : profile.Achievements;
+		profile.Stats.Eft = profile.Stats.Eft || ({} as any);
+		profile.Stats.Eft.TotalInGameTime = pmcProfile ? pmcProfile.Stats.Eft.TotalInGameTime : profile.Stats.Eft.TotalInGameTime || 0;
+		profile.Stats.Eft.OverallCounters = pmcProfile ? pmcProfile.Stats.Eft.OverallCounters : profile.Stats.Eft.OverallCounters;
+
+		//profile.Skills = pmcProfile ? pmcProfile.Skills : profile.Skills;
+
 		this._squadList[sessionId] = this._squadList[sessionId] || [];
 		this._squadList[sessionId].push(info);
 
@@ -425,9 +434,9 @@ export class SquadChatBot implements IDialogueChatBot {
 				side: info.Info.Side,
 				experience: profile.Info.Experience,
 				memberCategory: info.Info.MemberCategory,
-				bannedState: pmcProfile ? pmcProfile.Info.BannedState : profile.Info.BannedState,
-				bannedUntil: pmcProfile ? pmcProfile.Info.BannedUntil : profile.Info.BannedUntil,
-				registrationDate: pmcProfile ? pmcProfile.Info.RegistrationDate : profile.Info.RegistrationDate,
+				bannedState: profile.Info.BannedState,
+				bannedUntil: profile.Info.BannedUntil,
+				registrationDate: profile.Info.RegistrationDate,
 			},
 			customization: {
 				head: profile.Customization.Head,
@@ -435,24 +444,24 @@ export class SquadChatBot implements IDialogueChatBot {
 				feet: profile.Customization.Feet,
 				hands: profile.Customization.Hands,
 			},
-			skills: pmcProfile ? pmcProfile.Skills : profile.Skills,
+			skills: profile.Skills,
 			equipment: {
 				// Default inventory tpl
 				Id: profile.Inventory.items.find(item => item._tpl == ItemTpl.INVENTORY_DEFAULT)._id,
 				Items: profile.Inventory.items,
 			},
-			achievements: pmcProfile ? pmcProfile.Achievements : profile.Achievements,
+			achievements: profile.Achievements,
 			favoriteItems: [],
 			pmcStats: {
 				eft: {
-					totalInGameTime: pmcProfile ? pmcProfile.Stats.Eft.TotalInGameTime : profile.Stats.Eft.TotalInGameTime,
-					overAllCounters: pmcProfile ? pmcProfile.Stats.Eft.OverallCounters : profile.Stats.Eft.OverallCounters,
+					totalInGameTime: profile.Stats.Eft.TotalInGameTime,
+					overAllCounters: profile.Stats.Eft.OverallCounters,
 				},
 			},
 			scavStats: {
 				eft: {
-					totalInGameTime: pmcProfile ? pmcProfile.Stats.Eft.TotalInGameTime : profile.Stats.Eft.TotalInGameTime,
-					overAllCounters: pmcProfile ? pmcProfile.Stats.Eft.OverallCounters : profile.Stats.Eft.OverallCounters,
+					totalInGameTime: profile.Stats.Eft.TotalInGameTime,
+					overAllCounters: profile.Stats.Eft.OverallCounters,
 				},
 			},
 		});

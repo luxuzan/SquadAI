@@ -298,6 +298,8 @@ namespace friendlyPMC
             SAINPatch.PatchSAINIfInstalled(harmony);
             // attempt to patch some questing methods
             QuestingPatch.PatchQuestingIfInstalled(harmony);
+
+            new OtherPlayerProfileScreenPatch().Enable();
         }
 
 

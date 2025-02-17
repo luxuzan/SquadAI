@@ -835,6 +835,7 @@ class friendlyPMC {
 		else if (request.accountId == this.birdEyeBot.getChatBot().aid.toString()) return this.birdEyeBot.PlayerVisualRepresentation(sessionId);
 
 		const visualization = this.squadBot.getSquadProfileVisualization(sessionId, request.accountId);
+
 		if (visualization) return visualization;
 
 		return this.originalGetOtherProfile(sessionId, request);
