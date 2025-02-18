@@ -565,7 +565,7 @@ namespace friendlyPMC.Components
                 {
                     _defaultTactic = tactic;
                     // - if default is Support Tactic - change the weapon selector
-                    if (_defaultTactic == "Guard" || _defaultTactic == friendlyPMC.GetTacticOptions()[1])
+                    if (_defaultTactic == "Guard")
                     {
                         SetGrenadierSelector();
                     }

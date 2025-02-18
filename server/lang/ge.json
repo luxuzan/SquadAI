@@ -31,6 +31,27 @@
             "BigPipe": ["Ich bin bereit!", "Zähl auf mich!", "Cowabunga! Lass uns rocken!", "Lass uns loslegen!", "Lass sie uns rauchen!", "Es ist Zeit, Baby!", "Rock'n'Roll!", "Ich bin dabei!", "Endlich! Etwas Action, wir sehen uns dort!", "Los geht's!"],
             "BirdEye": ["Ein Schuss, ein Treffer. Lass es uns richtig machen.", "Präzision ist der Schlüssel. Lass uns loslegen.", "Keine Sorge, ich werde da sein... bevor sie es überhaupt bemerken.", "Kein Stress – Geduld gewinnt den Tag.", "Ich verfehle nie. Niemals.", "Wenn sich der Wind dreht, tue ich es auch. Wir sehen uns dort.", "Bereit!", "Ich werde das Letzte sein, was sie nie kommen sahen."]
         },
+        "declineRaid": {
+            "Knight": [
+                "Ich mag keine Extras – weg damit!", 
+                "Das hier ist kein Partybus! Nur wir und sonst niemand!", 
+                "Weniger ist mehr, Champ! Lass uns loslegen!", 
+                "Keine Chance, Kumpel! Nur wir oder gar nichts!"
+            ],
+            "BirdEye": [
+                "Zu viele Köche verderben den Brei. Ich arbeite am besten im Duo.", 
+                "Präzision erfordert Stille... und weniger Leute.", 
+                "Enge Formationen gewinnen Schlachten. Halte es einfach.", 
+                "Mengen machen Lärm. Ich bevorzuge eine leise Jagd."
+            ],
+            "Member": [
+                "Sieht aus, als hättest du schon Gesellschaft. Ich bin raus.", 
+                "Oh... du ziehst mit denen los? Heh... ja, dann lieber nicht.", 
+                "Äh, ja... ich bleib lieber im Hintergrund. Viel Glück!", 
+                "Brauchst du mich wirklich? Nein? Okay, okay... dann bin ich weg."
+            ]
+        },
+
        "hostileRaid": {  
             "Knight": ["Vergiss es!", "Das ist jetzt nicht dein Ernst, oder?", "Wie wär’s mit: Nein!", "Ha! Du bist echt lustig!", "Wow... was für eine Dreistigkeit...", "Klar... geh nur vor, wir holen dich ein. Entweder wir oder unsere Kugeln!"]  
         },  
@@ -46,7 +67,6 @@
 	"raidSettings": "Raid-Einstellungen",
 	"equipOptions": ["Standard"],
 	"tacticOptions": ["Standard", "Unterstützung", "Scharfschütze", "Angreifer", "Halter", "Helfen"],
-	"clothesOptions": ["Standard", "Spieler"],
 	"statusSound": {
 		"Name": "Lautstärke des Statusberichts",
 		"Description": "Lautstärke des Radiosounds beim Auslösen des Statusberichts"
@@ -56,13 +76,13 @@
 		"Description": "Zeige die Position des Feindes beim Berichten des Status. Wenn deaktiviert, wird auch der Geräusch der Feindmarkierung deaktiviert."
 	},
 	"squadSpawn": {
-		"Name": "Erscheinen des Squads",
-		"Description": "Lautstärke des Statusberichts einstellen"
-	},
-	"squadSize": {
-		"Name": "Größe des Squads",
-		"Description": "Anzahl der Folgespieler, die mit Ihnen erscheinen"
-	},
+        "Name": "Scav-Gefährten",
+        "Description": "Legt fest, ob du als Scav mit Gefährten spawnst"
+    },
+    "squadSize": {
+        "Name": "Größe der Scav-Gruppe",
+        "Description": "Maximum Anzahl an Gefährten, mit denen du als Scav spawnst"
+    },
 	"extraPickups": {
 		"Name": "Maximale aufgelesene Folgespieler",
 		"Description": "Maximale Anzahl an Folgespielern, die der Spieler während eines Raids aufsammeln kann. Dies ist zusätzlich zum Squad."
@@ -70,10 +90,6 @@
 	"returnChanceDeath": {
 		"Name": "Chance der Rückkehr von Squadmitgliedern nach dem Tod",
 		"Description": "Chance, dass Ihre Folgespieler die Gegenstände zurückbringen, die Sie ihnen gegeben haben, wenn Sie sterben. Dies gilt nur für Mitglieder, mit denen Sie erschienen sind."
-	},
-	"squadSetup": {
-		"Name": "Squad-Setup verwenden",
-		"Description": "Spezifisches Setup für Ihr Squad verwenden."
 	},
 	"scanDistance": {
 		"Name": "Maximale Scandistanz",

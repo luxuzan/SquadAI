@@ -24,25 +24,6 @@ namespace friendlyPMC.Modules
 
         public bool IsDisposed = false;
 
-        private static readonly List<string> _excludedColliderNames = new List<string>
-        {
-            "metall_fence_2",
-            "metallstolb",
-            "stolb",
-            "fonar_stolb",
-            "fence_grid",
-            "metall_fence_new",
-            "ladder_platform",
-            "frame_L",
-            "frame_small_collider",
-            "bump2x_p3_set4x",
-            "bytovka_ladder",
-            "sign",
-            "sign17_lod",
-            "ograda1",
-            "ladder_metal"
-        };
-
         public BossPlayers()
         {
             if (Instance == null)
@@ -250,6 +231,16 @@ namespace friendlyPMC.Modules
             return _follower;
         }
 
+
+        public static void SaveFollowersProgress()
+        {
+            if (Instance._followers.Count == 0) return;
+
+            foreach (var item in Instance._followers)
+            {
+                //item.
+            }
+        }
         private bool IsBotFollower(BotOwner bot, AIBossPlayer boss = null)
         {
             if (bot == null || bot.BotFollower == null || !bot.BotFollower.HaveBoss) return false;

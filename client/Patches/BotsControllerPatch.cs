@@ -56,6 +56,8 @@ namespace friendlyPMC.Patches
     {
         public string Aid { get; set; }
         public string Tactic { get; set; }
+
+        public string Equipment { get; set; }
     }
 
     internal class BotsControllerPatch : ModulePatch
@@ -320,8 +322,6 @@ namespace friendlyPMC.Patches
         {
             Dictionary<string, Profile> profiles = new Dictionary<string, Profile>();
 
-            string[] equipOptions = friendlyPMC.GetEquipOptions();
-
             var botSpawnerClass = Controller.BotSpawner;
             var botCreator = AccessTools.Field(typeof(BotSpawner), "_botCreator").GetValue(botSpawnerClass) as BotCreator;
 
@@ -341,7 +341,7 @@ namespace friendlyPMC.Patches
                 type = sptUsec;
             }
 
-            int memberCount = friendlyPMC.squadSize.Value;
+            int memberCount = Utils.SpawnHelper.spawnMemberIds.Count;
 
             BotSpawnParams @params = new BotSpawnParams();
             @params.ShallBeGroup = new ShallBeGroupParams(true, false, memberCount + 1);
@@ -440,7 +440,7 @@ namespace friendlyPMC.Patches
             var botSpawnerClass = Controller.BotSpawner;
             BotCreator botCreator = AccessTools.Field(typeof(BotSpawner), "_botCreator").GetValue(botSpawnerClass) as BotCreator;
 
-            int memberCount = friendlyPMC.squadSize.Value;
+            int memberCount = (int)GClass824.Random(1f, friendlyPMC.squadSize.Value);
 
             BotSpawnParams @params = new BotSpawnParams();
             @params.ShallBeGroup = new ShallBeGroupParams(true, false, memberCount + 1);
@@ -501,7 +501,7 @@ namespace friendlyPMC.Patches
             var botSpawnerClass = Controller.BotSpawner;
             BotCreator botCreator = AccessTools.Field(typeof(BotSpawner), "_botCreator").GetValue(botSpawnerClass) as BotCreator;
 
-            int memberCount = friendlyPMC.squadSize.Value;
+            int memberCount = Utils.SpawnHelper.spawnMemberIds.Count;
 
             BotSpawnParams @params = new BotSpawnParams();
             @params.ShallBeGroup = new ShallBeGroupParams(true, false, memberCount + 1);
@@ -868,7 +868,7 @@ namespace friendlyPMC.Patches
 
             Modules.Logger.LogInfo("Spawn Followers");
 
-            int memberCount = friendlyPMC.squadSize.Value;
+            int memberCount = 0;
 
 
             BotCreationDataClass botsData;
@@ -885,9 +885,12 @@ namespace friendlyPMC.Patches
                 {
                     profileTactic[profile.Id] = "Assist";
                 });
+                memberCount = botsData.Profiles.Count;
             }
             else
             {
+                memberCount = Utils.SpawnHelper.spawnMemberIds.Count;
+
                 BotSpawnParams @params = new BotSpawnParams();
                 @params.ShallBeGroup = new ShallBeGroupParams(true, false, memberCount + 1);
 
@@ -898,7 +901,7 @@ namespace friendlyPMC.Patches
 
                 try
                 {
-                    string tacticsBE = RequestHandler.GetJson("/client/game/bot/followertactic");
+                    string tacticsBE = RequestHandler.GetJson("/client/game/bot/followerdetails");
 
                     List<BotTactic> BETactics = Json.Deserialize<List<BotTactic>>(tacticsBE);
                     foreach (var item in BETactics)
@@ -1070,8 +1073,6 @@ namespace friendlyPMC.Patches
 
                     PingTeamates.Enable();
 
-                    friendlyPMC.Instance.GetEquipmentBuilds(); // ensure equipment is gathered
-
                     Props.Reset();
 
                     BotsEventsControllerSpawnPatch.squadSpawned = false;
@@ -1151,7 +1152,6 @@ namespace friendlyPMC.Patches
                 // do not spawn the Goons if we are running with them
                 if (
                     wave.BossType == WildSpawnType.bossKnight &&
-                    !friendlyPMC.squadSpawn.Value &&
                     (Utils.Utils.FlagGet("spawnKnight") || Utils.Utils.FlagGet("spawnBigPipe") || Utils.Utils.FlagGet("spawnBirdEye"))
                 )
                 {
@@ -1305,6 +1305,8 @@ namespace friendlyPMC.Patches
             InteractableObjects.Dispose();
             NpcMessage.Dispose();
 
+
+            BossPlayers.SaveFollowersProgress();
             BossPlayers.Dispose();
             Receivers.Dispose();
 
@@ -1332,6 +1334,15 @@ namespace friendlyPMC.Patches
             LookSensorPatch.FlushSwitches();
 
             Modules.Logger.LogInfo("Raid Ended");
+
+            try
+            {
+                RequestHandler.GetJson("/singleplayer/pitraidend");
+            }
+            catch (Exception ex)
+            {
+                Modules.Logger.LogError(ex);
+            }
 
             return true;
         }

@@ -94,7 +94,7 @@ namespace friendlyPMC.Patches
                                         }
                                     }
 
-                                    if (!friendlyPMC.squadSpawn.Value && isGoonQuest)
+                                    if (Utils.SpawnHelper.spawnMemberIds.Count < 1 && isGoonQuest)
                                     {
                                         Utils.Utils.FlagSet("questGoons", true);
                                         // - when doing Goons quests, we reset any other companions

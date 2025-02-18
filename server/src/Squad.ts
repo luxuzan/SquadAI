@@ -84,6 +84,7 @@ import { IAdditionalHostilitySettings } from "@spt/models/eft/common/ILocationBa
 import { HashUtil } from "@spt/utils/HashUtil";
 import { SaveServer } from "@spt/servers/SaveServer";
 import { SquadChatBot } from "./SquadChat";
+import { IMatchGroupPlayerRemoveRequest } from "@spt/models/eft/match/IMatchGroupPlayerRemoveRequest";
 
 class friendlyPMC {
 	config = {
@@ -136,6 +137,8 @@ class friendlyPMC {
 	modFolderName: string;
 
 	private _hostilitySettings: { [key: string]: IAdditionalHostilitySettings[] } = {};
+
+	private _raidGroups: { [key: string]: string[] } = {};
 
 	preSptLoad(container: DependencyContainer) {
 		this.Logger = container.resolve("WinstonLogger");
@@ -225,6 +228,19 @@ class friendlyPMC {
 			{ frequency: "Always" }
 		);
 
+		this.removePlayerFromGroup = this.removePlayerFromGroup.bind(this);
+		container.afterResolution(
+			"MatchCallbacks",
+			(_t, result: MatchCallbacks) => {
+				if (!this.originalRemovePlayerFromGroup) {
+					this.originalRemovePlayerFromGroup = result.removePlayerFromGroup.bind(result);
+
+					result.removePlayerFromGroup = this.removePlayerFromGroup;
+				}
+			},
+			{ frequency: "Always" }
+		);
+
 		const PMCBOT: IPmcConfig = configServer.getConfig(ConfigTypes.PMC);
 
 		const PMCBOTVALUES = {
@@ -247,7 +263,15 @@ class friendlyPMC {
 			"friendlyPMC",
 			[
 				new RouteAction("/singleplayer/returnitems", (url: string, info: any, sessionID: string, output: string): any => {
-					const member = <IUserDialogInfo>info.member;
+					let member = <IUserDialogInfo>info.member;
+
+					this.squadBot.getSquadList(sessionID).forEach(friend => {
+						if (friend.aid.toString() == member.aid.toString()) {
+							member = friend;
+						}
+					});
+
+					member._id = this.hashUtil.generate(); // ensure it will be a new dialog
 
 					const details: ISendMessageDetails = {
 						recipientId: sessionID,
@@ -387,8 +411,10 @@ class friendlyPMC {
 
 					return httpResponseUtil.emptyResponse();
 				}),
-				new RouteAction("/client/game/bot/followergenerate", (url: string, info: { Info?: IGenerateBotsRequestData; MemberId?: string; Custom?: { English?: boolean; Voice?: string; Health?: number } }, sessionID: string, output: string): any => {
+				new RouteAction("/client/game/bot/followergenerate", (url: string, info: { Info?: IGenerateBotsRequestData; MemberId?: string; Custom?: { English?: boolean; Health?: number } }, sessionID: string, output: string): any => {
 					const custom = info?.Custom;
+
+					const pmcProfile = profileHelper.getPmcProfile(sessionID);
 
 					const BotCustomize = (bot: IBotBase) => {
 						if (custom?.Health) {
@@ -460,7 +486,7 @@ class friendlyPMC {
 							}
 						});
 
-						if (custom.Voice && pmcProfile.Info.Side.toLowerCase() == "bear") {
+						if (custom.English && bot.Info.Side.toLowerCase() == "bear") {
 							bot.Info.Voice = this.randomUtil.getArrayValue(["Bear_1_Eng", "Bear_2_Eng"]);
 						}
 					};
@@ -472,8 +498,6 @@ class friendlyPMC {
 						BotCustomize(member);
 						return httpResponseUtil.getBody([member]);
 					}
-					// scav generation, probably
-					const pmcProfile = profileHelper.getPmcProfile(sessionID);
 
 					const conditionPromises: IBotBase[] = [];
 
@@ -508,7 +532,7 @@ class friendlyPMC {
 						}
 
 						if (botGenerationDetails.isPmc && custom) {
-							if (custom.Voice && pmcProfile.Info.Side.toLowerCase() == "bear") {
+							if (custom.English && pmcProfile.Info.Side.toLowerCase() == "bear") {
 								botJsonTemplateClone.appearance.voice = {};
 								botJsonTemplateClone.appearance.voice["Bear_1_Eng"] = 1;
 								botJsonTemplateClone.appearance.voice["Bear_2_Eng"] = 1;
@@ -535,8 +559,20 @@ class friendlyPMC {
 					return res;
 				}),
 
-				new RouteAction("/client/game/bot/followertactic", (url: string, info: any, sessionID: string, output: string): any => {
+				new RouteAction("/client/game/bot/followerdetails", (url: string, info: any, sessionID: string, output: string): any => {
 					return httpResponseUtil.noBody(this.squadBot.getBotsTactics(sessionID));
+				}),
+				new RouteAction("/client/game/bot/followertactic", (url: string, info: { aid: string; tactic: string }, sessionID: string, output: string): any => {
+					this.squadBot.setBotTactic(sessionID, info.aid, info.tactic);
+					return httpResponseUtil.emptyResponse();
+				}),
+				new RouteAction("/client/game/bot/followerequip", (url: string, info: { aid: string; equipment: string }, sessionID: string, output: string): any => {
+					this.squadBot.updateBotEquipment(sessionID, info.aid, info.equipment);
+					return httpResponseUtil.emptyResponse();
+				}),
+				new RouteAction("/client/game/bot/followersuit", (url: string, info: { aid: string; suit: string[] }, sessionID: string, output: string): any => {
+					this.squadBot.updateBotSuit(sessionID, info.aid, info.suit);
+					return httpResponseUtil.emptyResponse();
 				}),
 
 				new RouteAction("/singleplayer/pitlang", (url: string, info: any, sessionID: string, output: string): any => {
@@ -548,25 +584,32 @@ class friendlyPMC {
 					}
 					return httpResponseUtil.noBody(this.mydb.progress[sessionID]);
 				}),
+
+				new RouteAction("/singleplayer/pitraidend", (url: string, info: any, sessionID: string, output: string): any => {
+					this.squadBot.clearRaidSquad(sessionID);
+					this._raidGroups[sessionID] = [];
+					return httpResponseUtil.emptyResponse();
+				}),
+
 				new RouteAction("/client/match/group/invite/send", async (url: string, info: any, sessionID: string, output: string): Promise<IGetBodyResponseData<string>> => {
 					const aid = info.to;
 					const knightFriend = this.knightBot;
 					const pipeFriend = this.bigPipeBot;
 					const birdEyeFriend = this.birdEyeBot;
-
-					if (aid == knightFriend.getChatBot().aid) {
-						setTimeout(() => {
-							knightFriend.acceptInvite(sessionID);
-						}, 2000);
-					} else if (aid == pipeFriend.getChatBot().aid) {
-						setTimeout(() => {
-							pipeFriend.acceptInvite(sessionID);
-						}, 2000);
-					} else if (aid == birdEyeFriend.getChatBot().aid) {
-						setTimeout(() => {
-							birdEyeFriend.acceptInvite(sessionID);
-						}, 2000);
-					} else this.squadBot.acceptInvite(sessionID, aid);
+					setTimeout(() => {
+						this._raidGroups[sessionID] = this._raidGroups[sessionID] || [];
+						let added = false;
+						if (aid == knightFriend.getChatBot().aid) {
+							added = knightFriend.acceptInvite(sessionID, this._raidGroups[sessionID]);
+						} else if (aid == pipeFriend.getChatBot().aid) {
+							added = pipeFriend.acceptInvite(sessionID, this._raidGroups[sessionID]);
+						} else if (aid == birdEyeFriend.getChatBot().aid) {
+							added = birdEyeFriend.acceptInvite(sessionID, this._raidGroups[sessionID]);
+						} else {
+							added = this.squadBot.acceptInvite(sessionID, aid, this._raidGroups[sessionID], knightFriend.allowedGrouPlayers);
+						}
+						if (added) this._raidGroups[sessionID].push(aid);
+					}, 1000);
 
 					return this.matchCallbacks.sendGroupInvite(url, info, sessionID);
 				}),
@@ -667,19 +710,6 @@ class friendlyPMC {
 				}),
 				new RouteAction("/client/match/raid/not-ready", async (url: string, info: any, sessionID: string, output: string): Promise<any> => {
 					return httpResponseUtil.getBody(true);
-				}),
-				new RouteAction("/client/match/group/pitstatus", async (url: string, info: { Players: string[] }, sessionID: string, output: string) => {
-					clearTimeout(groupStatus[sessionID]);
-					groupStatus[sessionID] = setTimeout(() => {
-						const knightFriend = this.knightBot;
-						const bigPipeFriend = container.resolve<BigPipeChatBot>("BigPipeChatBot");
-						const birdEyeFriend = container.resolve<BirdEyeChatBot>("BirdEyeChatBot");
-						knightFriend.currentGroup = info.Players;
-						bigPipeFriend.currentGroup = info.Players;
-						birdEyeFriend.currentGroup = info.Players;
-					});
-
-					return httpResponseUtil.emptyResponse();
 				}),
 			],
 			"custom-static-friendly-pmc"
@@ -792,6 +822,7 @@ class friendlyPMC {
 		});
 		this.squadBot = container.resolve<SquadChatBot>("SquadChatBot");
 		this.squadBot.SetDatabaseLocation(this.myDBFolder);
+		this.squadBot.SetLang(this.lang);
 
 		const knightBot = container.resolve<KnightChatBot>("KnightChatBot");
 		knightBot.SetLang(this.lang);
@@ -841,6 +872,18 @@ class friendlyPMC {
 		return this.originalGetOtherProfile(sessionId, request);
 	}
 
+	originalRemovePlayerFromGroup: MatchCallbacks["removePlayerFromGroup"];
+	removePlayerFromGroup(url: string, info: IMatchGroupPlayerRemoveRequest, sessionID: string) {
+		console.log("this._raidGroups[sessionID]", this._raidGroups[sessionID]);
+		console.log("info", info);
+		let idx = this._raidGroups[sessionID].indexOf(info.aidToKick.toString());
+		if (idx != -1) {
+			this._raidGroups[sessionID].splice(idx, 1);
+		}
+
+		return this.originalRemovePlayerFromGroup(url, info, sessionID);
+	}
+
 	originalHandleItemEvent: QuestItemEventRouter["handleItemEvent"];
 	handleItemEvent(eventAction: string, pmcData: IPmcData, body: any, sessionID: string) {
 		this.questItemEvent.handleItemEvent(eventAction, pmcData, body, sessionID);
@@ -849,8 +892,10 @@ class friendlyPMC {
 
 	originalGameStart: GameCallbacks["gameStart"];
 	gameStart(url: string, info: IEmptyRequestData, sessionID: string) {
-		const result = this.originalGameStart(url, info, sessionID);
+		this.squadBot.clearRaidSquad(sessionID);
+		this._raidGroups[sessionID] = [];
 
+		const result = this.originalGameStart(url, info, sessionID);
 		const profile = this.profileHelper.getPmcProfile(sessionID);
 		if (!profile || !profile.Quests) return result;
 

@@ -28,14 +28,23 @@ export class BirdEyeChatBot extends KnightChatBot {
 		super.SetLang(lang);
 		this.chatHelp.joinRaid = lang.chatHelp.joinRaid.BirdEye;
 		this.chatResponses.joinRaid = lang.chatResponses.joinRaid.BirdEye;
+		this.chatResponses.declineRaid = lang.chatResponses.declineRaid.BirdEye;
 	}
 
-	public acceptInvite(sessionId: string) {
+	public acceptInvite(sessionId: string, currentGroup: string[]) {
 		const profile = this.getChatBot();
 
 		if (this._PlayerHasHostileQuests(sessionId)) {
+			this._DenyInvite(sessionId, this.randUtil.getArrayValue(this.chatResponses.hostileRaid));
+			return false;
+		}
+
+		if (currentGroup.length > 0 && currentGroup.some(player => !this.allowedGrouPlayers.includes(player))) {
 			this._DenyInvite(sessionId);
-			return;
+			setTimeout(() => {
+				this._SendUserMessage(sessionId, this.randUtil.getArrayValue(this.chatResponses.declineRaid));
+			}, 500);
+			return false;
 		}
 
 		const notification: IWsGroupMatchInviteAccept = {
@@ -50,32 +59,9 @@ export class BirdEyeChatBot extends KnightChatBot {
 		this.notificationSendHelper.sendMessage(sessionId, notification);
 
 		setTimeout(() => {
-			let messageText = this.randUtil.getArrayValue(this.chatResponses.joinRaid);
-			const details: ISendMessageDetails = {
-				recipientId: sessionId,
-				sender: MessageType.USER_MESSAGE,
-				senderDetails: profile,
-				//@prettier-ignore
-				messageText: messageText,
-			};
-			// Get dialog, create if doesn't exist
-			const senderDialog = this.mailSendService["getDialog"](details);
-
-			senderDialog.Users = senderDialog.Users || [];
-			senderDialog.Users.push(profile); // insertion is here
-
-			// Flag dialog as containing a new message to player
-			senderDialog.new++;
-
-			// Craft message
-			const message = this.mailSendService["createDialogMessage"](senderDialog._id, details);
-
-			// Add message to dialog
-			senderDialog.messages.push(message);
-
-			// Send message off to player so they get it in client
-			const notificationMessage = this.mailSendService["notifierHelper"].createNewMessageNotification(message);
-			this.notificationSendHelper.sendMessage(details.recipientId, notificationMessage);
+			this._SendUserMessage(sessionId, this.randUtil.getArrayValue(this.chatResponses.joinRaid));
 		}, 1000);
+
+		return true;
 	}
 }

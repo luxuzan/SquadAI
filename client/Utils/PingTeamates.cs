@@ -256,23 +256,23 @@ namespace friendlyPMC.Utils
                                 switch(tactic)
                                 {
                                     case "Guard":
-                                        tactic = friendlyPMC.GetTacticOptions()[1];
+                                    tactic = friendlyPMC.optionsLang.tacticOptions[1];
                                     break;
                                     case "Marksman":
-                                    tactic = friendlyPMC.GetTacticOptions()[2];
+                                    tactic = friendlyPMC.optionsLang.tacticOptions[2];
                                     break;
                                     case "Defend":
                                     case "Hold":
-                                        tactic = friendlyPMC.GetTacticOptions()[4];
+                                        tactic = friendlyPMC.optionsLang.tacticOptions[4];
                                     break;
                                     case "Push":
-                                        tactic = friendlyPMC.GetTacticOptions()[3];
+                                        tactic = friendlyPMC.optionsLang.tacticOptions[3];
                                     break;
                                     case "Assist":
-                                        tactic = friendlyPMC.GetTacticOptions()[5];
+                                        tactic = friendlyPMC.optionsLang.tacticOptions[5];
                                     break;
                                     default:
-                                        tactic = friendlyPMC.GetTacticOptions()[0];
+                                        tactic = friendlyPMC.optionsLang.tacticOptions[0];
                                     break;
 
                                 }
