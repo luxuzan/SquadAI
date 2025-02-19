@@ -55,7 +55,7 @@ namespace friendlyPMC.Utils
 
         public static ProxyDistance DistanceProxy(BotOwner bot, Vector3 position)
         {
-            if(!bot.Memory.HaveEnemy) return ProxyDistance.Far;
+            if (!bot.Memory.HaveEnemy) return ProxyDistance.Far;
             Vector3 enemyPosition = bot.Memory.GoalEnemy.CurrPosition;
 
             float distance = Vector3.Distance(position, enemyPosition);
@@ -83,10 +83,10 @@ namespace friendlyPMC.Utils
         {
             if (!bot.Memory.HaveEnemy) return EnemyDistance.Far;
 
-            Vector3 botPosition = bot.GetPlayer.Transform.position;
-            Vector3 enemyPosition = bot.Memory.GoalEnemy.CurrPosition;
+            //Vector3 botPosition = bot.GetPlayer.Transform.position;
+            //Vector3 enemyPosition = bot.Memory.GoalEnemy.CurrPosition;
 
-            float distance = Utils.GetNavDistance(botPosition, enemyPosition);
+            float distance = bot.Memory.GoalEnemy.Distance;//Utils.GetNavDistance(botPosition, enemyPosition);
 
             if (distance < 15f) return EnemyDistance.VeryClose;
 
@@ -107,16 +107,6 @@ namespace friendlyPMC.Utils
 
             return EnemyDistance.Far;
 
-        }
-
-        public static float NavDistance(BotOwner bot, NavMeshPath navMesh = null)
-        {
-            if (!bot.Memory.HaveEnemy) return Mathf.Infinity;
-
-            Vector3 botPosition = bot.GetPlayer.Transform.position;
-            Vector3 enemyPosition = bot.Memory.GoalEnemy.CurrPosition;
-
-            return Utils.GetNavDistance(botPosition, enemyPosition, navMesh);
         }
 
         public static float GetEnemiesAtLocation(BotOwner bot, string enemyId, Vector3 position, float radius = 30f)
@@ -147,14 +137,14 @@ namespace friendlyPMC.Utils
 
                     if (enemyLocationCache.TryGetValue(cacheKeyWithId, out CachedEnemyInfo cachedInfo))
                     {
- 
+
                         if (cachedInfo.CachedPosition == cacheKey)
                         {
 
                             return cachedInfo.EnemyCount;
                         }
                         else
-                        { 
+                        {
                             enemyLocationCache.Remove(cacheKeyWithId);
                         }
                     }
@@ -180,7 +170,7 @@ namespace friendlyPMC.Utils
 
                     return 0;
                 }
- 
+
                 for (int i = 0; i < numHits; i++)
                 {
                     var enemy = bot.ShootData.method_4(hits[i]);
