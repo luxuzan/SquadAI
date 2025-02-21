@@ -560,8 +560,12 @@ class friendlyPMC {
 				}),
 
 				new RouteAction("/client/game/bot/followerdetails", (url: string, info: any, sessionID: string, output: string): any => {
-					return httpResponseUtil.noBody(this.squadBot.getBotsTactics(sessionID));
+					return httpResponseUtil.noBody(this.squadBot.getBotsDetails(sessionID));
 				}),
+				new RouteAction("/client/game/bot/followercustoms", (url: string, info: any, sessionID: string, output: string): any => {
+					return httpResponseUtil.noBody(this.squadBot.getBotCusomizationOptions());
+				}),
+
 				new RouteAction("/client/game/bot/followertactic", (url: string, info: { aid: string; tactic: string }, sessionID: string, output: string): any => {
 					this.squadBot.setBotTactic(sessionID, info.aid, info.tactic);
 					return httpResponseUtil.emptyResponse();
@@ -572,6 +576,18 @@ class friendlyPMC {
 				}),
 				new RouteAction("/client/game/bot/followersuit", (url: string, info: { aid: string; suit: string[] }, sessionID: string, output: string): any => {
 					this.squadBot.updateBotSuit(sessionID, info.aid, info.suit);
+					return httpResponseUtil.emptyResponse();
+				}),
+				new RouteAction("/client/game/bot/followerprogress", (url: string, info: { Aid: string; BotExperienceSession: number; Skills: any; Mastering: any }[], sessionID: string, output: string): any => {
+					if (Array.isArray(info)) {
+						info.forEach(dt => {
+							console.log("followerprogress", JSON.stringify(dt.Mastering));
+							this.squadBot.updateBotProfile(sessionID, dt.Aid, {
+								Skills: dt.Skills,
+								Experience: dt.BotExperienceSession,
+							});
+						});
+					}
 					return httpResponseUtil.emptyResponse();
 				}),
 

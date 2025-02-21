@@ -12,14 +12,38 @@ using SPT.Common.Utils;
 using SPT.Reflection.Patching;
 using SPT.Reflection.Utils;
 using System;
-using System.Collections;
+using System.IO;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using UnityEngine;
 
+
 namespace friendlyPMC.Patches
 {
+
+
+    internal class BotDetails
+    {
+        public string Aid { get; set; }
+        public string Tactic { get; set; }
+
+        public string Equipment { get; set; }
+
+        public string Voice { get; set; }
+
+        public string Head { get; set; }
+    }
+    internal class BotChar
+    {
+        public MongoID Id { get; set; }
+        public string Name { get; set; }
+    }
+    internal class BotCharacteristics
+    {
+        public List<BotChar> Voices { get; set; }
+        public List<BotChar> Heads { get; set; }
+    }
 
 
     [HarmonyPatch(typeof(GClass3316), "NameLocalizationKey", MethodType.Getter)]
@@ -44,7 +68,42 @@ namespace friendlyPMC.Patches
 
         public static Transform equipSelector = null;
 
+        public static Transform charsSelector = null;
+
         public static List<MongoID> EquipIds = new List<MongoID>();
+
+        private static void ReplaceIcon(Transform parent, string childPath, string filePath)
+        {
+            Transform imgTransform = parent.Find(childPath);
+            if (imgTransform != null)
+            {
+                UnityEngine.UI.Image imgComponent = imgTransform.GetComponent<UnityEngine.UI.Image>();
+                if (imgComponent != null)
+                {
+                    if (File.Exists(filePath))
+                    {
+                        byte[] fileData = File.ReadAllBytes(filePath);
+                        Texture2D tex = new Texture2D(2, 2);
+                        if (tex.LoadImage(fileData))
+                        {
+                            Sprite newSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 200f);
+                            imgComponent.sprite = newSprite;
+                            imgComponent.enabled = true;
+                            imgComponent.rectTransform.sizeDelta = new Vector2(25, 30);
+                        }
+                        else
+                        {
+                            imgComponent.enabled = false;
+                        }
+                    }
+                    else
+                    {
+                        imgComponent.enabled = false;
+                    }
+                }
+            }
+        }
+
         protected override MethodBase GetTargetMethod()
         {
             return AccessTools.Method(typeof(OtherPlayerProfileScreen), "Show", new System.Type[] { typeof(OtherPlayerProfileScreen.GClass3523) });
@@ -68,7 +127,7 @@ namespace friendlyPMC.Patches
                         return;
                     }
 
-                    if(controller.Profile.Info.MemberCategory != EMemberCategory.Group)
+                    if (controller.Profile.Info.MemberCategory != EMemberCategory.Group)
                     {
                         return;
                     }
@@ -76,7 +135,7 @@ namespace friendlyPMC.Patches
                     Transform parent = GameObject.Find("Menu UI/UI/InventoryOtherPlayerProfile/LeftSide").transform;
                     Transform clothingPanel = parent?.Find("ClothingPanel");
                     if (clothingPanel != null)
-                    {
+                    {   // - show the clothing dropdowns for the bot
                         clothingPanel.gameObject.SetActive(true);
                         InventoryClothingSelectionPanel inventoryClothingSelectionPanel = clothingPanel.GetComponent<InventoryClothingSelectionPanel>();
                         if (inventoryClothingSelectionPanel != null)
@@ -92,7 +151,7 @@ namespace friendlyPMC.Patches
                             var UI = UIInfo.GetValue(__instance) as AddViewList;
                             if (UI != null)
                             {
-
+                                // duplicate the clothing panel so we can add the equipment dropdowns
                                 var clone = GameObject.Instantiate(clothingPanel, parent, true);
                                 clone.name = clothingPanel.name + "_Clone";
                                 clone.transform.localPosition += new Vector3(1, 0, 0);
@@ -101,19 +160,59 @@ namespace friendlyPMC.Patches
                                 UI.AddDisposable(panel);
                                 equipSelector = clone;
 
+                                string dllPath = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
+
+                                string letIconFile = Path.Combine(dllPath, "friendlyPMC", "brain.png");
+                                string rightIconFile = Path.Combine(dllPath, "friendlyPMC", "gear.png");
+
+                                ReplaceIcon(clone, "Upper/Icon", letIconFile);
+                                ReplaceIcon(clone, "Lower/Icon", rightIconFile);
+
+                                // duplicate again for voice and head options
+                                var clone2 = GameObject.Instantiate(clothingPanel, parent, true);
+                                clone2.name = clothingPanel.name + "_Clone2";
+                                clone2.transform.localPosition += new Vector3(2, 0, 0);
+
+                                InventoryClothingSelectionPanel panel2 = clone2.GetComponent<InventoryClothingSelectionPanel>();
+                                UI.AddDisposable(panel2);
+                                charsSelector = clone2;
+
+                                letIconFile = Path.Combine(dllPath, "friendlyPMC", "voice.png");
+                                rightIconFile = Path.Combine(dllPath, "friendlyPMC", "head.png");
+
+                                ReplaceIcon(clone2, "Upper/Icon", letIconFile);
+                                ReplaceIcon(clone2, "Lower/Icon", rightIconFile);
+
+
                             }
                         }
-
+                        // populate available clothing options
                         if (inventoryClothingSelectionPanel != null)
                         {
                             DisplayClothingOptions(controller.Profile.PlayerVisualRepresentation, playerModelWithStatsWindow, controller.InventoryController, inventoryClothingSelectionPanel);
                         }
 
-                        if (equipSelector != null)
+                        // populate available tactics, equipment, voice and head options
+                        if (equipSelector != null || charsSelector != null)
                         {
+
+                            EquipIds.Clear();
                             try
                             {
-                                DisplayEquipmentOptions(controller, equipSelector.GetComponent<InventoryClothingSelectionPanel>(), playerModelWithStatsWindow);
+                                string detailsBE = RequestHandler.GetJson("/client/game/bot/followerdetails");
+                                List<BotDetails> BEDetails = Json.Deserialize<List<BotDetails>>(detailsBE);
+
+                                if (equipSelector != null)
+                                    DisplayEquipmentOptions(controller, equipSelector.GetComponent<InventoryClothingSelectionPanel>(), playerModelWithStatsWindow, BEDetails);
+
+                                string charsBE = RequestHandler.GetJson("/client/game/bot/followercustoms");
+                                BotCharacteristics BEChars = Json.Deserialize<BotCharacteristics>(charsBE);
+
+                                if (charsSelector != null)
+                                {
+                                    BotDetails currentDetails = BEDetails.FirstOrDefault(x => x.Aid == controller.Profile.AccountId);
+                                    DisplayCharacteristicsOptions(controller, charsSelector.GetComponent<InventoryClothingSelectionPanel>(), playerModelWithStatsWindow, BEChars, currentDetails);
+                                }
                             }
                             catch (Exception e)
                             {
@@ -194,7 +293,7 @@ namespace friendlyPMC.Patches
             inventoryClothingSelectionPanel.Show(list, gclass, list2, gclass2, false, new Action<GClass3318>(@class.method_0));
         }
 
-        private static void DisplayEquipmentOptions(OtherPlayerProfileScreen.GClass3523 controller, InventoryClothingSelectionPanel inventoryClothingSelectionPanel, InventoryPlayerModelWithStatsWindow window)
+        private static void DisplayEquipmentOptions(OtherPlayerProfileScreen.GClass3523 controller, InventoryClothingSelectionPanel inventoryClothingSelectionPanel, InventoryPlayerModelWithStatsWindow window, List<BotDetails> BETactics)
         {
             GClass1327 profile = controller.Profile;
 
@@ -203,8 +302,6 @@ namespace friendlyPMC.Patches
 
             try
             {
-                string tacticsBE = RequestHandler.GetJson("/client/game/bot/followerdetails");
-                List<BotTactic> BETactics = Json.Deserialize<List<BotTactic>>(tacticsBE);
 
                 foreach (var item in BETactics)
                 {
@@ -242,7 +339,6 @@ namespace friendlyPMC.Patches
 
             List<GClass3318> tactics = new List<GClass3318>();
             List<GClass3318> equipment = new List<GClass3318>();
-            EquipIds.Clear();
 
             GClass3318 currentTacticItem = new GClass3318
             {
@@ -380,7 +476,7 @@ namespace friendlyPMC.Patches
                             if (playerModelInfo != null)
                             {
                                 var playerModelView = playerModelInfo.GetValue(window) as PlayerModelView;
-                                if(playerModelView != null)
+                                if (playerModelView != null)
                                 {
                                     if (playerModelView.gameObject.activeSelf)
                                     {
@@ -397,6 +493,94 @@ namespace friendlyPMC.Patches
                     }
                 }
             }));
+        }
+
+
+        private static void DisplayCharacteristicsOptions(OtherPlayerProfileScreen.GClass3523 controller, InventoryClothingSelectionPanel inventoryClothingSelectionPanel, InventoryPlayerModelWithStatsWindow window, BotCharacteristics BEChars, BotDetails currentDetails)
+        {
+            GClass1327 profile = controller.Profile;
+
+            string currentVoiceId = currentDetails.Voice ?? new MongoID();
+            string currentHeadId = currentDetails.Head ?? new MongoID();
+
+            string currentVoice = "Default";
+            string currentHead = "Default";
+            foreach (var item in BEChars.Voices)
+            {
+                if (item.Id == currentVoiceId)
+                {
+                    currentVoice = item.Name;
+                    break;
+                }
+            }
+
+            foreach (var item in BEChars.Heads)
+            {
+                if (item.Id == currentHeadId)
+                {
+                    currentHead = item.Name;
+                    break;
+                }
+            }
+
+
+            List<GClass3318> voices = new List<GClass3318>();
+            List<GClass3318> heads = new List<GClass3318>();
+
+            GClass3318 currentVoiceItem = new GClass3318
+            {
+                Name = currentVoice,
+                Id = currentVoiceId
+            };
+            voices.Add(currentVoiceItem);
+
+            GClass3318 currentHeadItem = new GClass3318
+            {
+                Name = currentHead,
+                Id = currentHeadId
+            };
+            heads.Add(currentHeadItem);
+
+            EquipIds.Add(currentVoiceItem.Id);
+            EquipIds.Add(currentHeadItem.Id);
+
+            foreach (var item in BEChars.Voices)
+            {
+                if (item.Id != currentVoiceId)
+                {
+                    MongoID id = item.Id;
+                    EquipIds.Add(id);
+                    GClass3318 voice = new GClass3318
+                    {
+                        Name = item.Name,
+                        Id = item.Id
+                    };
+                    voices.Add(voice);
+                }
+            }
+
+            foreach (var item in BEChars.Heads)
+            {
+                if (item.Id != currentHeadId)
+                {
+                    MongoID id = item.Id;
+                    EquipIds.Add(id);
+                    GClass3318 head = new GClass3318
+                    {
+                        Name = item.Name,
+                        Id = item.Id
+                    };
+                    heads.Add(head);
+                }
+            }
+
+
+            inventoryClothingSelectionPanel.Show(voices, currentVoiceItem, heads, currentHeadItem, false, (GClass3318 suit) =>
+            {
+                Modules.Logger.LogInfo("Name: " + suit.Name);
+                Modules.Logger.LogInfo("Id: " + suit.Id);
+            });
+
         }
     }
 

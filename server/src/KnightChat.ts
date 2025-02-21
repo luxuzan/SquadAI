@@ -250,14 +250,20 @@ export class KnightChatBot implements IDialogueChatBot {
 	protected _DenyInvite(sessionId: string, msg?: string) {
 		const profile = this.getChatBot();
 
-		const notification: IWsGroupMatchInviteAccept = {
+		const notification = {
 			type: NotificationEventType.GROUP_MATCH_INVITE_DECLINE,
 			eventId: this.hashUtil.generate(),
-			Info: profile.Info,
+			Info: {
+				Nickname: profile.Info.Nickname,
+				Side: profile.Info.Side,
+				Level: profile.Info.Level,
+				MemberCategory: profile.Info.MemberCategory,
+				SelectedMemberCategory: profile.Info.MemberCategory,
+				Ignored: false,
+				Banned: false,
+			},
 			_id: profile._id,
 			aid: profile.aid,
-			isLeader: false,
-			isReady: true,
 		};
 		this.notificationSendHelper.sendMessage(sessionId, notification);
 

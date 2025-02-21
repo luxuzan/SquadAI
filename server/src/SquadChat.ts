@@ -26,11 +26,15 @@ import { GameEditions } from "@spt/models/enums/GameEditions";
 import { ISendMessageDetails } from "@spt/models/spt/dialog/ISendMessageDetails";
 
 import { ILogger } from "@spt/models/spt/utils/ILogger";
-import { IBotBase } from "@spt/models/eft/common/tables/IBotBase";
-import { objectCopy } from "./Utils";
+import { Common, IBotBase } from "@spt/models/eft/common/tables/IBotBase";
+import { objectCopy, objectForEach } from "./Utils";
 
 import { promises as fs, lstatSync, readdirSync, readFileSync } from "fs";
 import { IPmcData } from "@spt/models/eft/common/IPmcData";
+import { PlayerService } from "@spt/services/PlayerService";
+import { IConfig } from "@spt/models/eft/common/IGlobals";
+import { DatabaseServer } from "@spt/servers/DatabaseServer";
+import { LocaleService } from "@spt/services/LocaleService";
 
 export interface IBotDialogInfo extends IUserDialogInfo {
 	Info: IUserDialogDetails & {
@@ -69,7 +73,10 @@ export class SquadChatBot implements IDialogueChatBot {
         @inject("RandomUtil") protected randUtil: RandomUtil,
         @inject("BotGenerator") protected botGenerator: BotGenerator,
         @inject("BotLevelGenerator") protected botLevelGenerator: BotLevelGenerator,
-        @inject("BotController") protected botController: BotController
+        @inject("BotController") protected botController: BotController,
+        @inject("PlayerService") protected playerService: PlayerService,
+        @inject("DatabaseServer") protected database: DatabaseServer,
+        @inject("LocaleService") protected localeService: LocaleService
     ) {
 
         this._commands["add"] = {
@@ -145,6 +152,29 @@ export class SquadChatBot implements IDialogueChatBot {
         
     }
 
+	public handleMessage(sessionId: string, request: ISendMessageRequest): string {
+		try {
+			if (request.text.startsWith("/")) {
+				let command = request.text.split(" ")[0].substring(1);
+				let params = request.text.split(" ").slice(1);
+				if (this._commands[command]) {
+					if (this._commands[command].paramsrequired && (!params || params.length < this._commands[command].params.length)) {
+						this._sendMessage(sessionId, "Invalid command. Usage: /" + command + " <" + this._commands[command].params.join("> <") + ">");
+						return request.dialogId;
+					}
+					this._commands[command].handler(sessionId, params);
+				} else {
+					this._sendMessage(sessionId, "Invalid command. Available commands: /" + Object.keys(this._commands).join(", /"));
+				}
+			}
+		} catch (e) {
+			this.logUtil.error(e);
+			this._sendMessage(sessionId, "An error occurred while processing your command.");
+		}
+
+		return request.dialogId;
+	}
+
 	public SetLang(lang: { [key: string]: any }) {
 		this._chatResponses.declineRaid = lang.chatResponses.declineRaid.Member;
 	}
@@ -191,8 +221,8 @@ export class SquadChatBot implements IDialogueChatBot {
 		if (profile.Info["Equipment"] != "Default") {
 			if (!this._EquipMember(sessionID, profile, profile.Info["Equipment"])) {
 				profile.Info["Equipment"] = "Default";
+				this._SaveProfile(sessionID, profile);
 			}
-			this._SaveProfile(sessionID, profile);
 		}
 
 		visualization.equipment.Id = profile.Inventory.items.find(item => item._tpl == ItemTpl.INVENTORY_DEFAULT)._id;
@@ -219,15 +249,52 @@ export class SquadChatBot implements IDialogueChatBot {
 		this._raidSquad[sessionID] = [];
 	}
 
-	getBotsTactics(sessionID: string) {
+	getBotsDetails(sessionID: string) {
+		const tables = this.database.getTables();
 		return (this._squadProfiles[sessionID] || []).map(profile => {
 			let tc = profile.Info["Tactic"].toLowerCase();
+
+			let voiceId;
+			objectForEach(tables.templates.customization, (template, id) => {
+				if (template._name == profile.Info.Voice) {
+					voiceId = id;
+					return false;
+				}
+			});
 			return {
 				aid: profile.aid.toString(),
 				tactic: tc.charAt(0).toUpperCase() + tc.slice(1),
 				equipment: profile.Info["Equipment"],
+				head: profile.Customization.Head,
+				voice: voiceId,
 			};
 		});
+	}
+
+	getBotCusomizationOptions() {
+		const tables = this.database.getTables();
+		const locales = this.localeService.getLocaleDb();
+
+		const heads: { id: string; name: string }[] = [];
+		const voices: { id: string; name: string }[] = [];
+
+		tables.globals.config.Customization.CustomizationVoice.forEach(voice => {
+			objectForEach(tables.templates.customization, (template, id) => {
+				if ((template._name == voice.voice && locales[id + " Name"]) || locales[id]) {
+					voices.push({ id: id, name: locales[id + " Name"] || locales[id] });
+				}
+			});
+		});
+
+		objectForEach(tables.globals.config.Customization.SavageHead, head => {
+			objectForEach(tables.templates.customization, (template, id) => {
+				if ((id == head.head && locales[id + " Name"]) || locales[id]) {
+					heads.push({ id: id, name: locales[id + " Name"] || locales[id] });
+				}
+			});
+		});
+
+		return { heads: heads, voices: voices };
 	}
 
 	setBotTactic(sessionID: string, aid: string, tactic: string) {
@@ -262,27 +329,48 @@ export class SquadChatBot implements IDialogueChatBot {
 		}
 	}
 
-	public handleMessage(sessionId: string, request: ISendMessageRequest): string {
-		try {
-			if (request.text.startsWith("/")) {
-				let command = request.text.split(" ")[0].substring(1);
-				let params = request.text.split(" ").slice(1);
-				if (this._commands[command]) {
-					if (this._commands[command].paramsrequired && (!params || params.length < this._commands[command].params.length)) {
-						this._sendMessage(sessionId, "Invalid command. Usage: /" + command + " <" + this._commands[command].params.join("> <") + ">");
-						return request.dialogId;
-					}
-					this._commands[command].handler(sessionId, params);
+	updateBotProfile(
+		sessionId: string,
+		aid: string,
+		changes: {
+			Experience?: number;
+			Skills?: {
+				Id: string;
+				Current: number;
+				Progress: number;
+				PointsEarnedDuringSession: number;
+			}[];
+		}
+	) {
+		const bot = this._squadProfiles[sessionId].find(bot => bot.aid.toString() == aid);
+		if (!bot) return;
+
+		if (changes.Experience) bot.Info.Experience += changes.Experience;
+		if (changes.Skills) {
+			changes.Skills.forEach(skill => {
+				let currentSkill = bot.Skills.Common.find(s => s.Id == skill.Id);
+				if (currentSkill) {
+					currentSkill.Progress = Math.round(skill.Current + skill.Progress);
 				} else {
-					this._sendMessage(sessionId, "Invalid command. Available commands: /" + Object.keys(this._commands).join(", /"));
+					bot.Skills.Common.push({
+						Id: skill.Id,
+						Progress: Math.round(skill.Current + skill.Progress),
+						PointsEarnedDuringSession: 0,
+						LastAccess: 0,
+					});
 				}
-			}
-		} catch (e) {
-			this.logUtil.error(e);
-			this._sendMessage(sessionId, "An error occurred while processing your command.");
+			});
 		}
 
-		return request.dialogId;
+		this.playerService.calculateLevel(bot);
+
+		const visualization = (this._squadProfilesVisualizations[sessionId] || []).find(profile => profile.aid.toString() == aid);
+		if (!visualization) return;
+
+		visualization.info.experience = bot.Info.Experience;
+		visualization.skills = bot.Skills;
+
+		this._SaveProfile(sessionId, bot);
 	}
 
 	private _sendMessage(sessionId: string, msg: string, bot?: IUserDialogInfo) {

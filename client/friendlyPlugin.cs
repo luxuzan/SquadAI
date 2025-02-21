@@ -249,7 +249,8 @@ namespace friendlyPMC
             new MainMenuControllerPatch().Enable();
             new TarkovApplicationPatch().Enable();
             // quests related patches
-            new PlayerKilledPatch().Enable();
+            new GClass1999KillPatch().Enable();
+            new GClass1996KillPatch().Enable();
             new ConditionCounterPatch().Enable();
             // social related patches to help with refreshing the list of friends when a quest is completed
             new SocialNetworkClassPatch().Enable();

@@ -1,8 +1,14 @@
 ﻿using EFT;
+using EFT.Counters;
 using friendlyPMC.Components;
+using HarmonyLib;
+using Newtonsoft.Json;
+using SPT.Common.Http;
 using SPT.Reflection.CodeWrapper;
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
 using UnityEngine;
 
 namespace friendlyPMC.Modules
@@ -231,14 +237,96 @@ namespace friendlyPMC.Modules
             return _follower;
         }
 
+        private static double GetLevelFactor(int playerLevel, int botLevel)
+        {
+            const double minValue = 0.2;
+            const double maxValue = 0.5;
+            const int threshold = 5; // Point where the decrease starts
+
+            if (botLevel <= playerLevel - 5)
+                return maxValue;
+            if (botLevel >= playerLevel + 5)
+                return minValue;
+
+            // Linear interpolation 
+            double factor = maxValue - ((botLevel - (playerLevel + threshold)) / 5.0) * (maxValue - minValue);
+
+            return Math.Max(minValue, Math.Min(maxValue, factor)); // Ensure it's within range
+        }
+
 
         public static void SaveFollowersProgress()
         {
             if (Instance._followers.Count == 0) return;
 
-            foreach (var item in Instance._followers)
+            try
             {
-                //item.
+                List<object> data = new List<object>();
+
+                foreach (var item in Instance._followers)
+                {
+                    Profile pr = item.GetBot().Profile;
+                    List<object> skills = new List<object>();
+
+                    List<object> mastering = new List<object>();
+
+                    pr.Skills.DisplayList.ExecuteForEach(skill =>
+                    {
+                        skills.Add(new
+                        {
+                            Id = skill.Id,
+                            Current = skill.Current,
+                            Progress = skill.ProgressValue,
+                            PointsEarnedDuringSession = skill.PointsEarned,
+                        });
+                    });
+
+                    if (skills.Find(skill => (ESkillId)skill.GetType().GetProperty("Id").GetValue(skill) == ESkillId.BotReload) == null)
+                    {
+                        skills.Add(new
+                        {
+                            Id = ESkillId.BotReload,
+                            Current = pr.Skills.BotReload.Current,
+                            Progress = pr.Skills.BotReload.ProgressValue,
+                            PointsEarnedDuringSession = 0,
+                        });
+                    }
+
+                    pr.Skills.Mastering.ExecuteForEach(skill =>
+                    {
+                        mastering.Add(new
+                        {
+                            Id = skill.Key,
+                            Current = skill.Value.Current,
+                            Progress = skill.Value.LevelProgress,
+                            PointsEarnedDuringSession = skill.Value.PointsEarned,
+                        });
+                    });
+
+                    var boss = item.GetBoss();
+
+                    int bossLevel = boss.realPlayer.Profile.Info.Level;
+                    int botLevel = pr.Info.Level;
+                    data.Add(new
+                    {
+                        Aid = pr.AccountId,
+                        BotExperienceSession = Math.Round(pr.EftStats.SessionCounters.GetAllInt(new object[] { CounterTag.ExpKill }) + (boss.realPlayer.Profile.EftStats.SessionCounters.GetAllInt(new object[] { CounterTag.Exp }) * GetLevelFactor(bossLevel, botLevel))),
+                        Skills = skills,
+                        Mastering = mastering,
+                    });
+                }
+
+                var converterClass = typeof(AbstractGame).Assembly.GetTypes()
+                    .First(t => t.GetField("Converters", BindingFlags.Static | BindingFlags.Public) != null);
+
+                var _defaultJsonConverters = Traverse.Create(converterClass).Field<JsonConverter[]>("Converters").Value;
+
+                RequestHandler.PostJson("/client/game/bot/followerprogress", data.ToJson(_defaultJsonConverters));
+            }
+            catch (Exception ex)
+            {
+                Modules.Logger.LogError("Failed to save followers progress");
+                Modules.Logger.LogError(ex);
             }
         }
         private bool IsBotFollower(BotOwner bot, AIBossPlayer boss = null)

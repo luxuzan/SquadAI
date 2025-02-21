@@ -52,14 +52,6 @@ namespace friendlyPMC.Patches
         }
     }
 
-    internal class BotTactic
-    {
-        public string Aid { get; set; }
-        public string Tactic { get; set; }
-
-        public string Equipment { get; set; }
-    }
-
     internal class BotsControllerPatch : ModulePatch
     {
         public static BotsControllerPatch Instance;
@@ -903,7 +895,7 @@ namespace friendlyPMC.Patches
                 {
                     string tacticsBE = RequestHandler.GetJson("/client/game/bot/followerdetails");
 
-                    List<BotTactic> BETactics = Json.Deserialize<List<BotTactic>>(tacticsBE);
+                    List<BotDetails> BETactics = Json.Deserialize<List<BotDetails>>(tacticsBE);
                     foreach (var item in BETactics)
                     {
                         botsTactic[item.Aid] = item.Tactic;

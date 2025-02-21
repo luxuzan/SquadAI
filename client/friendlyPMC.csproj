@@ -134,6 +134,10 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\..\..\XboxGames\Aki-Streets\EscapeFromTarkov_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
     </Reference>
+    <Reference Include="UnityEngine.ImageConversionModule, Version=0.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\XboxGames\Aki-Streets\EscapeFromTarkov_Data\Managed\UnityEngine.ImageConversionModule.dll</HintPath>
+    </Reference>
     <Reference Include="UnityEngine.IMGUIModule">
       <HintPath>..\..\..\XboxGames\AKI-Streets-3.9\EscapeFromTarkov_Data\Managed\UnityEngine.IMGUIModule.dll</HintPath>
     </Reference>
@@ -169,7 +173,6 @@
     <Compile Include="Actions\FollowerRunToCover.cs" />
     <Compile Include="Actions\FollowerShootFromPlace.cs" />
     <Compile Include="Actions\FollowerSniperSearch.cs" />
-    <Compile Include="Actions\FollowerSearch.cs" />
     <Compile Include="Actions\FollowerSuppressionFire.cs" />
     <Compile Include="Components\BossFollower\KnightAvoidDangerLayer.cs" />
     <Compile Include="Components\BossFollower\KnightFightLayer.cs" />
