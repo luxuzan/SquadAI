@@ -30,6 +30,32 @@
             "Knight": ["Sunt gata!", "Hai să le spargem capetele!", "Fără curaj, fără glorie! Hai să facem asta!", "Sunt în!", "Hai să începem!", "Rock and roll!", "Contează pe mine!", "Hai să mergem!", "Încarcă și pregătește-te, baby!", "Wax on, wax off. Ne vedem acolo!"],
             "BigPipe": ["Sunt gata!", "Contează pe mine!", "Cowabunga! Hai să rock-uim!", "Hai să aprindem atmosfera!", "Să-i prăjim!", "Este timpul, baby!", "Rock and roll!", "Sunt în!", "În sfârșit! Un pic de acțiune, ne vedem acolo!", "Hai să facem asta!"],
             "BirdEye": ["Un foc, o țintă. Hai să o facem cum trebuie.", "Precizia este cheia. Hai să facem asta.", "Nu-ți face griji, voi fi acolo... înainte să-și dea seama.", "Fără grabă – răbdarea câștigă ziua.", "Nu ratez niciodată. Niciodată.", "Când vântul se schimbă, la fel și eu. Ne vedem acolo.", "Gata!", "Voi fi ultimul lucru pe care nu l-au văzut niciodată venind."]
+        },
+        "declineRaid": {
+            "Knight": [
+                "Nu primesc musafiri—scapă de surplus!", 
+                "Asta nu e autobuz, prietene! Doar noi și atât!", 
+                "Mai puțin înseamnă mai mult, campionule! Hai să-i dăm!", 
+                "Nici gând, prietene! Doar noi sau nimic!"
+            ],
+            "BirdEye": [
+                "Prea mulți bucătari strică ciorba. Lucrez mai bine în doi.", 
+                "Precizia cere liniște... și mai puțini oameni.", 
+                "Formațiile compacte câștigă bătălii. Păstrează lucrurile simple.", 
+                "Mulțimile fac zgomot. Prefer o vânătoare discretă."
+            ],
+            "Member": [
+                "Se pare că ai deja companie. Eu mă retrag.", 
+                "Ah... mergi cu ei? Heh... da, mai bine stau pe margine.", 
+                "Da, uh… mai bine stau pe loc. Baftă!", 
+                "Sigur ai nevoie de mine? Nu? Super, super… atunci mă duc."
+            ]
+        },
+        "hostileRaid": {  
+            "Knight": ["Serios? Tu chiar vorbești serios?", "Cum să-ți spun... NU!", "Ha! Asta e bună!", "Uau... ce tupeu...", "Sigur... du-te înainte, noi te prindem din urmă. Noi sau gloanțele noastre!"]  
+        },  
+        "hostileQuests": {  
+            "Knight": ["Ce-i asta, vânătoare de capete? Bine, rookie, hai să vedem ce știi!", "Vrei să te bați? Bine... SĂ VEDEM CE POȚI!", "Ha! Ok, vino și încearcă-ți norocul!", "Eh, dezamăgitor... dar un mercenar rămâne mercenar. Hai, arată-mi ce poți!", "Bine atunci, hai să vedem dacă reziști!"]  
         }
     },
 
@@ -39,7 +65,6 @@
 	"raidSettings": "Setări raid",
 	"equipOptions": ["Implicit"],
 	"tacticOptions": ["Implicit", "Suport", "Lunetist", "Atacator", "Apărător", "Asist"],
-	"clothesOptions": ["Implicit", "Jucător"],
 	"statusSound": {
 		"Name": "Volumul raportului de stare",
 		"Description": "Volumul sunetului radio atunci când se declanșează raportul de stare"
@@ -49,13 +74,13 @@
 		"Description": "Arată poziția dușmanului atunci când se raportează starea. Dacă este dezactivat, sunetul marcajului dușmanului va fi de asemenea dezactivat."
 	},
 	"squadSpawn": {
-		"Name": "Apărutul echipei",
-		"Description": "Setați volumul sunetului raportului de stare"
-	},
-	"squadSize": {
-		"Name": "Dimensiunea echipei",
-		"Description": "Numărul de însoțitori care apar cu tine"
-	},
+        "Name": "Tovarăși Scav",
+        "Description": "Setează dacă, atunci când joci ca Scav, vei apărea cu tovarăși"
+    },
+    "squadSize": {
+        "Name": "Dimensiunea grupului Scav",
+        "Description": "Numărul maxim de tovarăși cu care vei apărea ca Scav"
+    },
 	"extraPickups": {
 		"Name": "Numărul maxim de însoțitori ridicați",
 		"Description": "Numărul maxim de însoțitori pe care jucătorul îi poate ridica în timpul unui raid. Acest lucru este în plus față de echipă."
@@ -63,10 +88,6 @@
 	"returnChanceDeath": {
 		"Name": "Șansa de întoarcere a lucrurilor de catre membrii echipei după moarte",
 		"Description": "Șansa ca însoțitorii tăi să returneze obiectele pe care le-ai dat dacă mori. Aceasta se aplică doar membrilor cu care ai apărut."
-	},
-	"squadSetup": {
-		"Name": "Utilizați configurația echipei",
-		"Description": "Utilizați o configurație specifică pentru echipa dvs."
 	},
 	"scanDistance": {
 		"Name": "Distanța maximă de scanare",

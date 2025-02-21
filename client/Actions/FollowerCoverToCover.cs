@@ -131,8 +131,6 @@ namespace friendlyPMC.Actions
                 // - go for closest cover point to the boss
                 CustomNavigationPoint cover = Covers.GetClosestCoverPoint(botOwner_0, bossPos, Props.searchRadius, 5f, (CustomNavigationPoint point) =>
                 {
-                    if (!GClass369.IsDangerPositionFarEnough(point.Position, new Vector3[] { bossPos }, 0.5f * 0.5f)) return false;
-
                     if (botOwner_0.BotsGroup.MembersCount == 1) return true;
 
                     bool isgood = true;

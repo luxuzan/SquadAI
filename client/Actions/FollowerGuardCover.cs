@@ -73,14 +73,17 @@ namespace friendlyPMC.Actions
                 {
                     // else get the next cover between the bot and the enemy
                     shootPointClass = botOwner_0.CurrentEnemyTargetPosition(true);
+                    float maxDistFromBoss = Props.searchRadius * Props.searchRadius;
                     Vector3 middlePoint = botPosition + enemySpot;
-                    CustomNavigationPoint Spot2 = Utils.Covers.GetClosestCoverPoint(
+                    CustomNavigationPoint Spot2 = Utils.Covers.GetClosestCoverPointBetween(
                         botOwner_0,
-                        middlePoint / 2f,
-                        middlePoint.magnitude / 2f,
-                        minDist,
+                        botPosition,
+                        enemySpot,
+                        5f,
                         point =>
                         {
+                            if((point.Position - bossPos).sqrMagnitude > maxDistFromBoss) return false;
+
                             if (GClass344.CanShootToTarget(shootPointClass, point, botOwner_0.LookSensor.Mask, false))
                             {
                                 point.CanIShootToEnemy = true;
@@ -155,9 +158,9 @@ namespace friendlyPMC.Actions
                                     middlePoint = bossPos + enemySpot;
                                     CustomNavigationPoint Spot5 = Utils.Covers.GetClosestCoverPoint(
                                         botOwner_0,
-                                        middlePoint / 2f,
-                                        middlePoint.magnitude / 2f,
-                                        minDist,
+                                        bossPos,
+                                        Props.bossMaxCoverDistance,
+                                        5f,
                                         point =>
                                         {
                                             if (GClass344.CanShootToTarget(shootPointClass, point, botOwner_0.LookSensor.Mask, false))
@@ -165,7 +168,7 @@ namespace friendlyPMC.Actions
                                                 point.CanIShootToEnemy = true;
                                                 return true;
                                             }
-                                            else if (point.CanIHide(new Vector3[] { enemySpot }, minDist, true))
+                                            else if (point.CanIHide(new Vector3[] { enemySpot }, 5f, true))
                                             {
                                                 return true;
                                             }

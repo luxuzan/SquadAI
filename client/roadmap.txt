@@ -1,66 +1,40 @@
--- === 3.10 === ---:
-- x - investigate using reverse map what makes followers accquire enemies through walls (it's the game - we can't do anything about it)
+-- === 4.0.0 === ---:
+- x switch to squad manager terminal for followers
+- x find a way to make bot's experience and level progress with kills
+- - see if bot masterting can also progress
+- x - add dropdowns for controlling follower face and voice
+- x - update icons for the dropdowns of tactics and equipment
+- x - add command to rename followers in the squad manager terminal
+- add command to toggle recruit mode in the squad manager terminal
+- - add ability for follower you picked up to send  friend request at raid end
+- x hook into the friend remove code to remove followers from the squad manager (can also be a command in the terminal)
 
-- x - make followers count for kill-based quests
-- x - increase the distance the bot will go to when using "there gesture" command
-- x - investigate bug that happens when combing stop with follow me (phrase and gesture)
-- x - investigate shooting delay when doing DogFight
-- x - when asked to hold position and then go check, skip the "wait in position" part of go check
-- x - ensure that on "follow me" hold position is removed from requets (happens with BipPipe after doing "go check" command)
-- x - fix bot not using grenade launcher when asking to do suppression
-- x - when transitioning from combat to follow, ensure the bot is standing and try to tackle to run duck bug
-- x - make bot artillery check positions for friendly
-- x - marksman can switch to secondary weapon when in close combat
-- x - test if things are ok with QuestingBots mod
-- x - making a boss bot created by QuestingBots a follower will result in him getting stuck
-- x - see why shootfromplace decision crouches the bot
-- x - goToEnemy needs to get closer and close to the enemy
-- x - add to known issue the incompatibility with performance improvements mod
-- x - check ammo for secondary weapon when trying to switch to it in marksman tactic
+- x make Rogues turn hostile on the player when the player has a quest that requires killing them
+- x add option to disable the knight trader
+- test - improve cover search performance
 
-- x - switch cover logic to the one used by the game
-- x - sniper search needs some improvement 
+- x see [Error  : Unity Log] Can't remove RectTransform because Image (Script), Image (Script), Image (Script), LayoutElement (Script) depends on it - it's related to the custom icons on the "other screen" patch
 
-- x - fix spawned followers sometimes seeing the Goons as enemies
-- x - fix pickup followers being seen as enemy by the Goons and vice versa
+- attempt to make transit work while in a group with followers (this needs profile and equipment saving of the bot in order to restore it after transit)
 
-- x - see what else can be done to help make bots stop getting stuck after throwing a grenade
-- x - investigate why followers still use grenades when the option is disabled - fixed
+- check is SVM static loot multiplier can cause issue with Knight's quest
+- check conflict with live flee prices mod
 
-- x - add more trade items to Knight (more keys, some ammo and 2 more kits - a sniper and a shotgun)
-
-- see how we can use HighLightMesh to highlight teammates (optional)
-
-
---- ==== 4.0.0 (final phase - "The General" for followers quest) ==== ---:
+--- ==== 4.1.0 (final phase - "The General" for followers quest) ==== ---:
 - "The General" quests will unlock followers
-- - move followers control out of the configuration menu and into the chat window of "The General"
 - - when these quests are active enforce same side faction to not be hostile
 - - penalize player for killing same side faction members
 - - if player completes the first quest with both followers alive, choose one to become a teammate
 - player level to determine if he can pick up any extra followers and how many (maximum 3, disable configuration regarding this)
 - scav karma and level to determine with how many followers can the player spawn (maxium 3) and extra pickups (maximum 2 extras)
-- attempt to make transit work while in a group with followers (this needs profile and equipment saving of the bot in order to restore it after transit)
+
+
+==================================================================================
+RELEASE NOTES (4.0.0)
+Rogues (including the Goons) will now be hostile towards the player when the player has a quest that requires killing them
+Knight trader can now be disabled via a server config. This will disable everything related to the Goons
+Improved performance of cover search during combat
+==================================================================================
+
+OPTIONAL:
 - add "hold fire/fire at will" commands
-- see if we can make bot swap weapons when asked to loot (DeadBodyWork)
-- - this should also allow bot to put that weapon as seconday (in case of support without a grenade launcher)
-
-==================================================================================
-RELEASE NOTES (3.10.0)
-kills made by followers you spawned with (except Goons) will now count for any kill-based quests (quest conditions will be applied to their kills)
-marksman can now switch to secondary weapon when in close combat - you are responsible for what weapons he has, take note!
-increased the distance the bot will go to when using "there gesture" command to 50 meters
-fixed supppression command not using grenade launcher in some cases
-code was refactored on cover and tactics logic to rely more on the in game cover system for a more stable build (note: this can make your followers spread out more)
-attempt fix the run duck bug when transitioning from combat to follow
-resolved some conflicts with QuestingBots mod
-ping squad now also display the bot's distance from the player
-
-Add to known issues:
-- teleporting a follower while he is opening a door will make him glitch out and the only way to restore him is to have him open some other door
-- in very rare cases, your follower can end up stuck in a healing animtion and there is no way to restore him. A way to avoid that is to notice if he keeps healing after combat while the health does not seem to go up. Use the fix heal to fully heal him and prevent the bug from happening
-- sometimes followers will not heal a black limb - use the fix heal command
-- using the "pause" mod can result in your followers no longer having any footsteps sound
-- add explanation on why mods conflict with ours, especially the ones attempting to "fix" whatever they think is wrong with the game
-==================================================================================
-

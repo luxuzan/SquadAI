@@ -445,7 +445,7 @@ namespace friendlyPMC.Components.Tactics
 
         public CustomNavigationPoint GetClosestCoverPointBetween(Vector3 pointA, Vector3 pointB)
         {
-            customNavigationPoint_0 = Utils.Covers.GetCover(botOwner_0, (pointA + pointB) / 2f, CoverSearchType.shoot_toCover_toBot_Distances, commonLayer.coverSearchRadius);
+            customNavigationPoint_0 = Utils.Covers.GetClosestCoverPointBetween(botOwner_0,pointA,pointB);
             if (customNavigationPoint_0 != null) botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Attack);
             return customNavigationPoint_0;
         }

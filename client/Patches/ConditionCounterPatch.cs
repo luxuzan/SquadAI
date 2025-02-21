@@ -44,7 +44,6 @@ namespace friendlyPMC.Patches
                     return true;
                 }
 
-
                 var followers = BossPlayers.GetFollowersByBoss(ProfileId);
 
                 // Goon quests that require the player to kill
@@ -52,8 +51,6 @@ namespace friendlyPMC.Patches
                 {
                     return !Utils.Utils.FlagGet("knightKiller") && !Utils.Utils.FlagGet("pipeKiller") && !Utils.Utils.FlagGet("birdEyeKiller");
                 }
-
-
 
                 bool hasKnight = false;
                 bool hasPipe = false;
@@ -151,7 +148,7 @@ namespace friendlyPMC.Patches
                     {
                         return false;
                     }
-                    
+
                     foreach (var follower in followers)
                     {
                         BotOwner bot = follower.GetBot();

@@ -15,37 +15,6 @@ using UnityEngine;
 
 namespace friendlyPMC.Patches
 {
-    /** Patch notification handler to help with making a bot friend part of our group **/
-    [HarmonyPatch(typeof(GClass3565<RaidSettings>))]
-    [HarmonyPatch("SendInvite")]
-    internal class SendInvitePatch
-    {
-        [HarmonyPrefix]
-        public static bool PatchPrefix(MatchmakerPlayerControllerClass __instance, string accountId, bool inLobby, Action callback)
-        {
-            List<string> playerIds = new List<string> { };
-            if (__instance.GroupPlayers == null) return true;
-
-            foreach (var friend in __instance.GroupPlayers)
-            {
-                playerIds.Add(friend.AccountId);
-            }
-
-            // send current group info to decide if we accept or decline the invite
-            var converterClass = typeof(AbstractGame).Assembly.GetTypes()
-                .First(t => t.GetField("Converters", BindingFlags.Static | BindingFlags.Public) != null);
-
-            var _defaultJsonConverters = Traverse.Create(converterClass).Field<JsonConverter[]>("Converters").Value;
-
-            RequestHandler.PutJson("/client/match/group/pitstatus", new
-            {
-                Players = playerIds,
-
-            }.ToJson(_defaultJsonConverters));
-
-            return true;
-        }
-    }
     internal class SocialNetworkClassPatch : ModulePatch
     {
 
@@ -67,7 +36,7 @@ namespace friendlyPMC.Patches
 
         public static void RefreshFriendsList()
         {
-            if (socialNetworkClass != null && delay < Time.time )
+            if (socialNetworkClass != null && delay < Time.time)
             {
                 delay = Time.time + 2;
                 iChatInteractions.GetFriendsList(new Callback<GClass1010>(socialNetworkClass.method_13));
@@ -85,7 +54,7 @@ namespace friendlyPMC.Patches
         [PatchPostfix]
         private static void PatchPostfix(QuestClass __instance)
         {
-            if(__instance.QuestStatus == EQuestStatus.Success)
+            if (__instance.QuestStatus == EQuestStatus.Success)
             {
                 SocialNetworkClassPatch.RefreshFriendsList();
             }

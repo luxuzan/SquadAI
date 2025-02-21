@@ -296,7 +296,7 @@ namespace friendlyPMC.Actions
                                     5f,
                                     (CustomNavigationPoint point) =>
                                     {
-                                        if (!GClass369.IsDangerPositionFarEnough(point.Position, new Vector3[] { bossPos }, 0.5f * 0.5f) || !point.CanIHide(new Vector3[] { enemySpot }, 5f, true)) return false;
+                                        if (!point.CanIHide(new Vector3[] { enemySpot }, 5f, true)) return false;
 
                                         return true;
                                     }

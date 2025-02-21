@@ -33,8 +33,19 @@
 			"Knight": ["I'm ready to go!", "Let's bust some heads!", "No guts, no glory! Let's bring it!", "I'm in!", "Let's do this!", "Rock and roll!", "Count me in!", "Let's roll!", "Lock and load, baby!", "Wax on, wax off. I'll see you there!"],
 			"BigPipe": ["I'm ready to go!", "Count me in!", "Cowabunga! Let's rock!", "Let's light it up!", "Let's smoke'em!", "It's go time, baby!", "Rock and roll!", "I'm in!", "Finally! Some action, I'll see you there!", "Let's do this!"],
 			"BirdEye": ["One shot, one kill. Let's make it count.", "Precision is key. Let's do this.", "Don't worry, I'll be there... before they even know it.", "No rush—patience wins the day.", "I don't miss. Ever.", "When the wind shifts, so do I. See you there.", "Ready!", "I'll be the last thing they never saw coming."]
-		}
-	},
+		},
+        "declineRaid" : {
+            "Knight": ["I don't do extras—trim the fat","This ain't a party bus! You and us, that's the deal!","Less is more, champ! Let's roll—just us!","No way, buddy! Just us or nothing!"],
+            "BirdEye": ["Too many cooks spoil the shot. I work best in pairs.","Precision demands silence... and fewer people.","Tight formations win battles. Keep it simple.","Crowds make noise. I prefer a quiet hunt."],
+            "Member": ["Looks like you've already got company. I'll pass.","Oh, you're rolling with them? Heh... yeah, I'm good..","Yeah, uh… I'll just stay out of the way. Good luck!","You sure you need me? No? Cool, cool… I'll just go then"]
+        },
+        "hostileRaid": {
+            "Knight": ["Nope, not happening", "You must be joking right now!", "How about NO!","Ha! You're funny!","Wow... the nerve...","Sure... in fact, you go on ahead, we'll find you. Either us or our bullets."]
+        },
+        "hostileQuests" : {
+            "Knight": ["What is this? Bounty hunting? Ok rookie, let's see what you got.", "So you wanna fight, huh? Ok... LET'S FIGHT!", "Ha! Ok, come and get it!", "Well that a disappointment, but a merc will always be a merc. Come and get it!", "Alright then, let's go! Get you some of this right here!"]
+        }
+    },
 
 	"baseSettings": "Base Settings",
 	"miscSettings": "Miscellaneous",
@@ -42,7 +53,6 @@
 	"raidSettings": "Raid Settings",
 	"equipOptions": ["Default"],
 	"tacticOptions": ["Default", "Support", "Marksman", "Pusher", "Holder", "Assist"],
-	"clothesOptions": ["Default", "Player"],
 	"statusSound": {
 		"Name": "Report Status Volume",
 		"Description": "Volume of the radio sound when triggering report status"
@@ -52,12 +62,12 @@
 		"Description": "Show enemy position when reporting status. If disabled, the enemy marker sound will also be disabled"
 	},
 	"squadSpawn": {
-		"Name": "Squad Spawn",
-		"Description": "Set the volume of the report status sound"
+		"Name": "Scav Companions",
+		"Description": "Set if when running as a Scav to spawn with companions"
 	},
 	"squadSize": {
-		"Name": "Squad size",
-		"Description": "Number of followers to spawn with"
+		"Name": "Scav Companions size",
+		"Description": "Maximum number of companions to spawn with as a Scav"
 	},
 	"extraPickups": {
 		"Name": "Maximum pickup followers",
@@ -66,10 +76,6 @@
 	"returnChanceDeath": {
 		"Name": "Squadmate return chance after death",
 		"Description": "Chance your followers will return the items you gave them should you die. This applies only to members you spawned with"
-	},
-	"squadSetup": {
-		"Name": "Use Squad setup",
-		"Description": "Use specific setup for your squad"
 	},
 	"scanDistance": {
 		"Name": "Maximum scan distance",

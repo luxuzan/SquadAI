@@ -62,24 +62,6 @@ namespace friendlyPMC
         OverThere = 201,
     }
 
-
-
-    [HarmonyPatch(typeof(ConfigurationManager.ConfigurationManager), "DisplayingWindow", MethodType.Setter)]
-    public static class ConfigurationManagerPatch
-    {
-        public static void Prefix(ConfigurationManager.ConfigurationManager __instance, bool value)
-        {
-            try
-            {
-                friendlyPMC.Instance.GetEquipmentBuilds();
-            }
-            catch (Exception ex)
-            {
-                Modules.Logger.LogError(ex);
-            }
-        }
-    }
-
     public class LanguageOptions
     {
         public string baseSettings { get; set; }
@@ -88,7 +70,6 @@ namespace friendlyPMC
         public string raidSettings { get; set; }
         public string[] equipOptions { get; set; }
         public string[] tacticOptions { get; set; }
-        public string[] clothesOptions { get; set; }
 
         public Dictionary<string, string> statusSound { get; set; }
         public Dictionary<string, string> enemyMarker { get; set; }
@@ -96,7 +77,6 @@ namespace friendlyPMC
         public Dictionary<string, string> squadSize { get; set; }
         public Dictionary<string, string> extraPickups { get; set; }
         public Dictionary<string, string> returnChanceDeath { get; set; }
-        public Dictionary<string, string> squadSetup { get; set; }
         public Dictionary<string, string> scanDistance { get; set; }
         public Dictionary<string, string> enemyRemember { get; set; }
         public Dictionary<string, string> healthMultiplier { get; set; }
@@ -141,7 +121,7 @@ namespace friendlyPMC
         public string[] friendlyEscaped { get; set; }
     }
 
-    [BepInPlugin("xyz.pit.friendlypmc", "friendlyPMC", "3.10.0")]
+    [BepInPlugin("xyz.pit.friendlypmc", "friendlyPMC", "4.0.0")]
     [BepInDependency("xyz.drakia.bigbrain")]
     [BepInDependency("com.Arys.UnityToolkit")]
     public class friendlyPMC : BaseUnityPlugin
@@ -154,11 +134,9 @@ namespace friendlyPMC
 
         public static LanguageOptions optionsLang;
 
+        public static ConfigEntry<int> extraPickups;
         public static ConfigEntry<bool> squadSpawn;
         public static ConfigEntry<int> squadSize;
-        public static ConfigEntry<int> extraPickups;
-
-        public static ConfigEntry<bool> squadSetup;
 
         public static Dictionary<int, List<ConfigEntry<string>>> squadMembers = new Dictionary<int, List<ConfigEntry<string>>>();
 
@@ -194,18 +172,7 @@ namespace friendlyPMC
 
         public static ConfigEntry<KeyboardShortcut> teleportKey;
         public static ConfigEntry<KeyboardShortcut> healKey;
-
-        private string[] equipPresets = new string[] { };
-
-        private string[] UniformTop = new string[] { };
-        private Dictionary<int, string> UniformTopPair = new Dictionary<int, string>();
-
-        private string[] UniformBottom = new string[] { };
-        private Dictionary<int, string> UniformBottomPair = new Dictionary<int, string>();
-
         public static TarkovApplication application;
-
-        private static ConfigurationManager.ConfigurationManager configurationManager;
 
         private static Dictionary<ConfigDefinition, string> savedConfigValues;
 
@@ -226,8 +193,6 @@ namespace friendlyPMC
 
 
             var harmony = new Harmony("xyz.pit.friendlypmc");
-            // configuration manager patch to help with keeping equipment builds up to date
-            harmony.PatchAll(typeof(ConfigurationManagerPatch).Assembly);
 
             // bot patches to help with various scenarios while being a follower of the player
             new BotGroupAddEnemyPatch().Enable();
@@ -284,12 +249,12 @@ namespace friendlyPMC
             new MainMenuControllerPatch().Enable();
             new TarkovApplicationPatch().Enable();
             // quests related patches
-            new PlayerKilledPatch().Enable();
+            new GClass1999KillPatch().Enable();
+            new GClass1996KillPatch().Enable();
             new ConditionCounterPatch().Enable();
             // social related patches to help with refreshing the list of friends when a quest is completed
             new SocialNetworkClassPatch().Enable();
             new QuestClassPatch().Enable();
-            harmony.PatchAll(typeof(SendInvitePatch).Assembly);
 
             // set configuration manager
             SetConfiguration();
@@ -298,6 +263,9 @@ namespace friendlyPMC
             SAINPatch.PatchSAINIfInstalled(harmony);
             // attempt to patch some questing methods
             QuestingPatch.PatchQuestingIfInstalled(harmony);
+
+            new OtherPlayerProfileScreenPatch().Enable();
+            new OtherPlayerProfileScreenClosePatch().Enable();
         }
 
 
@@ -310,100 +278,8 @@ namespace friendlyPMC
 
             optionsLang = language;
         }
-
-        public void GetEquipmentBuilds()
-        {
-            if (application == null)
-            {
-                try
-                {
-                    application = SPT.Reflection.Utils.ClientAppUtils.GetMainApp();
-                }
-                catch
-                {
-
-                }
-            }
-
-            if (application != null)
-            {
-                var buildStorage = application.GetClientBackEndSession()?.EquipmentBuildsStorage;
-
-                if (buildStorage != null)
-                {
-                    var equipBuilds = buildStorage.EquipmentBuilds;
-                    if (equipBuilds != null)
-                    {
-                        _EquipmentPresets.Clear();
-
-                        equipBuilds.Values.Where((GClass3582 build) =>
-                        {
-                            return build.BuildType == EEquipmentBuildType.Custom;
-                        }).ExecuteForEach((GClass3582 build) =>
-                        {
-                            _EquipmentPresets.Add(build.Name);
-                        });
-
-                        BuildEquipmentPresets();
-                    }
-                }
-
-                UniformTop = new string[] {
-                    optionsLang.clothesOptions[0],
-                    optionsLang.clothesOptions[1]
-                };
-                UniformBottom = new string[] {
-                    optionsLang.clothesOptions[0],
-                    optionsLang.clothesOptions[1]
-                };
-
-                UniformTopPair.Clear();
-                UniformBottomPair.Clear();
-
-                var playerEquip = Singleton<GClass1597>.Instance;
-                if (playerEquip == null || playerEquip.AvailableSuites == null) return;
-
-                foreach (var suit in playerEquip.AvailableSuites)
-                {
-                    if (suit == null || suit.Clothings == null || suit.Clothings.Length == 0) continue;
-
-                    if (suit.MainBodyPart == EBodyModelPart.Body || suit.MainBodyPart == EBodyModelPart.Feet)
-                    {
-                        string id = suit.Clothings[0];
-                        string nm = suit.NameLocalizationKey.Localized(null);
-                        if (suit.MainBodyPart == EBodyModelPart.Body)
-                        {
-                            UniformTop = UniformTop.AddItem(nm).ToArray();
-                            UniformTopPair[UniformTop.Length - 1] = id;
-                        }
-                        else
-                        {
-                            UniformBottom = UniformBottom.AddItem(nm).ToArray();
-                            UniformBottomPair[UniformBottom.Length - 1] = id;
-                        }
-                    }
-                }
-
-                BuildUniformOptions();
-            }
-        }
-
         private void ConfigSet()
         {
-            equipPresets = new string[]
-            {
-                optionsLang.equipOptions[0]
-            };
-
-            UniformTop = new string[] {
-                optionsLang.clothesOptions[0],
-                optionsLang.clothesOptions[1]
-            };
-            UniformBottom = new string[] {
-                optionsLang.clothesOptions[0],
-                optionsLang.clothesOptions[1]
-            };
-
             Config.SaveOnConfigSet = false;
 
             savedConfigValues = new Dictionary<ConfigDefinition, string>();
@@ -416,24 +292,22 @@ namespace friendlyPMC
             });
 
 
+            extraPickups = Config.Bind("I " + optionsLang.baseSettings, "1 " + optionsLang.extraPickups["Name"], 1, new ConfigDescription(optionsLang.extraPickups["Description"], new AcceptableValueRange<int>(0, 30), new ConfigurationManagerAttributes { Order = -100 }));
+
+            returnChanceDeath = Config.Bind("I " + optionsLang.baseSettings, "2  " + optionsLang.returnChanceDeath["Name"], 50, new ConfigDescription(optionsLang.returnChanceDeath["Description"], new AcceptableValueRange<int>(1, 100), new ConfigurationManagerAttributes { Order = -200 }));
+
             squadSpawn = Config.Bind(
-                "I " + optionsLang.baseSettings, "1 " + optionsLang.squadSpawn["Name"],
+                "I " + optionsLang.baseSettings, "3.1 " + optionsLang.squadSpawn["Name"],
                 true,
-                new ConfigDescription(optionsLang.squadSpawn["Description"], null, new ConfigurationManagerAttributes { Order = -100 })
+                new ConfigDescription(optionsLang.squadSpawn["Description"], null, new ConfigurationManagerAttributes { Order = -300 })
             );
 
             squadSize = Config.Bind(
                 "I " + optionsLang.baseSettings,
-                "1.2  -  " + optionsLang.squadSize["Name"],
+                "3.1 " + optionsLang.squadSize["Name"],
                 2,
-                new ConfigDescription(optionsLang.squadSize["Description"], new AcceptableValueRange<int>(1, 30), new ConfigurationManagerAttributes { Order = -200 })
+                new ConfigDescription(optionsLang.squadSize["Description"], new AcceptableValueRange<int>(1, 4), new ConfigurationManagerAttributes { Order = -400 })
             );
-
-            returnChanceDeath = Config.Bind("I " + optionsLang.baseSettings, "1.3  -  " + optionsLang.returnChanceDeath["Name"], 50, new ConfigDescription(optionsLang.returnChanceDeath["Description"], new AcceptableValueRange<int>(1, 100), new ConfigurationManagerAttributes { Order = -300 }));
-
-            squadSetup = Config.Bind("I " + optionsLang.baseSettings, "1.4  -  " + optionsLang.squadSetup["Name"], false, new ConfigDescription(optionsLang.squadSpawn["Description"], null, new ConfigurationManagerAttributes { Order = -400 }));
-
-            extraPickups = Config.Bind("I " + optionsLang.baseSettings, "2 " + optionsLang.extraPickups["Name"], 1, new ConfigDescription(optionsLang.extraPickups["Description"], new AcceptableValueRange<int>(0, 30), new ConfigurationManagerAttributes { Order = -500 }));
 
             scanDistance = Config.Bind("II " + optionsLang.miscSettings, "1 " + optionsLang.scanDistance["Name"], 140, new ConfigDescription(optionsLang.scanDistance["Description"], new AcceptableValueRange<int>(50, 300), new ConfigurationManagerAttributes { Order = -100 }));
 
@@ -470,360 +344,9 @@ namespace friendlyPMC
 
             botPrefetch = Config.Bind("II " + optionsLang.miscSettings, "18 " + optionsLang.botPrefetch["Name"], true, new ConfigDescription(optionsLang.botPrefetch["Description"], null, new ConfigurationManagerAttributes { Order = -1008 }));
 
-            ConfigSquadMembersSet();
-
-
-            Config.SettingChanged += (sender, args) =>
-            {
-                if (
-                    args.ChangedSetting.Definition == squadSize.Definition ||
-                    args.ChangedSetting.Definition == squadSetup.Definition ||
-                    args.ChangedSetting.Definition.Key.Contains(optionsLang.squadSize["Name"]) ||
-                    args.ChangedSetting.Definition.Key.Contains(optionsLang.squadSetup["Name"])
-                )
-                {
-                    RefreshManager().Forget();
-                }
-            };
-
             Config.SaveOnConfigSet = true;
             Config.Save();
         }
-
-        private void ConfigSquadMembersSet()
-        {
-
-            if (squadSetup.Value)
-            {
-                for (int i = 0; i < squadSize.Value; i++)
-                {
-
-                    if (!squadMembers.ContainsKey(i))
-                    {
-                        string key = $"1.4.1.{i + 1}.4  -  -  " + String.Format(optionsLang.memberTactic["Name"], i + 1);
-                        string value = optionsLang.tacticOptions[0];
-
-                        string seckey = $"1.4.1.{i + 1}.2  -  -  " + String.Format(optionsLang.memberEquipment["Name"], i + 1);
-                        string secvalue = optionsLang.equipOptions[0];
-
-                        string trdkey = $"1.4.1.{i + 1}.1  -  -  " + String.Format(optionsLang.memberName["Name"], i + 1);
-                        string trdvalue = "";
-
-                        string frtkey = $"1.4.1.{i + 1}.3.1  -  -  " + String.Format(optionsLang.memberUniformTop["Name"], i + 1);
-                        string frtvalue = "";
-
-                        string fiftkey = $"1.4.1.{i + 1}.3.2  -  -  " + String.Format(optionsLang.memberUniformBottom["Name"], i + 1);
-                        string fiftvalue = "";
-
-                        savedConfigValues.ExecuteForEach(saved =>
-                        {
-                            if (saved.Key.Key == key)
-                            {
-                                value = saved.Value;
-                            }
-                            else if (saved.Key.Key == seckey)
-                            {
-                                secvalue = saved.Value;
-                            }
-                            else if (saved.Key.Key == trdkey)
-                            {
-                                trdvalue = saved.Value;
-                            }
-                            else if (saved.Key.Key == frtkey)
-                            {
-                                frtvalue = saved.Value;
-                            }
-                            else if (saved.Key.Key == fiftkey)
-                            {
-                                fiftvalue = saved.Value;
-                            }
-                        });
-
-                        List<string> tactics = new List<string>();
-                        for (int j = 0; j < optionsLang.tacticOptions.Length - 1; j++)
-                        {
-                            tactics.Add(optionsLang.tacticOptions[j]);
-                        }
-
-
-                        List<ConfigEntry<string>> configEntries = new List<ConfigEntry<string>>
-                        {
-                            Config.Bind(
-                                "I " +optionsLang.baseSettings,
-                                key,
-                                value,
-                                new ConfigDescription(optionsLang.memberTactic["Description"],
-                                    new AcceptableValueList<string>(tactics.ToArray()),
-                                    new ConfigurationManagerAttributes { Order = -400 + ((i + 1) * -1) }
-                                )
-                            ),
-                            EquipmentOptions(seckey,secvalue,-400 + ((i + 1) * -1)),
-                            UniformOptions(frtkey,frtvalue,"top",true,-400 + ((i + 1) * -1)),
-                            UniformOptions(fiftkey,fiftvalue,"bottom",true,-400 + ((i + 1) * -1)),
-                            Config.Bind(
-                                "I " +optionsLang.baseSettings,
-                                trdkey,
-                                trdvalue,
-                                new ConfigDescription(optionsLang.memberName["Description"],null,
-                                new ConfigurationManagerAttributes { Order = -400 + ((i + 1) * -1) }
-                                )
-                            )
-                        };
-
-                        squadMembers.Add(i, configEntries);
-                    }
-                }
-
-                if (squadSize.Value < squadMembers.Count)
-                {
-                    int i = squadMembers.Count;
-
-                    while (i > squadSize.Value)
-                    {
-
-                        if (squadMembers.TryGetValue(i - 1, out var entries))
-                        {
-
-                            entries.ForEach(e =>
-                            {
-                                if (Config.TryGetEntry<string>(e.Definition, out var entry))
-                                {
-                                    Config.Remove(e.Definition);
-                                }
-                            });
-                            squadMembers.Remove(i - 1);
-                        }
-                        i--;
-                    }
-                }
-            }
-            else
-            {
-                foreach (var item in squadMembers)
-                {
-                    var entries = item.Value;
-                    entries.ForEach(e =>
-                    {
-                        if (Config.TryGetEntry<string>(e.Definition, out var entry))
-                        {
-                            Config.Remove(e.Definition);
-                        }
-                    });
-                }
-
-                squadMembers.Clear();
-            }
-
-            savedConfigValues.Clear();
-        }
-
-        private ConfigEntry<string> EquipmentOptions(string name, string value, int order = 0)
-        {
-
-            string[] list = equipPresets;
-
-            if (value != "" && !equipPresets.Contains(value))
-            {
-                list = equipPresets.AddItem(value).ToArray();
-            }
-
-            ConfigEntry<string> entry = Config.Bind(
-                "I " + optionsLang.baseSettings,
-                name,
-                value,
-                new ConfigDescription(optionsLang.memberEquipment["Description"],
-                new AcceptableValueList<string>(list),
-                new ConfigurationManagerAttributes { Order = order }
-                )
-             );
-
-            return entry;
-        }
-
-        private void BuildEquipmentPresets()
-        {
-            var presets = _EquipmentPresets;
-
-            var updatedPresets = new string[] {
-                optionsLang.equipOptions[0]
-            };
-
-            foreach (var item in presets)
-            {
-                updatedPresets = updatedPresets.AddItem(item).ToArray();
-            }
-
-            bool wasUpdated = false;
-
-            foreach (var item in updatedPresets)
-            {
-                if (!equipPresets.Contains(item))
-                {
-                    wasUpdated = true;
-                    break;
-                }
-            }
-
-            if (!wasUpdated)
-            {
-                foreach (var item in equipPresets)
-                {
-                    if (!updatedPresets.Contains(item))
-                    {
-                        wasUpdated = true;
-                        break;
-                    }
-                }
-            }
-
-            if (wasUpdated)
-            {
-
-                equipPresets = updatedPresets;
-                int i = 0;
-                foreach (var member in squadMembers)
-                {
-                    var entry = member.Value[1];
-
-                    if (Config.TryGetEntry<string>(entry.Definition, out var e))
-                    {
-                        string name = entry.Definition.Key;
-                        string value = entry.Value;
-
-                        if (!equipPresets.Contains(value))
-                        {
-                            value = optionsLang.equipOptions[0];
-                        }
-
-                        Config.Remove(entry.Definition);
-
-                        member.Value[1] = EquipmentOptions(name, value, -400 + ((i + 1) * -1));
-                    }
-                    i++;
-                }
-
-            }
-
-        }
-
-        private ConfigEntry<string> UniformOptions(string name, string value, string bodyPart = "top", bool addval = false, int order = 0)
-        {
-            string[] list;
-            if (bodyPart == "top") list = UniformTop.ToArray();
-            else list = UniformBottom.ToArray();
-
-            if (value == "" || !list.Contains(value))
-            {
-                if (addval && value != "") list = list.AddItem(value).ToArray();
-                else value = list[0];
-            }
-
-            string description;
-            if (bodyPart == "top")
-                description = optionsLang.memberUniformTop["Description"];
-            else
-                description = optionsLang.memberUniformBottom["Description"];
-
-            ConfigEntry<string> entry = Config.Bind(
-                "I " + optionsLang.baseSettings,
-                name,
-                value,
-                new ConfigDescription(description, new AcceptableValueList<string>(list), new ConfigurationManagerAttributes { Order = order })
-             );
-
-            return entry;
-
-        }
-
-        private void BuildUniformOptions()
-        {
-            int i = 0;
-            foreach (var member in squadMembers)
-            {
-                var entryTop = member.Value[2];
-                var entryBottom = member.Value[3];
-
-                if (Config.TryGetEntry<string>(entryTop.Definition, out var e))
-                {
-                    string name = entryTop.Definition.Key;
-                    string value = entryTop.Value;
-
-                    Config.Remove(entryTop.Definition);
-
-                    member.Value[2] = UniformOptions(name, value, "top", false, -400 + ((i + 1) * -1));
-                }
-
-                if (Config.TryGetEntry<string>(entryBottom.Definition, out var ex))
-                {
-                    string name = entryBottom.Definition.Key;
-                    string value = entryBottom.Value;
-
-                    Config.Remove(entryBottom.Definition);
-
-                    member.Value[3] = UniformOptions(name, value, "bottom", false, -400 + ((i + 1) * -1));
-                }
-
-                i++;
-            }
-        }
-
-        private async UniTask RefreshManager()
-        {
-            refreshTokens.ForEach(tk =>
-            {
-                tk.Cancel();
-            });
-
-            refreshTokens.Clear();
-
-            var tokenSource = new CancellationTokenSource();
-            refreshTokens.Add(tokenSource);
-            try
-            {
-                await Task.Delay(100, tokenSource.Token).ContinueWith(t =>
-                {
-                    ConfigSquadMembersSet();
-                });
-                await Task.Delay(300, tokenSource.Token).ContinueWith(task =>
-                {
-                    configurationManager.BuildSettingList();
-                });
-            }
-            catch (Exception ex)
-            {
-                Modules.Logger.LogError(ex);
-            }
-        }
-
-        public static string[] GetEquipOptions()
-        {
-            return Instance.equipPresets;
-        }
-
-        public static List<string[]> GetUniformOptions()
-        {
-            return new List<string[]>
-            {
-                Instance.UniformTop,
-                Instance.UniformBottom
-            };
-
-        }
-
-        public static List<Dictionary<int, string>> GetUniformPairs()
-        {
-            return new List<Dictionary<int, string>>
-            {
-                Instance.UniformTopPair,
-                Instance.UniformBottomPair
-            };
-        }
-
-        public static string[] GetTacticOptions()
-        {
-            return optionsLang.tacticOptions;
-        }
-
         private void _BotTeleport()
         {
             Modules.Logger.LogInfo("Followers teleport");
@@ -889,6 +412,11 @@ namespace friendlyPMC
 
                         bot.AIData.Player.ActiveHealthController.RestoreFullHealth();
 
+                        foreach (EBodyPart part in Enum.GetValues(typeof(EBodyPart)))
+                        {
+                            bot.AIData.Player.ActiveHealthController.RestoreBodyPart(part, 0);
+                        }
+
                         (bot.Brain.BaseBrain as FollowerBrain).HandsReset();
                         bot.WeaponManager.Selector.TakePrevWeapon();
 
@@ -905,10 +433,6 @@ namespace friendlyPMC
 
         private void SetConfiguration()
         {
-            configurationManager = Chainloader.PluginInfos
-            .Values
-            .FirstOrDefault(x => x.Instance.GetType().Name == "ConfigurationManager")
-            ?.Instance as ConfigurationManager.ConfigurationManager;
             // - get config language
             GetLanguage();
             // - set config

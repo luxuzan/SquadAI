@@ -29,6 +29,7 @@ import { IUserDialogInfo } from "@spt/models/eft/profile/ISptProfile";
 import { DialogueController } from "@spt/controllers/DialogueController";
 
 import { MatchCallbacks } from "@spt/callbacks/MatchCallbacks";
+import { DialogueCallbacks } from "@spt/callbacks/DialogueCallbacks";
 
 import { RandomUtil } from "@spt/utils/RandomUtil";
 import { BotGenerator } from "@spt/generators/BotGenerator";
@@ -82,6 +83,10 @@ import { objectCopy, objectForEach } from "./Utils";
 import { IGetRaidConfigurationRequestData } from "@spt/models/eft/match/IGetRaidConfigurationRequestData";
 import { IAdditionalHostilitySettings } from "@spt/models/eft/common/ILocationBase";
 import { HashUtil } from "@spt/utils/HashUtil";
+import { SaveServer } from "@spt/servers/SaveServer";
+import { SquadChatBot } from "./SquadChat";
+import { IMatchGroupPlayerRemoveRequest } from "@spt/models/eft/match/IMatchGroupPlayerRemoveRequest";
+import { IDeleteFriendRequest } from "@spt/models/eft/dialog/IDeleteFriendRequest";
 
 class friendlyPMC {
 	config = {
@@ -111,6 +116,8 @@ class friendlyPMC {
 	bigPipeBot: BigPipeChatBot;
 	birdEyeBot: BirdEyeChatBot;
 
+	squadBot: SquadChatBot;
+
 	profileHelper: ProfileHelper;
 
 	databaseService: DatabaseService;
@@ -132,6 +139,8 @@ class friendlyPMC {
 	modFolderName: string;
 
 	private _hostilitySettings: { [key: string]: IAdditionalHostilitySettings[] } = {};
+
+	private _raidGroups: { [key: string]: string[] } = {};
 
 	preSptLoad(container: DependencyContainer) {
 		this.Logger = container.resolve("WinstonLogger");
@@ -221,6 +230,32 @@ class friendlyPMC {
 			{ frequency: "Always" }
 		);
 
+		this.removePlayerFromGroup = this.removePlayerFromGroup.bind(this);
+		container.afterResolution(
+			"MatchCallbacks",
+			(_t, result: MatchCallbacks) => {
+				if (!this.originalRemovePlayerFromGroup) {
+					this.originalRemovePlayerFromGroup = result.removePlayerFromGroup.bind(result);
+
+					result.removePlayerFromGroup = this.removePlayerFromGroup;
+				}
+			},
+			{ frequency: "Always" }
+		);
+
+		this.deleteFriend = this.deleteFriend.bind(this);
+		container.afterResolution(
+			"DialogueCallbacks",
+			(_t, result: DialogueCallbacks) => {
+				if (!this.originalDeleteFriend) {
+					this.originalDeleteFriend = result.deleteFriend.bind(result);
+
+					result.deleteFriend = this.deleteFriend;
+				}
+			},
+			{ frequency: "Always" }
+		);
+
 		const PMCBOT: IPmcConfig = configServer.getConfig(ConfigTypes.PMC);
 
 		const PMCBOTVALUES = {
@@ -243,7 +278,15 @@ class friendlyPMC {
 			"friendlyPMC",
 			[
 				new RouteAction("/singleplayer/returnitems", (url: string, info: any, sessionID: string, output: string): any => {
-					const member = <IUserDialogInfo>info.member;
+					let member = <IUserDialogInfo>info.member;
+
+					this.squadBot.getSquadList(sessionID).forEach(friend => {
+						if (friend.aid.toString() == member.aid.toString()) {
+							member = friend;
+						}
+					});
+
+					member._id = this.hashUtil.generate(); // ensure it will be a new dialog
 
 					const details: ISendMessageDetails = {
 						recipientId: sessionID,
@@ -383,16 +426,95 @@ class friendlyPMC {
 
 					return httpResponseUtil.emptyResponse();
 				}),
-				new RouteAction("/client/game/bot/followergenerate", (url: string, info: { Info: IGenerateBotsRequestData; Preset?: string; Custom?: { Body?: string; Feet?: string; Equipment?: string; Nickname?: string; English?: boolean; Voice?: string; Health?: number } }, sessionID: string, output: string): any => {
-					const pmcProfile = profileHelper.getPmcProfile(sessionID);
-					const playerProfile = profileHelper.getFullProfile(sessionID);
+				new RouteAction("/client/game/bot/followergenerate", (url: string, info: { Info?: IGenerateBotsRequestData; MemberId?: string; Custom?: { English?: boolean; Health?: number } }, sessionID: string, output: string): any => {
+					const custom = info?.Custom;
 
-					const custom = info.Custom;
+					const pmcProfile = profileHelper.getPmcProfile(sessionID);
+
+					const BotCustomize = (bot: IBotBase) => {
+						if (custom?.Health) {
+							objectForEach(bot.Health.BodyParts, (part, key) => {
+								part.Health.Maximum = part.Health.Maximum * custom.Health;
+								part.Health.Current = part.Health.Maximum;
+							});
+						}
+
+						// skills adjustment
+						const skillsToAdjust = ["Health", "Vitality", "RecoilControl", "HeavyVests", "LightVests", "StressResistance", "Perception", "Launcher", "Throwing"];
+
+						const botLevel = bot.Info.Level;
+
+						const maxHealth = 2700;
+						const maxVitality = 2500;
+						const maxRecoil = 4500;
+						const maxHeavy = 1500;
+						const maxLight = 1500;
+						const maxStress = 2500;
+						const maxPerception = 4000;
+
+						const healthIncrement = 40;
+						const vitalityIncrement = 30;
+						const recoilIncrement = 50;
+						const heavyIncrement = 20;
+						const lightIncrement = 20;
+
+						const stressIncrement = 20;
+						const perceptionIncrement = 40;
+
+						skillsToAdjust.forEach(skill => {
+							let botSkill = bot.Skills.Common.find(s => s.Id == skill);
+
+							if (!botSkill) {
+								botSkill = {
+									Id: skill,
+									Progress: 0,
+								};
+								bot.Skills.Common.push(botSkill);
+							}
+
+							switch (skill) {
+								case "Health":
+									botSkill.Progress = Math.min(0 + healthIncrement * botLevel, maxHealth);
+									break;
+								case "Vitality":
+									botSkill.Progress = Math.min(0 + vitalityIncrement * botLevel, maxVitality);
+									break;
+								case "RecoilControl":
+									botSkill.Progress = Math.min(0 + recoilIncrement * botLevel, maxRecoil);
+									break;
+								case "HeavyVests":
+									botSkill.Progress = Math.min(0 + heavyIncrement * botLevel, maxHeavy);
+									break;
+								case "LightVests":
+									botSkill.Progress = Math.min(0 + lightIncrement * botLevel, maxLight);
+									break;
+								case "StressResistance":
+									botSkill.Progress = Math.min(0 + stressIncrement * botLevel, maxStress);
+									break;
+								case "Perception":
+									botSkill.Progress = Math.min(0 + perceptionIncrement * botLevel, maxPerception);
+									break;
+								case "Launcher":
+								case "Throwing":
+									botSkill.Progress = Math.min(0 + recoilIncrement * botLevel, maxRecoil);
+									break;
+							}
+						});
+					};
+
+					if (info.MemberId) {
+						const raidSquad = this.squadBot.getRaidSquad(sessionID);
+						const member = raidSquad.find(m => m.aid.toString() == info.MemberId);
+						if (!member) return httpResponseUtil.emptyResponse();
+						BotCustomize(member);
+						return httpResponseUtil.getBody([member]);
+					}
 
 					const conditionPromises: IBotBase[] = [];
 
 					for (const condition of info.Info.conditions) {
 						const raidSettings = botController["getMostRecentRaidSettings"]();
+
 						const botGenerationDetails = botController["getBotGenerationDetailsForWave"](condition, pmcProfile, false, raidSettings, botController["botConfig"].presetBatch[condition.Role], botController["botHelper"].isBotPmc(condition.Role));
 
 						const preparedBotBase = botGenerator["getPreparedBotBase"](
@@ -421,24 +543,7 @@ class friendlyPMC {
 						}
 
 						if (botGenerationDetails.isPmc && custom) {
-							if (custom.Body) {
-								botJsonTemplateClone.appearance.body = {};
-								botJsonTemplateClone.appearance.body[custom.Body] = 1;
-								preparedBotBase.Customization.Body = custom.Body;
-							}
-							if (custom.Feet) {
-								botJsonTemplateClone.appearance.feet = {};
-								botJsonTemplateClone.appearance.feet[custom.Feet] = 1;
-								preparedBotBase.Customization.Feet = custom.Feet;
-							}
-
-							if (custom.Nickname) {
-								botJsonTemplateClone.firstName = [custom.Nickname];
-								botGenerationDetails.playerName = custom.Nickname;
-								preparedBotBase.Info.Nickname = custom.Nickname;
-							}
-
-							if (custom.Voice && pmcProfile.Info.Side.toLowerCase() == "bear") {
+							if (custom.English && pmcProfile.Info.Side.toLowerCase() == "bear") {
 								botJsonTemplateClone.appearance.voice = {};
 								botJsonTemplateClone.appearance.voice["Bear_1_Eng"] = 1;
 								botJsonTemplateClone.appearance.voice["Bear_2_Eng"] = 1;
@@ -449,63 +554,6 @@ class friendlyPMC {
 						const bot = botGenerator["generateBot"](sessionID, preparedBotBase, botJsonTemplateClone, botGenerationDetails);
 
 						if (botGenerationDetails.isPmc) {
-							// force name change
-							if (custom?.Nickname) bot.Info.Nickname = custom.Nickname;
-							// force clothing change
-							if (custom?.Body) bot.Customization.Body = custom.Body;
-							if (custom?.Feet) bot.Customization.Feet = custom.Feet;
-							// equipment change
-							if (custom?.Equipment) {
-								const equipment = playerProfile.userbuilds.equipmentBuilds?.find(e => e.Name == custom.Equipment);
-								if (equipment) {
-									let eid = equipment.Items[0]._id;
-									let clonedBuild = objectCopy(equipment.Items);
-									let newid = this.hashUtil.generate();
-									clonedBuild[0]._id = newid;
-									clonedBuild.forEach(item => {
-										if (item.parentId == eid) {
-											item.parentId = newid;
-										}
-									});
-
-									// go through all the items and ensure their ids are unique in the clonedBuild, exclude the first item
-									// check the parent id of any item to update it to the new id should the item have a parent an item for which we just changed the id
-									clonedBuild.forEach(item => {
-										if (item._id == newid) return;
-										const _pid = item._id;
-										item._id = this.hashUtil.generate();
-										clonedBuild.forEach(i => {
-											if (i.parentId == _pid) i.parentId = item._id;
-										});
-									});
-
-									bot.Inventory.equipment = newid;
-									// remember bot's tag and secured container so we can add them back later
-									const botSpecialItems = bot.Inventory.items.filter(item => {
-										if (!item.slotId) return false;
-										const id = item.slotId.toLowerCase();
-										return id.toLowerCase().includes("dogtag") || id.includes("secured") || item.slotId.includes("special");
-									});
-									// switch out the equipment and put back the special items
-									bot.Inventory.items = clonedBuild
-										.filter(item => {
-											if (!item.slotId) return true;
-											return !item.slotId.includes("SpecialSlot") && !item.slotId.includes("SecuredContainer");
-										})
-										.concat(
-											botSpecialItems.map(item => {
-												if (item.slotId.includes("SpecialSlot")) {
-													let id = clonedBuild.find(i => i.slotId == "Pockets")?._id;
-													if (!id) item.parentId = newid;
-													else item.parentId = id;
-												} else item.parentId = newid;
-
-												return item;
-											})
-										);
-								}
-							}
-
 							// health change
 							if (custom?.Health) {
 								objectForEach(bot.Health.BodyParts, (part, key) => {
@@ -513,68 +561,10 @@ class friendlyPMC {
 									part.Health.Current = part.Health.Maximum;
 								});
 							}
-
-							// skills adjustment
-							const skillsToAdjust = ["Health", "Vitality", "RecoilControl", "HeavyVests", "LightVests", "StressResistance", "Perception", "Launcher", "Throwing"];
-
-							const botLevel = bot.Info.Level;
-
-							const maxHealth = 2700;
-							const maxVitality = 2500;
-							const maxRecoil = 4500;
-							const maxHeavy = 1500;
-							const maxLight = 1500;
-							const maxStress = 2500;
-							const maxPerception = 4000;
-
-							const healthIncrement = 40;
-							const vitalityIncrement = 30;
-							const recoilIncrement = 50;
-							const heavyIncrement = 20;
-							const lightIncrement = 20;
-
-							const stressIncrement = 20;
-							const perceptionIncrement = 40;
-
-							skillsToAdjust.forEach(skill => {
-								let botSkill = bot.Skills.Common.find(s => s.Id == skill);
-
-								if (!botSkill) {
-									botSkill = {
-										Id: skill,
-										Progress: 0,
-									};
-									bot.Skills.Common.push(botSkill);
-								}
-
-								switch (skill) {
-									case "Health":
-										botSkill.Progress = Math.min(0 + healthIncrement * botLevel, maxHealth);
-										break;
-									case "Vitality":
-										botSkill.Progress = Math.min(0 + vitalityIncrement * botLevel, maxVitality);
-										break;
-									case "RecoilControl":
-										botSkill.Progress = Math.min(0 + recoilIncrement * botLevel, maxRecoil);
-										break;
-									case "HeavyVests":
-										botSkill.Progress = Math.min(0 + heavyIncrement * botLevel, maxHeavy);
-										break;
-									case "LightVests":
-										botSkill.Progress = Math.min(0 + lightIncrement * botLevel, maxLight);
-										break;
-									case "StressResistance":
-										botSkill.Progress = Math.min(0 + stressIncrement * botLevel, maxStress);
-										break;
-									case "Perception":
-										botSkill.Progress = Math.min(0 + perceptionIncrement * botLevel, maxPerception);
-										break;
-									case "Launcher":
-									case "Throwing":
-										botSkill.Progress = Math.min(0 + recoilIncrement * botLevel, maxRecoil);
-										break;
-								}
-							});
+							// force English voice for Bears
+							if (custom.English && bot.Info.Side.toLowerCase() == "bear") {
+								bot.Info.Voice = this.randomUtil.getArrayValue(["Bear_1_Eng", "Bear_2_Eng"]);
+							}
 						}
 
 						conditionPromises.push(bot);
@@ -582,6 +572,42 @@ class friendlyPMC {
 					const res = httpResponseUtil.getBody(conditionPromises);
 
 					return res;
+				}),
+
+				new RouteAction("/client/game/bot/followerdetails", (url: string, info: any, sessionID: string, output: string): any => {
+					return httpResponseUtil.noBody(this.squadBot.getBotsDetails(sessionID));
+				}),
+				new RouteAction("/client/game/bot/followercustoms", (url: string, info: any, sessionID: string, output: string): any => {
+					return httpResponseUtil.noBody(this.squadBot.getBotCusomizationOptions());
+				}),
+
+				new RouteAction("/client/game/bot/followertactic", (url: string, info: { aid: string; tactic: string }, sessionID: string, output: string): any => {
+					this.squadBot.setBotTactic(sessionID, info.aid, info.tactic);
+					return httpResponseUtil.emptyResponse();
+				}),
+				new RouteAction("/client/game/bot/followerequip", (url: string, info: { aid: string; equipment: string }, sessionID: string, output: string): any => {
+					this.squadBot.setBotEquipment(sessionID, info.aid, info.equipment);
+					return httpResponseUtil.emptyResponse();
+				}),
+				new RouteAction("/client/game/bot/followersuit", (url: string, info: { aid: string; suit: string[] }, sessionID: string, output: string): any => {
+					this.squadBot.setBotSuit(sessionID, info.aid, info.suit);
+					return httpResponseUtil.emptyResponse();
+				}),
+				new RouteAction("/client/game/bot/followerchars", (url: string, info: { Aid: string; Id: string; Type: string }, sessionID: string, output: string): any => {
+					this.squadBot.setBotChars(sessionID, info.Aid, info.Id, info.Type);
+					return httpResponseUtil.emptyResponse();
+				}),
+				new RouteAction("/client/game/bot/followerprogress", (url: string, info: { Aid: string; BotExperienceSession: number; Skills: any; Mastering: any }[], sessionID: string, output: string): any => {
+					if (Array.isArray(info)) {
+						info.forEach(dt => {
+							console.log("followerprogress", JSON.stringify(dt.Mastering));
+							this.squadBot.updateBotProfile(sessionID, dt.Aid, {
+								Skills: dt.Skills,
+								Experience: dt.BotExperienceSession,
+							});
+						});
+					}
+					return httpResponseUtil.emptyResponse();
 				}),
 
 				new RouteAction("/singleplayer/pitlang", (url: string, info: any, sessionID: string, output: string): any => {
@@ -593,31 +619,68 @@ class friendlyPMC {
 					}
 					return httpResponseUtil.noBody(this.mydb.progress[sessionID]);
 				}),
+
+				new RouteAction("/singleplayer/pitraidend", (url: string, info: any, sessionID: string, output: string): any => {
+					this.squadBot.clearRaidSquad(sessionID);
+					this._raidGroups[sessionID] = [];
+					return httpResponseUtil.emptyResponse();
+				}),
+
 				new RouteAction("/client/match/group/invite/send", async (url: string, info: any, sessionID: string, output: string): Promise<IGetBodyResponseData<string>> => {
 					const aid = info.to;
-
-					// Knight or BigPipe should accept the invite
 					const knightFriend = this.knightBot;
 					const pipeFriend = this.bigPipeBot;
 					const birdEyeFriend = this.birdEyeBot;
+					setTimeout(() => {
+						this._raidGroups[sessionID] = this._raidGroups[sessionID] || [];
+						let added = false;
+						if (aid == knightFriend.getChatBot().aid) {
+							added = knightFriend.acceptInvite(sessionID, this._raidGroups[sessionID]);
+						} else if (aid == pipeFriend.getChatBot().aid) {
+							added = pipeFriend.acceptInvite(sessionID, this._raidGroups[sessionID]);
+						} else if (aid == birdEyeFriend.getChatBot().aid) {
+							added = birdEyeFriend.acceptInvite(sessionID, this._raidGroups[sessionID]);
+						} else {
+							added = this.squadBot.acceptInvite(sessionID, aid, this._raidGroups[sessionID], knightFriend.allowedGrouPlayers);
+						}
+						if (added) this._raidGroups[sessionID].push(aid);
+					}, 1000);
 
-					if (aid == knightFriend.getChatBot().aid) {
-						setTimeout(() => {
-							knightFriend.acceptInvite(sessionID);
-						}, 2000);
-					} else if (aid == pipeFriend.getChatBot().aid) {
-						setTimeout(() => {
-							pipeFriend.acceptInvite(sessionID);
-						}, 2000);
-					} else if (aid == birdEyeFriend.getChatBot().aid) {
-						setTimeout(() => {
-							birdEyeFriend.acceptInvite(sessionID);
-						}, 2000);
-					}
 					return this.matchCallbacks.sendGroupInvite(url, info, sessionID);
 				}),
 				new RouteAction("/client/friend/list", async (url: string, info: any, sessionID: string, output: string): Promise<IGetBodyResponseData<IGetFriendListDataResponse>> => {
 					const list = dialogueController.getFriendList(sessionID);
+
+					const profile = profileHelper.getPmcProfile(sessionID);
+					const knightTrader = profile.TradersInfo["67768b19fa281ca31708b187"];
+
+					// Fika is removing Squad from the friend list, so we need to add him back
+					let friend = this.squadBot.getChatBot();
+					if (list.Friends.findIndex(f => f.aid == friend.aid) == -1) {
+						list.Friends.push(friend);
+					}
+					this.squadBot.getSquadList(sessionID).forEach(squad => {
+						if (list.Friends.findIndex(f => f.aid == squad.aid) == -1) {
+							list.Friends.push({
+								_id: squad._id,
+								aid: squad.aid,
+								Info: {
+									Nickname: squad.Info.Nickname,
+									Side: squad.Info.Side,
+									Level: squad.Info.Level,
+									MemberCategory: squad.Info.MemberCategory,
+									SelectedMemberCategory: squad.Info.SelectedMemberCategory,
+								},
+								//@ts-ignore
+								GameVersion: squad.GameVersion,
+							});
+						}
+					});
+
+					if (knightTrader.disabled) {
+						return httpResponseUtil.getBody(list);
+					}
+
 					try {
 						const knightFriend = this.knightBot;
 						const bigPipeFriend = this.bigPipeBot;
@@ -638,8 +701,6 @@ class friendlyPMC {
 							list.Friends.push(friend);
 						}
 
-						const profile = profileHelper.getPmcProfile(sessionID);
-
 						// check what quests the player has completed to know if we allow the Goons to be in his friend list
 						let hasKnightQuest = false;
 						let hasBigPipeQuest = false;
@@ -658,7 +719,7 @@ class friendlyPMC {
 						});
 
 						// low standing will result in the rest of the goons not being available
-						if (profile.TradersInfo["67768b19fa281ca31708b187"].standing < 0.5) {
+						if (knightTrader.standing < 0.5) {
 							hasBigPipeQuest = false;
 							hasBirdEyeQuest = false;
 						}
@@ -685,26 +746,12 @@ class friendlyPMC {
 				new RouteAction("/client/match/raid/not-ready", async (url: string, info: any, sessionID: string, output: string): Promise<any> => {
 					return httpResponseUtil.getBody(true);
 				}),
-				new RouteAction("/client/match/group/pitstatus", async (url: string, info: { Players: string[] }, sessionID: string, output: string) => {
-					clearTimeout(groupStatus[sessionID]);
-					groupStatus[sessionID] = setTimeout(() => {
-						const knightFriend = this.knightBot;
-						const bigPipeFriend = container.resolve<BigPipeChatBot>("BigPipeChatBot");
-						const birdEyeFriend = container.resolve<BirdEyeChatBot>("BirdEyeChatBot");
-						knightFriend.currentGroup = info.Players;
-						bigPipeFriend.currentGroup = info.Players;
-						birdEyeFriend.currentGroup = info.Players;
-					});
-
-					return httpResponseUtil.emptyResponse();
-				}),
 			],
 			"custom-static-friendly-pmc"
 		);
 
 		container.register<PitQuestItemEventRouter>("PitQuestItemEventRouter", { useClass: PitQuestItemEventRouter }, { lifecycle: Lifecycle.Singleton });
 		this.questItemEvent = container.resolve<PitQuestItemEventRouter>("PitQuestItemEventRouter");
-
 		const folder = path.basename(path.dirname(__dirname));
 		this.modFolderName = folder;
 		this.knightTrader = new KnightTrader(folder, preSptModLoader, imageRouter, traderConfig, ragfairConfig, jsonUtil);
@@ -719,6 +766,8 @@ class friendlyPMC {
 		const databaseServer = container.resolve<DatabaseServer>("DatabaseServer");
 		this.databaseServer = databaseServer;
 		const databaseImporter = container.resolve<ImporterUtil>("ImporterUtil");
+
+		const saveServer = container.resolve<SaveServer>("SaveServer");
 
 		const tables = databaseServer.getTables();
 		// get the language files - english is default
@@ -786,6 +835,9 @@ class friendlyPMC {
 
 		// add new traders to the database
 		this.knightTrader.AddToDb(tables);
+		objectForEach(saveServer.getProfiles(), profile => {
+			profile.characters.pmc.TradersInfo[this.knightTrader.traderBase._id].disabled = !this.knightTrader.traderSettings ? false : !this.knightTrader.traderSettings.enabled;
+		});
 		//this.generalTrader.AddToDb(tables); // not for 3.9
 
 		// add new chat bots to the database
@@ -798,6 +850,14 @@ class friendlyPMC {
 		container.register<BirdEyeChatBot>("BirdEyeChatBot", BirdEyeChatBot, {
 			lifecycle: Lifecycle.Singleton,
 		});
+
+		// add the squad manager to the database
+		container.register<SquadChatBot>("SquadChatBot", SquadChatBot, {
+			lifecycle: Lifecycle.Singleton,
+		});
+		this.squadBot = container.resolve<SquadChatBot>("SquadChatBot");
+		this.squadBot.SetDatabaseLocation(this.myDBFolder);
+		this.squadBot.SetLang(this.lang);
 
 		const knightBot = container.resolve<KnightChatBot>("KnightChatBot");
 		knightBot.SetLang(this.lang);
@@ -812,6 +872,9 @@ class friendlyPMC {
 		this.birdEyeBot = birdEyeBot;
 
 		container.resolve<DialogueController>("DialogueController").registerChatBot(knightBot);
+		container.resolve<DialogueController>("DialogueController").registerChatBot(this.squadBot);
+
+		this.questItemEvent.setKnightChatBot(knightBot, this.knightTrader);
 	}
 
 	originalGenerateBot: BotGenerator["generateBot"];
@@ -836,7 +899,31 @@ class friendlyPMC {
 		if (request.accountId == this.knightBot.getChatBot().aid.toString()) return this.knightBot.PlayerVisualRepresentation(sessionId);
 		else if (request.accountId == this.bigPipeBot.getChatBot().aid.toString()) return this.bigPipeBot.PlayerVisualRepresentation(sessionId);
 		else if (request.accountId == this.birdEyeBot.getChatBot().aid.toString()) return this.birdEyeBot.PlayerVisualRepresentation(sessionId);
+
+		const visualization = this.squadBot.getSquadProfileVisualization(sessionId, request.accountId);
+
+		if (visualization) return visualization;
+
 		return this.originalGetOtherProfile(sessionId, request);
+	}
+
+	originalDeleteFriend = DialogueCallbacks["deleteFriend"];
+	deleteFriend(url: string, request: IDeleteFriendRequest, sessionID: string) {
+		this.squadBot.deleteBot(sessionID, request.friend_id.toString());
+
+		return this.originalDeleteFriend(url, request, sessionID);
+	}
+
+	originalRemovePlayerFromGroup: MatchCallbacks["removePlayerFromGroup"];
+	removePlayerFromGroup(url: string, info: IMatchGroupPlayerRemoveRequest, sessionID: string) {
+		console.log("this._raidGroups[sessionID]", this._raidGroups[sessionID]);
+		console.log("info", info);
+		let idx = this._raidGroups[sessionID].indexOf(info.aidToKick.toString());
+		if (idx != -1) {
+			this._raidGroups[sessionID].splice(idx, 1);
+		}
+
+		return this.originalRemovePlayerFromGroup(url, info, sessionID);
 	}
 
 	originalHandleItemEvent: QuestItemEventRouter["handleItemEvent"];
@@ -847,8 +934,10 @@ class friendlyPMC {
 
 	originalGameStart: GameCallbacks["gameStart"];
 	gameStart(url: string, info: IEmptyRequestData, sessionID: string) {
-		const result = this.originalGameStart(url, info, sessionID);
+		this.squadBot.clearRaidSquad(sessionID);
+		this._raidGroups[sessionID] = [];
 
+		const result = this.originalGameStart(url, info, sessionID);
 		const profile = this.profileHelper.getPmcProfile(sessionID);
 		if (!profile || !profile.Quests) return result;
 
