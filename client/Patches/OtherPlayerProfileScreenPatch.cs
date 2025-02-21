@@ -45,20 +45,24 @@ namespace friendlyPMC.Patches
         public List<BotChar> Heads { get; set; }
     }
 
+    internal class DropDownItem : GClass3318
+    {
+        public string Type;
+    }
 
+    /** Patch how items name are displayed in the dropdown as we cannot rely on the game's built-in localization for all */
     [HarmonyPatch(typeof(GClass3316), "NameLocalizationKey", MethodType.Getter)]
     public static class NameLocalizationKeyPatch
     {
         static bool Prefix(GClass3318 __instance, ref string __result)
         {
-            // Modify the result based on ID
             if (OtherPlayerProfileScreenPatch.EquipIds.Contains(__instance.Id))
             {
                 __result = __instance.Name;
-                return false; // Skip the original method
+                return false;
             }
 
-            return true; // Continue with the original method
+            return true;
         }
     }
 
@@ -71,7 +75,9 @@ namespace friendlyPMC.Patches
         public static Transform charsSelector = null;
 
         public static List<MongoID> EquipIds = new List<MongoID>();
-
+        /**
+         * Helper method to change the icon of a dropdown
+         */
         private static void ReplaceIcon(Transform parent, string childPath, string filePath)
         {
             Transform imgTransform = parent.Find(childPath);
@@ -108,7 +114,9 @@ namespace friendlyPMC.Patches
         {
             return AccessTools.Method(typeof(OtherPlayerProfileScreen), "Show", new System.Type[] { typeof(OtherPlayerProfileScreen.GClass3523) });
         }
-
+        /**
+         * Patch the OtherPlayerProfileScreen to show the customization dropdowns for the bot
+         */
         [PatchPostfix]
         private static void PatchPostfix(OtherPlayerProfileScreen __instance, OtherPlayerProfileScreen.GClass3523 controller)
         {
@@ -135,7 +143,7 @@ namespace friendlyPMC.Patches
                     Transform parent = GameObject.Find("Menu UI/UI/InventoryOtherPlayerProfile/LeftSide").transform;
                     Transform clothingPanel = parent?.Find("ClothingPanel");
                     if (clothingPanel != null)
-                    {   // - show the clothing dropdowns for the bot
+                    {   // show the clothing dropdowns for the bot
                         clothingPanel.gameObject.SetActive(true);
                         InventoryClothingSelectionPanel inventoryClothingSelectionPanel = clothingPanel.GetComponent<InventoryClothingSelectionPanel>();
                         if (inventoryClothingSelectionPanel != null)
@@ -151,7 +159,7 @@ namespace friendlyPMC.Patches
                             var UI = UIInfo.GetValue(__instance) as AddViewList;
                             if (UI != null)
                             {
-                                // duplicate the clothing panel so we can add the equipment dropdowns
+                                // duplicate the clothing panel so we can add the tactic and equipment dropdowns
                                 var clone = GameObject.Instantiate(clothingPanel, parent, true);
                                 clone.name = clothingPanel.name + "_Clone";
                                 clone.transform.localPosition += new Vector3(1, 0, 0);
@@ -195,7 +203,6 @@ namespace friendlyPMC.Patches
                         // populate available tactics, equipment, voice and head options
                         if (equipSelector != null || charsSelector != null)
                         {
-
                             EquipIds.Clear();
                             try
                             {
@@ -527,17 +534,19 @@ namespace friendlyPMC.Patches
             List<GClass3318> voices = new List<GClass3318>();
             List<GClass3318> heads = new List<GClass3318>();
 
-            GClass3318 currentVoiceItem = new GClass3318
+            DropDownItem currentVoiceItem = new DropDownItem
             {
                 Name = currentVoice,
-                Id = currentVoiceId
+                Id = currentVoiceId,
+                Type = "Voice"
             };
             voices.Add(currentVoiceItem);
 
-            GClass3318 currentHeadItem = new GClass3318
+            DropDownItem currentHeadItem = new DropDownItem
             {
                 Name = currentHead,
-                Id = currentHeadId
+                Id = currentHeadId,
+                Type = "Head"
             };
             heads.Add(currentHeadItem);
 
@@ -550,10 +559,11 @@ namespace friendlyPMC.Patches
                 {
                     MongoID id = item.Id;
                     EquipIds.Add(id);
-                    GClass3318 voice = new GClass3318
+                    DropDownItem voice = new DropDownItem
                     {
                         Name = item.Name,
-                        Id = item.Id
+                        Id = item.Id,
+                        Type = "Voice"
                     };
                     voices.Add(voice);
                 }
@@ -565,10 +575,11 @@ namespace friendlyPMC.Patches
                 {
                     MongoID id = item.Id;
                     EquipIds.Add(id);
-                    GClass3318 head = new GClass3318
+                    DropDownItem head = new DropDownItem
                     {
                         Name = item.Name,
-                        Id = item.Id
+                        Id = item.Id,
+                        Type = "Head"
                     };
                     heads.Add(head);
                 }
@@ -577,8 +588,47 @@ namespace friendlyPMC.Patches
 
             inventoryClothingSelectionPanel.Show(voices, currentVoiceItem, heads, currentHeadItem, false, (GClass3318 suit) =>
             {
-                Modules.Logger.LogInfo("Name: " + suit.Name);
-                Modules.Logger.LogInfo("Id: " + suit.Id);
+                DropDownItem dropDownItem = suit as DropDownItem;
+
+                var converterClass = typeof(AbstractGame).Assembly.GetTypes()
+                    .First(t => t.GetField("Converters", BindingFlags.Static | BindingFlags.Public) != null);
+
+                var _defaultJsonConverters = Traverse.Create(converterClass).Field<JsonConverter[]>("Converters").Value;
+
+                RequestHandler.PutJson("/client/game/bot/followerchars", new
+                {
+                    Aid = viewedProfile.AccountId,
+                    Type = dropDownItem.Type,
+                    Id = dropDownItem.Id
+
+                }.ToJson(_defaultJsonConverters));
+
+                if (dropDownItem.Type == "Head") UniTask.Void(async () =>
+                {
+                    Result<GClass1945> result = await PatchConstants.BackEndSession.GetOtherPlayerProfile(viewedProfile.AccountId);
+                    FieldInfo equipmentField = typeof(GClass1917).GetField("Equipment", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+                    if (result.Failed)
+                    {
+                        Modules.Logger.LogError(result.Error);
+                        return;
+                    }
+
+                    profile.PlayerVisualRepresentation.Customization[EBodyModelPart.Head] = result.Value.Customization[EBodyModelPart.Head];
+
+                    FieldInfo playerModelInfo = AccessTools.Field(typeof(InventoryPlayerModelWithStatsWindow), "_playerModelView");
+                    if (playerModelInfo != null)
+                    {
+                        var playerModelView = playerModelInfo.GetValue(window) as PlayerModelView;
+                        if (playerModelView != null)
+                        {
+                            if (playerModelView.gameObject.activeSelf)
+                            {
+                                playerModelView.Close();
+                            }
+                        }
+                        window.method_3(profile.PlayerVisualRepresentation, controller.InventoryController);
+                    }
+                });
             });
 
         }
@@ -608,6 +658,9 @@ namespace friendlyPMC.Patches
 
             if (OtherPlayerProfileScreenPatch.equipSelector != null) GameObject.Destroy(OtherPlayerProfileScreenPatch.equipSelector);
             OtherPlayerProfileScreenPatch.equipSelector = null;
+
+            if (OtherPlayerProfileScreenPatch.charsSelector != null) GameObject.Destroy(OtherPlayerProfileScreenPatch.charsSelector);
+            OtherPlayerProfileScreenPatch.charsSelector = null;
         }
     }
 }

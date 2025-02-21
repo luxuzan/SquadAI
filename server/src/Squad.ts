@@ -29,6 +29,7 @@ import { IUserDialogInfo } from "@spt/models/eft/profile/ISptProfile";
 import { DialogueController } from "@spt/controllers/DialogueController";
 
 import { MatchCallbacks } from "@spt/callbacks/MatchCallbacks";
+import { DialogueCallbacks } from "@spt/callbacks/DialogueCallbacks";
 
 import { RandomUtil } from "@spt/utils/RandomUtil";
 import { BotGenerator } from "@spt/generators/BotGenerator";
@@ -85,6 +86,7 @@ import { HashUtil } from "@spt/utils/HashUtil";
 import { SaveServer } from "@spt/servers/SaveServer";
 import { SquadChatBot } from "./SquadChat";
 import { IMatchGroupPlayerRemoveRequest } from "@spt/models/eft/match/IMatchGroupPlayerRemoveRequest";
+import { IDeleteFriendRequest } from "@spt/models/eft/dialog/IDeleteFriendRequest";
 
 class friendlyPMC {
 	config = {
@@ -236,6 +238,19 @@ class friendlyPMC {
 					this.originalRemovePlayerFromGroup = result.removePlayerFromGroup.bind(result);
 
 					result.removePlayerFromGroup = this.removePlayerFromGroup;
+				}
+			},
+			{ frequency: "Always" }
+		);
+
+		this.deleteFriend = this.deleteFriend.bind(this);
+		container.afterResolution(
+			"DialogueCallbacks",
+			(_t, result: DialogueCallbacks) => {
+				if (!this.originalDeleteFriend) {
+					this.originalDeleteFriend = result.deleteFriend.bind(result);
+
+					result.deleteFriend = this.deleteFriend;
 				}
 			},
 			{ frequency: "Always" }
@@ -485,10 +500,6 @@ class friendlyPMC {
 									break;
 							}
 						});
-
-						if (custom.English && bot.Info.Side.toLowerCase() == "bear") {
-							bot.Info.Voice = this.randomUtil.getArrayValue(["Bear_1_Eng", "Bear_2_Eng"]);
-						}
 					};
 
 					if (info.MemberId) {
@@ -550,6 +561,10 @@ class friendlyPMC {
 									part.Health.Current = part.Health.Maximum;
 								});
 							}
+							// force English voice for Bears
+							if (custom.English && bot.Info.Side.toLowerCase() == "bear") {
+								bot.Info.Voice = this.randomUtil.getArrayValue(["Bear_1_Eng", "Bear_2_Eng"]);
+							}
 						}
 
 						conditionPromises.push(bot);
@@ -571,11 +586,15 @@ class friendlyPMC {
 					return httpResponseUtil.emptyResponse();
 				}),
 				new RouteAction("/client/game/bot/followerequip", (url: string, info: { aid: string; equipment: string }, sessionID: string, output: string): any => {
-					this.squadBot.updateBotEquipment(sessionID, info.aid, info.equipment);
+					this.squadBot.setBotEquipment(sessionID, info.aid, info.equipment);
 					return httpResponseUtil.emptyResponse();
 				}),
 				new RouteAction("/client/game/bot/followersuit", (url: string, info: { aid: string; suit: string[] }, sessionID: string, output: string): any => {
-					this.squadBot.updateBotSuit(sessionID, info.aid, info.suit);
+					this.squadBot.setBotSuit(sessionID, info.aid, info.suit);
+					return httpResponseUtil.emptyResponse();
+				}),
+				new RouteAction("/client/game/bot/followerchars", (url: string, info: { Aid: string; Id: string; Type: string }, sessionID: string, output: string): any => {
+					this.squadBot.setBotChars(sessionID, info.Aid, info.Id, info.Type);
 					return httpResponseUtil.emptyResponse();
 				}),
 				new RouteAction("/client/game/bot/followerprogress", (url: string, info: { Aid: string; BotExperienceSession: number; Skills: any; Mastering: any }[], sessionID: string, output: string): any => {
@@ -886,6 +905,13 @@ class friendlyPMC {
 		if (visualization) return visualization;
 
 		return this.originalGetOtherProfile(sessionId, request);
+	}
+
+	originalDeleteFriend = DialogueCallbacks["deleteFriend"];
+	deleteFriend(url: string, request: IDeleteFriendRequest, sessionID: string) {
+		this.squadBot.deleteBot(sessionID, request.friend_id.toString());
+
+		return this.originalDeleteFriend(url, request, sessionID);
 	}
 
 	originalRemovePlayerFromGroup: MatchCallbacks["removePlayerFromGroup"];

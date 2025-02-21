@@ -149,6 +149,32 @@ export class SquadChatBot implements IDialogueChatBot {
             params:["nickname", "tactic"],
             paramsrequired:true
         }
+
+        this._commands["rename"] = {
+            description:"Rename a squad member",
+            handler:(sessionId:string, params:string[])=>{
+                let nickname = params[0];
+                let newname = params[1];
+
+                const bot = this._squadProfiles[sessionId].find(bot => bot.Info.Nickname == nickname);
+                if (!bot) {
+                    setTimeout(() => {
+                        this._sendMessage(sessionId, "Member not found.");
+                    },500);
+                    return;
+                }
+
+                bot.Info.Nickname = newname;
+
+                setTimeout(() => {
+                    this._sendMessage(sessionId, "Renamed " + nickname + " to " + newname);
+                },500);
+
+                this._SaveProfile(sessionId, bot);
+            },
+            params:["nickname", "newname"],
+            paramsrequired:true
+        }
         
     }
 
@@ -282,6 +308,7 @@ export class SquadChatBot implements IDialogueChatBot {
 			objectForEach(tables.templates.customization, (template, id) => {
 				if ((template._name == voice.voice && locales[id + " Name"]) || locales[id]) {
 					voices.push({ id: id, name: locales[id + " Name"] || locales[id] });
+					return false;
 				}
 			});
 		});
@@ -290,6 +317,7 @@ export class SquadChatBot implements IDialogueChatBot {
 			objectForEach(tables.templates.customization, (template, id) => {
 				if ((id == head.head && locales[id + " Name"]) || locales[id]) {
 					heads.push({ id: id, name: locales[id + " Name"] || locales[id] });
+					return false;
 				}
 			});
 		});
@@ -304,7 +332,7 @@ export class SquadChatBot implements IDialogueChatBot {
 		this._SaveProfile(sessionID, bot);
 	}
 
-	updateBotSuit(sessionID: string, aid: string, suit: string[]) {
+	setBotSuit(sessionID: string, aid: string, suit: string[]) {
 		const profile = (this._squadProfiles[sessionID] || []).find(profile => profile.aid.toString() == aid);
 		if (!profile) return;
 		profile.Customization.Body = suit[0];
@@ -319,13 +347,36 @@ export class SquadChatBot implements IDialogueChatBot {
 		visualization.customization.feet = suit[1];
 	}
 
-	updateBotEquipment(sessionId: string, aid: string, equipment: string) {
+	setBotEquipment(sessionId: string, aid: string, equipment: string) {
 		const profile = this._squadProfiles[sessionId].find(profile => profile.aid.toString() == aid);
 		if (!profile) {
 			return;
 		}
 		if (this._EquipMember(sessionId, profile, equipment)) {
 			this._SaveProfile(sessionId, profile);
+		}
+	}
+
+	setBotChars(sessionID: string, aid: string, id: string, type: string) {
+		const bot = this._squadProfiles[sessionID].find(bot => bot.aid.toString() == aid);
+		if (!bot) return;
+		if (type == "Head") bot.Customization.Head = id;
+		else if (type == "Voice") {
+			objectForEach(this.database.getTables().templates.customization, (template, i) => {
+				if (i == id) {
+					bot.Info.Voice = template._name;
+					return false;
+				}
+			});
+		}
+
+		this._SaveProfile(sessionID, bot);
+
+		if (type == "Head") {
+			const visualization = (this._squadProfilesVisualizations[sessionID] || []).find(profile => profile.aid.toString() == aid);
+			if (!visualization) return;
+
+			visualization.customization.head = id;
 		}
 	}
 
@@ -371,6 +422,27 @@ export class SquadChatBot implements IDialogueChatBot {
 		visualization.skills = bot.Skills;
 
 		this._SaveProfile(sessionId, bot);
+	}
+
+	deleteBot(sessionId: string, pid: string) {
+		const profile = this._squadProfiles[sessionId].find(profile => profile._id == pid);
+		if (!profile) return;
+
+		const aid = profile.aid.toString();
+
+		const index = this._squadProfiles[sessionId].indexOf(profile);
+		this._squadProfiles[sessionId].splice(index, 1);
+		this._squadProfilesVisualizations[sessionId].splice(index, 1);
+
+		const raidSquad = this._raidSquad[sessionId] || [];
+
+		if (raidSquad.includes(aid)) {
+			raidSquad.splice(raidSquad.indexOf(aid), 1);
+		}
+
+		fs.unlink(this._database + `squad/${sessionId}/${aid}.json`).catch(e => {
+			this.logUtil.error(e);
+		});
 	}
 
 	private _sendMessage(sessionId: string, msg: string, bot?: IUserDialogInfo) {

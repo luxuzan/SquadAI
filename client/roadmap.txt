@@ -1,19 +1,24 @@
 -- === 4.0.0 === ---:
-- x - switch to squad manager terminal for followers
-- x - find a way to make bot's experience and level progress with kills
+- x switch to squad manager terminal for followers
+- x find a way to make bot's experience and level progress with kills
 - - see if bot masterting can also progress
-- - add dropdowns for controlling follower face and voice
-- - update icons for the dropdowns of tactics and equipment
-- - add command to rename followers in the squad manager terminal
-- - hook into the friend remove code to remove followers from the squad manager (can also be a command in the terminal)
+- x - add dropdowns for controlling follower face and voice
+- x - update icons for the dropdowns of tactics and equipment
+- x - add command to rename followers in the squad manager terminal
+- add command to toggle recruit mode in the squad manager terminal
+- - add ability for follower you picked up to send  friend request at raid end
+- x hook into the friend remove code to remove followers from the squad manager (can also be a command in the terminal)
 
-- x - make Rogues turn hostile on the player when the player has a quest that requires killing them
-- x - add option to disable the knight trader
+- x make Rogues turn hostile on the player when the player has a quest that requires killing them
+- x add option to disable the knight trader
 - test - improve cover search performance
+
+- x see [Error  : Unity Log] Can't remove RectTransform because Image (Script), Image (Script), Image (Script), LayoutElement (Script) depends on it - it's related to the custom icons on the "other screen" patch
 
 - attempt to make transit work while in a group with followers (this needs profile and equipment saving of the bot in order to restore it after transit)
 
 - check is SVM static loot multiplier can cause issue with Knight's quest
+- check conflict with live flee prices mod
 
 --- ==== 4.1.0 (final phase - "The General" for followers quest) ==== ---:
 - "The General" quests will unlock followers
@@ -25,7 +30,7 @@
 
 
 ==================================================================================
-RELEASE NOTES (3.11)
+RELEASE NOTES (4.0.0)
 Rogues (including the Goons) will now be hostile towards the player when the player has a quest that requires killing them
 Knight trader can now be disabled via a server config. This will disable everything related to the Goons
 Improved performance of cover search during combat
