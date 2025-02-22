@@ -259,6 +259,13 @@ namespace friendlyPMC.Modules
         {
             if (Instance._followers.Count == 0) return;
 
+            List<string> toRecruit = new List<string>();
+
+            var converterClass = typeof(AbstractGame).Assembly.GetTypes()
+                   .First(t => t.GetField("Converters", BindingFlags.Static | BindingFlags.Public) != null);
+
+            var _defaultJsonConverters = Traverse.Create(converterClass).Field<JsonConverter[]>("Converters").Value;
+
             try
             {
                 List<object> data = new List<object>();
@@ -266,9 +273,20 @@ namespace friendlyPMC.Modules
                 foreach (var item in Instance._followers)
                 {
                     Profile pr = item.GetBot().Profile;
-                    List<object> skills = new List<object>();
+                    WildSpawnType role = pr.Info.Settings.Role;
 
-                    List<object> mastering = new List<object>();
+                    if (Utils.Props.BossFollowersType.Contains(role))
+                    {
+                        continue;
+                    }
+
+                    if (!item.IsSquadMate)
+                    {
+                        toRecruit.Add(pr.Info.Nickname);
+                        continue;
+                    }
+
+                    List<object> skills = new List<object>();
 
                     pr.Skills.DisplayList.ExecuteForEach(skill =>
                     {
@@ -292,17 +310,6 @@ namespace friendlyPMC.Modules
                         });
                     }
 
-                    pr.Skills.Mastering.ExecuteForEach(skill =>
-                    {
-                        mastering.Add(new
-                        {
-                            Id = skill.Key,
-                            Current = skill.Value.Current,
-                            Progress = skill.Value.LevelProgress,
-                            PointsEarnedDuringSession = skill.Value.PointsEarned,
-                        });
-                    });
-
                     var boss = item.GetBoss();
 
                     int bossLevel = boss.realPlayer.Profile.Info.Level;
@@ -311,15 +318,9 @@ namespace friendlyPMC.Modules
                     {
                         Aid = pr.AccountId,
                         BotExperienceSession = Math.Round(pr.EftStats.SessionCounters.GetAllInt(new object[] { CounterTag.ExpKill }) + (boss.realPlayer.Profile.EftStats.SessionCounters.GetAllInt(new object[] { CounterTag.Exp }) * GetLevelFactor(bossLevel, botLevel))),
-                        Skills = skills,
-                        Mastering = mastering,
+                        Skills = skills
                     });
                 }
-
-                var converterClass = typeof(AbstractGame).Assembly.GetTypes()
-                    .First(t => t.GetField("Converters", BindingFlags.Static | BindingFlags.Public) != null);
-
-                var _defaultJsonConverters = Traverse.Create(converterClass).Field<JsonConverter[]>("Converters").Value;
 
                 RequestHandler.PostJson("/client/game/bot/followerprogress", data.ToJson(_defaultJsonConverters));
             }
@@ -327,6 +328,15 @@ namespace friendlyPMC.Modules
             {
                 Modules.Logger.LogError("Failed to save followers progress");
                 Modules.Logger.LogError(ex);
+            }
+
+            if (toRecruit.Count > 0)
+            {
+                RequestHandler.PostJson("/client/game/bot/recruit", new
+                {
+                    Ids = toRecruit.ToArray()
+                }.ToJson(_defaultJsonConverters));
+
             }
         }
         private bool IsBotFollower(BotOwner bot, AIBossPlayer boss = null)

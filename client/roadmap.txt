@@ -1,16 +1,21 @@
 -- === 4.0.0 === ---:
 - x switch to squad manager terminal for followers
-- x find a way to make bot's experience and level progress with kills
-- - see if bot masterting can also progress
+- x - find a way to make bot's experience and level progress with kills
 - x - add dropdowns for controlling follower face and voice
 - x - update icons for the dropdowns of tactics and equipment
 - x - add command to rename followers in the squad manager terminal
-- add command to toggle recruit mode in the squad manager terminal
+- x - fix showing the clothing dropdown for boss friends
+- - see if we can play the voice when we select it in the dropdown
+
+- - add command to toggle recruit mode in the squad manager terminal
+- x - fix player visualization for bot in recruit mode
 - - add ability for follower you picked up to send  friend request at raid end
+
 - x hook into the friend remove code to remove followers from the squad manager (can also be a command in the terminal)
 
 - x make Rogues turn hostile on the player when the player has a quest that requires killing them
 - x add option to disable the knight trader
+
 - test - improve cover search performance
 
 - x see [Error  : Unity Log] Can't remove RectTransform because Image (Script), Image (Script), Image (Script), LayoutElement (Script) depends on it - it's related to the custom icons on the "other screen" patch

@@ -87,6 +87,8 @@ import { SaveServer } from "@spt/servers/SaveServer";
 import { SquadChatBot } from "./SquadChat";
 import { IMatchGroupPlayerRemoveRequest } from "@spt/models/eft/match/IMatchGroupPlayerRemoveRequest";
 import { IDeleteFriendRequest } from "@spt/models/eft/dialog/IDeleteFriendRequest";
+import { GameController } from "@spt/controllers/GameController";
+import { IAcceptFriendRequestData } from "@spt/models/eft/dialog/IAcceptFriendRequestData";
 
 class friendlyPMC {
 	config = {
@@ -124,6 +126,8 @@ class friendlyPMC {
 	databaseServer: DatabaseServer;
 
 	questItemEvent: PitQuestItemEventRouter;
+
+	httpResponseUtil: HttpResponseUtil;
 
 	private _StringFormat(str: string, ...values: string[]) {
 		return str.replace(/\{(\d+)\}/g, function (match, number) {
@@ -176,6 +180,7 @@ class friendlyPMC {
 
 		this.randomUtil = randomUtil;
 		this.hashUtil = container.resolve<HashUtil>("HashUtil");
+		this.httpResponseUtil = httpResponseUtil;
 
 		// patch generateBot so that the Goons have meds
 		this.generateBot = this.generateBot.bind(this);
@@ -244,6 +249,7 @@ class friendlyPMC {
 		);
 
 		this.deleteFriend = this.deleteFriend.bind(this);
+		this.acceptFriendRequest = this.acceptFriendRequest.bind(this);
 		container.afterResolution(
 			"DialogueCallbacks",
 			(_t, result: DialogueCallbacks) => {
@@ -251,6 +257,29 @@ class friendlyPMC {
 					this.originalDeleteFriend = result.deleteFriend.bind(result);
 
 					result.deleteFriend = this.deleteFriend;
+				}
+
+				if (!this.originalAcceptFriendRequest) {
+					this.originalAcceptFriendRequest = result.acceptFriendRequest.bind(result);
+					result.acceptFriendRequest = this.acceptFriendRequest;
+				}
+			},
+			{ frequency: "Always" }
+		);
+
+		let isset = false;
+		container.afterResolution(
+			"GameController",
+			(_t, result: GameController) => {
+				if (!isset) {
+					isset = true;
+					let originalGetSurvey = result.getSurvey.bind(result);
+					result.getSurvey = (sessionID: string) => {
+						setTimeout(() => {
+							this.squadBot.sendInvite(sessionID);
+						}, 5000);
+						return originalGetSurvey(sessionID);
+					};
 				}
 			},
 			{ frequency: "Always" }
@@ -597,16 +626,19 @@ class friendlyPMC {
 					this.squadBot.setBotChars(sessionID, info.Aid, info.Id, info.Type);
 					return httpResponseUtil.emptyResponse();
 				}),
-				new RouteAction("/client/game/bot/followerprogress", (url: string, info: { Aid: string; BotExperienceSession: number; Skills: any; Mastering: any }[], sessionID: string, output: string): any => {
+				new RouteAction("/client/game/bot/followerprogress", (url: string, info: { Aid: string; BotExperienceSession: number; Skills: any }[], sessionID: string, output: string): any => {
 					if (Array.isArray(info)) {
 						info.forEach(dt => {
-							console.log("followerprogress", JSON.stringify(dt.Mastering));
 							this.squadBot.updateBotProfile(sessionID, dt.Aid, {
 								Skills: dt.Skills,
 								Experience: dt.BotExperienceSession,
 							});
 						});
 					}
+					return httpResponseUtil.emptyResponse();
+				}),
+				new RouteAction("/client/game/bot/recruit", (url: string, info: { Ids: string[] }, sessionID: string, output: string): any => {
+					info.Ids.forEach(id => this.squadBot.recruitBot(sessionID, id));
 					return httpResponseUtil.emptyResponse();
 				}),
 
@@ -797,6 +829,7 @@ class friendlyPMC {
 
 		this.myDBFolder = `${this.preSptModLoader.getModPath(this.modFolderName)}database/`;
 		this.mydb = databaseImporter.loadRecursive(this.myDBFolder);
+		if ("squad" in this.mydb) delete this.mydb.squad;
 		this.questItemEvent.ModDB(this.mydb, this.myDBFolder);
 
 		const locations = tables.locations;
@@ -858,6 +891,7 @@ class friendlyPMC {
 		this.squadBot = container.resolve<SquadChatBot>("SquadChatBot");
 		this.squadBot.SetDatabaseLocation(this.myDBFolder);
 		this.squadBot.SetLang(this.lang);
+		this.squadBot.ModDB(this.mydb, this.myDBFolder);
 
 		const knightBot = container.resolve<KnightChatBot>("KnightChatBot");
 		knightBot.SetLang(this.lang);
@@ -907,17 +941,20 @@ class friendlyPMC {
 		return this.originalGetOtherProfile(sessionId, request);
 	}
 
-	originalDeleteFriend = DialogueCallbacks["deleteFriend"];
+	originalDeleteFriend: DialogueCallbacks["deleteFriend"];
 	deleteFriend(url: string, request: IDeleteFriendRequest, sessionID: string) {
 		this.squadBot.deleteBot(sessionID, request.friend_id.toString());
 
 		return this.originalDeleteFriend(url, request, sessionID);
 	}
 
+	originalAcceptFriendRequest: DialogueCallbacks["acceptFriendRequest"];
+	acceptFriendRequest(url: string, request: IAcceptFriendRequestData, sessionID: string) {
+		return this.httpResponseUtil.getBody(this.squadBot.confirmRecruitBot(sessionID, request.profileId));
+	}
+
 	originalRemovePlayerFromGroup: MatchCallbacks["removePlayerFromGroup"];
 	removePlayerFromGroup(url: string, info: IMatchGroupPlayerRemoveRequest, sessionID: string) {
-		console.log("this._raidGroups[sessionID]", this._raidGroups[sessionID]);
-		console.log("info", info);
 		let idx = this._raidGroups[sessionID].indexOf(info.aidToKick.toString());
 		if (idx != -1) {
 			this._raidGroups[sessionID].splice(idx, 1);

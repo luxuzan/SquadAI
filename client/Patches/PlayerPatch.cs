@@ -181,13 +181,13 @@ namespace friendlyPMC.Patches
     {
         protected override MethodBase GetTargetMethod()
         {
-            return AccessTools.Method(typeof(GClass1999), "OnEnemyKill");
+            return AccessTools.Method(typeof(LocationStatisticsCollectorAbstractClass), "OnEnemyKill");
         }
 
         [PatchPostfix]
-        private static void PatchPostfix(GClass1999 __instance, DamageInfoStruct damage, EDamageType lethalDamageType, EBodyPart bodyPart, EPlayerSide playerSide, WildSpawnType role, string playerAccountId, string playerProfileId, string playerName, string groupId, int level, int killExp, float distance, int hour, List<string> targetEquipment, HealthEffects enemyEffects, List<string> zoneIds, bool isFriendly, bool isAI)
+        private static void PatchPostfix(LocationStatisticsCollectorAbstractClass __instance, DamageInfoStruct damage, EDamageType lethalDamageType, EBodyPart bodyPart, EPlayerSide playerSide, WildSpawnType role, string playerAccountId, string playerProfileId, string playerName, string groupId, int level, int killExp, float distance, int hour, List<string> targetEquipment, HealthEffects enemyEffects, List<string> zoneIds, bool isFriendly, bool isAI)
         {
-            var playerField = typeof(GClass1999).GetField("player_0", BindingFlags.NonPublic | BindingFlags.Instance);
+            var playerField = typeof(LocationStatisticsCollectorAbstractClass).GetField("player_0", BindingFlags.NonPublic | BindingFlags.Instance);
             if (playerField == null) return;
             Player player = (Player)playerField.GetValue(__instance);
             if (player == null || !BossPlayers.IsPlayerBoss(player.ProfileId)) return;
@@ -203,8 +203,6 @@ namespace friendlyPMC.Patches
 
                         double standing = player.Profile.GetTraderStanding(Utils.Props.KnightTrader);
                         traderInfo.SetStanding(Math.Max(0.1, standing - 0.1));
-                        Modules.Logger.LogInfo("Penalize standing with Knight trader for killing a Goon");
-
                         break;
                     }
                 }

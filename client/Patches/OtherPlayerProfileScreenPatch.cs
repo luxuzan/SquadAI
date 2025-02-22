@@ -129,6 +129,10 @@ namespace friendlyPMC.Patches
                 {
                     playerModelWithStatsWindow.OnCustomizationChanged += PlayerModelWithStatsWindow_OnCustomizationChanged;
 
+                    Transform parent = GameObject.Find("Menu UI/UI/InventoryOtherPlayerProfile/LeftSide").transform;
+                    Transform clothingPanel = parent?.Find("ClothingPanel");
+
+                    clothingPanel.gameObject.SetActive(false);
 
                     if (PatchConstants.BackEndSession.Profile != null && PatchConstants.BackEndSession.Profile.AccountId == controller.Profile.AccountId)
                     {
@@ -140,8 +144,18 @@ namespace friendlyPMC.Patches
                         return;
                     }
 
-                    Transform parent = GameObject.Find("Menu UI/UI/InventoryOtherPlayerProfile/LeftSide").transform;
-                    Transform clothingPanel = parent?.Find("ClothingPanel");
+                    bool isFriend = false;
+                    foreach (var friend in PatchConstants.BackEndSession.SocialNetwork.FriendsList)
+                    {
+                        if(friend.AccountId == controller.Profile.AccountId)
+                        {
+                            isFriend = true;
+                            break;
+                        }
+                    }
+
+                    if (!isFriend) return;
+
                     if (clothingPanel != null)
                     {   // show the clothing dropdowns for the bot
                         clothingPanel.gameObject.SetActive(true);
@@ -656,10 +670,10 @@ namespace friendlyPMC.Patches
 
             OtherPlayerProfileScreenPatch.viewedProfile = null;
 
-            if (OtherPlayerProfileScreenPatch.equipSelector != null) GameObject.Destroy(OtherPlayerProfileScreenPatch.equipSelector);
+            if (OtherPlayerProfileScreenPatch.equipSelector != null) GameObject.Destroy(OtherPlayerProfileScreenPatch.equipSelector.gameObject);
             OtherPlayerProfileScreenPatch.equipSelector = null;
 
-            if (OtherPlayerProfileScreenPatch.charsSelector != null) GameObject.Destroy(OtherPlayerProfileScreenPatch.charsSelector);
+            if (OtherPlayerProfileScreenPatch.charsSelector != null) GameObject.Destroy(OtherPlayerProfileScreenPatch.charsSelector.gameObject);
             OtherPlayerProfileScreenPatch.charsSelector = null;
         }
     }
