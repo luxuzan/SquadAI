@@ -282,7 +282,7 @@ namespace friendlyPMC.Modules
 
                     if (!item.IsSquadMate)
                     {
-                        toRecruit.Add(pr.Info.Nickname);
+                        toRecruit.Add(pr.Id);
                         continue;
                     }
 

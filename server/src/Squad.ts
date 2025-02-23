@@ -234,6 +234,18 @@ class friendlyPMC {
 			},
 			{ frequency: "Always" }
 		);
+		// patch call that is made at every game start and after every raid to handle our recruitment mode
+		this.getSurvey = this.getSurvey.bind(this);
+		container.afterResolution(
+			"GameController",
+			(_t, result: GameController) => {
+				if (!this.originalGetSurvey) {
+					this.originalGetSurvey = result.getSurvey.bind(result);
+					result.getSurvey = this.getSurvey;
+				}
+			},
+			{ frequency: "Always" }
+		);
 
 		this.removePlayerFromGroup = this.removePlayerFromGroup.bind(this);
 		container.afterResolution(
@@ -262,24 +274,6 @@ class friendlyPMC {
 				if (!this.originalAcceptFriendRequest) {
 					this.originalAcceptFriendRequest = result.acceptFriendRequest.bind(result);
 					result.acceptFriendRequest = this.acceptFriendRequest;
-				}
-			},
-			{ frequency: "Always" }
-		);
-
-		let isset = false;
-		container.afterResolution(
-			"GameController",
-			(_t, result: GameController) => {
-				if (!isset) {
-					isset = true;
-					let originalGetSurvey = result.getSurvey.bind(result);
-					result.getSurvey = (sessionID: string) => {
-						setTimeout(() => {
-							this.squadBot.sendInvite(sessionID);
-						}, 5000);
-						return originalGetSurvey(sessionID);
-					};
 				}
 			},
 			{ frequency: "Always" }
@@ -536,6 +530,10 @@ class friendlyPMC {
 						const member = raidSquad.find(m => m.aid.toString() == info.MemberId);
 						if (!member) return httpResponseUtil.emptyResponse();
 						BotCustomize(member);
+						if (member.Info.Equipment == "Default") {
+							this.squadBot.GetDefaultEquipment(member, sessionID);
+							this.squadBot.saveBotProfile(member, sessionID);
+						}
 						return httpResponseUtil.getBody([member]);
 					}
 
@@ -988,6 +986,14 @@ class friendlyPMC {
 		});
 
 		return result;
+	}
+
+	originalGetSurvey: GameController["getSurvey"];
+	getSurvey(sessionID: string) {
+		setTimeout(() => {
+			this.squadBot.recruitNotice(sessionID);
+		}, 1000);
+		return this.originalGetSurvey(sessionID);
 	}
 }
 

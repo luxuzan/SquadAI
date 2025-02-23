@@ -46,8 +46,7 @@ export interface IBotDialogInfo extends IUserDialogInfo {
 
 @injectable()
 export class SquadChatBot implements IDialogueChatBot {
-	private _squadProfilesVisualizations: { [key: string]: IGetOtherProfileResponse[] } = {};
-	private _squadProfiles: { [key: string]: IBotBase[] } = {};
+	private _squadProfiles: { [key: string]: (IBotBase & { Info: { Equipment?: string; Tactic?: string } })[] } = {};
 	private _raidSquad: { [key: string]: string[] } = {};
 
 	private _squadRequests: { [key: string]: IBotBase[] } = {};
@@ -201,6 +200,10 @@ export class SquadChatBot implements IDialogueChatBot {
                 }
 
                 this._toggleRecruitment(sessionId, state == "on");
+
+                setTimeout(() => {
+                    this._sendMessage(sessionId, "Recruitment mode is now " + state == "on" ? "ON" : "OFF");
+                },500);
             },
             params:["state"],
             paramsvalues : {
@@ -229,7 +232,21 @@ export class SquadChatBot implements IDialogueChatBot {
 					return;
 				}
 
-				let params = request.text.split(" ").slice(1);
+				let params = [];
+				const regex = /"([^"]+)"|\S+/g;
+				let match;
+
+				while ((match = regex.exec(request.text)) !== null) {
+					if (match[1]) {
+						// Quoted string without quotes
+						params.push(match[1]);
+					} else {
+						// Unquoted word
+						params.push(match[0]);
+					}
+				}
+				params = params.slice(1);
+
 				if (this._commands[command]) {
 					if (this._commands[command].paramsrequired && (!params || params.length < this._commands[command].params.length)) {
 						this._sendMessage(sessionId, "Invalid command. Usage: /" + command + " <" + this._commands[command].params.join("> <") + ">");
@@ -295,29 +312,23 @@ export class SquadChatBot implements IDialogueChatBot {
 	}
 
 	getSquadProfileVisualization(sessionID: string, aid: string) {
-		let visualization = this._squadProfilesVisualizations[sessionID]?.find(profile => profile.aid.toString() == aid);
+		const profile = this._squadProfiles[sessionID].find(profile => profile.aid.toString() == aid);
 
-		if (!visualization) {
+		if (!profile) {
 			let recruitProfile = this._squadRequests[sessionID]?.find(profile => profile.aid.toString() == aid);
 			if (recruitProfile) return this._GenerateVisualizations(recruitProfile);
 
 			return null;
-		}
-
-		let profile = this._squadProfiles[sessionID].find(profile => profile.aid.toString() == aid);
-		if (!profile) return null;
-		// always ensure the bot has up to date equipment
-		if (profile.Info["Equipment"] != "Default") {
-			if (!this._EquipMember(sessionID, profile, profile.Info["Equipment"])) {
-				profile.Info["Equipment"] = "Default";
-				this._SaveProfile(sessionID, profile);
+		} else {
+			// always ensure the bot has up to date equipment
+			if (profile.Info["Equipment"] != "Default") {
+				if (!this._EquipMember(sessionID, profile, profile.Info["Equipment"])) {
+					profile.Info["Equipment"] = "Default";
+					this._SaveProfile(sessionID, profile);
+				}
 			}
+			return this._GenerateVisualizations(profile);
 		}
-
-		visualization.equipment.Id = profile.Inventory.items.find(item => item._tpl == ItemTpl.INVENTORY_DEFAULT)._id;
-		visualization.equipment.Items = profile.Inventory.items;
-
-		return visualization;
 	}
 
 	getRaidSquad(sessionID: string) {
@@ -403,12 +414,6 @@ export class SquadChatBot implements IDialogueChatBot {
 		profile.Customization.Feet = suit[1];
 
 		this._SaveProfile(sessionID, profile);
-
-		const visualization = (this._squadProfilesVisualizations[sessionID] || []).find(profile => profile.aid.toString() == aid);
-		if (!visualization) return;
-
-		visualization.customization.body = suit[0];
-		visualization.customization.feet = suit[1];
 	}
 
 	setBotEquipment(sessionId: string, aid: string, equipment: string) {
@@ -435,13 +440,6 @@ export class SquadChatBot implements IDialogueChatBot {
 		}
 
 		this._SaveProfile(sessionID, bot);
-
-		if (type == "Head") {
-			const visualization = (this._squadProfilesVisualizations[sessionID] || []).find(profile => profile.aid.toString() == aid);
-			if (!visualization) return;
-
-			visualization.customization.head = id;
-		}
 	}
 
 	updateBotProfile(
@@ -479,12 +477,6 @@ export class SquadChatBot implements IDialogueChatBot {
 
 		this.playerService.calculateLevel(bot);
 
-		const visualization = (this._squadProfilesVisualizations[sessionId] || []).find(profile => profile.aid.toString() == aid);
-		if (!visualization) return;
-
-		visualization.info.experience = bot.Info.Experience;
-		visualization.skills = bot.Skills;
-
 		this._SaveProfile(sessionId, bot);
 	}
 
@@ -496,7 +488,6 @@ export class SquadChatBot implements IDialogueChatBot {
 
 		const index = this._squadProfiles[sessionId].indexOf(profile);
 		this._squadProfiles[sessionId].splice(index, 1);
-		this._squadProfilesVisualizations[sessionId].splice(index, 1);
 
 		const raidSquad = this._raidSquad[sessionId] || [];
 
@@ -585,14 +576,12 @@ export class SquadChatBot implements IDialogueChatBot {
 		return false;
 	}
 
-	public sendInvite(sessionId: string) {
+	public recruitNotice(sessionId: string) {
 		const pmcProfile = this.profileHelper.getPmcProfile(sessionId);
 
 		this._squadRequests[sessionId] = this._squadRequests[sessionId] || [];
 
 		const requests = this._squadRequests[sessionId] || [];
-
-		requests.push(this._TestGenerate(sessionId));
 
 		const botPicked = requests[this.randUtil.getInt(0, requests.length - 1)];
 
@@ -633,7 +622,7 @@ export class SquadChatBot implements IDialogueChatBot {
 		const pmcProfile = this.profileHelper.getPmcProfile(sessionId);
 
 		if (nickname) {
-			const existingProfile = this._squadProfilesVisualizations[sessionId]?.find(profile => profile.info.nickname == nickname);
+			const existingProfile = this._squadProfiles[sessionId]?.find(profile => profile.Info.Nickname.toLowerCase() == nickname.toLowerCase());
 			if (existingProfile) {
 				setTimeout(() => {
 					this._sendMessage(sessionId, "Member already exists in squad.");
@@ -695,10 +684,10 @@ export class SquadChatBot implements IDialogueChatBot {
 		this._SaveProfile(sessionId, result);
 	}
 
-	private _TestGenerate(sessionId: string) {
+	public GetDefaultEquipment(bot: IBotBase, sessionId: string) {
 		const pmcProfile = this.profileHelper.getPmcProfile(sessionId);
 
-		const botPicked = this.botGenerator.prepareAndGenerateBot(sessionId, {
+		const generated = this.botGenerator.prepareAndGenerateBot(sessionId, {
 			isPmc: true,
 			side: pmcProfile.Info.Side,
 			role: pmcProfile.Info.Side == "Usec" ? "pmcUSEC" : "pmcBEAR",
@@ -716,10 +705,10 @@ export class SquadChatBot implements IDialogueChatBot {
 			allPmcsHaveSameNameAsPlayer: false,
 		});
 
-		botPicked.Info.MemberCategory = MemberCategory.GROUP;
-		botPicked.Info.SelectedMemberCategory = MemberCategory.GROUP;
+		bot.Inventory.items = generated.Inventory.items;
+		bot.Inventory.equipment = generated.Inventory.equipment;
 
-		return botPicked;
+		return bot;
 	}
 
 	private _EquipMember(sessionID: string, bot: IBotBase, equipid: string) {
@@ -809,11 +798,6 @@ export class SquadChatBot implements IDialogueChatBot {
 		profile.Stats.Eft.TotalInGameTime = pmcProfile ? pmcProfile.Stats.Eft.TotalInGameTime : profile.Stats.Eft.TotalInGameTime || 0;
 		profile.Stats.Eft.OverallCounters = pmcProfile ? pmcProfile.Stats.Eft.OverallCounters : profile.Stats.Eft.OverallCounters;
 
-		//profile.Skills = pmcProfile ? pmcProfile.Skills : profile.Skills;
-
-		this._squadProfilesVisualizations[sessionId] = this._squadProfilesVisualizations[sessionId] || [];
-		this._squadProfilesVisualizations[sessionId].push(this._GenerateVisualizations(profile));
-
 		return info;
 	}
 
@@ -876,6 +860,12 @@ export class SquadChatBot implements IDialogueChatBot {
 			});
 	}
 
+	public saveBotProfile(profile: IBotBase, sessionId: string) {
+		if (this._squadProfiles[sessionId]?.find(bot => bot.aid.toString() == profile.aid.toString())) {
+			this._SaveProfile(sessionId, profile);
+		}
+	}
+
 	public SetDatabaseLocation(database: string) {
 		this._database = database;
 
@@ -926,7 +916,10 @@ export class SquadChatBot implements IDialogueChatBot {
 
 		const bot = this.botGenerationCacheService.getUsedBot(id);
 
-		if (!bot) return;
+		if (!bot) {
+			this.logUtil.info("Bot not found in cache");
+			return;
+		}
 
 		const pmcProfile = this.profileHelper.getPmcProfile(sessionID);
 
@@ -945,6 +938,8 @@ export class SquadChatBot implements IDialogueChatBot {
 			recruitChance = (1 - (levelDifference + 10) / 20) * 100;
 			recruitChance = Math.round(recruitChance); // Round to whole number
 		}
+
+		this.logUtil.info(`Recruit chance: ${recruitChance} for bot ${bot.Info.Nickname} with level ${bot.Info.Level} and player level ${playerLevel}`);
 
 		if (this.randUtil.getInt(0, 100) < recruitChance) {
 			this._squadRequests[sessionID] = this._squadRequests[sessionID] || [];

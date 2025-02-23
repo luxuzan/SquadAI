@@ -147,7 +147,7 @@ namespace friendlyPMC.Patches
                     bool isFriend = false;
                     foreach (var friend in PatchConstants.BackEndSession.SocialNetwork.FriendsList)
                     {
-                        if(friend.AccountId == controller.Profile.AccountId)
+                        if (friend.AccountId == controller.Profile.AccountId)
                         {
                             isFriend = true;
                             break;
@@ -372,7 +372,6 @@ namespace friendlyPMC.Patches
                 Name = currentEquipment,
                 Id = new MongoID()
             };
-            EquipIds.Add(currentEquipmentItem.Id);
 
             for (int j = 0; j < friendlyPMC.optionsLang.tacticOptions.Length - 1; j++)
             {
@@ -417,6 +416,12 @@ namespace friendlyPMC.Patches
                             currentEquipmentItem = item;
                         }
                     });
+                }
+
+                if (equipBuilds == null || equipBuilds.FirstOrDefault(x => x.Value.Name == currentEquipmentItem.Name).Value == null)
+                {
+                    EquipIds.Add(currentEquipmentItem.Id);
+                    equipment.Add(currentEquipmentItem);
                 }
             }
             else
