@@ -11,12 +11,15 @@
 - x - fix player visualization for bot in recruit mode
 - x - add ability for follower you picked up to send  friend request at raid end
 - x - hook into friend request deny to remove the bot from the recruitment list
-- x hook into the friend remove code to remove followers from the squad manager (can also be a command in the terminal)
+- test - hook into the friend remove code to remove followers from the squad manager (can also be a command in the terminal)
+
+- add command to save bot's current equipment
 
 - x make Rogues turn hostile on the player when the player has a quest that requires killing them
 - x add option to disable the knight trader
 
 - x improve cover search performance
+- measure performance of decision logic
 
 - x see [Error  : Unity Log] Can't remove RectTransform because Image (Script), Image (Script), Image (Script), LayoutElement (Script) depends on it - it's related to the custom icons on the "other screen" patch
 
