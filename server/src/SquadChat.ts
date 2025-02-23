@@ -49,7 +49,8 @@ export class SquadChatBot implements IDialogueChatBot {
 	private _squadProfiles: { [key: string]: (IBotBase & { Info: { Equipment?: string; Tactic?: string } })[] } = {};
 	private _raidSquad: { [key: string]: string[] } = {};
 
-	private _squadRequests: { [key: string]: IBotBase[] } = {};
+	private _squadRequestsCandidates: { [key: string]: IBotBase[] } = {};
+	private _squadRequestList: { [key: string]: IBotBase[] } = {};
 
 	private _database: string;
 
@@ -315,7 +316,7 @@ export class SquadChatBot implements IDialogueChatBot {
 		const profile = this._squadProfiles[sessionID].find(profile => profile.aid.toString() == aid);
 
 		if (!profile) {
-			let recruitProfile = this._squadRequests[sessionID]?.find(profile => profile.aid.toString() == aid);
+			let recruitProfile = this._squadRequestList[sessionID]?.find(profile => profile.aid.toString() == aid);
 			if (recruitProfile) return this._GenerateVisualizations(recruitProfile);
 
 			return null;
@@ -347,7 +348,6 @@ export class SquadChatBot implements IDialogueChatBot {
 
 	clearRaidSquad(sessionID: string) {
 		this._raidSquad[sessionID] = [];
-		this._squadRequests[sessionID] = [];
 	}
 
 	getBotsDetails(sessionID: string) {
@@ -574,48 +574,6 @@ export class SquadChatBot implements IDialogueChatBot {
 			return true;
 		}
 		return false;
-	}
-
-	public recruitNotice(sessionId: string) {
-		const pmcProfile = this.profileHelper.getPmcProfile(sessionId);
-
-		this._squadRequests[sessionId] = this._squadRequests[sessionId] || [];
-
-		const requests = this._squadRequests[sessionId] || [];
-
-		const botPicked = requests[this.randUtil.getInt(0, requests.length - 1)];
-
-		if (botPicked) {
-			botPicked.Info.RegistrationDate = pmcProfile.Info.RegistrationDate;
-			botPicked.Info.MemberCategory = MemberCategory.GROUP;
-			botPicked.Info.SelectedMemberCategory = MemberCategory.GROUP;
-			botPicked.Achievements = pmcProfile.Achievements;
-			botPicked.Stats.Eft.TotalInGameTime = pmcProfile.Stats.Eft.TotalInGameTime;
-			botPicked.Stats.Eft.OverallCounters = pmcProfile.Stats.Eft.OverallCounters;
-
-			const notification = {
-				type: NotificationEventType.FRIEND_LIST_NEW_REQUEST,
-				eventId: this.hashUtil.generate(),
-				profile: {
-					Info: {
-						Nickname: botPicked.Info.Nickname,
-						Side: botPicked.Info.Side,
-						Level: botPicked.Info.Level,
-						MemberCategory: botPicked.Info.MemberCategory,
-						SelectedMemberCategory: botPicked.Info.MemberCategory,
-						Ignored: false,
-						Banned: false,
-					},
-					_id: botPicked._id,
-					aid: botPicked.aid,
-				},
-			};
-
-			//this.webSocketHandler.sendMessage(sessionId, notification);
-			this.notificationSendHelper.sendMessage(sessionId, notification);
-
-			return;
-		}
 	}
 
 	private _GenerateMember(sessionId: string, nickname?: string) {
@@ -909,12 +867,64 @@ export class SquadChatBot implements IDialogueChatBot {
 		return this._mydb?.settings && this._mydb.settings[sessionID] && this._mydb.settings[sessionID].recruitment;
 	}
 
-	public recruitBot(sessionID: string, id: string) {
+	public recruitNotice(sessionId: string) {
+		const pmcProfile = this.profileHelper.getPmcProfile(sessionId);
+
+		const requests = this._squadRequestsCandidates[sessionId] || [];
+
+		const botPicked = requests[this.randUtil.getInt(0, requests.length - 1)];
+
+		if (botPicked) {
+			botPicked.Info.RegistrationDate = pmcProfile.Info.RegistrationDate;
+			botPicked.Info.MemberCategory = MemberCategory.GROUP;
+			botPicked.Info.SelectedMemberCategory = MemberCategory.GROUP;
+			botPicked.Achievements = pmcProfile.Achievements;
+			botPicked.Stats.Eft.TotalInGameTime = pmcProfile.Stats.Eft.TotalInGameTime;
+			botPicked.Stats.Eft.OverallCounters = pmcProfile.Stats.Eft.OverallCounters;
+
+			this._squadRequestsCandidates[sessionId] = [];
+			this._squadRequestList[sessionId] = this._squadRequestList[sessionId] || [];
+			this._squadRequestList[sessionId].push(botPicked);
+
+			return;
+		}
+	}
+
+	public recruitList(sessionId: string) {
+		const requests = this._squadRequestList[sessionId] || [];
+
+		const pmcProfile = this.profileHelper.getPmcProfile(sessionId);
+
+		const response = requests.map(profile => {
+			return {
+				_id: this.hashUtil.generate(),
+				from: profile._id,
+				to: pmcProfile._id,
+				date: Math.round(Date.now() / 1000),
+				profile: {
+					_id: profile._id,
+					aid: profile.aid,
+					Info: {
+						Nickname: profile.Info.Nickname,
+						Side: profile.Info.Side,
+						Level: profile.Info.Level,
+						MemberCategory: MemberCategory.GROUP,
+						SelectedMemberCategory: MemberCategory.GROUP,
+						Ignored: false,
+						Banned: false,
+					},
+				},
+			};
+		});
+		return response;
+	}
+
+	public recruitBot(sessionID: string, id: string, botprofile?: IBotBase) {
 		if (!this.canRecruit(sessionID)) {
 			return;
 		}
 
-		const bot = this.botGenerationCacheService.getUsedBot(id);
+		const bot = botprofile ? botprofile : this.botGenerationCacheService.getUsedBot(id);
 
 		if (!bot) {
 			this.logUtil.info("Bot not found in cache");
@@ -926,7 +936,7 @@ export class SquadChatBot implements IDialogueChatBot {
 		let playerLevel = pmcProfile.Info.Level;
 		let botLevel = bot.Info.Level;
 
-		let recruitChance = 0;
+		let recruitChance = 100;
 
 		let levelDifference = botLevel - playerLevel;
 
@@ -936,34 +946,49 @@ export class SquadChatBot implements IDialogueChatBot {
 			recruitChance = 100;
 		} else {
 			recruitChance = (1 - (levelDifference + 10) / 20) * 100;
-			recruitChance = Math.round(recruitChance); // Round to whole number
+			recruitChance = Math.round(recruitChance);
 		}
 
-		this.logUtil.info(`Recruit chance: ${recruitChance} for bot ${bot.Info.Nickname} with level ${bot.Info.Level} and player level ${playerLevel}`);
+		if (this.randUtil.getInt(0, 100) <= recruitChance) {
+			bot.Info.RegistrationDate = pmcProfile.Info.RegistrationDate;
+			bot.Info.MemberCategory = MemberCategory.GROUP;
+			bot.Info.SelectedMemberCategory = MemberCategory.GROUP;
+			bot.Achievements = pmcProfile.Achievements;
+			bot.Stats.Eft.TotalInGameTime = pmcProfile.Stats.Eft.TotalInGameTime;
+			bot.Stats.Eft.OverallCounters = pmcProfile.Stats.Eft.OverallCounters;
 
-		if (this.randUtil.getInt(0, 100) < recruitChance) {
-			this._squadRequests[sessionID] = this._squadRequests[sessionID] || [];
-			this._squadRequests[sessionID].push(bot);
+			this._squadRequestsCandidates[sessionID] = this._squadRequestsCandidates[sessionID] || [];
+			this._squadRequestsCandidates[sessionID].push(bot);
+
 			return;
 		}
 	}
 
 	public confirmRecruitBot(sessionId: string, pid: string): boolean {
-		const profile = this._squadRequests[sessionId].find(profile => profile._id == pid);
-		if (!profile) {
+		const recruitList = this._squadRequestList[sessionId] || [];
+		const idx = recruitList.findIndex(profile => profile._id == pid);
+		if (idx < 0) {
 			setTimeout(() => {
 				this._sendMessage(sessionId, "Invite not found.");
 			}, 500);
 			return false;
 		}
 
-		this._squadProfiles[sessionId] = this._squadProfiles[sessionId] || [];
-
-		delete this._squadRequests[sessionId];
+		const profile = recruitList[idx];
 
 		this._AddProfile(sessionId, profile);
 		this._SaveProfile(sessionId, profile);
 
+		recruitList.splice(idx, 1);
+
 		return true;
+	}
+
+	public declineRecruitBot(sessionId: string, pid: string) {
+		const recruitList = this._squadRequestList[sessionId] || [];
+		const idx = recruitList.findIndex(profile => profile._id == pid);
+		if (idx == -1) {
+			recruitList.splice(idx, 1);
+		}
 	}
 }

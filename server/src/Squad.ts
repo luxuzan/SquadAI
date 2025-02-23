@@ -88,7 +88,7 @@ import { SquadChatBot } from "./SquadChat";
 import { IMatchGroupPlayerRemoveRequest } from "@spt/models/eft/match/IMatchGroupPlayerRemoveRequest";
 import { IDeleteFriendRequest } from "@spt/models/eft/dialog/IDeleteFriendRequest";
 import { GameController } from "@spt/controllers/GameController";
-import { IAcceptFriendRequestData } from "@spt/models/eft/dialog/IAcceptFriendRequestData";
+import { IAcceptFriendRequestData, IDeclineFriendRequestData } from "@spt/models/eft/dialog/IAcceptFriendRequestData";
 
 class friendlyPMC {
 	config = {
@@ -234,18 +234,6 @@ class friendlyPMC {
 			},
 			{ frequency: "Always" }
 		);
-		// patch call that is made at every game start and after every raid to handle our recruitment mode
-		this.getSurvey = this.getSurvey.bind(this);
-		container.afterResolution(
-			"GameController",
-			(_t, result: GameController) => {
-				if (!this.originalGetSurvey) {
-					this.originalGetSurvey = result.getSurvey.bind(result);
-					result.getSurvey = this.getSurvey;
-				}
-			},
-			{ frequency: "Always" }
-		);
 
 		this.removePlayerFromGroup = this.removePlayerFromGroup.bind(this);
 		container.afterResolution(
@@ -262,6 +250,7 @@ class friendlyPMC {
 
 		this.deleteFriend = this.deleteFriend.bind(this);
 		this.acceptFriendRequest = this.acceptFriendRequest.bind(this);
+		this.listInbox = this.listInbox.bind(this);
 		container.afterResolution(
 			"DialogueCallbacks",
 			(_t, result: DialogueCallbacks) => {
@@ -274,6 +263,11 @@ class friendlyPMC {
 				if (!this.originalAcceptFriendRequest) {
 					this.originalAcceptFriendRequest = result.acceptFriendRequest.bind(result);
 					result.acceptFriendRequest = this.acceptFriendRequest;
+				}
+
+				if (!this.originalListInbox) {
+					this.originalListInbox = result.listInbox.bind(result);
+					result.listInbox = this.listInbox;
 				}
 			},
 			{ frequency: "Always" }
@@ -433,17 +427,17 @@ class friendlyPMC {
 					}
 
 					if (this.config.englishBear) {
-						this.Logger.logWithColor("friendlyPMC: Making all Bears speak English", LogTextColor.BLUE);
 						this.botsTable.types["bear"].appearance.voice = {
 							Bear_1_Eng: 1,
 							Bear_2_Eng: 1,
 						};
 					} else {
-						this.Logger.logWithColor("friendlyPMC: Making all Bears speak Russian", LogTextColor.BLUE);
 						this.botsTable.types["bear"].appearance.voice = {
 							Bear_1: 1,
 							Bear_2: 1,
 							Bear_3: 1,
+							Bear_1_Eng: 1,
+							Bear_2_Eng: 1,
 						};
 					}
 
@@ -653,6 +647,7 @@ class friendlyPMC {
 				new RouteAction("/singleplayer/pitraidend", (url: string, info: any, sessionID: string, output: string): any => {
 					this.squadBot.clearRaidSquad(sessionID);
 					this._raidGroups[sessionID] = [];
+					this.squadBot.recruitNotice(sessionID);
 					return httpResponseUtil.emptyResponse();
 				}),
 
@@ -951,6 +946,19 @@ class friendlyPMC {
 		return this.httpResponseUtil.getBody(this.squadBot.confirmRecruitBot(sessionID, request.profileId));
 	}
 
+	originalDeclineFriendRequest: DialogueCallbacks["declineFriendRequest"];
+	declineFriendRequest(url: string, request: IDeclineFriendRequestData, sessionID: string) {
+		this.squadBot.declineRecruitBot(sessionID, request.profileId);
+		return this.originalDeclineFriendRequest(url, request, sessionID);
+	}
+
+	originalListInbox: DialogueCallbacks["listInbox"];
+	listInbox(url: string, info: IEmptyRequestData, sessionID: string) {
+		const list = this.squadBot.recruitList(sessionID);
+		if (list.length) return this.httpResponseUtil.getBody(list);
+		return this.originalListInbox(url, info, sessionID);
+	}
+
 	originalRemovePlayerFromGroup: MatchCallbacks["removePlayerFromGroup"];
 	removePlayerFromGroup(url: string, info: IMatchGroupPlayerRemoveRequest, sessionID: string) {
 		let idx = this._raidGroups[sessionID].indexOf(info.aidToKick.toString());
@@ -986,14 +994,6 @@ class friendlyPMC {
 		});
 
 		return result;
-	}
-
-	originalGetSurvey: GameController["getSurvey"];
-	getSurvey(sessionID: string) {
-		setTimeout(() => {
-			this.squadBot.recruitNotice(sessionID);
-		}, 1000);
-		return this.originalGetSurvey(sessionID);
 	}
 }
 

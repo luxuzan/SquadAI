@@ -150,7 +150,7 @@ namespace friendlyPMC.Modules
 
             var _defaultJsonConverters = Traverse.Create(converterClass).Field<JsonConverter[]>("Converters").Value;
 
-            RequestHandler.PutJson("/singleplayer/pitraidend", new
+            RequestHandler.PutJson("/singleplayer/teamescaped", new
             {
                 member = info,
             }.ToJson(_defaultJsonConverters));
