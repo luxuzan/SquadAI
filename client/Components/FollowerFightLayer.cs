@@ -622,6 +622,7 @@ namespace friendlyPMC.Components
             if (stopwatch.ElapsedMilliseconds > 10f)
             {
                 Modules.Logger.LogInfo($"Elapsed time: {stopwatch.ElapsedMilliseconds} ms");
+                Modules.Logger.LogInfo("TRACER " + tracer);
             }
 
             return decision;
