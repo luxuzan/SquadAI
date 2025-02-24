@@ -37,6 +37,7 @@ import { DatabaseServer } from "@spt/servers/DatabaseServer";
 import { LocaleService } from "@spt/services/LocaleService";
 import { BotGenerationCacheService } from "@spt/services/BotGenerationCacheService";
 import { SptWebSocketConnectionHandler } from "@spt/servers/ws/SptWebSocketConnectionHandler";
+import { EquipmentBuildType } from "@spt/models/enums/EquipmentBuildType";
 
 export interface IBotDialogInfo extends IUserDialogInfo {
 	Info: IUserDialogDetails & {
@@ -70,6 +71,8 @@ export class SquadChatBot implements IDialogueChatBot {
 	private _chatResponses = {
 		declineRaid: [""],
 	};
+
+	private _tacticsLocalization: string[];
 
 	//prettier-ignore
 	public constructor(
@@ -211,6 +214,25 @@ export class SquadChatBot implements IDialogueChatBot {
                 "state":["on", "off"]
             },
             paramsrequired:true
+        };
+
+        this._commands["restrictions"] = {
+            description : "Toggle in equipment restrictions",
+            handler : (sessionId:string, params:string[])=>{
+                const state = params[0].toLowerCase();
+                const availableStates = this._commands["restrictions"].paramsvalues["state"];
+
+                if (!state || !availableStates.includes(state)) {
+                    this._sendMessage(sessionId, "Invalid state. Available states: " + availableStates.join(", "));
+                    return;
+                }
+
+                this._toggleRestrictions(sessionId, state == "on");
+
+                setTimeout(() => {
+                    this._sendMessage(sessionId, "Equipment restrictions are now " + state == "on" ? "ON" : "OFF");
+                },500);
+            }
         }
         
     }
@@ -279,6 +301,7 @@ export class SquadChatBot implements IDialogueChatBot {
 
 	public SetLang(lang: { [key: string]: any }) {
 		this._chatResponses.declineRaid = lang.chatResponses.declineRaid.Member;
+		this._tacticsLocalization = lang.tacticOptions;
 	}
 
 	getChatBot(): IUserDialogInfo {
@@ -372,12 +395,40 @@ export class SquadChatBot implements IDialogueChatBot {
 		});
 	}
 
-	getBotCusomizationOptions() {
+	getBotCustomizationOptions(sessionID: string) {
 		const tables = this.database.getTables();
 		const locales = this.localeService.getLocaleDb();
 
 		const heads: { id: string; name: string }[] = [];
 		const voices: { id: string; name: string }[] = [];
+		const equipment: { id: string; name: string }[] = [];
+		const tactics: { id: string; name: string; tactic: string }[] = [
+			{
+				id: this.hashUtil.generate(),
+				tactic: "Default",
+				name: this._tacticsLocalization[0],
+			},
+			{
+				id: this.hashUtil.generate(),
+				tactic: "Guard",
+				name: this._tacticsLocalization[1],
+			},
+			{
+				id: this.hashUtil.generate(),
+				tactic: "Marksman",
+				name: this._tacticsLocalization[2],
+			},
+			{
+				id: this.hashUtil.generate(),
+				tactic: "Pusher",
+				name: this._tacticsLocalization[3],
+			},
+			{
+				id: this.hashUtil.generate(),
+				tactic: "Holder",
+				name: this._tacticsLocalization[4],
+			},
+		];
 
 		tables.globals.config.Customization.CustomizationVoice.forEach(voice => {
 			objectForEach(tables.templates.customization, (template, id) => {
@@ -397,7 +448,13 @@ export class SquadChatBot implements IDialogueChatBot {
 			});
 		});
 
-		return { heads: heads, voices: voices };
+		const playerProfile = this.profileHelper.getFullProfile(sessionID);
+
+		playerProfile.userbuilds.equipmentBuilds.forEach(equip => {
+			if (equip.BuildType == EquipmentBuildType.CUSTOM) equipment.push({ id: equip.Id, name: equip.Name });
+		});
+
+		return { heads, voices, equipment, tactics };
 	}
 
 	setBotTactic(sessionID: string, aid: string, tactic: string) {
@@ -495,7 +552,7 @@ export class SquadChatBot implements IDialogueChatBot {
 			raidSquad.splice(raidSquad.indexOf(aid), 1);
 		}
 
-		fs.unlink(this._database + `squad/${sessionId}/${aid}.json`).catch(e => {
+		fs.unlink(this._database + `squad/${sessionId}/${profile._id}.json`).catch(e => {
 			this.logUtil.error(e);
 		});
 	}
@@ -859,6 +916,15 @@ export class SquadChatBot implements IDialogueChatBot {
 		this._mydb.settings[sessionID] = this._mydb.settings[sessionID] || {};
 
 		this._mydb.settings[sessionID].recruitment = state;
+
+		if (this._mydb.settings) fs.writeFile(this._mydbplace + "settings.json", JSON.stringify(this._mydb.settings, null, 4)).catch(e => this.logUtil.error(e));
+	}
+
+	private _toggleRestrictions(sessionID: string, state: boolean) {
+		this._mydb.settings = this._mydb.settings || {};
+		this._mydb.settings[sessionID] = this._mydb.settings[sessionID] || {};
+
+		this._mydb.settings[sessionID].restrictions = state;
 
 		if (this._mydb.settings) fs.writeFile(this._mydbplace + "settings.json", JSON.stringify(this._mydb.settings, null, 4)).catch(e => this.logUtil.error(e));
 	}

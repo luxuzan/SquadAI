@@ -39,10 +39,16 @@ namespace friendlyPMC.Patches
         public MongoID Id { get; set; }
         public string Name { get; set; }
     }
+    internal class BotTactic : BotChar
+    {
+        public string Tactic { get; set; }
+    }
     internal class BotCharacteristics
     {
         public List<BotChar> Voices { get; set; }
         public List<BotChar> Heads { get; set; }
+        public List<BotChar> Equipment { get; set; }
+        public List<BotTactic> Tactics { get; set; }
     }
 
     internal class DropDownItem : GClass3318
@@ -221,17 +227,19 @@ namespace friendlyPMC.Patches
                             try
                             {
                                 string detailsBE = RequestHandler.GetJson("/client/game/bot/followerdetails");
+                                string charsBE = RequestHandler.GetJson("/client/game/bot/followercustoms");
+
                                 List<BotDetails> BEDetails = Json.Deserialize<List<BotDetails>>(detailsBE);
+                                BotCharacteristics BEChars = Json.Deserialize<BotCharacteristics>(charsBE);
+
+                                BotDetails currentDetails = BEDetails.FirstOrDefault(x => x.Aid == controller.Profile.AccountId);
+
 
                                 if (equipSelector != null)
-                                    DisplayEquipmentOptions(controller, equipSelector.GetComponent<InventoryClothingSelectionPanel>(), playerModelWithStatsWindow, BEDetails);
-
-                                string charsBE = RequestHandler.GetJson("/client/game/bot/followercustoms");
-                                BotCharacteristics BEChars = Json.Deserialize<BotCharacteristics>(charsBE);
+                                    DisplayEquipmentOptions(controller, equipSelector.GetComponent<InventoryClothingSelectionPanel>(), playerModelWithStatsWindow, BEChars, currentDetails);
 
                                 if (charsSelector != null)
                                 {
-                                    BotDetails currentDetails = BEDetails.FirstOrDefault(x => x.Aid == controller.Profile.AccountId);
                                     DisplayCharacteristicsOptions(controller, charsSelector.GetComponent<InventoryClothingSelectionPanel>(), playerModelWithStatsWindow, BEChars, currentDetails);
                                 }
                             }
@@ -314,125 +322,76 @@ namespace friendlyPMC.Patches
             inventoryClothingSelectionPanel.Show(list, gclass, list2, gclass2, false, new Action<GClass3318>(@class.method_0));
         }
 
-        private static void DisplayEquipmentOptions(OtherPlayerProfileScreen.GClass3523 controller, InventoryClothingSelectionPanel inventoryClothingSelectionPanel, InventoryPlayerModelWithStatsWindow window, List<BotDetails> BETactics)
+        private static void DisplayEquipmentOptions(OtherPlayerProfileScreen.GClass3523 controller, InventoryClothingSelectionPanel inventoryClothingSelectionPanel, InventoryPlayerModelWithStatsWindow window, BotCharacteristics BEChars, BotDetails BEDetails)
         {
             GClass1327 profile = controller.Profile;
 
-            string currentTactic = friendlyPMC.optionsLang.tacticOptions[0];
-            string currentEquipment = friendlyPMC.optionsLang.equipOptions[0];
+
+            GClass3318 currentTacticItem = null;
+            GClass3318 currentEquipmentItem = null;
+
+            List<GClass3318> tactics = new List<GClass3318>();
+            List<GClass3318> equipment = new List<GClass3318>();
 
             try
-            {
+            {  
 
-                foreach (var item in BETactics)
+                foreach (var x in BEChars.Tactics)
                 {
-                    if (item.Aid == profile.AccountId)
+                    GClass3318 item = new GClass3318
                     {
-                        switch (item.Tactic)
-                        {
-                            case "Guard":
-                                currentTactic = friendlyPMC.optionsLang.tacticOptions[1];
-                                break;
-                            case "Marksman":
-                                currentTactic = friendlyPMC.optionsLang.tacticOptions[2];
-                                break;
-                            case "Pusher":
-                                currentTactic = friendlyPMC.optionsLang.tacticOptions[3];
-                                break;
-                            case "Holder":
-                                currentTactic = friendlyPMC.optionsLang.tacticOptions[4];
-                                break;
-                            default:
-                                currentTactic = friendlyPMC.optionsLang.tacticOptions[0];
-                                break;
-                        }
+                        Name = x.Name,
+                        Id = x.Id
+                    };
+                   
+                    EquipIds.Add(x.Id);
+                    tactics.Add(item);
 
-                        currentEquipment = item.Equipment == "Default" ? friendlyPMC.optionsLang.equipOptions[0] : item.Equipment;
-
-                        break;
+                    if (BEDetails != null && x.Tactic == BEDetails.Tactic)
+                    {
+                        currentTacticItem = item;
                     }
+                }
+
+                if (currentTacticItem == null)
+                {
+                    currentTacticItem = tactics[0];
+                }
+
+                foreach (var eq in BEChars.Equipment)
+                {
+                    GClass3318 item = new GClass3318
+                    {
+                        Name = eq.Name,
+                        Id = eq.Id
+                    };
+
+                    EquipIds.Add(eq.Id);
+                    equipment.Add(item);
+
+                    if (eq.Name == BEDetails.Equipment)
+                    {
+                        currentEquipmentItem = item;
+                    }
+                }
+
+                if (currentEquipmentItem == null)
+                {
+                    currentEquipmentItem = new GClass3318
+                    {
+                        Name = friendlyPMC.optionsLang.equipOptions[0],
+                        Id = new MongoID()
+                    };
+                    EquipIds.Add(currentEquipmentItem.Id);
+                    equipment.Insert(0, currentEquipmentItem);
                 }
             }
             catch (Exception ex)
             {
                 Modules.Logger.LogError(ex);
+                return;
             }
 
-            List<GClass3318> tactics = new List<GClass3318>();
-            List<GClass3318> equipment = new List<GClass3318>();
-
-            GClass3318 currentTacticItem = new GClass3318
-            {
-                Name = currentTactic,
-                Id = new MongoID()
-            };
-
-            GClass3318 currentEquipmentItem = new GClass3318
-            {
-                Name = currentEquipment,
-                Id = new MongoID()
-            };
-
-            for (int j = 0; j < friendlyPMC.optionsLang.tacticOptions.Length - 1; j++)
-            {
-                MongoID id = new MongoID();
-                EquipIds.Add(id);
-                var item = new GClass3318
-                {
-                    Name = friendlyPMC.optionsLang.tacticOptions[j],
-                    Id = id
-                };
-                tactics.Add(item);
-
-                if (friendlyPMC.optionsLang.tacticOptions[j] == currentTactic)
-                {
-                    currentTacticItem = item;
-                }
-            }
-
-            var buildStorage = PatchConstants.BackEndSession.EquipmentBuildsStorage;
-
-            if (buildStorage != null)
-            {
-                var equipBuilds = buildStorage.EquipmentBuilds;
-                if (equipBuilds != null)
-                {
-                    equipBuilds.Values.Where((GClass3582 build) =>
-                    {
-                        return build.BuildType == EEquipmentBuildType.Custom;
-                    }).ExecuteForEach((GClass3582 build) =>
-                    {
-                        MongoID id = new MongoID();
-                        EquipIds.Add(id);
-                        GClass3318 item = new GClass3318
-                        {
-                            Name = build.Name,
-                            Id = id
-                        };
-                        equipment.Add(item);
-
-                        if (build.Name == currentEquipmentItem.Name)
-                        {
-                            currentEquipmentItem = item;
-                        }
-                    });
-                }
-
-                if (equipBuilds == null || equipBuilds.FirstOrDefault(x => x.Value.Name == currentEquipmentItem.Name).Value == null)
-                {
-                    EquipIds.Add(currentEquipmentItem.Id);
-                    equipment.Add(currentEquipmentItem);
-                }
-            }
-            else
-            {
-                EquipIds.Add(currentEquipmentItem.Id);
-                equipment.Add(currentEquipmentItem);
-            }
-
-
-            MongoID id02 = new MongoID();
-            EquipIds.Add(id02);
 
             inventoryClothingSelectionPanel.Show(tactics, currentTacticItem, equipment, currentEquipmentItem, false,
             new Action<GClass3318>((GClass3318 suit) =>
@@ -446,22 +405,12 @@ namespace friendlyPMC.Patches
 
                 if (tactics.Contains(suit))
                 {
+                    BotTactic tacticItem = BEChars.Tactics.FirstOrDefault(x => x.Id == suit.Id);
                     string tactic = "default";
-                    if (suit.NameLocalizationKey == friendlyPMC.optionsLang.tacticOptions[1])
+                    if (tacticItem != null)
                     {
-                        tactic = "guard";
-                    }
-                    else if (suit.NameLocalizationKey == friendlyPMC.optionsLang.tacticOptions[2])
-                    {
-                        tactic = "marksman";
-                    }
-                    else if (suit.NameLocalizationKey == friendlyPMC.optionsLang.tacticOptions[3])
-                    {
-                        tactic = "pusher";
-                    }
-                    else if (suit.NameLocalizationKey == friendlyPMC.optionsLang.tacticOptions[4])
-                    {
-                        tactic = "holder";
+                        tactic = tacticItem.Tactic.ToLower();
+                        return;
                     }
                     try
                     {

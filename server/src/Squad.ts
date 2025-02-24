@@ -249,6 +249,7 @@ class friendlyPMC {
 		);
 
 		this.deleteFriend = this.deleteFriend.bind(this);
+		this.declineFriendRequest = this.declineFriendRequest.bind(this);
 		this.acceptFriendRequest = this.acceptFriendRequest.bind(this);
 		this.listInbox = this.listInbox.bind(this);
 		container.afterResolution(
@@ -258,6 +259,11 @@ class friendlyPMC {
 					this.originalDeleteFriend = result.deleteFriend.bind(result);
 
 					result.deleteFriend = this.deleteFriend;
+				}
+
+				if (!this.originalDeclineFriendRequest) {
+					this.originalDeclineFriendRequest = result.declineFriendRequest.bind(result);
+					result.declineFriendRequest = this.declineFriendRequest;
 				}
 
 				if (!this.originalAcceptFriendRequest) {
@@ -599,7 +605,7 @@ class friendlyPMC {
 					return httpResponseUtil.noBody(this.squadBot.getBotsDetails(sessionID));
 				}),
 				new RouteAction("/client/game/bot/followercustoms", (url: string, info: any, sessionID: string, output: string): any => {
-					return httpResponseUtil.noBody(this.squadBot.getBotCusomizationOptions());
+					return httpResponseUtil.noBody(this.squadBot.getBotCustomizationOptions(sessionID));
 				}),
 
 				new RouteAction("/client/game/bot/followertactic", (url: string, info: { aid: string; tactic: string }, sessionID: string, output: string): any => {
