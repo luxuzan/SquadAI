@@ -7,6 +7,8 @@
 - x - fix showing the clothing dropdown for boss friends
 - - see if we can play the voice when we select it in the dropdown
 
+- test - switch back to OnBeenKilledByAggressor because FIKA will not fire "OnEnemyKill"
+
 - x - add command to toggle recruit mode in the squad manager terminal
 - x - fix player visualization for bot in recruit mode
 - x - add ability for follower you picked up to send  friend request at raid end

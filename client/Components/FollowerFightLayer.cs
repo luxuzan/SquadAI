@@ -5,6 +5,7 @@ using friendlyPMC.Components.Tactics;
 using friendlyPMC.Modules;
 using friendlyPMC.Utils;
 using System;
+using System.Diagnostics;
 using UnityEngine;
 using UnityEngine.AI;
 using static UnityEngine.UI.GridLayoutGroup;
@@ -315,21 +316,23 @@ namespace friendlyPMC.Components
         public AICoreActionResultStruct<BotLogicDecision> DecideTactic()
         {
             if (guardTactic)
-            {
+            {   
                 if (ordersAreAttack) return EngageEnemy(true);
 
                 if (commonLayer.coverType == "far")
                 {
                     if (Enemy.Distance(botOwner_0) <= Enemy.EnemyDistance.Mid)
                     {
+                        tracer = "#18";
                         return EngageEnemy();
                     }
                     else
                     {
+                        tracer = "#19";
                         return pusherLayer.EnemySearch();
                     }
                 }
-
+                tracer = "#20";
                 return GuardTactic();
             }
 
@@ -351,17 +354,17 @@ namespace friendlyPMC.Components
                             useGrenade = false;
                         }
                     }
-
+                    tracer = "#21";
                     return guardLayer.method_29(useGrenade, defaultDecision.Action);
                 }
             }
 
             return defaultDecision;
         }
-
-        public override AICoreActionResultStruct<BotLogicDecision> GetDecision()
+        private string tracer = "";
+        public AICoreActionResultStruct<BotLogicDecision> GetDecisionBackup()
         {
-
+            tracer = "#1";
             BotRequest request = botOwner_0.BotRequestController.CurRequest;
 
             Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
@@ -403,13 +406,14 @@ namespace friendlyPMC.Components
 
             // is in dogfight
             AICoreActionResultStruct<BotLogicDecision>? aicoreActionResultStruct = commonLayer.DogFight(out customNavigationPoint_0);
-
+            tracer = "#2";
             if (aicoreActionResultStruct != null)
             {
                 return (AICoreActionResultStruct<BotLogicDecision>)aicoreActionResultStruct;
             }
             // needs healing?
             aicoreActionResultStruct = commonLayer.NeedHeal(out customNavigationPoint_0);
+            tracer = "#3";
             if (aicoreActionResultStruct != null)
             {
                 wantsToHeal = true;
@@ -425,6 +429,7 @@ namespace friendlyPMC.Components
             if (ordersAreReqroup && GetNavDistance(bossPosition) > commonLayer.regroupMinDistance && (!botOwner_0.Memory.HaveEnemy || !botOwner_0.Memory.GoalEnemy.IsVisible))
             {
                 aicoreActionResultStruct = commonLayer.GetCloserToBoss(out customNavigationPoint_0);
+                tracer = "#4";
                 if (aicoreActionResultStruct != null)
                     return (AICoreActionResultStruct<BotLogicDecision>)aicoreActionResultStruct;
             }
@@ -434,6 +439,7 @@ namespace friendlyPMC.Components
             {
                 if (grSupport && grSuppressTime > Time.time)
                 {
+                    tracer = "#5";
                     return guardLayer.GrenadierDecision();
                 }
 
@@ -443,6 +449,7 @@ namespace friendlyPMC.Components
                 if ((botOwner_0.Brain.BaseBrain as FollowerBrain)?.defaultTactic == "Guard" && grSuppressTime < Time.time)
                 {
                     AICoreActionResultStruct<BotLogicDecision>? launcherDecicion = guardLayer.CanDoGrenadierSuppressRequest(new Ray(request.Requester.Transform.position, request.Requester.LookDirection));
+                    tracer = "#6";
                     if (launcherDecicion.HasValue)
                     {
                         grSuppressTime = Time.time + 5f;
@@ -453,15 +460,17 @@ namespace friendlyPMC.Components
                 }
 
                 suppressTime = Time.time + 2.5f;
-
+                tracer = "#7";
                 return guardLayer.method_29(false, guardLayer.method_31());
             }
 
             // throw grenade request
+            tracer = "#8";
             if (!sniperTactic && request != null && request.BotRequestType == BotRequestType.throwGrenade)
                 return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.throwGrenadeFromPlace, "throwGrenadeRequest");
 
             // spread out request
+            tracer = "#9";
             if (
                 request != null &&
                 (request.BotRequestType == BotRequestType.getInCover || request.BotRequestType == BotRequestType.hide)
@@ -497,7 +506,7 @@ namespace friendlyPMC.Components
                     }
                 }
             }
-
+            tracer = "#10";
             // check if the boss is under attack
             if (!allyTactic && bossUnderAttack && (commonLayer.coverType == "close") && (!botOwner_0.Memory.HaveEnemy || !botOwner_0.Memory.GoalEnemy.IsVisible))
             {
@@ -510,6 +519,7 @@ namespace friendlyPMC.Components
                 // - guard(support) tries to get in front of the boss
                 if (guardTactic)
                 {
+                    tracer = "#11";
                     if (GetNavDistance(bossPosition) > commonLayer.sprintDistance)
                     {
                         GetClosestAttackCoverPoint(closestEnemy ? closestEnemy.Position : bossPosition, bossOuterRadius);
@@ -526,6 +536,7 @@ namespace friendlyPMC.Components
                 // - sniper tries to find shooting spot
                 if (sniperTactic || holdTactic)
                 {
+                    tracer = "#12";
                     GetClosestAttackCoverPoint(botPosition);
                     if (customNavigationPoint_0 != null)
                     {
@@ -536,7 +547,7 @@ namespace friendlyPMC.Components
                         return new AICoreActionResultStruct<BotLogicDecision>((BotLogicDecision)CustomBotDecisions.CoverToCover, "coverBoss");
                     }
                 }
-
+                tracer = "#13";
                 // - try and get back to the boss
                 GetClosestCoverPoint(bossPosition, bossOuterRadius);
 
@@ -555,6 +566,7 @@ namespace friendlyPMC.Components
                 }
                 else
                 {
+                    tracer = "#14";
                     return BotLogicDecisions.RegroupToBoss(botOwner_0);
                 }
             }
@@ -575,6 +587,7 @@ namespace friendlyPMC.Components
 
             if (commonLayer.ReachedCover)
             {
+                tracer = "#15";
                 return commonLayer.HoldPositionFor(GClass824.Random(2f, 3f));
             }
 
@@ -594,10 +607,25 @@ namespace friendlyPMC.Components
                 sniperLayer.CheckCanSwitchToSecondary(decision, Utils.Enemy.Distance(botOwner_0));
                 return decision;
             }
-
+            tracer = "#17";
             return DecideTactic();
         }
 
+        public override AICoreActionResultStruct<BotLogicDecision> GetDecision()
+        {
+            Stopwatch stopwatch = new Stopwatch();
+            stopwatch.Start();
+
+            AICoreActionResultStruct<BotLogicDecision> decision = GetDecisionBackup();
+            
+            stopwatch.Stop();
+            if (stopwatch.ElapsedMilliseconds > 10f)
+            {
+                Modules.Logger.LogInfo($"Elapsed time: {stopwatch.ElapsedMilliseconds} ms");
+            }
+
+            return decision;
+        }
         public override AICoreActionEndStruct EndHoldPosition()
         {
             AICoreActionEndStruct endHold;

@@ -15,6 +15,7 @@ using static EFT.Profile;
 using UnityEngine.Profiling;
 using EFT.Counters;
 using EFT.HealthSystem;
+using System.Data;
 
 namespace friendlyPMC.Patches
 {
@@ -327,6 +328,176 @@ namespace friendlyPMC.Patches
                 }
 
                 bool flag2 = weapon2 is ThrowWeapItemClass;
+
+                int num2 = killExp;
+                switch (playerSide)
+                {
+                    case EPlayerSide.Usec:
+                    case EPlayerSide.Bear:
+                        num2 = GClass1503_0.Kill.VictimLevelExp;
+                        break;
+                    case EPlayerSide.Savage:
+                        num2 = killExp;
+                        if (num2 < 0)
+                        {
+                            num2 = GClass1503_0.Kill.VictimBotLevelExp;
+                        }
+
+                        break;
+                }
+
+                int @int = sessionCounters.GetInt(SessionCounterTypesAbstractClass.Kills);
+                float num3 = (float)GClass1503_0.Kill.GetKillingBonusPercent(@int) / 100f;
+                int num4 = (int)((float)num2 * num);
+                int num5 = (int)((float)num2 * num3);
+
+
+                if (num2 > 0)
+                {
+                    sessionCounters.AddInt(num2, SessionCounterTypesAbstractClass.ExpKillBase);
+                }
+                if (num4 > 0)
+                {
+                    sessionCounters.AddInt(num4, SessionCounterTypesAbstractClass.ExpKillBodyPartBonus);
+                }
+                if (num5 > 0)
+                {
+                    sessionCounters.AddInt(num5, SessionCounterTypesAbstractClass.ExpKillStreakBonus);
+                }
+            }
+            catch (Exception ex)
+            {
+                Modules.Logger.LogError(ex);
+            }
+        }
+    }
+    /** Check if a follower made a kill to see if we need to count it as a quest kill **/
+    internal class PlayerKilledPatch : ModulePatch
+    {
+        protected override MethodBase GetTargetMethod()
+        {
+            return AccessTools.Method(typeof(Player), "OnBeenKilledByAggressor");
+        }
+
+        [PatchPostfix]
+        private static void PatchPostfix(Player __instance, IPlayer aggressor, DamageInfoStruct damageInfo, EBodyPart bodyPart, EDamageType lethalDamageType)
+        {
+            try
+            {
+                if(aggressor == null || aggressor.Profile == null || aggressor.Profile.Info == null || aggressor.Profile.Info.Settings == null) return;
+
+                Player enemyPlayer = __instance.GameWorld.GetAlivePlayerByProfileID(aggressor.ProfileId);
+                if (enemyPlayer == null)
+                {
+                    return;
+                }
+
+                EPlayerSide playerSide = __instance.Side;
+                
+                BotFollowerPlayer follower = BossPlayers.GetFollowers().Find((fl) => fl.GetBot().ProfileId == enemyPlayer.ProfileId);
+
+                if (follower == null) return;
+
+                BotOwner bot = follower.GetBot();
+                pitAIBossPlayer boss = follower.GetBoss();
+
+                // have kills of the Goons count as quest kills when needed
+                bool knightKiller = false;
+                bool pipeKiller = false;
+                bool birdEyeKiller = false;
+
+                if (Utils.Props.BossFollowersType.Contains(enemyPlayer.Profile.Info.Settings.Role))
+                {
+
+                    // - check if the aggressor is Knight
+                    if (enemyPlayer.Profile.Info.Settings.Role == WildSpawnType.bossKnight)
+                    {
+                        knightKiller = true;
+                    }
+                    // - check if the aggressor is BigPipe
+                    else if (enemyPlayer.Profile.Info.Settings.Role == WildSpawnType.followerBigPipe)
+                    {
+                        pipeKiller = true;
+                    }
+                    // - check if the aggressor is BirdEye
+                    else if (enemyPlayer.Profile.Info.Settings.Role == WildSpawnType.followerBirdEye)
+                    {
+                        birdEyeKiller = true;
+                    }
+                }
+
+                // - partial recreation of the "Test" condition that normally runs for player
+                List<string> list = new List<string>();
+                Item weapon2 = damageInfo.Weapon;
+
+                list.Add("Any");
+
+                if (playerSide == EPlayerSide.Usec)
+                {
+                    list.Add("Usec");
+                    list.Add("AnyPmc");
+                }
+                else if (playerSide == EPlayerSide.Bear)
+                {
+                    list.Add("Bear");
+                    list.Add("AnyPmc");
+                }
+                else if (playerSide == EPlayerSide.Savage)
+                {
+                    list.Add("Savage");
+                    list.Add("Bot");
+                }
+
+
+                string location = enemyPlayer.Location;
+                float distance = Vector3.Distance(enemyPlayer.Position, __instance.Position);
+                float teamDistance = Vector3.Distance(enemyPlayer.Position, boss.Position);
+
+                Utils.Utils.FlagSet("knightKiller", knightKiller);
+                Utils.Utils.FlagSet("pipeKiller", pipeKiller);
+                Utils.Utils.FlagSet("birdEyeKiller", birdEyeKiller);
+
+                // - check if the kill is a quest kill
+                if (teamDistance <= 80f && (knightKiller || pipeKiller || birdEyeKiller || follower.IsSquadMate))
+                {
+                    list.ForEach(target =>
+                    {
+                        boss.realPlayer.AbstractQuestControllerClass.CheckKillConditionCounter(target, __instance.ProfileId, __instance.Inventory.EquippedInSlotsTemplateIds, weapon2, bodyPart, location, distance, __instance.Profile.Info.Settings.Role.ToStringNoBox<WildSpawnType>(), __instance.CurrentHour, __instance.HealthController.BodyPartEffects, enemyPlayer.HealthController.BodyPartEffects, __instance.TriggerZones, new string[] { });
+                    });
+
+                    if (knightKiller) Utils.Utils.FlagSet("knightKiller", false);
+                    if (pipeKiller) Utils.Utils.FlagSet("pipeKiller", false);
+                    if (birdEyeKiller) Utils.Utils.FlagSet("birdEyeKiller", false);
+                }
+
+                // - we are going to use the code that normally runs for the player but on the follower in order for his experience to be updated : LocationStatisticsCollectorAbstractClass.OnEnemyKill
+                if (!follower.IsSquadMate) return;
+
+                float num = 0f;
+                SessionCountersClass sessionCounters = enemyPlayer.Profile.EftStats.SessionCounters;
+                BackendConfigSettingsClass.GClass1503 GClass1503_0 = Singleton<BackendConfigSettingsClass>.Instance.Experience;
+                if (bodyPart == EBodyPart.Head)
+                {
+                    if (playerSide - EPlayerSide.Usec > 1)
+                    {
+                        if (playerSide != EPlayerSide.Savage)
+                        {
+                            num = 0f;
+                        }
+                        else
+                        {
+                            num = GClass1503_0.Kill.BotHeadShotMult;
+                        }
+                    }
+                    else
+                    {
+                        num = GClass1503_0.Kill.PmcHeadShotMult;
+                    }
+                }
+
+                bool flag2 = weapon2 is ThrowWeapItemClass;
+
+                int killExp = __instance.Profile.Info.Settings.Experience;
 
                 int num2 = killExp;
                 switch (playerSide)
