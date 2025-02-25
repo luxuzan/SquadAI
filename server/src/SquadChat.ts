@@ -10,7 +10,7 @@ import { NotificationEventType } from "@spt/models/enums/NotificationEventType";
 import { IWsNotificationEvent } from "@spt/models/eft/ws/IWsNotificationEvent";
 import { IGroupCharacter } from "@spt/models/eft/match/IGroupCharacter";
 
-import { IUserDialogDetails, IUserDialogInfo } from "@spt/models/eft/profile/ISptProfile";
+import { IEquipmentBuild, ISptProfile, IUserDialogDetails, IUserDialogInfo } from "@spt/models/eft/profile/ISptProfile";
 import { MessageType } from "@spt/models/enums/MessageType";
 import { HashUtil } from "@spt/utils/HashUtil";
 import { ProfileHelper } from "@spt/helpers/ProfileHelper";
@@ -38,6 +38,9 @@ import { LocaleService } from "@spt/services/LocaleService";
 import { BotGenerationCacheService } from "@spt/services/BotGenerationCacheService";
 import { SptWebSocketConnectionHandler } from "@spt/servers/ws/SptWebSocketConnectionHandler";
 import { EquipmentBuildType } from "@spt/models/enums/EquipmentBuildType";
+import { IItem } from "@spt/models/eft/common/tables/IItem";
+import { BotHelper } from "@spt/helpers/BotHelper";
+import { BotInventoryGenerator } from "@spt/generators/BotInventoryGenerator";
 
 export interface IBotDialogInfo extends IUserDialogInfo {
 	Info: IUserDialogDetails & {
@@ -47,7 +50,8 @@ export interface IBotDialogInfo extends IUserDialogInfo {
 
 @injectable()
 export class SquadChatBot implements IDialogueChatBot {
-	private _squadProfiles: { [key: string]: (IBotBase & { Info: { Equipment?: string; Tactic?: string } })[] } = {};
+	private _squadProfiles: { [key: string]: (IBotBase & { Info: { Equipment?: string; Tactic?: string; EquipmentFreeze?: boolean } })[] } = {};
+	private _defaultEquipment: { [key: string]: IItem[] } = {};
 	private _raidSquad: { [key: string]: string[] } = {};
 
 	private _squadRequestsCandidates: { [key: string]: IBotBase[] } = {};
@@ -73,6 +77,7 @@ export class SquadChatBot implements IDialogueChatBot {
 	};
 
 	private _tacticsLocalization: string[];
+	private _equipOptionsLang: string[];
 
 	//prettier-ignore
 	public constructor(
@@ -85,6 +90,8 @@ export class SquadChatBot implements IDialogueChatBot {
         @inject("BotGenerator") protected botGenerator: BotGenerator,
         @inject("BotLevelGenerator") protected botLevelGenerator: BotLevelGenerator,
         @inject("BotGenerationCacheService") protected botGenerationCacheService: BotGenerationCacheService,
+        @inject("BotInventoryGenerator") protected botInventoryGenerator: BotInventoryGenerator,
+        @inject("BotHelper") protected botHelper: BotHelper,
         @inject("BotController") protected botController: BotController,
         @inject("PlayerService") protected playerService: PlayerService,
         @inject("DatabaseServer") protected database: DatabaseServer,
@@ -101,70 +108,6 @@ export class SquadChatBot implements IDialogueChatBot {
             params:["nickname"],
             paramsrequired:false
         };
-
-        this._commands["equip"] = {
-            description:"Equip a squad member",
-            handler:(sessionId:string, params:string[])=>{
-				let nickname = params[0];
-				let equipment = params[1];
-
-				const profile = this._squadProfiles[sessionId].find(profile => profile.Info.Nickname == nickname);
-				if (!profile) {
-                    setTimeout(() => {
-					    this._sendMessage(sessionId, "Member not found.");
-                    },500);
-					return;
-				}
-
-				if(this._EquipMember(sessionId, profile, equipment)) {
-                    setTimeout(() => {
-                        this._sendMessage(sessionId, "Equipped " + nickname + " with " + equipment);
-                    },500);
-
-                    this._SaveProfile(sessionId, profile);
-                }
-            },
-            params:["nickname", "equipment"],
-            paramsrequired:true
-        };
-
-        this._commands["tactic"] = {
-            description:"Set a tactic for a squad member",
-            handler:(sessionId:string, params:string[])=>{
-                let nickname = params[0];
-                let tactic = (params[1] || "").toLowerCase();
-                let availableTactics = this._commands["tactic"].paramsvalues["tactic"];
-
-                if (!tactic || !availableTactics.includes(tactic)) {
-                    this._sendMessage(sessionId, "Invalid tactic. Available tactics: " + availableTactics.join(", "));
-                    return;
-                }
-
-                if(tactic == "support") {
-                    tactic = "guard";
-                }
-                
-                const bot = this._squadProfiles[sessionId].find(bot => bot.Info.Nickname == nickname);
-                if (!bot) {
-                    setTimeout(() => {
-                        this._sendMessage(sessionId, "Member not found.");
-                    },500);
-                    return;
-                }
-                bot.Info["Tactic"] = tactic.toLowerCase();
-
-                setTimeout(() => {
-                    this._sendMessage(sessionId, "Tactic set for " + nickname + " to " + tactic);
-                },500);
-
-                this._SaveProfile(sessionId, bot);
-            },
-            params:["nickname", "tactic"],
-            paramsvalues : {
-                "tactic":["default", "marksman", "support","pusher","holder"]
-            },
-            paramsrequired:true
-        }
 
         this._commands["rename"] = {
             description:"Rename a squad member",
@@ -216,24 +159,50 @@ export class SquadChatBot implements IDialogueChatBot {
             paramsrequired:true
         };
 
-        this._commands["restrictions"] = {
-            description : "Toggle in equipment restrictions",
+        this._commands["makedefault"] = {
+            description : "Save bot's current equipment as always being the default one",
             handler : (sessionId:string, params:string[])=>{
-                const state = params[0].toLowerCase();
-                const availableStates = this._commands["restrictions"].paramsvalues["state"];
+                let nickname = params[0];
+                let state = params[1].toLowerCase();
+                let availableStates = this._commands["makedefault"].paramsvalues["state"];
 
                 if (!state || !availableStates.includes(state)) {
                     this._sendMessage(sessionId, "Invalid state. Available states: " + availableStates.join(", "));
                     return;
                 }
 
-                this._toggleRestrictions(sessionId, state == "on");
+                const bot = this._squadProfiles[sessionId].find(bot => bot.Info.Nickname == nickname);
+                if (!bot) {
+                    setTimeout(() => {
+                        this._sendMessage(sessionId, "Member not found.");
+                    },500);
+                    return;
+                }
 
-                setTimeout(() => {
-                    this._sendMessage(sessionId, "Equipment restrictions are now " + state == "on" ? "ON" : "OFF");
-                },500);
-            }
-        }
+                if(bot.Info["Equipment"] != "Default") {
+                    setTimeout(() => {
+                        this._sendMessage(sessionId, `${nickname} does not have his equipment set to ${this._equipOptionsLang[0]}.`);
+                    },500);
+                } else {
+                    bot.Info.EquipmentFreeze = state == "on";
+                    this._SaveProfile(sessionId, bot);
+                    if(state == "on") {
+                        this._StoreBotEquipment(sessionId, bot);
+                    } else {
+                        delete this._defaultEquipment[bot._id];
+                        this._DeleteBotEquipment(sessionId, bot);
+                    }
+                    setTimeout(() => {
+                        this._sendMessage(sessionId, `${nickname}'s default equipment ${state == "on" ? "no longer " : "now "} re-generates with each raid.`);
+                    },500);
+                }
+            },
+            params : ["nickname","state"],
+            paramsvalues : {
+                "state":["on"]
+            },
+            paramsrequired:true
+        };
         
     }
 
@@ -302,6 +271,7 @@ export class SquadChatBot implements IDialogueChatBot {
 	public SetLang(lang: { [key: string]: any }) {
 		this._chatResponses.declineRaid = lang.chatResponses.declineRaid.Member;
 		this._tacticsLocalization = lang.tacticOptions;
+		this._equipOptionsLang = lang.equipOptions;
 	}
 
 	getChatBot(): IUserDialogInfo {
@@ -395,13 +365,19 @@ export class SquadChatBot implements IDialogueChatBot {
 		});
 	}
 
-	getBotCustomizationOptions(sessionID: string) {
+	getBotCustomizationOptions(sessionID: string, aid: string) {
 		const tables = this.database.getTables();
 		const locales = this.localeService.getLocaleDb();
 
 		const heads: { id: string; name: string }[] = [];
 		const voices: { id: string; name: string }[] = [];
-		const equipment: { id: string; name: string }[] = [];
+		const equipment: { id: string; name: string }[] = [
+			{
+				name: this._equipOptionsLang[0],
+				id: this.hashUtil.generate(),
+			},
+		];
+
 		const tactics: { id: string; name: string; tactic: string }[] = [
 			{
 				id: this.hashUtil.generate(),
@@ -451,7 +427,9 @@ export class SquadChatBot implements IDialogueChatBot {
 		const playerProfile = this.profileHelper.getFullProfile(sessionID);
 
 		playerProfile.userbuilds.equipmentBuilds.forEach(equip => {
-			if (equip.BuildType == EquipmentBuildType.CUSTOM) equipment.push({ id: equip.Id, name: equip.Name });
+			if (equip.BuildType == EquipmentBuildType.CUSTOM) {
+				equipment.push({ id: equip.Id, name: equip.Name });
+			}
 		});
 
 		return { heads, voices, equipment, tactics };
@@ -555,6 +533,17 @@ export class SquadChatBot implements IDialogueChatBot {
 		fs.unlink(this._database + `squad/${sessionId}/${profile._id}.json`).catch(e => {
 			this.logUtil.error(e);
 		});
+		if (this._defaultEquipment[profile._id]) {
+			delete this._defaultEquipment[profile._id];
+		}
+
+		fs.access(this._database + `squad/${sessionId}/${profile.aid}-equipment.json`)
+			.then(() => {
+				return fs.unlink(this._database + `squad/${sessionId}/${profile.aid}-equipment.json`);
+			})
+			.catch(e => {
+				this.logUtil.error(e);
+			});
 	}
 
 	private _sendMessage(sessionId: string, msg: string, bot?: IUserDialogInfo) {
@@ -699,39 +688,45 @@ export class SquadChatBot implements IDialogueChatBot {
 		this._SaveProfile(sessionId, result);
 	}
 
-	public GetDefaultEquipment(bot: IBotBase, sessionId: string) {
-		const pmcProfile = this.profileHelper.getPmcProfile(sessionId);
+	public SetDefaultEquipment(bot: IBotBase, sessionId: string) {
+		const botJsonTemplateClone = objectCopy(this.botHelper.getBotTemplate(bot.Info.Settings.Role));
 
-		const generated = this.botGenerator.prepareAndGenerateBot(sessionId, {
-			isPmc: true,
-			side: pmcProfile.Info.Side,
-			role: pmcProfile.Info.Side == "Usec" ? "pmcUSEC" : "pmcBEAR",
-			playerLevel: pmcProfile.Info.Level,
-			playerName: pmcProfile.Info.Nickname,
-			botRelativeLevelDeltaMax: 5,
-			botRelativeLevelDeltaMin: 5,
-			botCountToGenerate: 1,
-			botDifficulty: "hard",
-			locationSpecificPmcLevelOverride: {
-				min: Math.max(1, pmcProfile.Info.Level - 5),
-				max: Math.min(100, pmcProfile.Info.Level + 5),
-			},
-			isPlayerScav: false,
-			allPmcsHaveSameNameAsPlayer: false,
-		});
+		bot.Inventory = this.botInventoryGenerator.generateInventory(sessionId, botJsonTemplateClone, bot.Info.Settings.Role.toLowerCase(), true, bot.Info.Level, bot.Info.GameVersion);
 
-		bot.Inventory.items = generated.Inventory.items;
-		bot.Inventory.equipment = generated.Inventory.equipment;
+		const dogTagIdx = bot.Inventory.items.findIndex(item => item.slotId == "Dogtag");
+		if (dogTagIdx > -1) {
+			bot.Inventory.items.splice(dogTagIdx, 1);
+		}
+
+		this.botGenerator["addDogtagToBot"](bot);
+		this.botGenerator["generateInventoryId"](bot);
 
 		return bot;
 	}
 
-	private _EquipMember(sessionID: string, bot: IBotBase, equipid: string) {
-		//const pmcProfile = this.profileHelper.getPmcProfile(sessionID);
+	private _EquipMember(sessionID: string, bot: SquadChatBot["_squadProfiles"]["session"][0], equipid: string) {
+		if (equipid == this._equipOptionsLang[0]) {
+			bot.Info["Equipment"] = "Default";
+			if (bot.Info.EquipmentFreeze && this._defaultEquipment[bot._id]) {
+				bot.Inventory.items = this._defaultEquipment[bot._id];
+				bot.Inventory.equipment = bot.Inventory.items[0]._id;
+			} else {
+				this.SetDefaultEquipment(bot, sessionID);
+			}
+			return true;
+		}
+
 		const playerProfile = this.profileHelper.getFullProfile(sessionID);
 
 		const equipment = playerProfile.userbuilds.equipmentBuilds?.find(e => e.Name == equipid);
-		if (!equipment) return false;
+
+		if (!equipment) {
+			if (bot.Info.EquipmentFreeze && this._defaultEquipment[bot._id]) {
+				bot.Inventory.items = this._defaultEquipment[bot._id];
+				bot.Inventory.equipment = bot.Inventory.items[0]._id;
+			}
+			return false;
+		}
 
 		let eid = equipment.Items[0]._id;
 		let clonedBuild = objectCopy(equipment.Items);
@@ -875,6 +870,23 @@ export class SquadChatBot implements IDialogueChatBot {
 			});
 	}
 
+	private _StoreBotEquipment(sessionId: string, profile: IBotBase) {
+		fs.access(this._database + `squad/${sessionId}`)
+			.catch(() => {
+				return fs.mkdir(this._database + `squad/${sessionId}/`, { recursive: true });
+			})
+			.then(() => {
+				let items = profile.Inventory.items;
+				this._defaultEquipment[profile._id] = items;
+				return fs.writeFile(this._database + `squad/${sessionId}/${profile.aid}-equipment.json`, JSON.stringify(items, null, 4));
+			});
+	}
+	private _DeleteBotEquipment(sessionId: string, profile: IBotBase) {
+		fs.unlink(this._database + `squad/${sessionId}/${profile.aid}-equipment.json`).catch(e => {
+			this.logUtil.error(e);
+		});
+	}
+
 	public saveBotProfile(profile: IBotBase, sessionId: string) {
 		if (this._squadProfiles[sessionId]?.find(bot => bot.aid.toString() == profile.aid.toString())) {
 			this._SaveProfile(sessionId, profile);
@@ -897,8 +909,18 @@ export class SquadChatBot implements IDialogueChatBot {
 						if (lstatSync(sessionDir).isDirectory()) {
 							readdirSync(sessionDir).forEach(file => {
 								const filePath = `${sessionDir}/${file}`;
-								const profile = JSON.parse(readFileSync(filePath, "utf-8"));
-								this._AddProfile(sessionId, profile);
+								if (!file.includes("-equipment")) {
+									const profile: SquadChatBot["_squadProfiles"]["session"][0] = JSON.parse(readFileSync(filePath, "utf-8"));
+									this._AddProfile(sessionId, profile);
+									if (fs.access(`${sessionDir}/${profile.aid}-equipment.json`)) {
+										const equipment = JSON.parse(readFileSync(`${sessionDir}/${profile.aid}-equipment.json`, "utf-8"));
+										if (profile.Info.Equipment == "Default") {
+											profile.Inventory.items = equipment;
+											profile.Inventory.equipment = equipment[0]._id;
+										}
+										this._defaultEquipment[profile._id] = equipment;
+									}
+								}
 							});
 						}
 					});
@@ -916,15 +938,6 @@ export class SquadChatBot implements IDialogueChatBot {
 		this._mydb.settings[sessionID] = this._mydb.settings[sessionID] || {};
 
 		this._mydb.settings[sessionID].recruitment = state;
-
-		if (this._mydb.settings) fs.writeFile(this._mydbplace + "settings.json", JSON.stringify(this._mydb.settings, null, 4)).catch(e => this.logUtil.error(e));
-	}
-
-	private _toggleRestrictions(sessionID: string, state: boolean) {
-		this._mydb.settings = this._mydb.settings || {};
-		this._mydb.settings[sessionID] = this._mydb.settings[sessionID] || {};
-
-		this._mydb.settings[sessionID].restrictions = state;
 
 		if (this._mydb.settings) fs.writeFile(this._mydbplace + "settings.json", JSON.stringify(this._mydb.settings, null, 4)).catch(e => this.logUtil.error(e));
 	}

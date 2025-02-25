@@ -227,12 +227,22 @@ namespace friendlyPMC.Patches
                             try
                             {
                                 string detailsBE = RequestHandler.GetJson("/client/game/bot/followerdetails");
-                                string charsBE = RequestHandler.GetJson("/client/game/bot/followercustoms");
-
                                 List<BotDetails> BEDetails = Json.Deserialize<List<BotDetails>>(detailsBE);
-                                BotCharacteristics BEChars = Json.Deserialize<BotCharacteristics>(charsBE);
 
                                 BotDetails currentDetails = BEDetails.FirstOrDefault(x => x.Aid == controller.Profile.AccountId);
+
+                                var converterClass = typeof(AbstractGame).Assembly.GetTypes()
+                                    .First(t => t.GetField("Converters", BindingFlags.Static | BindingFlags.Public) != null);
+
+                                var _defaultJsonConverters = Traverse.Create(converterClass).Field<JsonConverter[]>("Converters").Value;
+
+                                string charsBE = RequestHandler.PostJson("/client/game/bot/followercustoms", new
+                                {
+                                    Aid = controller.Profile.AccountId
+
+                                }.ToJson(_defaultJsonConverters));
+
+                                BotCharacteristics BEChars = Json.Deserialize<BotCharacteristics>(charsBE);
 
 
                                 if (equipSelector != null)
@@ -334,7 +344,7 @@ namespace friendlyPMC.Patches
             List<GClass3318> equipment = new List<GClass3318>();
 
             try
-            {  
+            {
 
                 foreach (var x in BEChars.Tactics)
                 {
@@ -343,7 +353,7 @@ namespace friendlyPMC.Patches
                         Name = x.Name,
                         Id = x.Id
                     };
-                   
+
                     EquipIds.Add(x.Id);
                     tactics.Add(item);
 
@@ -377,13 +387,7 @@ namespace friendlyPMC.Patches
 
                 if (currentEquipmentItem == null)
                 {
-                    currentEquipmentItem = new GClass3318
-                    {
-                        Name = friendlyPMC.optionsLang.equipOptions[0],
-                        Id = new MongoID()
-                    };
-                    EquipIds.Add(currentEquipmentItem.Id);
-                    equipment.Insert(0, currentEquipmentItem);
+                    currentEquipmentItem = equipment[0];
                 }
             }
             catch (Exception ex)

@@ -530,8 +530,8 @@ class friendlyPMC {
 						const member = raidSquad.find(m => m.aid.toString() == info.MemberId);
 						if (!member) return httpResponseUtil.emptyResponse();
 						BotCustomize(member);
-						if (member.Info.Equipment == "Default") {
-							this.squadBot.GetDefaultEquipment(member, sessionID);
+						if (member.Info.Equipment == "Default" && !member.Info.EquipmentFreeze) {
+							this.squadBot.SetDefaultEquipment(member, sessionID);
 							this.squadBot.saveBotProfile(member, sessionID);
 						}
 						return httpResponseUtil.getBody([member]);
@@ -604,8 +604,8 @@ class friendlyPMC {
 				new RouteAction("/client/game/bot/followerdetails", (url: string, info: any, sessionID: string, output: string): any => {
 					return httpResponseUtil.noBody(this.squadBot.getBotsDetails(sessionID));
 				}),
-				new RouteAction("/client/game/bot/followercustoms", (url: string, info: any, sessionID: string, output: string): any => {
-					return httpResponseUtil.noBody(this.squadBot.getBotCustomizationOptions(sessionID));
+				new RouteAction("/client/game/bot/followercustoms", (url: string, info: { Aid: string }, sessionID: string, output: string): any => {
+					return httpResponseUtil.noBody(this.squadBot.getBotCustomizationOptions(sessionID, info.Aid));
 				}),
 
 				new RouteAction("/client/game/bot/followertactic", (url: string, info: { aid: string; tactic: string }, sessionID: string, output: string): any => {
@@ -685,7 +685,7 @@ class friendlyPMC {
 					const profile = profileHelper.getPmcProfile(sessionID);
 					const knightTrader = profile.TradersInfo["67768b19fa281ca31708b187"];
 
-					// Fika is removing Squad from the friend list, so we need to add him back
+					// Fika is removing the Squad from the friend list, so we need to add them back
 					let friend = this.squadBot.getChatBot();
 					if (list.Friends.findIndex(f => f.aid == friend.aid) == -1) {
 						list.Friends.push(friend);
@@ -786,7 +786,6 @@ class friendlyPMC {
 		const folder = path.basename(path.dirname(__dirname));
 		this.modFolderName = folder;
 		this.knightTrader = new KnightTrader(folder, preSptModLoader, imageRouter, traderConfig, ragfairConfig, jsonUtil);
-		//this.generalTrader = new GeneralTrader(folder, preSptModLoader, imageRouter, traderConfig, ragfairConfig, jsonUtil);
 	}
 
 	postDBLoad(container: DependencyContainer) {
@@ -870,7 +869,6 @@ class friendlyPMC {
 		objectForEach(saveServer.getProfiles(), profile => {
 			profile.characters.pmc.TradersInfo[this.knightTrader.traderBase._id].disabled = !this.knightTrader.traderSettings ? false : !this.knightTrader.traderSettings.enabled;
 		});
-		//this.generalTrader.AddToDb(tables); // not for 3.9
 
 		// add new chat bots to the database
 		container.register<KnightChatBot>("KnightChatBot", KnightChatBot, {
