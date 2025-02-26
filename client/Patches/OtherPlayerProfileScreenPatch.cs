@@ -39,13 +39,17 @@ namespace friendlyPMC.Patches
         public MongoID Id { get; set; }
         public string Name { get; set; }
     }
+    internal class BotVoice : BotChar
+    {
+        public string Voice { get; set; }
+    }
     internal class BotTactic : BotChar
     {
         public string Tactic { get; set; }
     }
     internal class BotCharacteristics
     {
-        public List<BotChar> Voices { get; set; }
+        public List<BotVoice> Voices { get; set; }
         public List<BotChar> Heads { get; set; }
         public List<BotChar> Equipment { get; set; }
         public List<BotTactic> Tactics { get; set; }
@@ -575,32 +579,59 @@ namespace friendlyPMC.Patches
 
                 }.ToJson(_defaultJsonConverters));
 
-                if (dropDownItem.Type == "Head") UniTask.Void(async () =>
+                if (dropDownItem.Type == "Head")
                 {
-                    Result<GClass1945> result = await PatchConstants.BackEndSession.GetOtherPlayerProfile(viewedProfile.AccountId);
-                    FieldInfo equipmentField = typeof(GClass1917).GetField("Equipment", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
-                    if (result.Failed)
+                    UniTask.Void(async () =>
                     {
-                        Modules.Logger.LogError(result.Error);
-                        return;
-                    }
-
-                    profile.PlayerVisualRepresentation.Customization[EBodyModelPart.Head] = result.Value.Customization[EBodyModelPart.Head];
-
-                    FieldInfo playerModelInfo = AccessTools.Field(typeof(InventoryPlayerModelWithStatsWindow), "_playerModelView");
-                    if (playerModelInfo != null)
-                    {
-                        var playerModelView = playerModelInfo.GetValue(window) as PlayerModelView;
-                        if (playerModelView != null)
+                        Result<GClass1945> result = await PatchConstants.BackEndSession.GetOtherPlayerProfile(viewedProfile.AccountId);
+                        FieldInfo equipmentField = typeof(GClass1917).GetField("Equipment", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+                        if (result.Failed)
                         {
-                            if (playerModelView.gameObject.activeSelf)
-                            {
-                                playerModelView.Close();
-                            }
+                            Modules.Logger.LogError(result.Error);
+                            return;
                         }
-                        window.method_3(profile.PlayerVisualRepresentation, controller.InventoryController);
-                    }
-                });
+
+                        profile.PlayerVisualRepresentation.Customization[EBodyModelPart.Head] = result.Value.Customization[EBodyModelPart.Head];
+
+                        FieldInfo playerModelInfo = AccessTools.Field(typeof(InventoryPlayerModelWithStatsWindow), "_playerModelView");
+                        if (playerModelInfo != null)
+                        {
+                            var playerModelView = playerModelInfo.GetValue(window) as PlayerModelView;
+                            if (playerModelView != null)
+                            {
+                                if (playerModelView.gameObject.activeSelf)
+                                {
+                                    playerModelView.Close();
+                                }
+                            }
+                            window.method_3(profile.PlayerVisualRepresentation, controller.InventoryController);
+                        }
+                    });
+                }
+                else
+                {
+                    UniTask.Void(async () =>
+                    {
+                        try
+                        {
+                            Modules.Logger.LogInfo("Playing voice " + suit.Name);
+
+                            BotVoice vc = BEChars.Voices.Find(x => x.Id == suit.Id);
+
+                            TagBank voice = await Singleton<GClass868>.Instance.TakeVoice(vc.Voice, EPhraseTrigger.OnMutter);
+                            Modules.Logger.LogInfo("Clips length " + voice.Clips.Length);
+
+                            int num = global::UnityEngine.Random.Range(0, voice.Clips.Length);
+                            TaggedClip taggedClip = voice.Clips[num];
+
+                            await Singleton<GUISounds>.Instance.ForcePlaySound(taggedClip.Clip);
+                        }
+                        catch (Exception ex)
+                        {
+                            Modules.Logger.LogError(ex);
+                        }
+                    });
+                }
             });
 
         }
