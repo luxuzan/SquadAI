@@ -418,7 +418,6 @@ namespace friendlyPMC.Patches
                     if (tacticItem != null)
                     {
                         tactic = tacticItem.Tactic.ToLower();
-                        return;
                     }
                     try
                     {
@@ -614,8 +613,6 @@ namespace friendlyPMC.Patches
                     {
                         try
                         {
-                            Modules.Logger.LogInfo("Playing voice " + suit.Name);
-
                             BotVoice vc = BEChars.Voices.Find(x => x.Id == suit.Id);
 
                             TagBank voice = await Singleton<GClass868>.Instance.TakeVoice(vc.Voice, EPhraseTrigger.OnMutter);
