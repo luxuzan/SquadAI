@@ -10,14 +10,14 @@ namespace friendlyPMC.Utils
 {
     public class Utils
     {
-        
-        private static Dictionary<string,bool> flags = new Dictionary<string,bool>();
 
- 
+        private static Dictionary<string, bool> flags = new Dictionary<string, bool>();
+
+
         /** Get distance between 2 points via navigation path **/
         public static float GetNavDistance(Vector3 point1, Vector3 point2, NavMeshPath existingMesh = null)
         {
-            NavMeshPath navMeshPath = existingMesh != null ? existingMesh :  new NavMeshPath();
+            NavMeshPath navMeshPath = existingMesh != null ? existingMesh : new NavMeshPath();
             navMeshPath.ClearCorners();
             bool resut = NavMesh.CalculatePath(point1, point2, -1, navMeshPath);
 
@@ -30,6 +30,12 @@ namespace friendlyPMC.Utils
                 return Vector3.Distance(point2, point1);
             }
         }
+
+        public static bool IsWithinDistance(Vector3 point1, Vector3 point2, float distance)
+        {
+            return (point1 - point2).sqrMagnitude <= distance * distance;
+        }
+
         /** Shortcut to check if bot has boss **/
         public static bool HasBoss(BotOwner botOwner)
         {
@@ -68,7 +74,7 @@ namespace friendlyPMC.Utils
             return @class.timer;
         }
         /** Shortcut to EFT method of doign MakeTimer in relation to bot activity **/
-        public static GClass605.IBotTimer SetBotTimer(Action func,float seconds)
+        public static GClass605.IBotTimer SetBotTimer(Action func, float seconds)
         {
             var Timer = StaticManager.Instance.TimerManager.MakeTimer(TimeSpan.FromSeconds(seconds), false);
 
