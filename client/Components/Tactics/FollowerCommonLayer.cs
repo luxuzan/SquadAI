@@ -523,6 +523,11 @@ namespace friendlyPMC.Components.Tactics
             return Utils.Utils.GetNavDistance(botOwner_0.GetPlayer.Transform.position, point, _navMeshPath);
         }
 
+        public bool SprintDistance(Vector3 point, float? distance = null)
+        {
+            return !Utils.Utils.IsWithinDistance(point, botOwner_0.GetPlayer.Transform.position, distance.HasValue ? distance.Value : sprintDistance);
+        }
+
         public AICoreActionResultStruct<BotLogicDecision>? DogFight(out CustomNavigationPoint navpoint)
         {
             navpoint = null;
@@ -710,7 +715,7 @@ namespace friendlyPMC.Components.Tactics
 
                         if (customNavigationPoint_3 != null)
                         {
-                            if (GetNavDistance(customNavigationPoint_3.Position) > sprintDistance)
+                            if (SprintDistance(customNavigationPoint_3.Position))
                             {
                                 _reachedCover = false;
                                 return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "runToHeal");
@@ -741,7 +746,7 @@ namespace friendlyPMC.Components.Tactics
                     if (customNavigationPoint_2 != null)
                     {
                         botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Ambush);
-                        if (GetNavDistance(customNavigationPoint_2.Position) > sprintDistance && Enemy.DistanceProxy(botOwner_0, botPosition) > Enemy.ProxyDistance.VeryClose)
+                        if (SprintDistance(customNavigationPoint_2.Position) && Enemy.DistanceProxy(botOwner_0, botPosition) > Enemy.ProxyDistance.VeryClose)
                         {
                             _reachedCover = false;
                             return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "runToHeal");
@@ -801,7 +806,7 @@ namespace friendlyPMC.Components.Tactics
                 _reachedCover = false;
                 botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Attack);
 
-                if (GetNavDistance(customNavigationPoint_2.Position) < sprintDistance)
+                if (!SprintDistance(customNavigationPoint_2.Position))
                     return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.goToCoverPointTactical, "moveCloserToBoss");
                 else
                 {
@@ -843,7 +848,7 @@ namespace friendlyPMC.Components.Tactics
 
                 if (customNavigationPoint_1 != null)
                 {
-                    if (GetNavDistance(customNavigationPoint_1.Position) > sprintDistance)
+                    if (SprintDistance(customNavigationPoint_1.Position))
                     {
                         return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "relocateFast");
                     }

@@ -388,7 +388,7 @@ namespace friendlyPMC.Components
                 if (distance <= 35f)
                 {
                     FakeShot(shootdir);
-                    if (Utils.Utils.GetNavDistance(_owner.Position, position) <= 15f)
+                    if ( Utils.Utils.GetNavDistance(_owner.Position, position) <= 15f)
                     {
                         EnemyInfo enInfo = Utils.Enemy.MakeEnemy(_owner, enemy);
                         enInfo?.SetVisible(true);

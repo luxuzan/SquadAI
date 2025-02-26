@@ -10,7 +10,7 @@ namespace friendlyPMC.Utils
     public class Props
     {
         private static float _def_coverSearchRadius = 80f;
-        private static float _def_sprintDistance = 15f;
+        private static float _def_sprintDistance = 18f;
         private static float _def_regroupMinDistance = 7f;
         private static float _def_searchRadius = 50f;
         private static float _def_nearSearchRadius = 30f;
@@ -113,13 +113,13 @@ namespace friendlyPMC.Utils
                 "Knight",
                 new List<string>
                 {
-                    "649570491bb4d158bc4d0168", 
-                    "6658a15615cbb1b2c6014d5b", 
-                    "66e01ad6835f78499f049180", 
-                    "626bdcc3a371ee3a7a3514c5", 
-                    "647710905320c660d91c15a5", 
-                    "6179ad0a6e9dd54ac275e3f2", 
-                    "6613f307fca4f2f386029409", 
+                    "649570491bb4d158bc4d0168",
+                    "6658a15615cbb1b2c6014d5b",
+                    "66e01ad6835f78499f049180",
+                    "626bdcc3a371ee3a7a3514c5",
+                    "647710905320c660d91c15a5",
+                    "6179ad0a6e9dd54ac275e3f2",
+                    "6613f307fca4f2f386029409",
                     "6615141bfda04449120269a7"
                 }
             }

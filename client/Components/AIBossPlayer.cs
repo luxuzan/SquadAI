@@ -63,24 +63,6 @@ namespace friendlyPMC.Components
             InteractableObjects.BossIsDead();
             NpcMessage.PlayerDied();
 
-            if (Followers != null && Followers.Count > 0)
-            {
-                float chance = GClass824.Random(1, 100);
-                bool noreturn = chance > friendlyPMC.returnChanceDeath.Value;
-
-                Followers.ForEach(follower =>
-                {
-                    if (follower != null && noreturn)
-                    {
-
-                        var flw = BossPlayers.Instance.GetFollower(follower);
-
-                        if (flw != null && flw.IsSquadMate)
-                            InteractableObjects.ClearStoredItems(follower.ProfileId);
-                    }
-                });
-            }
-
             BossPlayers.RemovePlayerBoss(realPlayer.ProfileId);
         }
 

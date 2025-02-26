@@ -125,10 +125,10 @@ namespace friendlyPMC.Actions
                     return false;
                 });
 
-                if(point != null)
+                if (point != null)
                 {
                     botOwner_0.GoToPoint(point);
-                } 
+                }
                 else
                 {
                     botOwner_0.GoToPoint(centerPos);
@@ -146,7 +146,7 @@ namespace friendlyPMC.Actions
             Vector3 position;
             if (botOwner_0.MoveToEnemyData.method_0(targetPoint, out position) && botOwner_0.GoToPoint(position, true, -1f, false, false, true, false) == NavMeshPathStatus.PathComplete)
             {
-                shouldSprint = Utils.Utils.GetNavDistance(botOwner_0.GetPlayer.Transform.position, position) >= 20f;
+                shouldSprint = !Utils.Utils.IsWithinDistance(position, botOwner_0.GetPlayer.Transform.position, 20f);
                 return true;
             }
 
@@ -167,7 +167,7 @@ namespace friendlyPMC.Actions
             NavMeshHit navMeshHit;
             if (NavMesh.SamplePosition(targetPoint, out navMeshHit, 2.6f, -1) && botOwner_0.GoToPoint(navMeshHit.position, false, -1f, false, false, true, false) == NavMeshPathStatus.PathComplete)
             {
-                shouldSprint = Utils.Utils.GetNavDistance(botOwner_0.GetPlayer.Transform.position, navMeshHit.position) >= 20f;
+                shouldSprint = !Utils.Utils.IsWithinDistance(navMeshHit.position, botOwner_0.GetPlayer.Transform.position, 20f);
                 return true;
             }
 
@@ -190,7 +190,7 @@ namespace friendlyPMC.Actions
 
             if (customNavigationPoint != null && Mathf.Abs(customNavigationPoint.Position.y - targetPoint.y) < 1f && this.botOwner_0.GoToPoint(customNavigationPoint.Position, true, -1f, false, false, true, false) == NavMeshPathStatus.PathComplete)
             {
-                shouldSprint = Utils.Utils.GetNavDistance(botOwner_0.GetPlayer.Transform.position, customNavigationPoint.Position) >= 20f;
+                shouldSprint = !Utils.Utils.IsWithinDistance(customNavigationPoint.Position, botOwner_0.GetPlayer.Transform.position, 20f);
                 return true;
             }
 

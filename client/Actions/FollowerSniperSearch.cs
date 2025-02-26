@@ -129,7 +129,7 @@ namespace friendlyPMC.Actions
                     if (float_4 < Time.time)
                     {
                         float_4 = Time.time + 2f;
-                        sprint = Utils.Utils.GetNavDistance(botOwner_0.GetPlayer.Transform.position, spotPosition.Value) > 20f;
+                        sprint = !Utils.Utils.IsWithinDistance(spotPosition.Value, botOwner_0.GetPlayer.Transform.position, 20f); ;
                     }
                     return;
                 }
@@ -169,7 +169,7 @@ namespace friendlyPMC.Actions
                     }
 
                     botOwner_0.GoToSomePointData.SetPoint((Vector3)spotPosition);
-                    sprint = Utils.Utils.GetNavDistance(botOwner_0.GetPlayer.Transform.position, (Vector3)spotPosition) > 20f;
+                    sprint = !Utils.Utils.IsWithinDistance(spotPosition.Value, botOwner_0.GetPlayer.Transform.position, 20f);
                     botOwner_0.GoToSomePointData.UpdateToGo(sprint);
                     botOwner_0.LookData.ResetUpdateTime();
                     botOwner_0.LookData.SetLookPointByHearing(null);

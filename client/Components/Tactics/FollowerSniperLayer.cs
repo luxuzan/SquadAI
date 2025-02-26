@@ -94,7 +94,7 @@ namespace friendlyPMC.Components.Tactics
 
                     if (customNavigationPoint_0 != null && coverTimer < Time.time)
                     {
-                        if (commonLayer.GetNavDistance(customNavigationPoint_0.Position) < 25f)
+                        if (!commonLayer.SprintDistance(customNavigationPoint_0.Position, 25f))
                         {
                             return new AICoreActionResultStruct<BotLogicDecision>((BotLogicDecision)CustomBotDecisions.attackRetreat, "relocate");
                         }

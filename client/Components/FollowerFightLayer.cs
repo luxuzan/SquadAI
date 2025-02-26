@@ -316,7 +316,7 @@ namespace friendlyPMC.Components
         public AICoreActionResultStruct<BotLogicDecision> DecideTactic()
         {
             if (guardTactic)
-            {   
+            {
                 if (ordersAreAttack) return EngageEnemy(true);
 
                 if (commonLayer.coverType == "far")
@@ -330,7 +330,7 @@ namespace friendlyPMC.Components
                         return pusherLayer.EnemySearch();
                     }
                 }
- 
+
                 return GuardTactic();
             }
 
@@ -352,7 +352,7 @@ namespace friendlyPMC.Components
                             useGrenade = false;
                         }
                     }
- 
+
                     return guardLayer.method_29(useGrenade, defaultDecision.Action);
                 }
             }
@@ -454,7 +454,7 @@ namespace friendlyPMC.Components
                 }
 
                 suppressTime = Time.time + 2.5f;
- 
+
                 return guardLayer.method_29(false, guardLayer.method_31());
             }
 
@@ -545,7 +545,7 @@ namespace friendlyPMC.Components
                 {
                     botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Attack);
 
-                    if (GetNavDistance(customNavigationPoint_0.Position) > commonLayer.sprintDistance)
+                    if (commonLayer.SprintDistance(customNavigationPoint_0.Position))
                     {
                         return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "protectBossFast");
                     }
@@ -785,7 +785,7 @@ namespace friendlyPMC.Components
 
         public void GetClosestCoverPoint(Vector3 centerPosition, float searchRadius, float safeDistance = 5f, Func<CustomNavigationPoint, bool> extraChecks = null)
         {
-            customNavigationPoint_0 = Utils.Covers.GetClosestCoverPoint(botOwner_0, centerPosition, searchRadius,5f,extraChecks);
+            customNavigationPoint_0 = Utils.Covers.GetClosestCoverPoint(botOwner_0, centerPosition, searchRadius, 5f, extraChecks);
         }
         /** Find the closest safe cover point to the given position, within the given radius **/
         public void GetClosestSafeCoverPoint(Vector3 centerPosition, float safeDistance = 10f)

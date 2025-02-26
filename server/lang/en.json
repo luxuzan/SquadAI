@@ -73,10 +73,6 @@
 		"Name": "Maximum pickup followers",
 		"Description": "Maximum followers the player can pick up during a raid. This is in addition to the squad"
 	},
-	"returnChanceDeath": {
-		"Name": "Squadmate return chance after death",
-		"Description": "Chance your followers will return the items you gave them should you die. This applies only to members you spawned with"
-	},
 	"scanDistance": {
 		"Name": "Maximum scan distance",
 		"Description": "Maximum distance to pick up any visible enemy that the player is signaling when issuing 'Contact' phrase"

@@ -85,10 +85,6 @@
 		"Name": "Numărul maxim de însoțitori ridicați",
 		"Description": "Numărul maxim de însoțitori pe care jucătorul îi poate ridica în timpul unui raid. Acest lucru este în plus față de echipă."
 	},
-	"returnChanceDeath": {
-		"Name": "Șansa de întoarcere a lucrurilor de catre membrii echipei după moarte",
-		"Description": "Șansa ca însoțitorii tăi să returneze obiectele pe care le-ai dat dacă mori. Aceasta se aplică doar membrilor cu care ai apărut."
-	},
 	"scanDistance": {
 		"Name": "Distanța maximă de scanare",
 		"Description": "Distanța maximă pentru a captura orice dușman vizibil pe care jucătorul îl semnalizează când emite fraza 'Contact'."

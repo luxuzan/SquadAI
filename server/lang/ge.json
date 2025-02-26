@@ -87,10 +87,6 @@
 		"Name": "Maximale aufgelesene Folgespieler",
 		"Description": "Maximale Anzahl an Folgespielern, die der Spieler während eines Raids aufsammeln kann. Dies ist zusätzlich zum Squad."
 	},
-	"returnChanceDeath": {
-		"Name": "Chance der Rückkehr von Squadmitgliedern nach dem Tod",
-		"Description": "Chance, dass Ihre Folgespieler die Gegenstände zurückbringen, die Sie ihnen gegeben haben, wenn Sie sterben. Dies gilt nur für Mitglieder, mit denen Sie erschienen sind."
-	},
 	"scanDistance": {
 		"Name": "Maximale Scandistanz",
 		"Description": "Maximale Distanz, um einen sichtbaren Feind zu erfassen, den der Spieler signalisiert, wenn er den Befehl 'Kontakt' gibt."
