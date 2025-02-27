@@ -223,7 +223,7 @@ namespace friendlyPMC.Patches
         {
             try
             {
-                if(aggressor == null || aggressor.Profile == null || aggressor.Profile.Info == null || aggressor.Profile.Info.Settings == null) return;
+                if (aggressor == null || aggressor.Profile == null || aggressor.Profile.Info == null || aggressor.Profile.Info.Settings == null) return;
 
                 Player enemyPlayer = __instance.GameWorld.GetAlivePlayerByProfileID(aggressor.ProfileId);
                 if (enemyPlayer == null)
@@ -232,7 +232,7 @@ namespace friendlyPMC.Patches
                 }
 
                 EPlayerSide playerSide = __instance.Side;
-                
+
                 BotFollowerPlayer follower = BossPlayers.GetFollowers().Find((fl) => fl.GetBot().ProfileId == enemyPlayer.ProfileId);
 
                 if (follower == null) return;
@@ -379,5 +379,32 @@ namespace friendlyPMC.Patches
                 Modules.Logger.LogError(ex);
             }
         }
+    }
+    /** Have followers inscrease their skill when they shoot a weapon **/
+    internal class PlayerShotPatch : ModulePatch
+    {
+        protected override MethodBase GetTargetMethod()
+        {
+            return AccessTools.Method(typeof(Player), "ExecuteShotSkill");
+        }
+
+        [PatchPrefix]
+        private static bool PatchPrefix(Player __instance, Item weapon)
+        {
+            foreach (var follower in BossPlayers.GetFollowers())
+            {
+                if (follower.IsSquadMate && follower.GetBot().ProfileId == __instance.ProfileId)
+                {
+                    if (!(weapon is ThrowWeapItemClass))
+                    {
+                        float num = 1f;
+                        __instance.Skills.WeaponShotAction.Complete(weapon, num);
+                    }
+                    return false;
+                }
+            }
+            return true;
+        }
+
     }
 }

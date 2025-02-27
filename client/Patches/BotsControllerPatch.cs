@@ -920,17 +920,6 @@ namespace friendlyPMC.Patches
                         if (botsTactic.TryGetValue(aid, out string tactic))
                         {
                             profileTactic[profile.Id] = tactic;
-                            // - adjust sniper skills for marskman
-                            if (tactic == "Marksman")
-                            {
-                                float maxSniper = 5500f;
-                                float sniperIncrement = 102f;
-                                int botLevel = profile.Info.Level;
-
-                                float scaledSniper = Utils.Utils.GetScaledValue(0f, sniperIncrement, botLevel, maxSniper);
-                                if (profile.Skills.Sniper.Current < scaledSniper)
-                                    profile.Skills.Sniper.SetCurrent(scaledSniper, true);
-                            }
                         }
                         else
                         {

@@ -23,12 +23,24 @@
 - x improve cover search performance
 - x measure performance of decision logic (seems fine)
 
+- x investigate why there is a shutter for "Guard" tactic when decision is "No Sup"
+- x - update more instances where nav distance is used when not really needed
+
+- x remove "return on death" option
+
+- x add command to give details about the bot's skills 
+
+- add option to restrict equipment build to one bot
+
+- add option to delete equipment build on death
+
 - x see [Error  : Unity Log] Can't remove RectTransform because Image (Script), Image (Script), Image (Script), LayoutElement (Script) depends on it - it's related to the custom icons on the "other screen" patch
 
-- confirm mod works with the latest MOAR mod
-- try and resolve conflict with the latest DONUTS mod
+- x confirm mod works with the latest MOAR mod - confirmed
+- x try and resolve conflict with the latest DONUTS mod - all is working
 - check is SVM static loot multiplier can cause issue with Knight's quest
-- check conflict with live flee prices mod
+- x check conflict with live flee prices mod - no apparent conflict
+
 
 -- === 4.0.1 === ---:
 - attempt to make transit work while in a group with followers (this needs profile and equipment saving of the bot in order to restore it after transit)
@@ -52,7 +64,7 @@
 RELEASE NOTES (4.0.0)
 Revamped the setup for spawning with followers, check update decription for more details
 Rogues (including the Goons) will now be hostile towards the player when the player has a quest that requires killing them
-Knight trader can now be disabled via a server config. This will disable everything related to the Goons
+Knight trader can now be disabled. This will disable everything related to the Goons. See Gameplay Guide for more details
 Improved performance of cover search during combat
 ==================================================================================
 

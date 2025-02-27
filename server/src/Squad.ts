@@ -463,26 +463,22 @@ class friendlyPMC {
 						}
 
 						// skills adjustment
-						const skillsToAdjust = ["Health", "Vitality", "RecoilControl", "HeavyVests", "LightVests", "StressResistance", "Perception", "Launcher", "Throwing"];
+						const skillsToAdjust = ["Health", "Vitality", "HeavyVests", "LightVests", "StressResistance"];
 
 						const botLevel = bot.Info.Level;
 
-						const maxHealth = 2700;
-						const maxVitality = 2500;
-						const maxRecoil = 4500;
-						const maxHeavy = 1500;
-						const maxLight = 1500;
-						const maxStress = 2500;
-						const maxPerception = 4000;
+						const maxHealth = 5100;
+						const maxVitality = 5100;
+						const maxHeavy = 5100;
+						const maxLight = 5100;
+						const maxStress = 5100;
 
 						const healthIncrement = 40;
 						const vitalityIncrement = 30;
-						const recoilIncrement = 50;
 						const heavyIncrement = 20;
 						const lightIncrement = 20;
 
 						const stressIncrement = 20;
-						const perceptionIncrement = 40;
 
 						skillsToAdjust.forEach(skill => {
 							let botSkill = bot.Skills.Common.find(s => s.Id == skill);
@@ -502,9 +498,6 @@ class friendlyPMC {
 								case "Vitality":
 									botSkill.Progress = Math.min(0 + vitalityIncrement * botLevel, maxVitality);
 									break;
-								case "RecoilControl":
-									botSkill.Progress = Math.min(0 + recoilIncrement * botLevel, maxRecoil);
-									break;
 								case "HeavyVests":
 									botSkill.Progress = Math.min(0 + heavyIncrement * botLevel, maxHeavy);
 									break;
@@ -513,13 +506,6 @@ class friendlyPMC {
 									break;
 								case "StressResistance":
 									botSkill.Progress = Math.min(0 + stressIncrement * botLevel, maxStress);
-									break;
-								case "Perception":
-									botSkill.Progress = Math.min(0 + perceptionIncrement * botLevel, maxPerception);
-									break;
-								case "Launcher":
-								case "Throwing":
-									botSkill.Progress = Math.min(0 + recoilIncrement * botLevel, maxRecoil);
 									break;
 							}
 						});

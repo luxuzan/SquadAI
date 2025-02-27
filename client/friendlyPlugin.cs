@@ -76,7 +76,6 @@ namespace friendlyPMC
         public Dictionary<string, string> squadSpawn { get; set; }
         public Dictionary<string, string> squadSize { get; set; }
         public Dictionary<string, string> extraPickups { get; set; }
-        public Dictionary<string, string> returnChanceDeath { get; set; }
         public Dictionary<string, string> scanDistance { get; set; }
         public Dictionary<string, string> enemyRemember { get; set; }
         public Dictionary<string, string> healthMultiplier { get; set; }
@@ -145,8 +144,6 @@ namespace friendlyPMC
         public static ConfigEntry<int> heatlhMultiplier;
 
         public static ConfigEntry<int> scanDistance;
-
-        public static ConfigEntry<int> returnChanceDeath;
 
         public static ConfigEntry<int> statusSound;
         public static ConfigEntry<bool> enemyMarker;
@@ -252,6 +249,8 @@ namespace friendlyPMC
             new GClass1999KillPatch().Enable();
             new PlayerKilledPatch().Enable();
             new ConditionCounterPatch().Enable();
+            // follower progress patches
+            new PlayerShotPatch().Enable();
             // social related patches to help with refreshing the list of friends when a quest is completed
             new SocialNetworkClassPatch().Enable();
             new QuestClassPatch().Enable();
@@ -294,19 +293,17 @@ namespace friendlyPMC
 
             extraPickups = Config.Bind("I " + optionsLang.baseSettings, "1 " + optionsLang.extraPickups["Name"], 1, new ConfigDescription(optionsLang.extraPickups["Description"], new AcceptableValueRange<int>(0, 30), new ConfigurationManagerAttributes { Order = -100 }));
 
-            returnChanceDeath = Config.Bind("I " + optionsLang.baseSettings, "2  " + optionsLang.returnChanceDeath["Name"], 50, new ConfigDescription(optionsLang.returnChanceDeath["Description"], new AcceptableValueRange<int>(1, 100), new ConfigurationManagerAttributes { Order = -200 }));
-
             squadSpawn = Config.Bind(
-                "I " + optionsLang.baseSettings, "3.1 " + optionsLang.squadSpawn["Name"],
+                "I " + optionsLang.baseSettings, "2 " + optionsLang.squadSpawn["Name"],
                 true,
-                new ConfigDescription(optionsLang.squadSpawn["Description"], null, new ConfigurationManagerAttributes { Order = -300 })
+                new ConfigDescription(optionsLang.squadSpawn["Description"], null, new ConfigurationManagerAttributes { Order = -200 })
             );
 
             squadSize = Config.Bind(
                 "I " + optionsLang.baseSettings,
-                "3.1 " + optionsLang.squadSize["Name"],
+                "2.1 " + optionsLang.squadSize["Name"],
                 2,
-                new ConfigDescription(optionsLang.squadSize["Description"], new AcceptableValueRange<int>(1, 4), new ConfigurationManagerAttributes { Order = -400 })
+                new ConfigDescription(optionsLang.squadSize["Description"], new AcceptableValueRange<int>(1, 4), new ConfigurationManagerAttributes { Order = -300 })
             );
 
             scanDistance = Config.Bind("II " + optionsLang.miscSettings, "1 " + optionsLang.scanDistance["Name"], 140, new ConfigDescription(optionsLang.scanDistance["Description"], new AcceptableValueRange<int>(50, 300), new ConfigurationManagerAttributes { Order = -100 }));

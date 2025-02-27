@@ -41,6 +41,7 @@ import { EquipmentBuildType } from "@spt/models/enums/EquipmentBuildType";
 import { IItem } from "@spt/models/eft/common/tables/IItem";
 import { BotHelper } from "@spt/helpers/BotHelper";
 import { BotInventoryGenerator } from "@spt/generators/BotInventoryGenerator";
+import { LogTextColor } from "@spt/models/spt/logging/LogTextColor";
 
 export interface IBotDialogInfo extends IUserDialogInfo {
 	Info: IUserDialogDetails & {
@@ -285,6 +286,72 @@ export class SquadChatBot implements IDialogueChatBot {
             params:["nickname", "tactic"],
             paramsrequired:true
         };
+
+        this._commands["info"] = {
+            description:"Get information about a squad member",
+            handler:(sessionId:string, params:string[])=>{
+                let nickname = params[0];
+                const bot = this._squadProfiles[sessionId].find(bot => bot.Info.Nickname == nickname);
+                if (!bot) {
+                    setTimeout(() => {
+                        this._sendMessage(sessionId, "Member not found.");
+                    },500);
+                    return;
+                }
+
+                const skills = bot.Skills.Common;
+                
+                let message = "Nickname: " + bot.Info.Nickname + "\n";
+                message += "Level: " + bot.Info.Level + "\n";
+                let tactic = bot.Info.Tactic;
+
+                switch (tactic) {
+                    case "default":
+                        tactic = this._tacticsLocalization[0];
+                        break;
+                    case "guard":
+                        tactic = this._tacticsLocalization[1];
+                        break;
+                    case "marksman":
+                        tactic = this._tacticsLocalization[2];
+                        break;
+                    case "pusher":
+                        tactic = this._tacticsLocalization[3];
+                        break;
+                    case "holder":
+                        tactic = this._tacticsLocalization[4];
+                        break;
+                }
+
+                message += "Tactic: " + tactic + "\n";
+                message += "Experience: " + bot.Info.Experience + "\n\n";
+                message += "Top Skills: \n";
+
+                const firstSkills = ["Health","StressResistance","HeavyVests","LightVests","AimDrills","RecoilControl","Throwing"];
+                const rankSkills = [ "Assault","DMR","SMG","LMG","Sniper","Pistol","Shotgun","Launcher","Revolver","HMG"];
+
+                const locales = this.localeService.getLocaleDb();
+
+                for (let skill of firstSkills) {
+                    let currentSkill = skills.find(s => s.Id == skill);
+                    if (currentSkill) {
+                        message += locales[skill] + ": " + currentSkill.Progress + "\n";
+                    }
+                }
+
+                message += "\nWeapon Skills: \n";
+                // sort the skills by progress when it comes to rank skills
+                let sortedSkills = skills.filter(s => rankSkills.includes(s.Id)).sort((a,b) => b.Progress - a.Progress);
+                for (let skill of sortedSkills) {
+                    message += locales[skill.Id] + ": " + skill.Progress + "\n";
+                }
+                setTimeout(() => {
+                    this._sendMessage(sessionId, message);
+                },500);
+            },
+            params:["nickname"],
+            paramsrequired:true
+        };
         
     }
 
@@ -295,13 +362,17 @@ export class SquadChatBot implements IDialogueChatBot {
 
 				if (command == "help") {
 					let message = "Available commands: ";
-					for (let cmd in this._commands) {
-						message += "/" + cmd + ", \n";
-						message += this._commands[cmd].description + "\n";
-						message += "Usage: /" + cmd + " <" + this._commands[cmd].params.join("> <") + ">\n\n";
-					}
-					message = message.substring(0, message.length - 2);
 					this._sendMessage(sessionId, message);
+					setTimeout(() => {
+						for (let cmd in this._commands) {
+							let message = "/" + cmd + " - ";
+							message += this._commands[cmd].description + "\n";
+							message += "Usage: /" + cmd + (this._commands[cmd].params ? " <" + this._commands[cmd].params.join("> <") + ">" : "") + "\n\n";
+							setTimeout(() => {
+								this._sendMessage(sessionId, message);
+							}, 300);
+						}
+					}, 300);
 
 					return;
 				}
@@ -575,24 +646,33 @@ export class SquadChatBot implements IDialogueChatBot {
 		const bot = this._squadProfiles[sessionId].find(bot => bot.aid.toString() == aid);
 		if (!bot) return;
 
+		this.logUtil.logWithColor("Updating bot profile: " + bot.Info.Nickname, LogTextColor.WHITE);
+
 		if (changes.Experience) bot.Info.Experience += changes.Experience;
+
+		this.logUtil.logWithColor("Experience: " + bot.Info.Experience, LogTextColor.GREEN);
+
+		const level = this.playerService.calculateLevel(bot);
+		this.logUtil.logWithColor("Level: " + level, LogTextColor.GREEN);
+
+		this.logUtil.logWithColor("Skills:\n" + changes.Skills.map(s => s.Id + ": " + s.Current + "/" + s.Progress).join(",\n"), LogTextColor.GREEN);
+
 		if (changes.Skills) {
 			changes.Skills.forEach(skill => {
 				let currentSkill = bot.Skills.Common.find(s => s.Id == skill.Id);
+				let progress = Math.round((skill.Current + skill.Progress) * 100) / 100;
 				if (currentSkill) {
-					currentSkill.Progress = Math.round(skill.Current + skill.Progress);
+					currentSkill.Progress = progress;
 				} else {
 					bot.Skills.Common.push({
 						Id: skill.Id,
-						Progress: Math.round(skill.Current + skill.Progress),
+						Progress: progress,
 						PointsEarnedDuringSession: 0,
 						LastAccess: 0,
 					});
 				}
 			});
 		}
-
-		this.playerService.calculateLevel(bot);
 
 		this._SaveProfile(sessionId, bot);
 	}
@@ -621,11 +701,11 @@ export class SquadChatBot implements IDialogueChatBot {
 
 		fs.access(this._database + `squad/${sessionId}/${profile.aid}-equipment.json`)
 			.then(() => {
-				return fs.unlink(this._database + `squad/${sessionId}/${profile.aid}-equipment.json`);
+				return fs.unlink(this._database + `squad/${sessionId}/${profile.aid}-equipment.json`).catch(e => {
+					this.logUtil.error(e.message);
+				});
 			})
-			.catch(e => {
-				this.logUtil.error(e.message);
-			});
+			.catch(e => null);
 	}
 
 	private _sendMessage(sessionId: string, msg: string, bot?: IUserDialogInfo) {
@@ -1002,7 +1082,7 @@ export class SquadChatBot implements IDialogueChatBot {
 									}
 								} else {
 									try {
-										const equipment = JSON.parse(readFileSync(`${sessionDir}/${filePath}`, "utf-8"));
+										const equipment = JSON.parse(readFileSync(filePath, "utf-8"));
 										const aid = file.split("-")[0];
 										const profile = (this._squadProfiles[sessionId] || []).find(profile => profile.aid.toString() == aid);
 										if (profile) {
