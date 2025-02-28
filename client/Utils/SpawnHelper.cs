@@ -9,5 +9,9 @@ namespace friendlyPMC.Utils
     internal class SpawnHelper
     {
         public static readonly List<string> spawnMemberIds = new List<string>();
+
+        public static bool ScavSquad = false;
+
+        public static int ScavSquadSize = 0;
     }
 }

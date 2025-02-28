@@ -73,8 +73,6 @@ namespace friendlyPMC
 
         public Dictionary<string, string> statusSound { get; set; }
         public Dictionary<string, string> enemyMarker { get; set; }
-        public Dictionary<string, string> squadSpawn { get; set; }
-        public Dictionary<string, string> squadSize { get; set; }
         public Dictionary<string, string> extraPickups { get; set; }
         public Dictionary<string, string> scanDistance { get; set; }
         public Dictionary<string, string> enemyRemember { get; set; }
@@ -134,8 +132,6 @@ namespace friendlyPMC
         public static LanguageOptions optionsLang;
 
         public static ConfigEntry<int> extraPickups;
-        public static ConfigEntry<bool> squadSpawn;
-        public static ConfigEntry<int> squadSize;
 
         public static Dictionary<int, List<ConfigEntry<string>>> squadMembers = new Dictionary<int, List<ConfigEntry<string>>>();
 
@@ -292,19 +288,6 @@ namespace friendlyPMC
 
 
             extraPickups = Config.Bind("I " + optionsLang.baseSettings, "1 " + optionsLang.extraPickups["Name"], 1, new ConfigDescription(optionsLang.extraPickups["Description"], new AcceptableValueRange<int>(0, 30), new ConfigurationManagerAttributes { Order = -100 }));
-
-            squadSpawn = Config.Bind(
-                "I " + optionsLang.baseSettings, "2 " + optionsLang.squadSpawn["Name"],
-                true,
-                new ConfigDescription(optionsLang.squadSpawn["Description"], null, new ConfigurationManagerAttributes { Order = -200 })
-            );
-
-            squadSize = Config.Bind(
-                "I " + optionsLang.baseSettings,
-                "2.1 " + optionsLang.squadSize["Name"],
-                2,
-                new ConfigDescription(optionsLang.squadSize["Description"], new AcceptableValueRange<int>(1, 4), new ConfigurationManagerAttributes { Order = -300 })
-            );
 
             scanDistance = Config.Bind("II " + optionsLang.miscSettings, "1 " + optionsLang.scanDistance["Name"], 140, new ConfigDescription(optionsLang.scanDistance["Description"], new AcceptableValueRange<int>(50, 300), new ConfigurationManagerAttributes { Order = -100 }));
 

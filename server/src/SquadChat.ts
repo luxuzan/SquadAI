@@ -26,7 +26,7 @@ import { GameEditions } from "@spt/models/enums/GameEditions";
 import { ISendMessageDetails } from "@spt/models/spt/dialog/ISendMessageDetails";
 
 import { ILogger } from "@spt/models/spt/utils/ILogger";
-import { Common, IBotBase } from "@spt/models/eft/common/tables/IBotBase";
+import { Common, IBotBase, IInventory } from "@spt/models/eft/common/tables/IBotBase";
 import { objectCopy, objectForEach } from "./Utils";
 
 import { promises as fs, lstatSync, readdirSync, readFileSync } from "fs";
@@ -42,6 +42,7 @@ import { IItem } from "@spt/models/eft/common/tables/IItem";
 import { BotHelper } from "@spt/helpers/BotHelper";
 import { BotInventoryGenerator } from "@spt/generators/BotInventoryGenerator";
 import { LogTextColor } from "@spt/models/spt/logging/LogTextColor";
+import { EquipmentSlots } from "@spt/models/enums/EquipmentSlots";
 
 export interface IBotDialogInfo extends IUserDialogInfo {
 	Info: IUserDialogDetails & {
@@ -104,7 +105,7 @@ export class SquadChatBot implements IDialogueChatBot {
             description:"Add a new squad member",
             handler:(sessionId:string,params?:string[])=>{
                 let nickname = params && params[0] ? params[0] : null;
-				this._GenerateMember(sessionId, nickname);
+				this._generateMember(sessionId, nickname);
             },
             params:["nickname"],
             paramsrequired:false
@@ -240,13 +241,21 @@ export class SquadChatBot implements IDialogueChatBot {
                     return;
                 }
 
-                if(!this._EquipMember(sessionId, bot, equipid))
+                if(!this._equipMember(sessionId, bot, equipid))
                 {
                     setTimeout(() => {
                         this._sendMessage(sessionId, "Invalid equipment build.");
                     },500);
                     return;
-                }
+                } else if (this.hasRestrictions(sessionId)) {
+					const eq = this._getEquipmentBuilds(sessionId, bot.aid.toString());
+					if (!eq.find(e => e.name == equipid)) {
+                        setTimeout(() => {
+                            this._sendMessage(sessionId, "Cannot equip " + nickname + " with " + equipid + ". Equipment items are in use or not int your stash.");
+                        },500);
+                        return;;
+					}
+				}
 
                 setTimeout(() => {
                     this._sendMessage(sessionId, "Equipped " + nickname + " with " + equipid);
@@ -352,7 +361,77 @@ export class SquadChatBot implements IDialogueChatBot {
             params:["nickname"],
             paramsrequired:true
         };
+
+        this._commands["restrictions"] = {
+            description:"Toggle restrictions for squad members",
+            handler:(sessionId:string, params:string[])=>{
+                let state = params[0].toLowerCase();
+                let availableStates = this._commands["restrictions"].paramsvalues["state"];
+
+                if (!state || !availableStates.includes(state)) {
+                    this._sendMessage(sessionId, "Invalid state. Available states: " + availableStates.join(", "));
+                    return;
+                }
+
+                this._toggleRestrictions(sessionId, state == "on");
+
+                setTimeout(() => {
+                    this._sendMessage(sessionId, "Restrictions are now " + (state == "on" ? "ON" : "OFF"));
+                },500);
+            },
+            params:["state"],
+            paramsvalues : {
+                "state":["on", "off"]
+            },
+            paramsrequired:true
+        }
         
+
+        this._commands["scavsquad"] = {
+            description : "Spawn companions during scav raids",
+            handler : (sessionId:string, params:string[])=>{
+                let state = params[0].toLowerCase();
+                let availableStates = this._commands["scavsquad"].paramsvalues["state"];
+
+                if (!state || !availableStates.includes(state)) {
+                    this._sendMessage(sessionId, "Invalid state. Available states: " + availableStates.join(", "));
+                    return;
+                }
+
+                this._toggleScavSquad(sessionId, state == "on");
+
+                setTimeout(() => {
+                    this._sendMessage(sessionId, "Scav squad is now " + state == "on" ? "ON" : "OFF");
+                },500);
+            },
+            params:["state"],
+            paramsvalues : {
+                "state":["on", "off"]
+            },
+            paramsrequired:true
+        }
+
+        this._commands["scavsquadsize"] = {
+            description : "Set the size of the scav squad",
+            handler : (sessionId:string, params:string[])=>{
+                let size = parseInt(params[0]);
+                if(isNaN(size) || size < 1) {
+                    this._sendMessage(sessionId, "Invalid size. Must be a number greater than 0.");
+                    return;
+                }
+
+                if(size > 10) {
+                    this._sendMessage(sessionId, "Invalid size. Maximum size is 10.");
+                    return;
+                }
+
+                this._setMaxScavSquad(sessionId, size);
+
+                setTimeout(() => {
+                    this._sendMessage(sessionId, "Scav squad size set to " + size);
+                },500);
+            },
+        };
     }
 
 	public handleMessage(sessionId: string, request: ISendMessageRequest): string {
@@ -469,9 +548,24 @@ export class SquadChatBot implements IDialogueChatBot {
 		} else {
 			// always ensure the bot has up to date equipment
 			if (profile.Info["Equipment"] != "Default") {
-				if (!this._EquipMember(sessionID, profile, profile.Info["Equipment"])) {
+				if (!this._equipMember(sessionID, profile, profile.Info["Equipment"])) {
 					profile.Info["Equipment"] = "Default";
 					this._SaveProfile(sessionID, profile);
+					// - check if the player has the equipment items in his stash, in case of restrictions
+				} else if (this.hasRestrictions(sessionID)) {
+					const eq = this._getEquipmentBuilds(sessionID, profile.aid.toString());
+					if (!eq.find(e => e.name == profile.Info["Equipment"])) {
+						profile.Info["Equipment"] = "Default";
+
+						if (profile.Info.EquipmentFreeze && this._defaultEquipment[profile._id]) {
+							profile.Inventory.items = this._defaultEquipment[profile._id];
+							profile.Inventory.equipment = profile.Inventory.items[0]._id;
+						} else {
+							this.setDefaultEquipment(profile, sessionID);
+						}
+
+						this._SaveProfile(sessionID, profile);
+					}
 				}
 			}
 			return this._GenerateVisualizations(profile);
@@ -516,6 +610,126 @@ export class SquadChatBot implements IDialogueChatBot {
 				voice: voiceId,
 			};
 		});
+	}
+
+	private _getMainEquipment(inventory: IInventory) {
+		const mainSlots = [EquipmentSlots.FIRST_PRIMARY_WEAPON, EquipmentSlots.SECOND_PRIMARY_WEAPON, EquipmentSlots.HOLSTER, EquipmentSlots.SCABBARD, EquipmentSlots.ARMOR_VEST, EquipmentSlots.TACTICAL_VEST, EquipmentSlots.HEADWEAR, EquipmentSlots.FACE_COVER, EquipmentSlots.EYEWEAR, EquipmentSlots.EARPIECE, EquipmentSlots.BACKPACK];
+		const plateSlots = ["Front_plate", "Back_plate", "Left_side_plate", "Right_side_plate"];
+		const eqid = inventory.equipment;
+
+		const items: IItem[] = [];
+
+		const armorItems: IItem[] = [];
+		const plateItems: IItem[] = [];
+
+		function RecursiveChildrenGather(item: IItem) {
+			const children = inventory.items.filter(child => child.parentId == item._id);
+			children.forEach(child => {
+				if (!["patron_in_weapon", "cartridges"].includes(child.slotId)) {
+					items.push(child);
+					RecursiveChildrenGather(child);
+				}
+			});
+		}
+
+		inventory.items.forEach(item => {
+			if (item.parentId == eqid && mainSlots.includes(item.slotId as any)) {
+				if ([EquipmentSlots.ARMOR_VEST, EquipmentSlots.TACTICAL_VEST].includes(item.slotId as any)) {
+					armorItems.push(item);
+				} else if (item.slotId != EquipmentSlots.BACKPACK) {
+					RecursiveChildrenGather(item);
+				}
+				items.push(item);
+			}
+
+			if (item.parentId == eqid && plateSlots.includes(item.slotId)) {
+				plateItems.push(item);
+			}
+		});
+
+		plateItems.forEach(plate => {
+			if (armorItems.find(armor => armor._id == plate.parentId)) {
+				items.push(plate);
+			}
+		});
+
+		return items;
+	}
+	/**
+	 * Check that player does have the equipment items in his stash and not equipped
+	 */
+	private _hasEquipmentItems(sessionID: string, equipment: IEquipmentBuild) {
+		const playerProfile = this.profileHelper.getFullProfile(sessionID);
+		const playerEquipment = this._getMainEquipment(playerProfile.characters.pmc.Inventory);
+
+		const equipmentItems = this._getMainEquipment(<IInventory>{ equipment: equipment.Root, items: equipment.Items });
+		const equipmentTplCount: Record<string, number> = {};
+		equipmentItems.forEach(eit => {
+			equipmentTplCount[eit._tpl] = (equipmentTplCount[eit._tpl] || 0) + 1;
+		});
+
+		const foundItems: IItem[] = [];
+		const foundTplCount: Record<string, number> = {};
+
+		playerProfile.characters.pmc.Inventory.items.forEach(item => {
+			if (
+				equipmentTplCount[item._tpl] && // - check if the item is needed in the build
+				(foundTplCount[item._tpl] || 0) < equipmentTplCount[item._tpl] && // - limit matches to required count
+				!playerEquipment.includes(item) // - exclude equipped items
+			) {
+				foundItems.push(item);
+				foundTplCount[item._tpl] = (foundTplCount[item._tpl] || 0) + 1; // - track found count
+			}
+		});
+
+		return equipmentItems.length == foundItems.length;
+	}
+
+	private _toggleRestrictions(sessionID: string, state: boolean) {
+		this._mydb.settings = this._mydb.settings || {};
+		this._mydb.settings[sessionID] = this._mydb.settings[sessionID] || {};
+
+		this._mydb.settings[sessionID].restrictions = state;
+
+		if (this._mydb.settings) fs.writeFile(this._mydbplace + "settings.json", JSON.stringify(this._mydb.settings, null, 4)).catch(e => this.logUtil.error(e.message));
+	}
+
+	public hasRestrictions(sessionID: string) {
+		return this._mydb?.settings && this._mydb.settings[sessionID] && this._mydb.settings[sessionID].restrictions;
+	}
+
+	private _getEquipmentBuilds(sessionID: string, aid: string) {
+		const playerProfile = this.profileHelper.getFullProfile(sessionID);
+		const equipment: { id: string; name: string }[] = [];
+
+		playerProfile.userbuilds.equipmentBuilds.forEach(equip => {
+			if (equip.BuildType != EquipmentBuildType.CUSTOM) return;
+			if (!this.hasRestrictions(sessionID)) {
+				equipment.push({ id: equip.Id, name: equip.Name });
+				return;
+			}
+
+			let equiped_by_another = false;
+
+			const followers = this._squadProfiles[sessionID] || [];
+			// prevent same equipment being used by multiple bots
+			for (let follower of followers) {
+				if (follower.aid.toString() == aid) continue;
+				if (follower.Info["Equipment"] == equip.Id) {
+					equiped_by_another = true;
+					break;
+				}
+			}
+
+			// equipment is already in use by another bot
+			if (equiped_by_another) return;
+			// check that player does have the equipment items in his stash and not equipped
+			if (!this._hasEquipmentItems(sessionID, equip)) return;
+
+			equipment.push({ id: equip.Id, name: equip.Name });
+		});
+
+		return equipment;
 	}
 
 	getBotCustomizationOptions(sessionID: string, aid: string) {
@@ -577,13 +791,7 @@ export class SquadChatBot implements IDialogueChatBot {
 			});
 		});
 
-		const playerProfile = this.profileHelper.getFullProfile(sessionID);
-
-		playerProfile.userbuilds.equipmentBuilds.forEach(equip => {
-			if (equip.BuildType == EquipmentBuildType.CUSTOM) {
-				equipment.push({ id: equip.Id, name: equip.Name });
-			}
-		});
+		equipment.push(...this._getEquipmentBuilds(sessionID, aid));
 
 		return { heads, voices, equipment, tactics };
 	}
@@ -609,7 +817,7 @@ export class SquadChatBot implements IDialogueChatBot {
 		if (!profile) {
 			return;
 		}
-		if (this._EquipMember(sessionId, profile, equipment)) {
+		if (this._equipMember(sessionId, profile, equipment)) {
 			this._SaveProfile(sessionId, profile);
 		}
 	}
@@ -646,16 +854,9 @@ export class SquadChatBot implements IDialogueChatBot {
 		const bot = this._squadProfiles[sessionId].find(bot => bot.aid.toString() == aid);
 		if (!bot) return;
 
-		this.logUtil.logWithColor("Updating bot profile: " + bot.Info.Nickname, LogTextColor.WHITE);
-
 		if (changes.Experience) bot.Info.Experience += changes.Experience;
 
-		this.logUtil.logWithColor("Experience: " + bot.Info.Experience, LogTextColor.GREEN);
-
-		const level = this.playerService.calculateLevel(bot);
-		this.logUtil.logWithColor("Level: " + level, LogTextColor.GREEN);
-
-		this.logUtil.logWithColor("Skills:\n" + changes.Skills.map(s => s.Id + ": " + s.Current + "/" + s.Progress).join(",\n"), LogTextColor.GREEN);
+		this.playerService.calculateLevel(bot);
 
 		if (changes.Skills) {
 			changes.Skills.forEach(skill => {
@@ -784,7 +985,7 @@ export class SquadChatBot implements IDialogueChatBot {
 		return false;
 	}
 
-	private _GenerateMember(sessionId: string, nickname?: string) {
+	private _generateMember(sessionId: string, nickname?: string) {
 		const pmcProfile = this.profileHelper.getPmcProfile(sessionId);
 
 		if (nickname) {
@@ -850,7 +1051,7 @@ export class SquadChatBot implements IDialogueChatBot {
 		this._SaveProfile(sessionId, result);
 	}
 
-	public SetDefaultEquipment(bot: IBotBase, sessionId: string) {
+	public setDefaultEquipment(bot: IBotBase, sessionId: string) {
 		const botJsonTemplateClone = objectCopy(this.botHelper.getBotTemplate(bot.Info.Settings.Role));
 
 		bot.Inventory = this.botInventoryGenerator.generateInventory(sessionId, botJsonTemplateClone, bot.Info.Settings.Role.toLowerCase(), true, bot.Info.Level, bot.Info.GameVersion);
@@ -866,14 +1067,14 @@ export class SquadChatBot implements IDialogueChatBot {
 		return bot;
 	}
 
-	private _EquipMember(sessionID: string, bot: SquadChatBot["_squadProfiles"]["session"][0], equipid: string) {
+	private _equipMember(sessionID: string, bot: SquadChatBot["_squadProfiles"]["session"][0], equipid: string) {
 		if (equipid == this._equipOptionsLang[0]) {
 			bot.Info["Equipment"] = "Default";
 			if (bot.Info.EquipmentFreeze && this._defaultEquipment[bot._id]) {
 				bot.Inventory.items = this._defaultEquipment[bot._id];
 				bot.Inventory.equipment = bot.Inventory.items[0]._id;
 			} else {
-				this.SetDefaultEquipment(bot, sessionID);
+				this.setDefaultEquipment(bot, sessionID);
 			}
 			return true;
 		}
@@ -1246,5 +1447,33 @@ export class SquadChatBot implements IDialogueChatBot {
 		if (idx == -1) {
 			recruitList.splice(idx, 1);
 		}
+	}
+
+	private _toggleScavSquad(sessionID: string, state: boolean) {
+		this._mydb.settings = this._mydb.settings || {};
+		this._mydb.settings[sessionID] = this._mydb.settings[sessionID] || {};
+
+		this._mydb.settings[sessionID].scavsquad = state;
+
+		if (this._mydb.settings) fs.writeFile(this._mydbplace + "settings.json", JSON.stringify(this._mydb.settings, null, 4)).catch(e => this.logUtil.error(e.message));
+	}
+
+	private _setMaxScavSquad(sessionID: string, max: number) {
+		this._mydb.settings = this._mydb.settings || {};
+		this._mydb.settings[sessionID] = this._mydb.settings[sessionID] || {};
+
+		this._mydb.settings[sessionID].scavsquadmax = max;
+
+		if (this._mydb.settings) fs.writeFile(this._mydbplace + "settings.json", JSON.stringify(this._mydb.settings, null, 4)).catch(e => this.logUtil.error(e.message));
+	}
+
+	public getScavSett(sessionID: string) {
+		const sett = (this._mydb.settings && this._mydb.settings[sessionID]) || {};
+
+		return {
+			ScavSquad: sett.scavsquad,
+			ScavSquadSize: sett.scavsquadmax,
+			ScavSquadKarma: 0,
+		};
 	}
 }

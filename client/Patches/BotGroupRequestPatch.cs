@@ -52,7 +52,6 @@ namespace friendlyPMC.Patches
                 if (player.Side == posibleExecuter.Side)
                 {
                     int followLimit = friendlyPMC.extraPickups.Value;
-                    if (friendlyPMC.squadSpawn.Value) followLimit = followLimit + friendlyPMC.squadSize.Value;
 
                     // add BOT as follower to the player BOSS if limit was not reached
                     if (BossPlayers.GetFollowersByBoss(player.ProfileId).Count < followLimit)

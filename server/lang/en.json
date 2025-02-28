@@ -61,14 +61,6 @@
 		"Name": "Enemy Marker",
 		"Description": "Show enemy position when reporting status. If disabled, the enemy marker sound will also be disabled"
 	},
-	"squadSpawn": {
-		"Name": "Scav Companions",
-		"Description": "Set if when running as a Scav to spawn with companions"
-	},
-	"squadSize": {
-		"Name": "Scav Companions size",
-		"Description": "Maximum number of companions to spawn with as a Scav"
-	},
 	"extraPickups": {
 		"Name": "Maximum pickup followers",
 		"Description": "Maximum followers the player can pick up during a raid. This is in addition to the squad"
@@ -176,5 +168,9 @@
     "botGrenades" : {
         "Name": "Followers use grenades",
         "Description": "Allow followers to use grenades"
+    },
+
+    "squadManager" : {
+
     }
 }

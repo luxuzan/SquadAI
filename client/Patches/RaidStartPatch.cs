@@ -10,6 +10,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 
+using SPT.Common.Utils;
+
 namespace friendlyPMC.Patches
 {
     internal class RaidStartPatch : ModulePatch
@@ -163,7 +165,7 @@ namespace friendlyPMC.Patches
 
             var _defaultJsonConverters = Traverse.Create(converterClass).Field<JsonConverter[]>("Converters").Value;
 
-            RequestHandler.PutJson("/client/raid/pitconfig", new
+            string pitConfig = RequestHandler.PostJson("/client/raid/pitconfig", new
             {
                 Config = new Dictionary<string, object>
                 {
@@ -175,6 +177,11 @@ namespace friendlyPMC.Patches
                 }
 
             }.ToJson(_defaultJsonConverters));
+
+            PitConfig config = Json.Deserialize<PitConfig>(pitConfig);
+
+            Utils.SpawnHelper.ScavSquad = config.ScavSquad;
+            Utils.SpawnHelper.ScavSquadSize = config.ScavSquadSize;
         }
     }
     /**

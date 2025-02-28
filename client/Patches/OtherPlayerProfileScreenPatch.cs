@@ -18,42 +18,13 @@ using System.Linq;
 using System.Reflection;
 using UnityEngine;
 
+using friendlyPMC.Utils;
 
 namespace friendlyPMC.Patches
 {
 
 
-    internal class BotDetails
-    {
-        public string Aid { get; set; }
-        public string Tactic { get; set; }
 
-        public string Equipment { get; set; }
-
-        public string Voice { get; set; }
-
-        public string Head { get; set; }
-    }
-    internal class BotChar
-    {
-        public MongoID Id { get; set; }
-        public string Name { get; set; }
-    }
-    internal class BotVoice : BotChar
-    {
-        public string Voice { get; set; }
-    }
-    internal class BotTactic : BotChar
-    {
-        public string Tactic { get; set; }
-    }
-    internal class BotCharacteristics
-    {
-        public List<BotVoice> Voices { get; set; }
-        public List<BotChar> Heads { get; set; }
-        public List<BotChar> Equipment { get; set; }
-        public List<BotTactic> Tactics { get; set; }
-    }
 
     internal class DropDownItem : GClass3318
     {

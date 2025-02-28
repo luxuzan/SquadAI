@@ -75,14 +75,6 @@
 		"Name": "Feindmarkierung",
 		"Description": "Zeige die Position des Feindes beim Berichten des Status. Wenn deaktiviert, wird auch der Geräusch der Feindmarkierung deaktiviert."
 	},
-	"squadSpawn": {
-        "Name": "Scav-Gefährten",
-        "Description": "Legt fest, ob du als Scav mit Gefährten spawnst"
-    },
-    "squadSize": {
-        "Name": "Größe der Scav-Gruppe",
-        "Description": "Maximum Anzahl an Gefährten, mit denen du als Scav spawnst"
-    },
 	"extraPickups": {
 		"Name": "Maximale aufgelesene Folgespieler",
 		"Description": "Maximale Anzahl an Folgespielern, die der Spieler während eines Raids aufsammeln kann. Dies ist zusätzlich zum Squad."
@@ -191,5 +183,9 @@
     "botGrenades": {
         "Name": "Begleiter verwenden Granaten",
         "Description": "Können die Begleiter Granaten verwenden oder nicht"
+    },
+
+    "squadManager" : {
+
     }
 }

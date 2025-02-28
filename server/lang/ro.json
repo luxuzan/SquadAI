@@ -73,14 +73,6 @@
 		"Name": "Marcaj dușman",
 		"Description": "Arată poziția dușmanului atunci când se raportează starea. Dacă este dezactivat, sunetul marcajului dușmanului va fi de asemenea dezactivat."
 	},
-	"squadSpawn": {
-        "Name": "Tovarăși Scav",
-        "Description": "Setează dacă, atunci când joci ca Scav, vei apărea cu tovarăși"
-    },
-    "squadSize": {
-        "Name": "Dimensiunea grupului Scav",
-        "Description": "Numărul maxim de tovarăși cu care vei apărea ca Scav"
-    },
 	"extraPickups": {
 		"Name": "Numărul maxim de însoțitori ridicați",
 		"Description": "Numărul maxim de însoțitori pe care jucătorul îi poate ridica în timpul unui raid. Acest lucru este în plus față de echipă."
@@ -188,5 +180,9 @@
     "botGrenades" : {
         "Name": "Însoțitorii folosesc grenăzi",
         "Description": "Pot sau nu însoțitorii să folosească grenăzi"
+    },
+
+    "squadManager" : {
+
     }
 }

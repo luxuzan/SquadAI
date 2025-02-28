@@ -406,8 +406,6 @@ class friendlyPMC {
 					this.config.englishBear = info.Config.englishBear;
 
 					if (this.config.armbands) {
-						this.Logger.logWithColor("friendlyPMC: Adding Armbands to bots...", LogTextColor.WHITE);
-
 						const armbandColors: Record<string, string> = {
 							blue: ItemTpl.ARMBAND_BLUE,
 							red: ItemTpl.ARMBAND_RED,
@@ -447,7 +445,7 @@ class friendlyPMC {
 						};
 					}
 
-					return httpResponseUtil.emptyResponse();
+					return httpResponseUtil.noBody(Object.assign({}, this.squadBot.getScavSett(sessionID)));
 				}),
 				new RouteAction("/client/game/bot/followergenerate", (url: string, info: { Info?: IGenerateBotsRequestData; MemberId?: string; Custom?: { English?: boolean; Health?: number } }, sessionID: string, output: string): any => {
 					const custom = info?.Custom;
@@ -461,54 +459,6 @@ class friendlyPMC {
 								part.Health.Current = part.Health.Maximum;
 							});
 						}
-
-						// skills adjustment
-						const skillsToAdjust = ["Health", "Vitality", "HeavyVests", "LightVests", "StressResistance"];
-
-						const botLevel = bot.Info.Level;
-
-						const maxHealth = 5100;
-						const maxVitality = 5100;
-						const maxHeavy = 5100;
-						const maxLight = 5100;
-						const maxStress = 5100;
-
-						const healthIncrement = 40;
-						const vitalityIncrement = 30;
-						const heavyIncrement = 20;
-						const lightIncrement = 20;
-
-						const stressIncrement = 20;
-
-						skillsToAdjust.forEach(skill => {
-							let botSkill = bot.Skills.Common.find(s => s.Id == skill);
-
-							if (!botSkill) {
-								botSkill = {
-									Id: skill,
-									Progress: 0,
-								};
-								bot.Skills.Common.push(botSkill);
-							}
-
-							switch (skill) {
-								case "Health":
-									botSkill.Progress = Math.min(0 + healthIncrement * botLevel, maxHealth);
-									break;
-								case "Vitality":
-									botSkill.Progress = Math.min(0 + vitalityIncrement * botLevel, maxVitality);
-									break;
-								case "HeavyVests":
-									botSkill.Progress = Math.min(0 + heavyIncrement * botLevel, maxHeavy);
-									break;
-								case "LightVests":
-									botSkill.Progress = Math.min(0 + lightIncrement * botLevel, maxLight);
-									break;
-								case "StressResistance":
-									botSkill.Progress = Math.min(0 + stressIncrement * botLevel, maxStress);
-									break;
-							}
-						});
 					};
 
 					if (info.MemberId) {
@@ -517,7 +467,7 @@ class friendlyPMC {
 						if (!member) return httpResponseUtil.emptyResponse();
 						BotCustomize(member);
 						if (member.Info.Equipment == "Default" && !member.Info.EquipmentFreeze) {
-							this.squadBot.SetDefaultEquipment(member, sessionID);
+							this.squadBot.setDefaultEquipment(member, sessionID);
 							this.squadBot.saveBotProfile(member, sessionID);
 						}
 						return httpResponseUtil.getBody([member]);
@@ -578,6 +528,54 @@ class friendlyPMC {
 							if (custom.English && bot.Info.Side.toLowerCase() == "bear") {
 								bot.Info.Voice = this.randomUtil.getArrayValue(["Bear_1_Eng", "Bear_2_Eng"]);
 							}
+
+							// skills adjustment
+							const skillsToAdjust = ["Health", "Vitality", "HeavyVests", "LightVests", "StressResistance"];
+
+							const botLevel = bot.Info.Level;
+
+							const maxHealth = 5100;
+							const maxVitality = 5100;
+							const maxHeavy = 5100;
+							const maxLight = 5100;
+							const maxStress = 5100;
+
+							const healthIncrement = 40;
+							const vitalityIncrement = 30;
+							const heavyIncrement = 20;
+							const lightIncrement = 20;
+
+							const stressIncrement = 20;
+
+							skillsToAdjust.forEach(skill => {
+								let botSkill = bot.Skills.Common.find(s => s.Id == skill);
+
+								if (!botSkill) {
+									botSkill = {
+										Id: skill,
+										Progress: 0,
+									};
+									bot.Skills.Common.push(botSkill);
+								}
+
+								switch (skill) {
+									case "Health":
+										botSkill.Progress = Math.min(0 + healthIncrement * botLevel, maxHealth);
+										break;
+									case "Vitality":
+										botSkill.Progress = Math.min(0 + vitalityIncrement * botLevel, maxVitality);
+										break;
+									case "HeavyVests":
+										botSkill.Progress = Math.min(0 + heavyIncrement * botLevel, maxHeavy);
+										break;
+									case "LightVests":
+										botSkill.Progress = Math.min(0 + lightIncrement * botLevel, maxLight);
+										break;
+									case "StressResistance":
+										botSkill.Progress = Math.min(0 + stressIncrement * botLevel, maxStress);
+										break;
+								}
+							});
 						}
 
 						conditionPromises.push(bot);
@@ -627,7 +625,10 @@ class friendlyPMC {
 				}),
 
 				new RouteAction("/singleplayer/pitlang", (url: string, info: any, sessionID: string, output: string): any => {
-					return httpResponseUtil.noBody(this.lang);
+					const lang = objectCopy(this.lang);
+					delete lang.squadManager;
+
+					return httpResponseUtil.noBody(lang);
 				}),
 				new RouteAction("/singleplayer/pitprogress", (url: string, info: any, sessionID: string, output: string): any => {
 					if (!this.mydb.progress || !this.mydb.progress[sessionID]) {

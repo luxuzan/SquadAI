@@ -8,10 +8,51 @@ using System;
 
 namespace friendlyPMC.Utils
 {
+    internal class BotDetails
+    {
+        public string Aid { get; set; }
+        public string Tactic { get; set; }
+
+        public string Equipment { get; set; }
+
+        public string Voice { get; set; }
+
+        public string Head { get; set; }
+    }
+    internal class BotChar
+    {
+        public MongoID Id { get; set; }
+        public string Name { get; set; }
+    }
+    internal class BotVoice : BotChar
+    {
+        public string Voice { get; set; }
+    }
+    internal class BotTactic : BotChar
+    {
+        public string Tactic { get; set; }
+    }
+    internal class BotCharacteristics
+    {
+        public List<BotVoice> Voices { get; set; }
+        public List<BotChar> Heads { get; set; }
+        public List<BotChar> Equipment { get; set; }
+        public List<BotTactic> Tactics { get; set; }
+    }
+
+    internal class PitConfig
+    {
+        public bool ScavSquad { get; set; }
+        public int ScavSquadSize { get; set; }
+        public bool ScavSquadKarma { get; set; }
+    }
+
     public class Utils
     {
 
         private static Dictionary<string, bool> flags = new Dictionary<string, bool>();
+
+        private static Dictionary<string, int> values = new Dictionary<string, int>();
 
 
         /** Get distance between 2 points via navigation path **/
@@ -106,9 +147,26 @@ namespace friendlyPMC.Utils
             return value || false;
         }
 
+        public static void ValueSet(string flag, int value)
+        {
+            values[flag] = value;
+        }
+
+        public static int ValueGet(string flag)
+        {
+            values.TryGetValue(flag, out var value);
+            return value;
+        }
+
         public static void FlagsClear()
         {
             flags.Clear();
+        }
+
+
+        public static void ValuesClear()
+        {
+            values.Clear();
         }
 
         public static float GetScaledValue(float baseValue, float increment, int level, float maxValue)
