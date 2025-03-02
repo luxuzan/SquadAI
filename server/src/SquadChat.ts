@@ -454,18 +454,18 @@ export class SquadChatBot implements IDialogueChatBot {
 				let command = request.text.split(" ")[0].substring(1);
 
 				if (command == "help") {
-					let message = this._commandsLang.help.title + ": ";
-					this._sendMessage(sessionId, message);
 					setTimeout(() => {
+						let message = this._commandsLang.help.title + ": ";
+						this._sendMessage(sessionId, message);
 						for (let cmd in this._commands) {
 							let message = "/" + cmd + " - ";
 							message += this._commands[cmd].description + "\n";
 							message += `${this._commandsLang.help.use}: /` + cmd + (this._commands[cmd].params ? " <" + this._commands[cmd].params.join("> <") + ">" : "") + "\n\n";
 							setTimeout(() => {
 								this._sendMessage(sessionId, message);
-							}, 300);
+							}, 500);
 						}
-					}, 300);
+					}, 500);
 
 					return;
 				}
