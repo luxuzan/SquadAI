@@ -193,6 +193,25 @@ export class SquadChatBot implements IDialogueChatBot {
             paramsrequired:true
         };
 
+        this._commands["pickups"] = {
+            description:"Set how many pickups can be made during a raid",
+            handler:(sessionId:string, params:string[])=>{
+                let amount = parseInt(params[0]);
+                if(isNaN(amount) || amount < 0 || amount > 10) {
+                    this._sendMessage(sessionId, this._commandsLang.pickups.error);
+                    return;
+                }
+
+                this._setPickups(sessionId, amount);
+
+                setTimeout(() => {
+                    this._sendMessage(sessionId, this._StringFormat(this._commandsLang.pickups.success, amount.toString()));
+                },500);
+            },
+            params:["amount"],
+            paramsrequired:true
+        };
+
         this._commands["staticdefault"] = {
             description : "Save bot's current equipment as being the default one instead of generating new one each raid",
             handler : (sessionId:string, params:string[])=>{
@@ -457,14 +476,17 @@ export class SquadChatBot implements IDialogueChatBot {
 					setTimeout(() => {
 						let message = this._commandsLang.help.title + ": ";
 						this._sendMessage(sessionId, message);
-						for (let cmd in this._commands) {
+						let i = 0;
+						let ln = Object.keys(this._commands).length;
+						const looper = () => {
+							let cmd = Object.keys(this._commands)[i];
 							let message = "/" + cmd + " - ";
 							message += this._commands[cmd].description + "\n";
 							message += `${this._commandsLang.help.use}: /` + cmd + (this._commands[cmd].params ? " <" + this._commands[cmd].params.join("> <") + ">" : "") + "\n\n";
-							setTimeout(() => {
-								this._sendMessage(sessionId, message);
-							}, 500);
-						}
+							this._sendMessage(sessionId, message);
+							i++;
+							if (i < ln) setTimeout(looper, 500);
+						};
 					}, 500);
 
 					return;
@@ -1496,6 +1518,15 @@ export class SquadChatBot implements IDialogueChatBot {
 		if (this._mydb.settings) fs.writeFile(this._mydbplace + "settings.json", JSON.stringify(this._mydb.settings, null, 4)).catch(e => this.logUtil.error(e.message));
 	}
 
+	private _setPickups(sessionID: string, nr: number) {
+		this._mydb.settings = this._mydb.settings || {};
+		this._mydb.settings[sessionID] = this._mydb.settings[sessionID] || {};
+
+		this._mydb.settings[sessionID].pickups = nr;
+
+		if (this._mydb.settings) fs.writeFile(this._mydbplace + "settings.json", JSON.stringify(this._mydb.settings, null, 4)).catch(e => this.logUtil.error(e.message));
+	}
+
 	public getScavSett(sessionID: string) {
 		const sett = (this._mydb.settings && this._mydb.settings[sessionID]) || {};
 
@@ -1503,6 +1534,8 @@ export class SquadChatBot implements IDialogueChatBot {
 			ScavSquad: sett.scavsquad,
 			ScavSquadSize: sett.scavsquadmax,
 			ScavSquadKarma: 0,
+			Pickups: sett.pickups || 0,
+			Restrictions: sett.restrictions || false,
 		};
 	}
 }

@@ -224,6 +224,11 @@
 			"success": "Scav Squad size set to {0}.",
 			"error_min": "Invalid size. Minimum size is {0}.",
 			"error_max": "Invalid size. Maximum size is {10}."
+		},
+		"pickups": {
+			"description": "Set how many ally pickups can be made during a raid",
+			"success": "Ally pickups set to {0}.",
+			"error": "Invalid number. Number must be betwen {0} and {1}."
 		}
 	}
 }

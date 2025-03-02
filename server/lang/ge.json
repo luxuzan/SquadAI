@@ -222,6 +222,12 @@
 			"success": "Die Größe des Scav-Teams wurde auf {0} gesetzt.",
 			"error_min": "Ungültige Größe. Die Mindestgröße beträgt {0}.",
 			"error_max": "Ungültige Größe. Die maximale Größe beträgt {10}."
+		},
+
+		"pickups": {
+			"description": "Legen Sie fest, wie viele Verbündete während eines Raids aufgenommen werden können",
+			"success": "Verbündeten-Aufnahmen auf {0} gesetzt.",
+			"error": "Ungültige Zahl. Die Zahl muss zwischen {0} und {1} liegen."
 		}
 	}
 }

@@ -220,6 +220,12 @@
 			"success": "Dimensiunea echipei Scav a fost setată la {0}.",
 			"error_min": "Dimensiune invalidă. Dimensiunea minimă este {0}.",
 			"error_max": "Dimensiune invalidă. Dimensiunea maximă este {10}."
+		},
+
+		"pickups": {
+			"description": "Setează câte preluări de aliați pot fi făcute în timpul unui raid",
+			"success": "Preluările de aliați setate la {0}.",
+			"error": "Număr invalid. Numărul trebuie să fie între {0} și {1}."
 		}
 	}
 }

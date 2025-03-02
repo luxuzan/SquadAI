@@ -15,8 +15,9 @@
 - x - add equipment freeze command for when bot uses "default" preset
 - x - add command to give details about the bot's skills 
 - x - add command to restrict equipment so 2 bots cannot have the same equipment and player cannot have the same items equipped as the build
+- #inprogress - - restrict number of pickups based on player level when "restrictions" are enabled
 - x - move the scav companion options into the squad manager terminal
-
+- #inprogress - - restrict number of companions based on scav karma level when "restrictions" are enabled
 - x make Rogues turn hostile on the player when the player has a quest that requires killing them
 - x add option to disable the knight trader
 

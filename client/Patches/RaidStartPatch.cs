@@ -182,6 +182,9 @@ namespace friendlyPMC.Patches
 
             Utils.SpawnHelper.ScavSquad = config.ScavSquad;
             Utils.SpawnHelper.ScavSquadSize = config.ScavSquadSize;
+            Utils.SpawnHelper.ScavSquadKarma = config.ScavSquadKarma;
+            Utils.SpawnHelper.Pickups = config.Pickups;
+            Utils.SpawnHelper.Restrictions = config.Restrictions;
         }
     }
     /**

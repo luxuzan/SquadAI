@@ -13,5 +13,11 @@ namespace friendlyPMC.Utils
         public static bool ScavSquad = false;
 
         public static int ScavSquadSize = 0;
+
+        public static bool ScavSquadKarma = false;
+
+        public static int Pickups = 0;
+
+        public static bool Restrictions = false;
     }
 }
