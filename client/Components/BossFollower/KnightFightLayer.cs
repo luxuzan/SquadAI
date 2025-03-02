@@ -53,6 +53,11 @@ namespace friendlyPMC.Components.BossFollower
             }
 
             if (botOwner_0.WeaponManager.Grenades != null) botOwner_0.WeaponManager.Grenades.OnGrenadeThrowStart -= OnThrowGrenade;
+
+            if(gclass413_0 == null)
+            {
+                gclass413_0 = new GClass413(botOwner_0,botOwner_0.Boss);
+            }
         }
 
         public override void Dispose()

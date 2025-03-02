@@ -80,6 +80,13 @@ export class SquadChatBot implements IDialogueChatBot {
 
 	private _tacticsLocalization: string[];
 	private _equipOptionsLang: string[];
+	private _commandsLang: { [key: string]: any } = {};
+
+	private _StringFormat(str: string, ...values: string[]) {
+		return str.replace(/\{(\d+)\}/g, function (match, number) {
+			return typeof values[number] != "undefined" && values[number] !== null ? values[number] : match;
+		});
+	}
 
 	//prettier-ignore
 	public constructor(
@@ -106,6 +113,9 @@ export class SquadChatBot implements IDialogueChatBot {
             handler:(sessionId:string,params?:string[])=>{
                 let nickname = params && params[0] ? params[0] : null;
 				this._generateMember(sessionId, nickname);
+                setTimeout(() => {
+                    this._sendMessage(sessionId, this._StringFormat(this._commandsLang.add.success, nickname));
+                },500);
             },
             params:["nickname"],
             paramsrequired:false
@@ -120,7 +130,7 @@ export class SquadChatBot implements IDialogueChatBot {
                 const bot = this._squadProfiles[sessionId].find(bot => bot.Info.Nickname == nickname);
                 if (!bot) {
                     setTimeout(() => {
-                        this._sendMessage(sessionId, "Member not found.");
+                        this._sendMessage(sessionId, this._commandsLang.help.invalidMember);
                     },500);
                     return;
                 }
@@ -128,7 +138,7 @@ export class SquadChatBot implements IDialogueChatBot {
                 bot.Info.Nickname = newname;
 
                 setTimeout(() => {
-                    this._sendMessage(sessionId, "Renamed " + nickname + " to " + newname);
+                    this._sendMessage(sessionId, this._StringFormat(this._commandsLang.rename.success, nickname, newname));
                 },500);
 
                 this._SaveProfile(sessionId, bot);
@@ -144,7 +154,7 @@ export class SquadChatBot implements IDialogueChatBot {
                 const bot = this._squadProfiles[sessionId].find(bot => bot.Info.Nickname == nickname);
                 if (!bot) {
                     setTimeout(() => {
-                        this._sendMessage(sessionId, "Member not found.");
+                        this._sendMessage(sessionId, this._commandsLang.help.invalidMember);
                     },500);
                     return;
                 }
@@ -152,7 +162,7 @@ export class SquadChatBot implements IDialogueChatBot {
                 this.deleteBot(sessionId, bot._id);
 
                 setTimeout(() => {
-                    this._sendMessage(sessionId, "Deleted " + nickname + " from your squad.");
+                    this._sendMessage(sessionId, this._StringFormat(this._commandsLang.delete.success, nickname));
                 },500);
             },
             params:["nickname"],
@@ -166,14 +176,14 @@ export class SquadChatBot implements IDialogueChatBot {
                 let availableStates = this._commands["recruit"].paramsvalues["state"];
 
                 if (!state || !availableStates.includes(state)) {
-                    this._sendMessage(sessionId, "Invalid state. Available states: " + availableStates.join(", "));
+                    this._sendMessage(sessionId, this._StringFormat(this._commandsLang.help.invalidValue, params[0], availableStates.join(", ")));
                     return;
                 }
 
                 this._toggleRecruitment(sessionId, state == "on");
 
                 setTimeout(() => {
-                    this._sendMessage(sessionId, "Recruitment mode is now " + state == "on" ? "ON" : "OFF");
+                    this._sendMessage(sessionId, this._StringFormat(this._commandsLang.help.recruit.success,state == "on" ? "ON" : "OFF"));
                 },500);
             },
             params:["state"],
@@ -191,21 +201,21 @@ export class SquadChatBot implements IDialogueChatBot {
                 let availableStates = this._commands["staticdefault"].paramsvalues["state"];
 
                 if (!state || !availableStates.includes(state)) {
-                    this._sendMessage(sessionId, "Invalid state. Available states: " + availableStates.join(", "));
+                    this._sendMessage(sessionId, this._StringFormat(this._commandsLang.help.invalidValue, params[1], availableStates.join(", ")));
                     return;
                 }
 
                 const bot = this._squadProfiles[sessionId].find(bot => bot.Info.Nickname == nickname);
                 if (!bot) {
                     setTimeout(() => {
-                        this._sendMessage(sessionId, "Member not found.");
+                        this._sendMessage(sessionId, this._commandsLang.help.invalidMember);
                     },500);
                     return;
                 }
 
                 if(bot.Info["Equipment"] != "Default") {
                     setTimeout(() => {
-                        this._sendMessage(sessionId, `${nickname} does not have his equipment set to ${this._equipOptionsLang[0]}.`);
+                        this._sendMessage(sessionId, this._StringFormat(this._commandsLang.staticdefault.error, nickname, this._equipOptionsLang[0]));
                     },500);
                 } else {
                     bot.Info.EquipmentFreeze = state == "on";
@@ -217,7 +227,11 @@ export class SquadChatBot implements IDialogueChatBot {
                         this._DeleteBotEquipment(sessionId, bot);
                     }
                     setTimeout(() => {
-                        this._sendMessage(sessionId, `${nickname}'s default equipment will ${state == "on" ? "no longer " : "now "} generate with each raid. Current equipment will always be used.`);
+                        let message = this._StringFormat(this._commandsLang.staticdefault.success_on, nickname);
+                        if(state == "off") {
+                            message = this._StringFormat(this._commandsLang.staticdefault.success_off, nickname);
+                        }
+                        this._sendMessage(sessionId, message);
                     },500);
                 }
             },
@@ -236,7 +250,7 @@ export class SquadChatBot implements IDialogueChatBot {
                 const bot = this._squadProfiles[sessionId].find(bot => bot.Info.Nickname == nickname);
                 if (!bot) {
                     setTimeout(() => {
-                        this._sendMessage(sessionId, "Member not found.");
+                        this._sendMessage(sessionId, this._commandsLang.help.invalidMember);
                     },500);
                     return;
                 }
@@ -244,21 +258,21 @@ export class SquadChatBot implements IDialogueChatBot {
                 if(!this._equipMember(sessionId, bot, equipid))
                 {
                     setTimeout(() => {
-                        this._sendMessage(sessionId, "Invalid equipment build.");
+                        this._sendMessage(sessionId, this._commandsLang.equip.error01);
                     },500);
                     return;
                 } else if (this.hasRestrictions(sessionId)) {
 					const eq = this._getEquipmentBuilds(sessionId, bot.aid.toString());
 					if (!eq.find(e => e.name == equipid)) {
                         setTimeout(() => {
-                            this._sendMessage(sessionId, "Cannot equip " + nickname + " with " + equipid + ". Equipment items are in use or not int your stash.");
+                            this._sendMessage(sessionId,this._StringFormat(this._commandsLang.equip.error02,nickname,equipid));
                         },500);
                         return;;
 					}
 				}
 
                 setTimeout(() => {
-                    this._sendMessage(sessionId, "Equipped " + nickname + " with " + equipid);
+                    this._sendMessage(sessionId, this._StringFormat(this._commandsLang.equip.success,nickname,equipid));
                 },500);
             },
             params:["nickname", "equipid"],
@@ -274,14 +288,14 @@ export class SquadChatBot implements IDialogueChatBot {
                 const availableTactics = ["Default", "Guard", "Marksman", "Pusher", "Holder"];
                 if (!bot) {
                     setTimeout(() => {
-                        this._sendMessage(sessionId, "Member not found.");
+                        this._sendMessage(sessionId, this._commandsLang.help.invalidMember);
                     },500);
                     return;
                 }
 
                 if (!tactic || !availableTactics.includes(tactic)) {
                     setTimeout(() => {
-                        this._sendMessage(sessionId, "Invalid tactic. Available tactics: " + availableTactics.join(", "));
+                        this._sendMessage(sessionId, this._StringFormat(this._commandsLang.help.invalidValue, params[1], availableTactics.join(", ")));
                     },500);
                     return;
                 }
@@ -289,7 +303,7 @@ export class SquadChatBot implements IDialogueChatBot {
                 this.setBotTactic(sessionId, bot.aid.toString(), tactic);
 
                 setTimeout(() => {
-                    this._sendMessage(sessionId, "Set " + nickname + "'s tactic to " + tactic);
+                    this._sendMessage(sessionId, this._StringFormat(this._commandsLang.tactic.success,nickname,tactic));
                 },500);
             },
             params:["nickname", "tactic"],
@@ -303,7 +317,7 @@ export class SquadChatBot implements IDialogueChatBot {
                 const bot = this._squadProfiles[sessionId].find(bot => bot.Info.Nickname == nickname);
                 if (!bot) {
                     setTimeout(() => {
-                        this._sendMessage(sessionId, "Member not found.");
+                        this._sendMessage(sessionId, this._commandsLang.help.invalidMember);
                     },500);
                     return;
                 }
@@ -369,14 +383,14 @@ export class SquadChatBot implements IDialogueChatBot {
                 let availableStates = this._commands["restrictions"].paramsvalues["state"];
 
                 if (!state || !availableStates.includes(state)) {
-                    this._sendMessage(sessionId, "Invalid state. Available states: " + availableStates.join(", "));
+                    this._sendMessage(sessionId, this._StringFormat(this._commandsLang.help.invalidValue, params[0], availableStates.join(", ")));
                     return;
                 }
 
                 this._toggleRestrictions(sessionId, state == "on");
 
                 setTimeout(() => {
-                    this._sendMessage(sessionId, "Restrictions are now " + (state == "on" ? "ON" : "OFF"));
+                    this._sendMessage(sessionId, this._StringFormat(this._commandsLang.restrictions.success, state == "on" ? "ON" : "OFF"));
                 },500);
             },
             params:["state"],
@@ -394,14 +408,14 @@ export class SquadChatBot implements IDialogueChatBot {
                 let availableStates = this._commands["scavsquad"].paramsvalues["state"];
 
                 if (!state || !availableStates.includes(state)) {
-                    this._sendMessage(sessionId, "Invalid state. Available states: " + availableStates.join(", "));
+                    this._sendMessage(sessionId, this._StringFormat(this._commandsLang.help.invalidValue, params[0], availableStates.join(", ")));
                     return;
                 }
 
                 this._toggleScavSquad(sessionId, state == "on");
 
                 setTimeout(() => {
-                    this._sendMessage(sessionId, "Scav squad is now " + state == "on" ? "ON" : "OFF");
+                    this._sendMessage(sessionId, this._StringFormat(this._commandsLang.scavsquad.success, state == "on" ? "ON" : "OFF"));
                 },500);
             },
             params:["state"],
@@ -416,19 +430,19 @@ export class SquadChatBot implements IDialogueChatBot {
             handler : (sessionId:string, params:string[])=>{
                 let size = parseInt(params[0]);
                 if(isNaN(size) || size < 1) {
-                    this._sendMessage(sessionId, "Invalid size. Must be a number greater than 0.");
+                    this._sendMessage(sessionId, this._StringFormat(this._commandsLang.scavsquadsize.error_min, "1"));
                     return;
                 }
 
                 if(size > 10) {
-                    this._sendMessage(sessionId, "Invalid size. Maximum size is 10.");
+                    this._sendMessage(sessionId, this._StringFormat(this._commandsLang.scavsquadsize.error_max, "10"));
                     return;
                 }
 
                 this._setMaxScavSquad(sessionId, size);
 
                 setTimeout(() => {
-                    this._sendMessage(sessionId, "Scav squad size set to " + size);
+                    this._sendMessage(sessionId, this._StringFormat(this._commandsLang.scavsquadsize.success, size.toString()));
                 },500);
             },
         };
@@ -440,13 +454,13 @@ export class SquadChatBot implements IDialogueChatBot {
 				let command = request.text.split(" ")[0].substring(1);
 
 				if (command == "help") {
-					let message = "Available commands: ";
+					let message = this._commandsLang.help.title + ": ";
 					this._sendMessage(sessionId, message);
 					setTimeout(() => {
 						for (let cmd in this._commands) {
 							let message = "/" + cmd + " - ";
 							message += this._commands[cmd].description + "\n";
-							message += "Usage: /" + cmd + (this._commands[cmd].params ? " <" + this._commands[cmd].params.join("> <") + ">" : "") + "\n\n";
+							message += `${this._commandsLang.help.use}: /` + cmd + (this._commands[cmd].params ? " <" + this._commands[cmd].params.join("> <") + ">" : "") + "\n\n";
 							setTimeout(() => {
 								this._sendMessage(sessionId, message);
 							}, 300);
@@ -473,7 +487,7 @@ export class SquadChatBot implements IDialogueChatBot {
 
 				if (this._commands[command]) {
 					if (this._commands[command].paramsrequired && (!params || params.length < this._commands[command].params.length)) {
-						this._sendMessage(sessionId, "Invalid command. Usage: /" + command + " <" + this._commands[command].params.join("> <") + ">");
+						this._sendMessage(sessionId, `${this._commandsLang.help.invalidParams}: /` + command + " <" + this._commands[command].params.join("> <") + ">");
 						return request.dialogId;
 					}
 
@@ -481,7 +495,7 @@ export class SquadChatBot implements IDialogueChatBot {
 						for (let i = 0; i < this._commands[command].params.length; i++) {
 							const param = this._commands[command].params[i];
 							if (this._commands[command].paramsvalues[param] && !this._commands[command].paramsvalues[param].includes(params[i])) {
-								this._sendMessage(sessionId, "Invalid value for " + this._commands[command].params[i] + ". Available values: " + this._commands[command].paramsvalues[this._commands[command].params[i]].join(", "));
+								this._sendMessage(sessionId, this._StringFormat(this._commandsLang.help.invalidValue, this._commands[command].params[i], this._commands[command].paramsvalues[this._commands[command].params[i]].join(", ")));
 								return request.dialogId;
 							}
 						}
@@ -489,7 +503,7 @@ export class SquadChatBot implements IDialogueChatBot {
 
 					this._commands[command].handler(sessionId, params);
 				} else {
-					this._sendMessage(sessionId, "Invalid command. Available commands: /" + Object.keys(this._commands).join(", /"));
+					this._sendMessage(sessionId, `${this._commandsLang.help.invalidCommand}: /` + Object.keys(this._commands).join(", /"));
 				}
 			}
 		} catch (e) {
@@ -504,6 +518,11 @@ export class SquadChatBot implements IDialogueChatBot {
 		this._chatResponses.declineRaid = lang.chatResponses.declineRaid.Member;
 		this._tacticsLocalization = lang.tacticOptions;
 		this._equipOptionsLang = lang.equipOptions;
+		this._commandsLang = lang.squadManager;
+
+		objectForEach(this._commands, (cmd, key) => {
+			if (key != "info") this._commands[key].description = this._commandsLang[key].description;
+		});
 	}
 
 	getChatBot(): IUserDialogInfo {
@@ -658,7 +677,7 @@ export class SquadChatBot implements IDialogueChatBot {
 	/**
 	 * Check that player does have the equipment items in his stash and not equipped
 	 */
-	private _hasEquipmentItems(sessionID: string, equipment: IEquipmentBuild) {
+	private _hasEquipmentItems(sessionID: string, equipment: IEquipmentBuild, filterItems?: IItem[]) {
 		const playerProfile = this.profileHelper.getFullProfile(sessionID);
 		const playerEquipment = this._getMainEquipment(playerProfile.characters.pmc.Inventory);
 
@@ -677,12 +696,13 @@ export class SquadChatBot implements IDialogueChatBot {
 				(foundTplCount[item._tpl] || 0) < equipmentTplCount[item._tpl] && // - limit matches to required count
 				!playerEquipment.includes(item) // - exclude equipped items
 			) {
+				if (filterItems && filterItems.includes(item)) return;
 				foundItems.push(item);
 				foundTplCount[item._tpl] = (foundTplCount[item._tpl] || 0) + 1; // - track found count
 			}
 		});
 
-		return equipmentItems.length == foundItems.length;
+		return { has: equipmentItems.length == foundItems.length, items: foundItems };
 	}
 
 	private _toggleRestrictions(sessionID: string, state: boolean) {
@@ -712,11 +732,20 @@ export class SquadChatBot implements IDialogueChatBot {
 			let equiped_by_another = false;
 
 			const followers = this._squadProfiles[sessionID] || [];
-			// prevent same equipment being used by multiple bots
+			const usedItems: IItem[] = [];
+			// prevent same equipment items being used by multiple bots
 			for (let follower of followers) {
 				if (follower.aid.toString() == aid) continue;
-				if (follower.Info["Equipment"] == equip.Id) {
-					equiped_by_another = true;
+				if (follower.Info["Equipment"] != "Default") {
+					for (let build of playerProfile.userbuilds.equipmentBuilds) {
+						if (build.Name == follower.Info["Equipment"]) {
+							let result = this._hasEquipmentItems(sessionID, build);
+							if (result.items.length) {
+								usedItems.push(...result.items);
+							}
+							break;
+						}
+					}
 					break;
 				}
 			}
@@ -724,7 +753,7 @@ export class SquadChatBot implements IDialogueChatBot {
 			// equipment is already in use by another bot
 			if (equiped_by_another) return;
 			// check that player does have the equipment items in his stash and not equipped
-			if (!this._hasEquipmentItems(sessionID, equip)) return;
+			if (!this._hasEquipmentItems(sessionID, equip, usedItems).has) return;
 
 			equipment.push({ id: equip.Id, name: equip.Name });
 		});

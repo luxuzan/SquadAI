@@ -14,8 +14,8 @@
 - x - hook into the friend remove code to remove followers from the squad manager (can also be a command in the terminal)
 - x - add equipment freeze command for when bot uses "default" preset
 - x - add command to give details about the bot's skills 
-- - add command to restrict equipment so 2 bots cannot have the same equipment and player cannot have the same items equipped as the build
-- - move the scav companion options into the squad manager terminal
+- test - add command to restrict equipment so 2 bots cannot have the same equipment and player cannot have the same items equipped as the build
+- test - move the scav companion options into the squad manager terminal
 
 - x make Rogues turn hostile on the player when the player has a quest that requires killing them
 - x add option to disable the knight trader
@@ -35,7 +35,7 @@
 - x check conflict with live flee prices mod - no apparent conflict
 - check is SVM static loot multiplier can cause issue with Knight's quest
 
-- add localization
+- x add localization
 
 -- === 4.0.1 === ---:
 - attempt to make transit work while in a group with followers (this needs profile and equipment saving of the bot in order to restore it after transit)

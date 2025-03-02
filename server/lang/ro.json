@@ -7,57 +7,41 @@
 
 	"chatHelp": {
 		"joinRaid": {
-            "Knight": "Pot să mă alătur la un raid, folosește comanda 'INVITE TO GROUP' pentru a mă include. Dacă ai deblocat BirdEye și BigPipe, pot veni și ei. Dar fără alți extra — aglomerația nu e stilul meu.",
-            "BigPipe": "Pot să mă alătur la un raid, folosește comanda 'INVITE TO GROUP' pentru a mă include. Băieții pot veni și ei, dar fără alți extra — aglomerația nu e stilul meu.",
-            "BirdEye": "Sunt bucuros să mă alătur raidului. Folosește comanda 'INVITE TO GROUP' când ești gata. Knight și BigPipe pot veni și ei, dar fără alți extra — mulțimile nu sunt pe gustul meu."
-        },
-        "giveWeapon": "Îmi poți oferi un set de arme, doar spune {0} și numele presetului.",
-        "weaponAccept": {
-            "Knight": ["Îmi place, hai să facem asta!", "Perfect, sunt gata de acțiune!", "Acum vorbim serios! Hai să facem treabă."],
-            "BigPipe": "Da, frate, îmi place. Hai să o facem!",
-            "BirdEye": "Foarte bine, să vedem ce putem face cu asta."
-        },
-        "weaponReject": {
-            "Knight": ["Nu e pe gustul meu, ce altceva mai ai?", "Asta nu merge. Arată-mi ceva mai bun.", "Impresionant, foarte frumos... acum să vedem arma lui Paul Allen.", "Nu, nu e bine."],
-            "BigPipe": ["Nu-mi place asta, mai ai altceva?", "Nu e stilul meu, frate, scuze.", "Nah, nu merge."],
-            "BirdEye": ["Îmi pare rău, nu e pe gustul meu.", "Nu-mi place asta, mai ai altceva?", "Îmi pare rău, dar rămân la ceea ce am."]
-        }
-
+			"Knight": "Pot să mă alătur la un raid, folosește comanda 'INVITE TO GROUP' pentru a mă include. Dacă ai deblocat BirdEye și BigPipe, pot veni și ei. Dar fără alți extra — aglomerația nu e stilul meu.",
+			"BigPipe": "Pot să mă alătur la un raid, folosește comanda 'INVITE TO GROUP' pentru a mă include. Băieții pot veni și ei, dar fără alți extra — aglomerația nu e stilul meu.",
+			"BirdEye": "Sunt bucuros să mă alătur raidului. Folosește comanda 'INVITE TO GROUP' când ești gata. Knight și BigPipe pot veni și ei, dar fără alți extra — mulțimile nu sunt pe gustul meu."
+		},
+		"giveWeapon": "Îmi poți oferi un set de arme, doar spune {0} și numele presetului.",
+		"weaponAccept": {
+			"Knight": ["Îmi place, hai să facem asta!", "Perfect, sunt gata de acțiune!", "Acum vorbim serios! Hai să facem treabă."],
+			"BigPipe": "Da, frate, îmi place. Hai să o facem!",
+			"BirdEye": "Foarte bine, să vedem ce putem face cu asta."
+		},
+		"weaponReject": {
+			"Knight": ["Nu e pe gustul meu, ce altceva mai ai?", "Asta nu merge. Arată-mi ceva mai bun.", "Impresionant, foarte frumos... acum să vedem arma lui Paul Allen.", "Nu, nu e bine."],
+			"BigPipe": ["Nu-mi place asta, mai ai altceva?", "Nu e stilul meu, frate, scuze.", "Nah, nu merge."],
+			"BirdEye": ["Îmi pare rău, nu e pe gustul meu.", "Nu-mi place asta, mai ai altceva?", "Îmi pare rău, dar rămân la ceea ce am."]
+		}
 	},
 	"chatResponses": {
-        "help": "Iată ce pot face:",
-        "joinRaid": {
-            "Knight": ["Sunt gata!", "Hai să le spargem capetele!", "Fără curaj, fără glorie! Hai să facem asta!", "Sunt în!", "Hai să începem!", "Rock and roll!", "Contează pe mine!", "Hai să mergem!", "Încarcă și pregătește-te, baby!", "Wax on, wax off. Ne vedem acolo!"],
-            "BigPipe": ["Sunt gata!", "Contează pe mine!", "Cowabunga! Hai să rock-uim!", "Hai să aprindem atmosfera!", "Să-i prăjim!", "Este timpul, baby!", "Rock and roll!", "Sunt în!", "În sfârșit! Un pic de acțiune, ne vedem acolo!", "Hai să facem asta!"],
-            "BirdEye": ["Un foc, o țintă. Hai să o facem cum trebuie.", "Precizia este cheia. Hai să facem asta.", "Nu-ți face griji, voi fi acolo... înainte să-și dea seama.", "Fără grabă – răbdarea câștigă ziua.", "Nu ratez niciodată. Niciodată.", "Când vântul se schimbă, la fel și eu. Ne vedem acolo.", "Gata!", "Voi fi ultimul lucru pe care nu l-au văzut niciodată venind."]
-        },
-        "declineRaid": {
-            "Knight": [
-                "Nu primesc musafiri—scapă de surplus!", 
-                "Asta nu e autobuz, prietene! Doar noi și atât!", 
-                "Mai puțin înseamnă mai mult, campionule! Hai să-i dăm!", 
-                "Nici gând, prietene! Doar noi sau nimic!"
-            ],
-            "BirdEye": [
-                "Prea mulți bucătari strică ciorba. Lucrez mai bine în doi.", 
-                "Precizia cere liniște... și mai puțini oameni.", 
-                "Formațiile compacte câștigă bătălii. Păstrează lucrurile simple.", 
-                "Mulțimile fac zgomot. Prefer o vânătoare discretă."
-            ],
-            "Member": [
-                "Se pare că ai deja companie. Eu mă retrag.", 
-                "Ah... mergi cu ei? Heh... da, mai bine stau pe margine.", 
-                "Da, uh… mai bine stau pe loc. Baftă!", 
-                "Sigur ai nevoie de mine? Nu? Super, super… atunci mă duc."
-            ]
-        },
-        "hostileRaid": {  
-            "Knight": ["Serios? Tu chiar vorbești serios?", "Cum să-ți spun... NU!", "Ha! Asta e bună!", "Uau... ce tupeu...", "Sigur... du-te înainte, noi te prindem din urmă. Noi sau gloanțele noastre!"]  
-        },  
-        "hostileQuests": {  
-            "Knight": ["Ce-i asta, vânătoare de capete? Bine, rookie, hai să vedem ce știi!", "Vrei să te bați? Bine... SĂ VEDEM CE POȚI!", "Ha! Ok, vino și încearcă-ți norocul!", "Eh, dezamăgitor... dar un mercenar rămâne mercenar. Hai, arată-mi ce poți!", "Bine atunci, hai să vedem dacă reziști!"]  
-        }
-    },
+		"help": "Iată ce pot face:",
+		"joinRaid": {
+			"Knight": ["Sunt gata!", "Hai să le spargem capetele!", "Fără curaj, fără glorie! Hai să facem asta!", "Sunt în!", "Hai să începem!", "Rock and roll!", "Contează pe mine!", "Hai să mergem!", "Încarcă și pregătește-te, baby!", "Wax on, wax off. Ne vedem acolo!"],
+			"BigPipe": ["Sunt gata!", "Contează pe mine!", "Cowabunga! Hai să rock-uim!", "Hai să aprindem atmosfera!", "Să-i prăjim!", "Este timpul, baby!", "Rock and roll!", "Sunt în!", "În sfârșit! Un pic de acțiune, ne vedem acolo!", "Hai să facem asta!"],
+			"BirdEye": ["Un foc, o țintă. Hai să o facem cum trebuie.", "Precizia este cheia. Hai să facem asta.", "Nu-ți face griji, voi fi acolo... înainte să-și dea seama.", "Fără grabă – răbdarea câștigă ziua.", "Nu ratez niciodată. Niciodată.", "Când vântul se schimbă, la fel și eu. Ne vedem acolo.", "Gata!", "Voi fi ultimul lucru pe care nu l-au văzut niciodată venind."]
+		},
+		"declineRaid": {
+			"Knight": ["Nu primesc musafiri—scapă de surplus!", "Asta nu e autobuz, prietene! Doar noi și atât!", "Mai puțin înseamnă mai mult, campionule! Hai să-i dăm!", "Nici gând, prietene! Doar noi sau nimic!"],
+			"BirdEye": ["Prea mulți bucătari strică ciorba. Lucrez mai bine în doi.", "Precizia cere liniște... și mai puțini oameni.", "Formațiile compacte câștigă bătălii. Păstrează lucrurile simple.", "Mulțimile fac zgomot. Prefer o vânătoare discretă."],
+			"Member": ["Se pare că ai deja companie. Eu mă retrag.", "Ah... mergi cu ei? Heh... da, mai bine stau pe margine.", "Da, uh… mai bine stau pe loc. Baftă!", "Sigur ai nevoie de mine? Nu? Super, super… atunci mă duc."]
+		},
+		"hostileRaid": {
+			"Knight": ["Serios? Tu chiar vorbești serios?", "Cum să-ți spun... NU!", "Ha! Asta e bună!", "Uau... ce tupeu...", "Sigur... du-te înainte, noi te prindem din urmă. Noi sau gloanțele noastre!"]
+		},
+		"hostileQuests": {
+			"Knight": ["Ce-i asta, vânătoare de capete? Bine, rookie, hai să vedem ce știi!", "Vrei să te bați? Bine... SĂ VEDEM CE POȚI!", "Ha! Ok, vino și încearcă-ți norocul!", "Eh, dezamăgitor... dar un mercenar rămâne mercenar. Hai, arată-mi ce poți!", "Bine atunci, hai să vedem dacă reziști!"]
+		}
+	},
 
 	"baseSettings": "Setări de bază",
 	"miscSettings": "Diverse",
@@ -141,10 +125,10 @@
 		"Name": "Stare raport",
 		"Description": "Tasta rapidă pentru a declanșa apelul de raport."
 	},
-    "pingTime" : {
-        "Name": "Timpul de afișare a stării echipei",
-        "Description": "Timpul în secunde pentru a afișa starea însoțitorilor"
-    },
+	"pingTime": {
+		"Name": "Timpul de afișare a stării echipei",
+		"Description": "Timpul în secunde pentru a afișa starea însoțitorilor"
+	},
 	"enemyContact": {
 		"Name": "Raport dușman",
 		"Description": "Tasta rapidă pentru a declanșa apelul de contact."
@@ -172,17 +156,70 @@
 		"Description": "Vindecă toți însoțitorii. Acest lucru îi scoate și din animația de vindecare sau animația de aruncare a grenadei"
 	},
 
-    "botPrefetch": {
-        "Name": "Prefetch Însoțitori",
-        "Description": "Prefetch datele însoțitorilor pentru a reduce timpul necesar pentru a-i spawna. Dacă întâmpinați probleme cu apariția însoțitorilor, dezactivați această opțiune și încercați din nou. Rețineți că aceasta poate crește timpul de apariție."
-    },
+	"botPrefetch": {
+		"Name": "Prefetch Însoțitori",
+		"Description": "Prefetch datele însoțitorilor pentru a reduce timpul necesar pentru a-i spawna. Dacă întâmpinați probleme cu apariția însoțitorilor, dezactivați această opțiune și încercați din nou. Rețineți că aceasta poate crește timpul de apariție."
+	},
 
-    "botGrenades" : {
-        "Name": "Însoțitorii folosesc grenăzi",
-        "Description": "Pot sau nu însoțitorii să folosească grenăzi"
-    },
+	"botGrenades": {
+		"Name": "Însoțitorii folosesc grenăzi",
+		"Description": "Pot sau nu însoțitorii să folosească grenăzi"
+	},
 
-    "squadManager" : {
-
-    }
+	"squadManager": {
+		"help": {
+			"title": "Comenzi disponibile",
+			"use": "Utilizare",
+			"invalidParams": "Comandă invalidă. Utilizare",
+			"invalidValue": "Valoare invalidă pentru {0}. Valori disponibile: {1}",
+			"invalidCommand": "Comandă invalidă. Comenzi disponibile",
+			"invalidMember": "Membru nu a fost găsit."
+		},
+		"add": {
+			"description": "Adaugă un nou membru în echipă",
+			"success": "Membrul {0} a fost adăugat în echipă"
+		},
+		"delete": {
+			"description": "Elimină un membru din echipă",
+			"success": "Membrul {0} a fost eliminat din echipă"
+		},
+		"rename": {
+			"description": "Redenumește un membru al echipei",
+			"success": "Membrul {0} a fost redenumit în {1}"
+		},
+		"recruit": {
+			"description": "Comută recrutarea în raid pentru un membru al echipei",
+			"success": "Modul de recrutare este acum {0}"
+		},
+		"staticdefault": {
+			"description": "Salvează echipamentul actual al botului ca fiind cel implicit, în loc să genereze unul nou la fiecare raid",
+			"error": "{0} nu are echipamentul setat la {1}",
+			"success_on": "Echipamentul implicit al lui {0} va fi generat acum la fiecare raid",
+			"success_off": "Echipamentul implicit al lui {0} nu va mai fi generat la fiecare raid"
+		},
+		"equip": {
+			"description": "Echipează un membru al echipei cu un set specific de echipamente",
+			"success": "{0} a fost echipat cu {1}.",
+			"error01": "Set de echipamente invalid.",
+			"error02": "Nu se poate echipa {0} cu {1}. Obiectele sunt deja în uz sau nu se află în inventarul tău."
+		},
+		"tactic": {
+			"description": "Setează tactica unui membru al echipei",
+			"success": "Tactica lui {0} a fost setată la {1}."
+		},
+		"restrictions": {
+			"description": "Comută restricțiile",
+			"success": "Restricțiile sunt acum {0}."
+		},
+		"scavsquad": {
+			"description": "Comută echipa Scav",
+			"success": "Echipa Scav este acum {0}."
+		},
+		"scavsquadsize": {
+			"description": "Setează dimensiunea echipei Scav",
+			"success": "Dimensiunea echipei Scav a fost setată la {0}.",
+			"error_min": "Dimensiune invalidă. Dimensiunea minimă este {0}.",
+			"error_max": "Dimensiune invalidă. Dimensiunea maximă este {10}."
+		}
+	}
 }

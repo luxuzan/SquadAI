@@ -34,18 +34,18 @@
 			"BigPipe": ["I'm ready to go!", "Count me in!", "Cowabunga! Let's rock!", "Let's light it up!", "Let's smoke'em!", "It's go time, baby!", "Rock and roll!", "I'm in!", "Finally! Some action, I'll see you there!", "Let's do this!"],
 			"BirdEye": ["One shot, one kill. Let's make it count.", "Precision is key. Let's do this.", "Don't worry, I'll be there... before they even know it.", "No rush—patience wins the day.", "I don't miss. Ever.", "When the wind shifts, so do I. See you there.", "Ready!", "I'll be the last thing they never saw coming."]
 		},
-        "declineRaid" : {
-            "Knight": ["I don't do extras—trim the fat","This ain't a party bus! You and us, that's the deal!","Less is more, champ! Let's roll—just us!","No way, buddy! Just us or nothing!"],
-            "BirdEye": ["Too many cooks spoil the shot. I work best in pairs.","Precision demands silence... and fewer people.","Tight formations win battles. Keep it simple.","Crowds make noise. I prefer a quiet hunt."],
-            "Member": ["Looks like you've already got company. I'll pass.","Oh, you're rolling with them? Heh... yeah, I'm good..","Yeah, uh… I'll just stay out of the way. Good luck!","You sure you need me? No? Cool, cool… I'll just go then"]
-        },
-        "hostileRaid": {
-            "Knight": ["Nope, not happening", "You must be joking right now!", "How about NO!","Ha! You're funny!","Wow... the nerve...","Sure... in fact, you go on ahead, we'll find you. Either us or our bullets."]
-        },
-        "hostileQuests" : {
-            "Knight": ["What is this? Bounty hunting? Ok rookie, let's see what you got.", "So you wanna fight, huh? Ok... LET'S FIGHT!", "Ha! Ok, come and get it!", "Well that a disappointment, but a merc will always be a merc. Come and get it!", "Alright then, let's go! Get you some of this right here!"]
-        }
-    },
+		"declineRaid": {
+			"Knight": ["I don't do extras—trim the fat", "This ain't a party bus! You and us, that's the deal!", "Less is more, champ! Let's roll—just us!", "No way, buddy! Just us or nothing!"],
+			"BirdEye": ["Too many cooks spoil the shot. I work best in pairs.", "Precision demands silence... and fewer people.", "Tight formations win battles. Keep it simple.", "Crowds make noise. I prefer a quiet hunt."],
+			"Member": ["Looks like you've already got company. I'll pass.", "Oh, you're rolling with them? Heh... yeah, I'm good..", "Yeah, uh… I'll just stay out of the way. Good luck!", "You sure you need me? No? Cool, cool… I'll just go then"]
+		},
+		"hostileRaid": {
+			"Knight": ["Nope, not happening", "You must be joking right now!", "How about NO!", "Ha! You're funny!", "Wow... the nerve...", "Sure... in fact, you go on ahead, we'll find you. Either us or our bullets."]
+		},
+		"hostileQuests": {
+			"Knight": ["What is this? Bounty hunting? Ok rookie, let's see what you got.", "So you wanna fight, huh? Ok... LET'S FIGHT!", "Ha! Ok, come and get it!", "Well that a disappointment, but a merc will always be a merc. Come and get it!", "Alright then, let's go! Get you some of this right here!"]
+		}
+	},
 
 	"baseSettings": "Base Settings",
 	"miscSettings": "Miscellaneous",
@@ -129,10 +129,10 @@
 		"Name": "Ping Squad",
 		"Description": "Shortcut key for triggering the Report call"
 	},
-    "pingTime" : {
-        "Name": "Ping Squad Display Time",
-        "Description": "Time in seconds to display the followers status"
-    },
+	"pingTime": {
+		"Name": "Ping Squad Display Time",
+		"Description": "Time in seconds to display the followers status"
+	},
 	"enemyContact": {
 		"Name": "Enemy Report",
 		"Description": "Shortcut key for triggering the Contact call"
@@ -160,17 +160,70 @@
 		"Name": "Followers Heal",
 		"Description": "Heal all followers. This also get's them out of the healing animation or grenade throwing animation"
 	},
-    "botPrefetch": {
-        "Name": "Prefetch follower data",
-        "Description": "Prefetch follower data to reduce the time it takes to spawn them. If you experience problems with followers spawning, disable this option and try again. Take note that this can increase the spawn time."    
-    },
+	"botPrefetch": {
+		"Name": "Prefetch follower data",
+		"Description": "Prefetch follower data to reduce the time it takes to spawn them. If you experience problems with followers spawning, disable this option and try again. Take note that this can increase the spawn time."
+	},
 
-    "botGrenades" : {
-        "Name": "Followers use grenades",
-        "Description": "Allow followers to use grenades"
-    },
+	"botGrenades": {
+		"Name": "Followers use grenades",
+		"Description": "Allow followers to use grenades"
+	},
 
-    "squadManager" : {
-
-    }
+	"squadManager": {
+		"help": {
+			"title": "Available commands",
+			"use": "Usage",
+			"invalidParams": "Invalid command. Usage",
+			"invalidValue": "Invalid value for {0}. Available values: {1}",
+			"invalidCommand": "Invalid command. Available commands",
+			"invalidMember": "Member not found."
+		},
+		"add": {
+			"description": "Add a new member to the squad",
+			"success": "Member {0} added to the squad"
+		},
+		"delete": {
+			"description": "Remove a member from the squad",
+			"success": "Member {0} removed from the squad"
+		},
+		"rename": {
+			"description": "Rename a squad member",
+			"success": "Member {0} renamed to {1}"
+		},
+		"recruit": {
+			"description": "Toggle in raid recruitment for a squad member",
+			"success": "Recruitment mode is now {0}"
+		},
+		"staticdefault": {
+			"description": "Save bot's current equipment as being the default one instead of generating new one each raid",
+			"error": "{0} does not have his equipment set to {1}",
+			"success_on": "{0}'s default equipment will now generate with each raid",
+			"success_off": "{0}'s default equipment will no longer generate with each raid"
+		},
+		"equip": {
+			"description": "Equip a squad member with a specific equipment build",
+			"success": "Equipped {0} with {1}.",
+			"error01": "Invalid equipment build.",
+			"error02": "Cannot equip {0} with {1}}. Equipment items are in use or not in your stash."
+		},
+		"tactic": {
+			"description": "Set a squad member's tactic",
+			"success": "Set {0}'s tactic to {1}."
+		},
+		"restrictions": {
+			"description": "Toggle restrictions",
+			"success": "Restrictions are now {0}."
+		},
+		"scavsquad": {
+			"description": "Toggle Scav Squad",
+			"success": "Scav Squad is now {0}."
+		},
+		"scavsquadsize": {
+			"description": "Set the size of the Scav Squad",
+			"success": "Scav Squad size set to {0}.",
+			"error_min": "Invalid size. Minimum size is {0}.",
+			"error_max": "Invalid size. Maximum size is {10}."
+		}
+	}
 }
