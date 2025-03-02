@@ -420,7 +420,7 @@ namespace friendlyPMC.Patches
             var botSpawnerClass = Controller.BotSpawner;
             BotCreator botCreator = AccessTools.Field(typeof(BotSpawner), "_botCreator").GetValue(botSpawnerClass) as BotCreator;
 
-            int memberCount = (int)GClass824.Random(1f, Utils.SpawnHelper.ScavSquadSize);
+            int memberCount = Utils.SpawnHelper.ScavSquadSize;
 
             BotSpawnParams @params = new BotSpawnParams();
             @params.ShallBeGroup = new ShallBeGroupParams(true, false, memberCount + 1);

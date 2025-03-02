@@ -14,8 +14,8 @@
 - x - hook into the friend remove code to remove followers from the squad manager (can also be a command in the terminal)
 - x - add equipment freeze command for when bot uses "default" preset
 - x - add command to give details about the bot's skills 
-- test - add command to restrict equipment so 2 bots cannot have the same equipment and player cannot have the same items equipped as the build
-- test - move the scav companion options into the squad manager terminal
+- x - add command to restrict equipment so 2 bots cannot have the same equipment and player cannot have the same items equipped as the build
+- x - move the scav companion options into the squad manager terminal
 
 - x make Rogues turn hostile on the player when the player has a quest that requires killing them
 - x add option to disable the knight trader
