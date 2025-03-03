@@ -49,10 +49,9 @@ namespace friendlyPMC.Patches
                         }
                     }
                 }
-                
+                // allow player to request a BOT to follow him
                 if (player.Side == posibleExecuter.Side)
                 {
-                    
                     bool canPickup = false;
                     List<BotFollowerPlayer> followers = BossPlayers.GetFollowersByBoss(player.ProfileId);
                     int currentFollowers = followers.Count;
@@ -89,6 +88,10 @@ namespace friendlyPMC.Patches
                                 }
                             }
                         }
+                    }
+                    else
+                    {
+                        canPickup = followers.Count < pickLimit;
                     }
 
                     // add BOT as follower to the player BOSS if limit was not reached

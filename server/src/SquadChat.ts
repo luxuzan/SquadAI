@@ -112,6 +112,14 @@ export class SquadChatBot implements IDialogueChatBot {
             description:"Add a new squad member",
             handler:(sessionId:string,params?:string[])=>{
                 let nickname = params && params[0] ? params[0] : null;
+
+                if(this.hasRestrictions(sessionId)) {
+                    setTimeout(() => {
+                        this._sendMessage(sessionId, this._StringFormat(this._commandsLang.add.error, nickname));
+                    },500);
+                    return;
+                }
+
 				this._generateMember(sessionId, nickname);
                 setTimeout(() => {
                     this._sendMessage(sessionId, this._StringFormat(this._commandsLang.add.success, nickname));
@@ -464,6 +472,8 @@ export class SquadChatBot implements IDialogueChatBot {
                     this._sendMessage(sessionId, this._StringFormat(this._commandsLang.scavsquadsize.success, size.toString()));
                 },500);
             },
+            params:["size"],
+            paramsrequired:true
         };
     }
 
@@ -482,11 +492,14 @@ export class SquadChatBot implements IDialogueChatBot {
 							let cmd = Object.keys(this._commands)[i];
 							let message = "/" + cmd + " - ";
 							message += this._commands[cmd].description + "\n";
-							message += `${this._commandsLang.help.use}: /` + cmd + (this._commands[cmd].params ? " <" + this._commands[cmd].params.join("> <") + ">" : "") + "\n\n";
-							this._sendMessage(sessionId, message);
+							message += `${this._commandsLang.help.use}: /` + cmd + (this._commands[cmd].params ? " " + this._commands[cmd].params.join(" ") + "" : "") + "\n\n";
 							i++;
+							this._sendMessage(sessionId, message);
 							if (i < ln) setTimeout(looper, 500);
 						};
+						setTimeout(() => {
+							looper();
+						}, 1000);
 					}, 500);
 
 					return;
@@ -509,7 +522,7 @@ export class SquadChatBot implements IDialogueChatBot {
 
 				if (this._commands[command]) {
 					if (this._commands[command].paramsrequired && (!params || params.length < this._commands[command].params.length)) {
-						this._sendMessage(sessionId, `${this._commandsLang.help.invalidParams}: /` + command + " <" + this._commands[command].params.join("> <") + ">");
+						this._sendMessage(sessionId, `${this._commandsLang.help.invalidParams}: /` + command + " " + this._commands[command].params.join(" ") + "");
 						return request.dialogId;
 					}
 
@@ -654,7 +667,7 @@ export class SquadChatBot implements IDialogueChatBot {
 	}
 
 	private _getMainEquipment(inventory: IInventory) {
-		const mainSlots = [EquipmentSlots.FIRST_PRIMARY_WEAPON, EquipmentSlots.SECOND_PRIMARY_WEAPON, EquipmentSlots.HOLSTER, EquipmentSlots.SCABBARD, EquipmentSlots.ARMOR_VEST, EquipmentSlots.TACTICAL_VEST, EquipmentSlots.HEADWEAR, EquipmentSlots.FACE_COVER, EquipmentSlots.EYEWEAR, EquipmentSlots.EARPIECE, EquipmentSlots.BACKPACK];
+		const mainSlots = [EquipmentSlots.FIRST_PRIMARY_WEAPON, EquipmentSlots.SECOND_PRIMARY_WEAPON, EquipmentSlots.HOLSTER, EquipmentSlots.ARMOR_VEST, EquipmentSlots.TACTICAL_VEST, EquipmentSlots.HEADWEAR, EquipmentSlots.FACE_COVER, EquipmentSlots.EYEWEAR, EquipmentSlots.EARPIECE, EquipmentSlots.BACKPACK];
 		const plateSlots = ["Front_plate", "Back_plate", "Left_side_plate", "Right_side_plate"];
 		const eqid = inventory.equipment;
 

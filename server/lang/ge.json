@@ -58,10 +58,6 @@
 		"Name": "Feindmarkierung",
 		"Description": "Zeige die Position des Feindes beim Berichten des Status. Wenn deaktiviert, wird auch der Geräusch der Feindmarkierung deaktiviert."
 	},
-	"extraPickups": {
-		"Name": "Maximale aufgelesene Folgespieler",
-		"Description": "Maximale Anzahl an Folgespielern, die der Spieler während eines Raids aufsammeln kann. Dies ist zusätzlich zum Squad."
-	},
 	"scanDistance": {
 		"Name": "Maximale Scandistanz",
 		"Description": "Maximale Distanz, um einen sichtbaren Feind zu erfassen, den der Spieler signalisiert, wenn er den Befehl 'Kontakt' gibt."
@@ -179,7 +175,8 @@
 		},
 		"add": {
 			"description": "Füge ein neues Mitglied zum Trupp hinzu",
-			"success": "Mitglied {0} wurde dem Trupp hinzugefügt"
+			"success": "Mitglied {0} wurde dem Trupp hinzugefügt",
+            "error" : "Beschränkungen sind aktiviert. Du kannst keine Mitglieder zum Trupp hinzufügen, du kannst nur rekrutieren."
 		},
 		"delete": {
 			"description": "Entferne ein Mitglied aus dem Trupp",

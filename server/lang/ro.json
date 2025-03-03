@@ -57,10 +57,6 @@
 		"Name": "Marcaj dușman",
 		"Description": "Arată poziția dușmanului atunci când se raportează starea. Dacă este dezactivat, sunetul marcajului dușmanului va fi de asemenea dezactivat."
 	},
-	"extraPickups": {
-		"Name": "Numărul maxim de însoțitori ridicați",
-		"Description": "Numărul maxim de însoțitori pe care jucătorul îi poate ridica în timpul unui raid. Acest lucru este în plus față de echipă."
-	},
 	"scanDistance": {
 		"Name": "Distanța maximă de scanare",
 		"Description": "Distanța maximă pentru a captura orice dușman vizibil pe care jucătorul îl semnalizează când emite fraza 'Contact'."
@@ -177,7 +173,8 @@
 		},
 		"add": {
 			"description": "Adaugă un nou membru în echipă",
-			"success": "Membrul {0} a fost adăugat în echipă"
+			"success": "Membrul {0} a fost adăugat în echipă",
+            "error" : "Restricțiile sunt activate. Nu poți adăuga membri în echipă, poți doar recruta."
 		},
 		"delete": {
 			"description": "Elimină un membru din echipă",

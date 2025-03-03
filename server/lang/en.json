@@ -61,10 +61,6 @@
 		"Name": "Enemy Marker",
 		"Description": "Show enemy position when reporting status. If disabled, the enemy marker sound will also be disabled"
 	},
-	"extraPickups": {
-		"Name": "Maximum pickup followers",
-		"Description": "Maximum followers the player can pick up during a raid. This is in addition to the squad"
-	},
 	"scanDistance": {
 		"Name": "Maximum scan distance",
 		"Description": "Maximum distance to pick up any visible enemy that the player is signaling when issuing 'Contact' phrase"
@@ -181,7 +177,8 @@
 		},
 		"add": {
 			"description": "Add a new member to the squad",
-			"success": "Member {0} added to the squad"
+			"success": "Member {0} added to the squad",
+            "error": "Restrictions are enabled. You cannot add members to the squad, you can only recruit."
 		},
 		"delete": {
 			"description": "Remove a member from the squad",
