@@ -334,8 +334,6 @@ namespace friendlyPMC.Components
                 return GuardTactic();
             }
 
-            AICoreActionResultStruct<BotLogicDecision> defaultDecision = DefaultTactic();
-
             if (!guardTactic && !sniperTactic && botOwner_0.Memory.HaveEnemy)
             {
                 // borrow the auto suppression from guard layer
@@ -353,11 +351,13 @@ namespace friendlyPMC.Components
                         }
                     }
 
-                    return guardLayer.method_29(useGrenade, defaultDecision.Action);
+                    AICoreActionResultStruct<BotLogicDecision>? suppress = guardLayer.SuppressFire(useGrenade);
+                    if (suppress.HasValue) return suppress.Value;
+                    return DefaultTactic();
                 }
             }
 
-            return defaultDecision;
+            return DefaultTactic();
         }
         public override AICoreActionResultStruct<BotLogicDecision> GetDecision()
         {
@@ -785,7 +785,7 @@ namespace friendlyPMC.Components
 
         public void GetClosestCoverPoint(Vector3 centerPosition, float searchRadius, float safeDistance = 5f, Func<CustomNavigationPoint, bool> extraChecks = null)
         {
-            customNavigationPoint_0 = Utils.Covers.GetClosestCoverPoint(botOwner_0, centerPosition, searchRadius, 5f, extraChecks);
+            customNavigationPoint_0 = Utils.Covers.GetClosestCoverPoint(botOwner_0, centerPosition, searchRadius, extraChecks);
         }
         /** Find the closest safe cover point to the given position, within the given radius **/
         public void GetClosestSafeCoverPoint(Vector3 centerPosition, float safeDistance = 10f)

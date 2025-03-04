@@ -20,22 +20,32 @@ namespace friendlyPMC.Utils
         /**
          *  Get closest cover point for the bot to given to the position, within the search radius and at a min distance from danger 
          */
-        public static CustomNavigationPoint GetClosestCoverPoint(BotOwner botOwner, Vector3 centerPosition, float searchRadius, float safeDistance = 5f, Func<CustomNavigationPoint, bool> extraChecks = null)
+        public static CustomNavigationPoint GetClosestCoverPoint(BotOwner botOwner, Vector3 centerPosition, float searchRadius, Func<CustomNavigationPoint, bool> extraChecks = null)
         {
             pitAIBossPlayer boss = botOwner.BotFollower.HaveBoss ? botOwner.BotFollower.BossToFollow as pitAIBossPlayer : null;
 
             List<CustomNavigationPoint> areaCovers = botOwner.Covers.GetClosePoints(centerPosition, searchRadius);
 
-            Vector3[] bossPosition = boss != null ? new Vector3[] { boss.realPlayer.Transform.position } : new Vector3[] { };
+            List<Vector3> friendsPositions = new List<Vector3>();
+
+            if(boss != null)
+            {
+                friendsPositions.Add(boss.realPlayer.Transform.position);
+                boss.Followers.ForEach(follower =>
+                {
+                    if(follower != botOwner)
+                    friendsPositions.Add(follower.GetPlayer.Transform.position);
+                });
+            }
 
             CustomNavigationPoint pt = ClosestPoint(botOwner.Id, botOwner.GetPlayer.Transform.position, centerPosition, areaCovers, (CustomNavigationPoint point) =>
             {
-                if (boss != null && !GClass369.IsDangerPositionFarEnough(point.Position, bossPosition, 0.7f * 0.7f)) return false;
+                if (boss != null && !GClass369.IsDangerPositionFarEnough(point.Position, friendsPositions, 0.7f * 0.7f)) return false;
                 if (extraChecks != null && !extraChecks(point)) return false;
 
                 return true;
 
-            }, safeDistance);
+            });
 
             botOwner.Memory.SetCoverPoints(pt);
 
@@ -44,32 +54,39 @@ namespace friendlyPMC.Utils
         /**
          *  Get closest cover point for the bot to pointA within the area between pointA and pointB, at a min safe distance from danger 
          */
-        public static CustomNavigationPoint GetClosestCoverPointBetween(BotOwner botOwner, Vector3 pointA, Vector3 pointB, float safeDistance = 5f, Func<CustomNavigationPoint, bool> eligibilityCheck = null)
+        public static CustomNavigationPoint GetClosestCoverPointBetween(BotOwner botOwner, Vector3 pointA, Vector3 pointB, float safeDistance = 5f, Func<GroupPoint, bool> eligibilityCheck = null)
         {
             pitAIBossPlayer boss = botOwner.BotFollower.HaveBoss ? botOwner.BotFollower.BossToFollow as pitAIBossPlayer : null;
 
 
             Vector3 centerPosition = (pointA + pointB) / 2f;
-            Vector3 targetArea = new Vector3(
-                Mathf.Floor(centerPosition.x / SQUARE_SIZE) * SQUARE_SIZE,
-                Mathf.Floor(centerPosition.y / 3f) * 3f,
-                Mathf.Floor(centerPosition.z / SQUARE_SIZE) * SQUARE_SIZE
-            );
 
-            List<CustomNavigationPoint> areaCovers = botOwner.Covers.GetClosePoints(targetArea, (pointA - pointB).magnitude);
+            List<CustomNavigationPoint> areaCovers = botOwner.Covers.GetClosePoints(centerPosition, (pointA - pointB).magnitude);
 
-            Vector3[] bossPosition = boss != null ? new Vector3[] { boss.realPlayer.Transform.position } : new Vector3[] { };
+            List<Vector3> friendsPositions = new List<Vector3>();
+            if (boss != null)
+            {
+                friendsPositions.Add(boss.realPlayer.Transform.position);
+                boss.Followers.ForEach(follower =>
+                {
+                    if (follower != botOwner)
+                        friendsPositions.Add(follower.GetPlayer.Transform.position);
+                });
+            }
 
-            CustomNavigationPoint pt = ClosestPoint(botOwner.Id, botOwner.GetPlayer.Transform.position, pointA, areaCovers, (CustomNavigationPoint point) =>
+            ShootPointClass shootPointClass = botOwner.CurrentEnemyTargetPosition(true);
+
+            CustomNavigationPoint pt =botOwner.Covers.GetClosestPoint(centerPosition, point =>
             {
                 if (!IsPointBetween(point.Position, pointA, pointB)) return false;
+                if (!GClass369.IsDangerPositionFarEnough(point.Position, friendsPositions, 0.7f * 0.7f)) return false;
+                if(!GClass369.IsDangerPositionFarEnough(point.Position, new Vector3[] { shootPointClass.Point }, safeDistance * safeDistance)) return false;
 
-                if (boss != null && !GClass369.IsDangerPositionFarEnough(point.Position, bossPosition, 0.7f * 0.7f)) return false;
 
                 if (eligibilityCheck != null && !eligibilityCheck(point)) return false;
 
                 return true;
-            }, safeDistance);
+            }, false, 800);
 
             botOwner.Memory.SetCoverPoints(pt);
 
@@ -149,32 +166,36 @@ namespace friendlyPMC.Utils
 
             return customNavigationPoint;
         }
-        /** Get cover from which the bot can shoot that is closest to the middle of the distance between bot's position and specified position */
-        public static CustomNavigationPoint GetCover(
+        /** Get closest cover to the desired position basd on the eligibility check */
+        public static CustomNavigationPoint GetClosestCover(
             BotOwner botOwner,
             Vector3 desiredPostion,
-            CoverSearchType coverSearchType,
-            float? searchRadius = null
+            Func<GroupPoint, bool> eligibiityCheck
         )
         {
 
             if (!botOwner.Memory.HaveEnemy) return null;
 
-            CoverShootType coverShootType = CoverShootType.shoot;
-            ShootPointClass shootPointClass = botOwner.CurrentEnemyTargetPosition(true);
+            pitAIBossPlayer boss = botOwner.BotFollower.HaveBoss ? botOwner.BotFollower.BossToFollow as pitAIBossPlayer : null;
 
-            float searchRadiusValue = searchRadius.HasValue ? searchRadius.Value * searchRadius.Value : GClass583.Core.START_DIST_TO_COV;
-
-            botOwner.BotAttackManager.TryPointGetting(desiredPostion, coverShootType, searchRadiusValue, coverSearchType, shootPointClass, new Action<CustomNavigationPoint>((point) =>
+            List<Vector3> friendsPositions = new List<Vector3>();
+            if (boss != null)
             {
-                botOwner.Memory.SetCoverPoints(point);
-            }), null, false, false, true, null);
+                friendsPositions.Add(boss.realPlayer.Transform.position);
+                boss.Followers.ForEach(follower =>
+                {
+                    if (follower != botOwner)
+                        friendsPositions.Add(follower.GetPlayer.Transform.position);
+                });
+            };
 
-            if (botOwner.Memory.BotCurrentCoverInfo.CovPoint != null)
+            botOwner.Covers.GetClosestPoint(desiredPostion, point =>
             {
-                return botOwner.Memory.BotCurrentCoverInfo.CovPoint;
+                if (boss != null && !GClass369.IsDangerPositionFarEnough(point.Position, friendsPositions, 1.5f * 1.5f)) return false;
+                if (!eligibiityCheck(point)) return false;
+                return true;
+            });
 
-            }
             return null;
         }
 

@@ -250,7 +250,6 @@ namespace friendlyPMC.Actions
                     botOwner_0,
                     botOwner_0.Position,
                     maxDist,
-                    minDist,
                     point =>
                     {
                         if ((point.Position - shootPointClass.Point).sqrMagnitude >= _weaponShootDistMaxSqr) return false;
@@ -293,7 +292,6 @@ namespace friendlyPMC.Actions
                                     botOwner_0,
                                     protectBoss ? bossPos : bossPos,
                                     40f,
-                                    5f,
                                     (CustomNavigationPoint point) =>
                                     {
                                         if (!point.CanIHide(new Vector3[] { enemySpot }, 5f, true)) return false;

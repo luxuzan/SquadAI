@@ -49,7 +49,6 @@ namespace friendlyPMC.Actions
                         botOwner_0,
                         botPosition,
                         maxDist,
-                        minDist,
                         point =>
                         {
                             if (GClass344.CanShootToTarget(shootPointClass, point, botOwner_0.LookSensor.Mask, false))
@@ -75,21 +74,21 @@ namespace friendlyPMC.Actions
                     shootPointClass = botOwner_0.CurrentEnemyTargetPosition(true);
                     float maxDistFromBoss = Props.searchRadius * Props.searchRadius;
                     Vector3 middlePoint = botPosition + enemySpot;
+                    float mdist = 5f;
                     CustomNavigationPoint Spot2 = Utils.Covers.GetClosestCoverPointBetween(
                         botOwner_0,
                         botPosition,
                         enemySpot,
-                        5f,
+                        mdist,
                         point =>
                         {
                             if((point.Position - bossPos).sqrMagnitude > maxDistFromBoss) return false;
 
-                            if (GClass344.CanShootToTarget(shootPointClass, point, botOwner_0.LookSensor.Mask, false))
+                            if (GClass344.CanShootToTarget(shootPointClass, point.FirePosition, botOwner_0.LookSensor.Mask, false))
                             {
-                                point.CanIShootToEnemy = true;
                                 return true;
                             }
-                            else if (point.CanIHide(new Vector3[] { enemySpot }, 5f, true))
+                            else if (GClass369.CanIHide(point.Position,point.WallDirection, new Vector3[] { enemySpot }, mdist * mdist, true))
                             {
                                 return true;
                             }
@@ -131,7 +130,6 @@ namespace friendlyPMC.Actions
                                     botOwner_0,
                                     bossPos,
                                     Props.searchRadius,
-                                    minDist,
                                     point =>
                                     {
 
@@ -160,7 +158,6 @@ namespace friendlyPMC.Actions
                                         botOwner_0,
                                         bossPos,
                                         Props.bossMaxCoverDistance,
-                                        5f,
                                         point =>
                                         {
                                             if (GClass344.CanShootToTarget(shootPointClass, point, botOwner_0.LookSensor.Mask, false))
@@ -192,7 +189,6 @@ namespace friendlyPMC.Actions
                                     botOwner_0,
                                     botPosition,
                                     30f,
-                                    minDist,
                                     point =>
                                     {
                                         if (GClass344.CanShootToTarget(shootPointClass, point, botOwner_0.LookSensor.Mask, false))

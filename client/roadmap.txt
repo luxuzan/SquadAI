@@ -39,10 +39,10 @@
 - x add localization
 
 -- === 4.0.1 - bug fixes === ---:
-
+- fix shuttering issue in Factory with "Guard" tactic
 
 -- === 4.1.0 === ---:
-- attempt to make transit work while in a group with followers (this needs profile and equipment saving of the bot in order to restore it after transit)
+- attempt to make transit work while in a group with followers (this needs profile and equipment saving of the bot in order to restore it after transit) - TransitPoint.cs > method_6 capture the result and remove bots from the hashset
 - make "Default" and "Support" tactics be able to handle being equipped with a shotgun and a secondary weapon
 - - shotgun tactic #1 - shotgung is secondary weapon, switch to it when doing a push
 - - shotgun tactic #2 - shotgun is primary weapon, switch to secondary for mid to long range attacks

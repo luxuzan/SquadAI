@@ -432,7 +432,7 @@ namespace friendlyPMC.Components.Tactics
 
         public CustomNavigationPoint GetClosestAttackCoverPoint(Vector3 centerPosition, float maxDistance = 150f)
         {
-            customNavigationPoint_0 = commonLayer.GetClosestShootCover(centerPosition, 150f, 5f);
+            customNavigationPoint_0 = commonLayer.GetClosestShootCover(centerPosition, maxDistance);
             return customNavigationPoint_0;
         }
 

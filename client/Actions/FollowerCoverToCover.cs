@@ -129,7 +129,7 @@ namespace friendlyPMC.Actions
 
                 var _members = AccessTools.Field(typeof(BotsGroup), "_members").GetValue(botOwner_0.BotsGroup) as List<BotOwner>;
                 // - go for closest cover point to the boss
-                CustomNavigationPoint cover = Covers.GetClosestCoverPoint(botOwner_0, bossPos, Props.searchRadius, 5f, (CustomNavigationPoint point) =>
+                CustomNavigationPoint cover = Covers.GetClosestCoverPoint(botOwner_0, bossPos, Props.searchRadius, (CustomNavigationPoint point) =>
                 {
                     if (botOwner_0.BotsGroup.MembersCount == 1) return true;
 

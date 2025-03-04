@@ -215,6 +215,7 @@
     <Compile Include="Patches\RaidStartPatch.cs" />
     <Compile Include="Patches\SAINPatch.cs" />
     <Compile Include="Patches\SocialPatch.cs" />
+    <Compile Include="Patches\TransitPointPatch.cs" />
     <Compile Include="Requests\FollowerGoCheck.cs" />
     <Compile Include="Requests\FollowerHold.cs" />
     <Compile Include="Actions\FollowerPatrol.cs" />
