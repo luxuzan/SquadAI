@@ -38,11 +38,17 @@
 
 - x add localization
 
--- === 4.0.1 === ---:
+-- === 4.0.1 - bug fixes === ---:
+
+
+-- === 4.1.0 === ---:
 - attempt to make transit work while in a group with followers (this needs profile and equipment saving of the bot in order to restore it after transit)
+- make "Default" and "Support" tactics be able to handle being equipped with a shotgun and a secondary weapon
+- - shotgun tactic #1 - shotgung is secondary weapon, switch to it when doing a push
+- - shotgun tactic #2 - shotgun is primary weapon, switch to secondary for mid to long range attacks
 
 
---- ==== 4.1.0 (final phase - "The General" for followers quest) ==== ---:
+--- ==== 4.2.0 (final phase - "The General" for followers quest) ==== ---:
 - add "limited command points" options to:
 - - use a "command points" system that is based on player's level to limit the number of followers
 - - command points will be deducted based on level difference between player and follower
