@@ -18,7 +18,8 @@ namespace friendlyPMC.Modules
 
         private bool _playerDied = false;
 
-        public NpcMessage() { 
+        public NpcMessage()
+        {
             if (Instance == null)
             {
                 Instance = this;
@@ -29,7 +30,7 @@ namespace friendlyPMC.Modules
 
         public static void AddNpc(BotOwner npc, bool isSquadMate = true, bool isBoss = false)
         {
-            if(!Instance._npcs.ContainsKey(npc.ProfileId))
+            if (!Instance._npcs.ContainsKey(npc.ProfileId))
             {
                 Instance._npcs.Add(npc.ProfileId, new Dictionary<string, object> {
                     { "_id" , npc.ProfileId  },
@@ -55,8 +56,8 @@ namespace friendlyPMC.Modules
 
         public static void RemoveNpc(string id)
         {
-            if(Instance == null || Instance._playerDied) return;
-            
+            if (Instance == null || Instance._playerDied) return;
+
             if (Instance._npcs.ContainsKey(id))
             {
                 if (((Dictionary<string, object>)Instance._npcs[id])["SquadInfo"] is Dictionary<string, object> squadInfo)
@@ -94,15 +95,15 @@ namespace friendlyPMC.Modules
             }
 
             if (type == "ally" && allies.Count > 0) return allies.Random();
-            else if(type == "boss" && bosses.Count > 0) return bosses.Random();
-            else if(mates.Count > 0) return mates.Random();
+            else if (type == "boss" && bosses.Count > 0) return bosses.Random();
+            else if (mates.Count > 0) return mates.Random();
 
             return null;
         }
 
         public static void NpcSendThankYou(string id = null)
         {
-            if(Instance._playerDied || !friendlyPMC.npcSendMessage.Value) { return; }
+            if (Instance._playerDied || !friendlyPMC.npcSendMessage.Value) { return; }
 
             List<object> mates = new List<object>();
             List<object> allies = new List<object>();
@@ -136,7 +137,7 @@ namespace friendlyPMC.Modules
                     }
                 }
 
-            } 
+            }
             else if (Instance._npcs.ContainsKey(id))
             {
                 info = Instance._npcs[id];
@@ -164,7 +165,7 @@ namespace friendlyPMC.Modules
 
         public static void PlayerDied()
         {
-            if(Instance == null) return;
+            if (Instance == null) return;
             Instance._playerDied = true;
         }
 

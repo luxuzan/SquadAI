@@ -20,12 +20,16 @@ import { BotController } from "@spt/controllers/BotController";
 
 import { IGetOtherProfileResponse } from "@spt/models/eft/profile/IGetOtherProfileResponse";
 import { ItemTpl } from "@spt/models/enums/ItemTpl";
+import { ISendMessageDetails } from "@spt/models/spt/dialog/ISendMessageDetails";
 
 export interface IWsGroupMatchInviteAccept extends IWsNotificationEvent, IGroupCharacter {}
 
 @injectable()
 export class KnightChatBot implements IDialogueChatBot {
 	protected _botRole = "bossKnight";
+	protected _traderId = "67768b19fa281ca31708b187";
+
+	protected _hostileQuests = ["649570491bb4d158bc4d0168", "6658a15615cbb1b2c6014d5b", "66e01ad6835f78499f049180", "626bdcc3a371ee3a7a3514c5", "647710905320c660d91c15a5", "6179ad0a6e9dd54ac275e3f2", "6613f307fca4f2f386029409", "6615141bfda04449120269a7"];
 
 	private _StringFormat(str: string, ...values: string[]) {
 		return str.replace(/\{(\d+)\}/g, function (match, number) {
@@ -51,6 +55,9 @@ export class KnightChatBot implements IDialogueChatBot {
 
 		this.chatResponses.giveWeapon = lang.chatResponses.giveWeapon;
 		this.chatResponses.joinRaid = lang.chatResponses.joinRaid.Knight;
+		this.chatResponses.declineRaid = lang.chatResponses.declineRaid.Knight;
+		this.chatResponses.hostileRaid = lang.chatResponses.hostileRaid.Knight;
+		this.chatResponses.hostileQuests = lang.chatResponses.hostileQuests.Knight;
 		this.chatResponses.help = lang.chatResponses.help;
 	}
 
@@ -65,10 +72,15 @@ export class KnightChatBot implements IDialogueChatBot {
 	chatResponses = {
 		help: "",
 		joinRaid: [""],
+		hostileRaid: [""],
+		declineRaid: [""],
+		hostileQuests: [""],
 		giveWeapon: "",
 	};
 
-	currentGroup: string[] = [];
+	get allowedGrouPlayers() {
+		return ["1113579", "1113580", "1113581"];
+	}
 
 	getChatBot(): IUserDialogInfo {
 		return {
@@ -174,8 +186,41 @@ export class KnightChatBot implements IDialogueChatBot {
 		return request.dialogId;
 	}
 
-	public acceptInvite(sessionId: string) {
+	protected _PlayerHasHostileQuests(sessionId: string): boolean {
+		const profile = this.profileHelper.getPmcProfile(sessionId);
+
+		return profile.Quests.some(quest => this._hostileQuests.includes(quest.qid) && quest.status != 4);
+	}
+
+	public isQuestHostile(questId: string): boolean {
+		return this._hostileQuests.includes(questId);
+	}
+
+	public reactToQuestAccept(sessionId: string, questId: string) {
+		if (!this.isQuestHostile(questId)) return;
+
+		let message = this.randUtil.getArrayValue(this.chatResponses.hostileQuests);
+		this.mailSendService.sendMessageToPlayer({
+			recipientId: sessionId,
+			sender: MessageType.NPC_TRADER,
+			//@ts-ignore
+			trader: this._traderId,
+			messageText: message,
+		});
+	}
+
+	public acceptInvite(sessionId: string, currentGroup: string[]) {
 		const profile = this.getChatBot();
+
+		if (this._PlayerHasHostileQuests(sessionId)) {
+			this._DenyInvite(sessionId, this.randUtil.getArrayValue(this.chatResponses.hostileRaid));
+			return false;
+		}
+
+		if (currentGroup.length > 0 && currentGroup.some(player => !this.allowedGrouPlayers.includes(player))) {
+			this._DenyInvite(sessionId, this.randUtil.getArrayValue(this.chatResponses.declineRaid));
+			return false;
+		}
 
 		const notification: IWsGroupMatchInviteAccept = {
 			type: NotificationEventType.GROUP_MATCH_INVITE_ACCEPT,
@@ -194,9 +239,74 @@ export class KnightChatBot implements IDialogueChatBot {
 				recipientId: sessionId,
 				sender: MessageType.NPC_TRADER,
 				//@ts-ignore
-				trader: "67768b19fa281ca31708b187",
+				trader: this._traderId,
 				messageText: message,
 			});
 		}, 1000);
+
+		return true;
+	}
+
+	protected _DenyInvite(sessionId: string, msg?: string) {
+		const profile = this.getChatBot();
+
+		const notification = {
+			type: NotificationEventType.GROUP_MATCH_INVITE_DECLINE,
+			eventId: this.hashUtil.generate(),
+			Info: {
+				Nickname: profile.Info.Nickname,
+				Side: profile.Info.Side,
+				Level: profile.Info.Level,
+				MemberCategory: profile.Info.MemberCategory,
+				SelectedMemberCategory: profile.Info.MemberCategory,
+				Ignored: false,
+				Banned: false,
+			},
+			_id: profile._id,
+			aid: profile.aid,
+		};
+		this.notificationSendHelper.sendMessage(sessionId, notification);
+
+		if (msg)
+			setTimeout(() => {
+				let message = msg;
+				this.mailSendService.sendMessageToPlayer({
+					recipientId: sessionId,
+					sender: MessageType.NPC_TRADER,
+					//@ts-ignore
+					trader: this._traderId,
+					messageText: message,
+				});
+			}, 500);
+	}
+
+	protected _SendUserMessage(sessionId: string, messageText: string) {
+		const profile = this.getChatBot();
+
+		const details: ISendMessageDetails = {
+			recipientId: sessionId,
+			sender: MessageType.USER_MESSAGE,
+			senderDetails: profile,
+			//@prettier-ignore
+			messageText: messageText,
+		};
+		// Get dialog, create if doesn't exist
+		const senderDialog = this.mailSendService["getDialog"](details);
+
+		senderDialog.Users = senderDialog.Users || [];
+		senderDialog.Users.push(profile); // insertion is here
+
+		// Flag dialog as containing a new message to player
+		senderDialog.new++;
+
+		// Craft message
+		const message = this.mailSendService["createDialogMessage"](senderDialog._id, details);
+
+		// Add message to dialog
+		senderDialog.messages.push(message);
+
+		// Send message off to player so they get it in client
+		const notificationMessage = this.mailSendService["notifierHelper"].createNewMessageNotification(message);
+		this.notificationSendHelper.sendMessage(details.recipientId, notificationMessage);
 	}
 }

@@ -7,32 +7,30 @@ using UnityEngine.AI;
 using UnityEngine;
 using friendlyPMC.Components;
 using friendlyPMC.Modules;
+using System.Diagnostics;
 
 namespace friendlyPMC.Utils
 {
     public class Covers
     {
 
+
+        private static float STATIC_DISTANCE = 150f;
+        private static float SQUARE_SIZE = 15f;
         /**
          *  Get closest cover point for the bot to given to the position, within the search radius and at a min distance from danger 
          */
         public static CustomNavigationPoint GetClosestCoverPoint(BotOwner botOwner, Vector3 centerPosition, float searchRadius, float safeDistance = 5f, Func<CustomNavigationPoint, bool> extraChecks = null)
         {
-            NavMeshPath navMeshPath = new NavMeshPath();
-
             pitAIBossPlayer boss = botOwner.BotFollower.HaveBoss ? botOwner.BotFollower.BossToFollow as pitAIBossPlayer : null;
+
             List<CustomNavigationPoint> areaCovers = botOwner.Covers.GetClosePoints(centerPosition, searchRadius);
 
             Vector3[] bossPosition = boss != null ? new Vector3[] { boss.realPlayer.Transform.position } : new Vector3[] { };
 
             CustomNavigationPoint pt = ClosestPoint(botOwner.Id, botOwner.GetPlayer.Transform.position, centerPosition, areaCovers, (CustomNavigationPoint point) =>
             {
-                // cover too far
-                //if (Vector3.Distance(point.Position, centerPosition) > searchRadius) return false;
-
                 if (boss != null && !GClass369.IsDangerPositionFarEnough(point.Position, bossPosition, 0.7f * 0.7f)) return false;
-
-
                 if (extraChecks != null && !extraChecks(point)) return false;
 
                 return true;
@@ -49,7 +47,16 @@ namespace friendlyPMC.Utils
         public static CustomNavigationPoint GetClosestCoverPointBetween(BotOwner botOwner, Vector3 pointA, Vector3 pointB, float safeDistance = 5f, Func<CustomNavigationPoint, bool> eligibilityCheck = null)
         {
             pitAIBossPlayer boss = botOwner.BotFollower.HaveBoss ? botOwner.BotFollower.BossToFollow as pitAIBossPlayer : null;
-            List<CustomNavigationPoint> areaCovers = botOwner.Covers.GetClosePoints((pointA + pointB) / 2f, (pointA - pointB).magnitude);
+
+
+            Vector3 centerPosition = (pointA + pointB) / 2f;
+            Vector3 targetArea = new Vector3(
+                Mathf.Floor(centerPosition.x / SQUARE_SIZE) * SQUARE_SIZE,
+                Mathf.Floor(centerPosition.y / 3f) * 3f,
+                Mathf.Floor(centerPosition.z / SQUARE_SIZE) * SQUARE_SIZE
+            );
+
+            List<CustomNavigationPoint> areaCovers = botOwner.Covers.GetClosePoints(targetArea, (pointA - pointB).magnitude);
 
             Vector3[] bossPosition = boss != null ? new Vector3[] { boss.realPlayer.Transform.position } : new Vector3[] { };
 
@@ -75,21 +82,23 @@ namespace friendlyPMC.Utils
         {
             List<CustomNavigationPoint> points = new List<CustomNavigationPoint>();
 
-            List<CustomNavigationPoint> areaCovers = botOwner.Covers.GetClosePoints(centerPosition, searchRadius);
 
-            foreach (CustomNavigationPoint point in areaCovers)
+            Vector3 targetArea = new Vector3(
+               Mathf.Floor(centerPosition.x / SQUARE_SIZE) * SQUARE_SIZE,
+               Mathf.Floor(centerPosition.y / 3f) * 3f,
+               Mathf.Floor(centerPosition.z / SQUARE_SIZE) * SQUARE_SIZE
+           );
+
+            List<CustomNavigationPoint> areaCovers = botOwner.Covers.GetClosePoints(targetArea, STATIC_DISTANCE);
+
+            float searchRadiusSqr = searchRadius * searchRadius;
+
+            foreach (CustomNavigationPoint pt in areaCovers)
             {
-                if (
-                    !point.IsFreeById(botOwner.Id)
-                )
+                if ((centerPosition - pt.Position).sqrMagnitude <= searchRadiusSqr && pt.IsFreeById(botOwner.Id))
                 {
-                    continue;
-                }
-
-                if (Vector3.Distance(centerPosition, point.Position) <= searchRadius)
-                {
-                    if (eligibilityCheck != null && !eligibilityCheck(point)) continue;
-                    points.Add(point);
+                    if (eligibilityCheck != null && !eligibilityCheck(pt)) continue;
+                    points.Add(pt);
                 }
 
             }
@@ -101,20 +110,18 @@ namespace friendlyPMC.Utils
          */
         public static CustomNavigationPoint GetCoverPoint(BotOwner botOwner, Vector3 centerPosition, float searchRadius, Func<CustomNavigationPoint, bool> eligibilityCheck = null)
         {
-            List<CustomNavigationPoint> points = botOwner.Covers.GetClosePoints(centerPosition, searchRadius);
+            List<CustomNavigationPoint> points = GetCoverPoints(botOwner, centerPosition, searchRadius, eligibilityCheck);
+
             CustomNavigationPoint point = null;
+
             if (points.Count > 0)
             {
-                if (eligibilityCheck != null)
-                {
-                    points = points.FindAll((CustomNavigationPoint p) => eligibilityCheck(p));
-                }
+                point = points.Random();
 
-                if (points.Count > 0)
-                    point = points.Random();
             }
 
             botOwner.Memory.SetCoverPoints(point);
+
             return point;
 
 
@@ -182,7 +189,6 @@ namespace friendlyPMC.Utils
             Vector3[] dangerPositions = null
         )
         {
-            if (dangerPositions == null) dangerPositions = new Vector3[0];
             CustomNavigationPoint closest = null;
 
             float lastsqr = Mathf.Infinity;
@@ -192,8 +198,8 @@ namespace friendlyPMC.Utils
                 if (
                     !(point.CoverLevel == CoverLevel.Sit || point.CoverLevel == CoverLevel.Stay) ||
                     !point.IsFreeById(botOwnerId) ||
-                    !GClass369.IsDangerPositionFarEnough(point.Position, dangerPositions, safeDistance * safeDistance) ||
-                    Vector3.Distance(point.Position, botPosition) <= 1f ||
+                    (dangerPositions != null && !GClass369.IsDangerPositionFarEnough(point.Position, dangerPositions, safeDistance * safeDistance)) ||
+                    //Vector3.Distance(point.Position, botPosition) <= 1f ||
                     !eligibleCheck(point)
                 )
                 {

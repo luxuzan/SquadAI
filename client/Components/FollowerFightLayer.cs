@@ -5,6 +5,7 @@ using friendlyPMC.Components.Tactics;
 using friendlyPMC.Modules;
 using friendlyPMC.Utils;
 using System;
+using System.Diagnostics;
 using UnityEngine;
 using UnityEngine.AI;
 using static UnityEngine.UI.GridLayoutGroup;
@@ -358,10 +359,8 @@ namespace friendlyPMC.Components
 
             return defaultDecision;
         }
-
         public override AICoreActionResultStruct<BotLogicDecision> GetDecision()
         {
-
             BotRequest request = botOwner_0.BotRequestController.CurRequest;
 
             Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
@@ -425,6 +424,7 @@ namespace friendlyPMC.Components
             if (ordersAreReqroup && GetNavDistance(bossPosition) > commonLayer.regroupMinDistance && (!botOwner_0.Memory.HaveEnemy || !botOwner_0.Memory.GoalEnemy.IsVisible))
             {
                 aicoreActionResultStruct = commonLayer.GetCloserToBoss(out customNavigationPoint_0);
+
                 if (aicoreActionResultStruct != null)
                     return (AICoreActionResultStruct<BotLogicDecision>)aicoreActionResultStruct;
             }
@@ -443,6 +443,7 @@ namespace friendlyPMC.Components
                 if ((botOwner_0.Brain.BaseBrain as FollowerBrain)?.defaultTactic == "Guard" && grSuppressTime < Time.time)
                 {
                     AICoreActionResultStruct<BotLogicDecision>? launcherDecicion = guardLayer.CanDoGrenadierSuppressRequest(new Ray(request.Requester.Transform.position, request.Requester.LookDirection));
+
                     if (launcherDecicion.HasValue)
                     {
                         grSuppressTime = Time.time + 5f;
@@ -544,7 +545,7 @@ namespace friendlyPMC.Components
                 {
                     botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Attack);
 
-                    if (GetNavDistance(customNavigationPoint_0.Position) > commonLayer.sprintDistance)
+                    if (commonLayer.SprintDistance(customNavigationPoint_0.Position))
                     {
                         return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "protectBossFast");
                     }
@@ -784,7 +785,7 @@ namespace friendlyPMC.Components
 
         public void GetClosestCoverPoint(Vector3 centerPosition, float searchRadius, float safeDistance = 5f, Func<CustomNavigationPoint, bool> extraChecks = null)
         {
-            customNavigationPoint_0 = Utils.Covers.GetCover(botOwner_0, centerPosition, CoverSearchType.closerToSelectedPoint, searchRadius);// commonLayer.GetClosestCoverPoint(centerPosition, searchRadius, safeDistance, extraChecks);
+            customNavigationPoint_0 = Utils.Covers.GetClosestCoverPoint(botOwner_0, centerPosition, searchRadius, 5f, extraChecks);
         }
         /** Find the closest safe cover point to the given position, within the given radius **/
         public void GetClosestSafeCoverPoint(Vector3 centerPosition, float safeDistance = 10f)

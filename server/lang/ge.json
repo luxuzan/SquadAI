@@ -7,31 +7,42 @@
 
 	"chatHelp": {
 		"joinRaid": {
-            "Knight": "Ich kann bei einem Raid mitmachen, benutze den Befehl 'INVITE TO GROUP', damit ich mich anschließen kann. Wenn du BirdEye und BigPipe freigeschaltet hast, können sie auch mitmachen. Aber keine Extras — überfüllte Gruppen sind nicht mein Ding.",
-            "BigPipe": "Ich kann bei einem Raid mitmachen, benutze den Befehl 'INVITE TO GROUP', damit ich mich anschließen kann. Die Jungs können auch mitmachen, aber keine Extras — überfüllte Gruppen sind nicht mein Ding.",
-            "BirdEye": "Ich bin gerne dabei für den Raid. Verwende den Befehl 'INVITE TO GROUP', wenn du bereit bist. Der Knight und BigPipe können auch mitkommen, aber keine Extras — Menschenmengen sind nicht mein Stil."
-        },
-        "giveWeapon": "Du kannst mir ein Waffenset geben, sage einfach {0} und den Namen des Presets.",
-        "weaponAccept": {
-            "Knight": ["Das gefällt mir, los geht's!", "Perfekt, ich bin bereit für Action!", "Das ist es! Lass uns loslegen."],
-            "BigPipe": "Ja, Baby, das gefällt mir. Los geht's!",
-            "BirdEye": "Sehr schön, mal sehen, was wir damit machen können."
-        },
-        "weaponReject": {
-            "Knight": ["Nicht mein Stil, was hast du sonst noch?", "Das reicht nicht. Zeig mir etwas Besseres.", "Beeindruckend, sehr schön... jetzt lass uns Paul Allens Waffe sehen.", "Nein, das ist nicht gut."],
-            "BigPipe": ["Das gefällt mir nicht, hast du noch etwas anderes?", "Nicht mein Stil, Mann, sorry.", "Nee, das passt nicht."],
-            "BirdEye": ["Tut mir leid, das ist nicht mein Geschmack.", "Nicht mein Stil, hast du etwas anderes?", "Sorry, aber ich bleibe bei dem, was ich habe."]
-        }
-
+			"Knight": "Ich kann bei einem Raid mitmachen, benutze den Befehl 'INVITE TO GROUP', damit ich mich anschließen kann. Wenn du BirdEye und BigPipe freigeschaltet hast, können sie auch mitmachen. Aber keine Extras — überfüllte Gruppen sind nicht mein Ding.",
+			"BigPipe": "Ich kann bei einem Raid mitmachen, benutze den Befehl 'INVITE TO GROUP', damit ich mich anschließen kann. Die Jungs können auch mitmachen, aber keine Extras — überfüllte Gruppen sind nicht mein Ding.",
+			"BirdEye": "Ich bin gerne dabei für den Raid. Verwende den Befehl 'INVITE TO GROUP', wenn du bereit bist. Der Knight und BigPipe können auch mitkommen, aber keine Extras — Menschenmengen sind nicht mein Stil."
+		},
+		"giveWeapon": "Du kannst mir ein Waffenset geben, sage einfach {0} und den Namen des Presets.",
+		"weaponAccept": {
+			"Knight": ["Das gefällt mir, los geht's!", "Perfekt, ich bin bereit für Action!", "Das ist es! Lass uns loslegen."],
+			"BigPipe": "Ja, Baby, das gefällt mir. Los geht's!",
+			"BirdEye": "Sehr schön, mal sehen, was wir damit machen können."
+		},
+		"weaponReject": {
+			"Knight": ["Nicht mein Stil, was hast du sonst noch?", "Das reicht nicht. Zeig mir etwas Besseres.", "Beeindruckend, sehr schön... jetzt lass uns Paul Allens Waffe sehen.", "Nein, das ist nicht gut."],
+			"BigPipe": ["Das gefällt mir nicht, hast du noch etwas anderes?", "Nicht mein Stil, Mann, sorry.", "Nee, das passt nicht."],
+			"BirdEye": ["Tut mir leid, das ist nicht mein Geschmack.", "Nicht mein Stil, hast du etwas anderes?", "Sorry, aber ich bleibe bei dem, was ich habe."]
+		}
 	},
 	"chatResponses": {
-        "help": "Hier ist, was ich tun kann:",
-        "joinRaid": {
-            "Knight": ["Ich bin bereit!", "Lass uns Köpfe einschlagen!", "Kein Mut, kein Ruhm! Lass uns loslegen!", "Ich bin dabei!", "Los geht's!", "Rock'n'Roll!", "Zähl auf mich!", "Auf geht's!", "Laden und entsichern, Baby!", "Wax on, wax off. Wir sehen uns dort!"],
-            "BigPipe": ["Ich bin bereit!", "Zähl auf mich!", "Cowabunga! Lass uns rocken!", "Lass uns loslegen!", "Lass sie uns rauchen!", "Es ist Zeit, Baby!", "Rock'n'Roll!", "Ich bin dabei!", "Endlich! Etwas Action, wir sehen uns dort!", "Los geht's!"],
-            "BirdEye": ["Ein Schuss, ein Treffer. Lass es uns richtig machen.", "Präzision ist der Schlüssel. Lass uns loslegen.", "Keine Sorge, ich werde da sein... bevor sie es überhaupt bemerken.", "Kein Stress – Geduld gewinnt den Tag.", "Ich verfehle nie. Niemals.", "Wenn sich der Wind dreht, tue ich es auch. Wir sehen uns dort.", "Bereit!", "Ich werde das Letzte sein, was sie nie kommen sahen."]
-        }
-    },
+		"help": "Hier ist, was ich tun kann:",
+		"joinRaid": {
+			"Knight": ["Ich bin bereit!", "Lass uns Köpfe einschlagen!", "Kein Mut, kein Ruhm! Lass uns loslegen!", "Ich bin dabei!", "Los geht's!", "Rock'n'Roll!", "Zähl auf mich!", "Auf geht's!", "Laden und entsichern, Baby!", "Wax on, wax off. Wir sehen uns dort!"],
+			"BigPipe": ["Ich bin bereit!", "Zähl auf mich!", "Cowabunga! Lass uns rocken!", "Lass uns loslegen!", "Lass sie uns rauchen!", "Es ist Zeit, Baby!", "Rock'n'Roll!", "Ich bin dabei!", "Endlich! Etwas Action, wir sehen uns dort!", "Los geht's!"],
+			"BirdEye": ["Ein Schuss, ein Treffer. Lass es uns richtig machen.", "Präzision ist der Schlüssel. Lass uns loslegen.", "Keine Sorge, ich werde da sein... bevor sie es überhaupt bemerken.", "Kein Stress – Geduld gewinnt den Tag.", "Ich verfehle nie. Niemals.", "Wenn sich der Wind dreht, tue ich es auch. Wir sehen uns dort.", "Bereit!", "Ich werde das Letzte sein, was sie nie kommen sahen."]
+		},
+		"declineRaid": {
+			"Knight": ["Ich mag keine Extras – weg damit!", "Das hier ist kein Partybus! Nur wir und sonst niemand!", "Weniger ist mehr, Champ! Lass uns loslegen!", "Keine Chance, Kumpel! Nur wir oder gar nichts!"],
+			"BirdEye": ["Zu viele Köche verderben den Brei. Ich arbeite am besten im Duo.", "Präzision erfordert Stille... und weniger Leute.", "Enge Formationen gewinnen Schlachten. Halte es einfach.", "Mengen machen Lärm. Ich bevorzuge eine leise Jagd."],
+			"Member": ["Sieht aus, als hättest du schon Gesellschaft. Ich bin raus.", "Oh... du ziehst mit denen los? Heh... ja, dann lieber nicht.", "Äh, ja... ich bleib lieber im Hintergrund. Viel Glück!", "Brauchst du mich wirklich? Nein? Okay, okay... dann bin ich weg."]
+		},
+
+		"hostileRaid": {
+			"Knight": ["Vergiss es!", "Das ist jetzt nicht dein Ernst, oder?", "Wie wär’s mit: Nein!", "Ha! Du bist echt lustig!", "Wow... was für eine Dreistigkeit...", "Klar... geh nur vor, wir holen dich ein. Entweder wir oder unsere Kugeln!"]
+		},
+		"hostileQuests": {
+			"Knight": ["Was ist das hier? Kopfgeldjäger-Training? Na schön, Anfänger, zeig mal, was du drauf hast!", "Du willst also kämpfen? Gut... DANN MAL LOS!", "Ha! Na gut, komm und hol’s dir!", "Tja, enttäuschend... aber ein Söldner bleibt ein Söldner. Na los, ich warte!", "Alles klar, dann los! Mal sehen, ob du standhältst!"]
+		}
+	},
 
 	"baseSettings": "Grundlegende Einstellungen",
 	"miscSettings": "Verschiedenes",
@@ -39,7 +50,6 @@
 	"raidSettings": "Raid-Einstellungen",
 	"equipOptions": ["Standard"],
 	"tacticOptions": ["Standard", "Unterstützung", "Scharfschütze", "Angreifer", "Halter", "Helfen"],
-	"clothesOptions": ["Standard", "Spieler"],
 	"statusSound": {
 		"Name": "Lautstärke des Statusberichts",
 		"Description": "Lautstärke des Radiosounds beim Auslösen des Statusberichts"
@@ -47,26 +57,6 @@
 	"enemyMarker": {
 		"Name": "Feindmarkierung",
 		"Description": "Zeige die Position des Feindes beim Berichten des Status. Wenn deaktiviert, wird auch der Geräusch der Feindmarkierung deaktiviert."
-	},
-	"squadSpawn": {
-		"Name": "Erscheinen des Squads",
-		"Description": "Lautstärke des Statusberichts einstellen"
-	},
-	"squadSize": {
-		"Name": "Größe des Squads",
-		"Description": "Anzahl der Folgespieler, die mit Ihnen erscheinen"
-	},
-	"extraPickups": {
-		"Name": "Maximale aufgelesene Folgespieler",
-		"Description": "Maximale Anzahl an Folgespielern, die der Spieler während eines Raids aufsammeln kann. Dies ist zusätzlich zum Squad."
-	},
-	"returnChanceDeath": {
-		"Name": "Chance der Rückkehr von Squadmitgliedern nach dem Tod",
-		"Description": "Chance, dass Ihre Folgespieler die Gegenstände zurückbringen, die Sie ihnen gegeben haben, wenn Sie sterben. Dies gilt nur für Mitglieder, mit denen Sie erschienen sind."
-	},
-	"squadSetup": {
-		"Name": "Squad-Setup verwenden",
-		"Description": "Spezifisches Setup für Ihr Squad verwenden."
 	},
 	"scanDistance": {
 		"Name": "Maximale Scandistanz",
@@ -134,10 +124,10 @@
 		"Name": "Ping Squad",
 		"Description": "Schnelltaste zum Auslösen des Berichts."
 	},
-    "pingTime" : {
-        "Name": "Ping Squad-Anzeigedauer",
-        "Description": "Zeit in Sekunden, um den Status der Folgespieler anzuzeigen"
-    },
+	"pingTime": {
+		"Name": "Ping Squad-Anzeigedauer",
+		"Description": "Zeit in Sekunden, um den Status der Folgespieler anzuzeigen"
+	},
 	"enemyContact": {
 		"Name": "Feindbericht",
 		"Description": "Schnelltaste zum Auslösen des Kontakts."
@@ -164,13 +154,77 @@
 		"Name": "Gefolgsleute heilen",
 		"Description": "Heilt alle Gefolgsleute. Dies bringt sie auch aus der Heilungsanimation oder der Granatenwurf-Animation heraus"
 	},
-    "botPrefetch": {
-        "Name": "Vorababruf von Gefolgsleutendaten",
-        "Description": "Vorababruf von Gefolgsleutendaten, um die Zeit zu verkürzen, die benötigt wird, um sie zu spawnen. Falls Sie Probleme mit dem Spawnen von Begleitern haben, deaktivieren Sie diese Option und versuchen Sie es erneut. Beachten Sie, dass dies die Spawn-Zeit verlängern kann."
-    },
-    
-    "botGrenades": {
-        "Name": "Begleiter verwenden Granaten",
-        "Description": "Können die Begleiter Granaten verwenden oder nicht"
-    }
+	"botPrefetch": {
+		"Name": "Vorababruf von Gefolgsleutendaten",
+		"Description": "Vorababruf von Gefolgsleutendaten, um die Zeit zu verkürzen, die benötigt wird, um sie zu spawnen. Falls Sie Probleme mit dem Spawnen von Begleitern haben, deaktivieren Sie diese Option und versuchen Sie es erneut. Beachten Sie, dass dies die Spawn-Zeit verlängern kann."
+	},
+
+	"botGrenades": {
+		"Name": "Begleiter verwenden Granaten",
+		"Description": "Können die Begleiter Granaten verwenden oder nicht"
+	},
+
+	"squadManager": {
+		"help": {
+			"title": "Verfügbare Befehle",
+			"use": "Verwendung",
+			"invalidParams": "Ungültiger Befehl. Verwendung",
+			"invalidValue": "Ungültiger Wert für {0}. Verfügbare Werte: {1}",
+			"invalidCommand": "Ungültiger Befehl. Verfügbare Befehle",
+			"invalidMember": "Mitglied nicht gefunden."
+		},
+		"add": {
+			"description": "Füge ein neues Mitglied zum Trupp hinzu",
+			"success": "Mitglied {0} wurde dem Trupp hinzugefügt",
+            "error" : "Beschränkungen sind aktiviert. Du kannst keine Mitglieder zum Trupp hinzufügen, du kannst nur rekrutieren."
+		},
+		"delete": {
+			"description": "Entferne ein Mitglied aus dem Trupp",
+			"success": "Mitglied {0} wurde aus dem Trupp entfernt"
+		},
+		"rename": {
+			"description": "Benenne ein Truppmitglied um",
+			"success": "Mitglied {0} wurde in {1} umbenannt"
+		},
+		"recruit": {
+			"description": "Schalte die Rekrutierung im Raid für ein Truppmitglied um",
+			"success": "Rekrutierungsmodus ist jetzt {0}"
+		},
+		"staticdefault": {
+			"description": "Speichere die aktuelle Ausrüstung des Bots als Standard anstelle einer neuen Generierung bei jedem Raid",
+			"error": "{0} hat seine Ausrüstung nicht auf {1} eingestellt",
+			"success_on": "Die Standardausrüstung von {0} wird nun bei jedem Raid generiert",
+			"success_off": "Die Standardausrüstung von {0} wird nicht mehr bei jedem Raid generiert"
+		},
+		"equip": {
+			"description": "Rüste ein Truppmitglied mit einer bestimmten Ausrüstung aus",
+			"success": "{0} wurde mit {1} ausgerüstet.",
+			"error01": "Ungültige Ausrüstung.",
+			"error02": "{0} kann nicht mit {1} ausgerüstet werden. Die Gegenstände werden bereits verwendet oder befinden sich nicht in deinem Lager."
+		},
+		"tactic": {
+			"description": "Setze die Taktik eines Truppmitglieds",
+			"success": "Die Taktik von {0} wurde auf {1} gesetzt."
+		},
+		"restrictions": {
+			"description": "Schalte Einschränkungen um",
+			"success": "Einschränkungen sind jetzt {0}."
+		},
+		"scavsquad": {
+			"description": "Schalte das Scav-Team um",
+			"success": "Das Scav-Team ist jetzt {0}."
+		},
+		"scavsquadsize": {
+			"description": "Setze die Größe des Scav-Teams",
+			"success": "Die Größe des Scav-Teams wurde auf {0} gesetzt.",
+			"error_min": "Ungültige Größe. Die Mindestgröße beträgt {0}.",
+			"error_max": "Ungültige Größe. Die maximale Größe beträgt {10}."
+		},
+
+		"pickups": {
+			"description": "Legen Sie fest, wie viele Verbündete während eines Raids aufgenommen werden können",
+			"success": "Verbündeten-Aufnahmen auf {0} gesetzt.",
+			"error": "Ungültige Zahl. Die Zahl muss zwischen {0} und {1} liegen."
+		}
+	}
 }

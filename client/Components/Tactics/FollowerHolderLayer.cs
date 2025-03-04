@@ -88,7 +88,7 @@ namespace friendlyPMC.Components.Tactics
 
                     if (customNavigationPoint_0 != null)
                     {
-                        if (commonLayer.GetNavDistance(customNavigationPoint_0.Position) < commonLayer.sprintDistance)
+                        if (!commonLayer.SprintDistance(customNavigationPoint_0.Position))
                             return new AICoreActionResultStruct<BotLogicDecision>((BotLogicDecision)CustomBotDecisions.attackRetreat, "regroupToBoss");
                         else
                             return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "regroupToBossFast");
@@ -110,7 +110,7 @@ namespace friendlyPMC.Components.Tactics
                     customNavigationPoint_0 = commonLayer.GetClosestCoverPoint(botPosition, commonLayer.coverSearchRadius);
                     if (customNavigationPoint_0 != null)
                     {
-                        if (commonLayer.GetNavDistance(customNavigationPoint_0.Position) < commonLayer.sprintDistance)
+                        if (!commonLayer.SprintDistance(customNavigationPoint_0.Position, 22f))
                             return new AICoreActionResultStruct<BotLogicDecision>((BotLogicDecision)CustomBotDecisions.attackRetreat, "backOff");
                         else
                             return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "moveToCover");
@@ -125,7 +125,7 @@ namespace friendlyPMC.Components.Tactics
 
                 if (customNavigationPoint_0 != null)
                 {
-                    if (commonLayer.GetNavDistance(customNavigationPoint_0.Position) < commonLayer.sprintDistance)
+                    if (!commonLayer.SprintDistance(customNavigationPoint_0.Position))
                         return new AICoreActionResultStruct<BotLogicDecision>((BotLogicDecision)CustomBotDecisions.attackRetreat, "regroupToBoss");
                     else
                         return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "regroupToBossFast");

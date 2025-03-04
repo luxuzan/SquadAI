@@ -13,6 +13,9 @@ using EFT.InventoryLogic;
 using UnityEngine;
 using static EFT.Profile;
 using UnityEngine.Profiling;
+using EFT.Counters;
+using EFT.HealthSystem;
+using System.Data;
 
 namespace friendlyPMC.Patches
 {
@@ -174,7 +177,40 @@ namespace friendlyPMC.Patches
             return true;
         }
     }
-    /** Check who killed a bot to see if we count it for a knight kill quest **/
+    /** Check if player killed a Goon to see if we need to penalize him**/
+    internal class GClass1999KillPatch : ModulePatch
+    {
+        protected override MethodBase GetTargetMethod()
+        {
+            return AccessTools.Method(typeof(LocationStatisticsCollectorAbstractClass), "OnEnemyKill");
+        }
+
+        [PatchPostfix]
+        private static void PatchPostfix(LocationStatisticsCollectorAbstractClass __instance, DamageInfoStruct damage, EDamageType lethalDamageType, EBodyPart bodyPart, EPlayerSide playerSide, WildSpawnType role, string playerAccountId, string playerProfileId, string playerName, string groupId, int level, int killExp, float distance, int hour, List<string> targetEquipment, HealthEffects enemyEffects, List<string> zoneIds, bool isFriendly, bool isAI)
+        {
+            var playerField = typeof(LocationStatisticsCollectorAbstractClass).GetField("player_0", BindingFlags.NonPublic | BindingFlags.Instance);
+            if (playerField == null) return;
+            Player player = (Player)playerField.GetValue(__instance);
+            if (player == null || !BossPlayers.IsPlayerBoss(player.ProfileId)) return;
+
+            // penalize Knight standing if player kills any of the goons after they become netural
+            if (Utils.Props.BossFollowersType.Contains(role) && player.Profile.TryGetTraderInfo(Utils.Props.KnightTrader, out var traderInfo) && !traderInfo.Disabled)
+            {
+
+                foreach (var data in player.Profile.QuestsData)
+                {
+                    if (Utils.Props.Quests["Knight"][0] == data.Id && data.Status == EFT.Quests.EQuestStatus.Success)
+                    {
+
+                        double standing = player.Profile.GetTraderStanding(Utils.Props.KnightTrader);
+                        traderInfo.SetStanding(Math.Max(0.1, standing - 0.1));
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    /** Check if a follower made a kill to see if we need to count it as a quest kill **/
     internal class PlayerKilledPatch : ModulePatch
     {
         protected override MethodBase GetTargetMethod()
@@ -189,65 +225,44 @@ namespace friendlyPMC.Patches
             {
                 if (aggressor == null || aggressor.Profile == null || aggressor.Profile.Info == null || aggressor.Profile.Info.Settings == null) return;
 
-                if (!Singleton<AbstractGame>.Instantiated) return;
-                if (GamePlayerOwner.MyPlayer == null) return;
-                if (GamePlayerOwner.MyPlayer.HealthController == null || !GamePlayerOwner.MyPlayer.HealthController.IsAlive)
+                Player enemyPlayer = __instance.GameWorld.GetAlivePlayerByProfileID(aggressor.ProfileId);
+                if (enemyPlayer == null)
                 {
                     return;
                 }
 
-                // penalize Knight standing if player kills any of the goons after they become netural
-                if (BossPlayers.IsPlayerBoss(aggressor.ProfileId))
-                {
-                    if (Utils.Props.BossFollowersType.Contains(__instance.Profile.Info.Settings.Role))
-                    {
-                        Profile bossProfile = BossPlayers.GetBoss(aggressor.ProfileId).Player().Profile;
+                EPlayerSide playerSide = __instance.Side;
 
-                        foreach (var data in bossProfile.QuestsData)
-                        {
-                            if (Utils.Props.Quests["Knight"][0] == data.Id && data.Status == EFT.Quests.EQuestStatus.Success)
-                            {
+                BotFollowerPlayer follower = BossPlayers.GetFollowers().Find((fl) => fl.GetBot().ProfileId == enemyPlayer.ProfileId);
 
-                                if (bossProfile.TryGetTraderInfo("67768b19fa281ca31708b187", out var traderInfo))
-                                {
-                                    double standing = bossProfile.GetTraderStanding("67768b19fa281ca31708b187");
-                                    traderInfo.SetStanding(Math.Max(0.1, standing - 0.1));
-                                    Modules.Logger.LogInfo("Penalize standing with Knight trader for killing a Goon");
-                                }
+                if (follower == null) return;
 
-                                break;
-                            }
-                        }
-                    }
-                    return;
-                }
+                BotOwner bot = follower.GetBot();
+                pitAIBossPlayer boss = follower.GetBoss();
 
                 // have kills of the Goons count as quest kills when needed
-                string myPlayerProfileId = GamePlayerOwner.MyPlayer.ProfileId;
-                Player player = GamePlayerOwner.MyPlayer;
-
-                if (BossPlayers.Instance == null || !BossPlayers.IsPlayerBoss(myPlayerProfileId))
-                {
-                    return;
-                }
-
                 bool knightKiller = false;
                 bool pipeKiller = false;
                 bool birdEyeKiller = false;
-                // - check if the aggressor is Knight
-                if (aggressor.Profile.Info.Settings.Role == WildSpawnType.bossKnight)
+
+                if (Utils.Props.BossFollowersType.Contains(enemyPlayer.Profile.Info.Settings.Role))
                 {
-                    knightKiller = true;
-                }
-                // - check if the aggressor is BigPipe
-                else if (aggressor.Profile.Info.Settings.Role == WildSpawnType.followerBigPipe)
-                {
-                    pipeKiller = true;
-                }
-                // - check if the aggressor is BirdEye
-                else if (aggressor.Profile.Info.Settings.Role == WildSpawnType.followerBirdEye)
-                {
-                    birdEyeKiller = true;
+
+                    // - check if the aggressor is Knight
+                    if (enemyPlayer.Profile.Info.Settings.Role == WildSpawnType.bossKnight)
+                    {
+                        knightKiller = true;
+                    }
+                    // - check if the aggressor is BigPipe
+                    else if (enemyPlayer.Profile.Info.Settings.Role == WildSpawnType.followerBigPipe)
+                    {
+                        pipeKiller = true;
+                    }
+                    // - check if the aggressor is BirdEye
+                    else if (enemyPlayer.Profile.Info.Settings.Role == WildSpawnType.followerBirdEye)
+                    {
+                        birdEyeKiller = true;
+                    }
                 }
 
                 // - partial recreation of the "Test" condition that normally runs for player
@@ -256,55 +271,107 @@ namespace friendlyPMC.Patches
 
                 list.Add("Any");
 
-                if (__instance.Side == EPlayerSide.Usec)
+                if (playerSide == EPlayerSide.Usec)
                 {
                     list.Add("Usec");
                     list.Add("AnyPmc");
                 }
-                else if (__instance.Side == EPlayerSide.Bear)
+                else if (playerSide == EPlayerSide.Bear)
                 {
                     list.Add("Bear");
                     list.Add("AnyPmc");
                 }
-                else if (__instance.Side == EPlayerSide.Savage)
+                else if (playerSide == EPlayerSide.Savage)
                 {
                     list.Add("Savage");
                     list.Add("Bot");
                 }
 
 
-                string locationId = player.Location;
-                float distance = Vector3.Distance(aggressor.Position, __instance.Position);
+                string location = enemyPlayer.Location;
+                float distance = Vector3.Distance(enemyPlayer.Position, __instance.Position);
+                float teamDistance = Vector3.Distance(enemyPlayer.Position, boss.Position);
 
                 Utils.Utils.FlagSet("knightKiller", knightKiller);
                 Utils.Utils.FlagSet("pipeKiller", pipeKiller);
                 Utils.Utils.FlagSet("birdEyeKiller", birdEyeKiller);
 
                 // - check if the kill is a quest kill
-                if (knightKiller || pipeKiller || birdEyeKiller)
+                if (teamDistance <= 80f && (knightKiller || pipeKiller || birdEyeKiller || follower.IsSquadMate))
                 {
                     list.ForEach(target =>
                     {
-                        player.AbstractQuestControllerClass.CheckKillConditionCounter(target, __instance.ProfileId, new List<string> { }, weapon2, bodyPart, locationId, distance, __instance.Profile.Info.Settings.Role.ToStringNoBox<WildSpawnType>(), __instance.CurrentHour, __instance.HealthController.BodyPartEffects, __instance.HealthController.BodyPartEffects, __instance.TriggerZones, new string[] { });
+                        boss.realPlayer.AbstractQuestControllerClass.CheckKillConditionCounter(target, __instance.ProfileId, __instance.Inventory.EquippedInSlotsTemplateIds, weapon2, bodyPart, location, distance, __instance.Profile.Info.Settings.Role.ToStringNoBox<WildSpawnType>(), __instance.CurrentHour, __instance.HealthController.BodyPartEffects, enemyPlayer.HealthController.BodyPartEffects, __instance.TriggerZones, new string[] { });
                     });
+
                     if (knightKiller) Utils.Utils.FlagSet("knightKiller", false);
                     if (pipeKiller) Utils.Utils.FlagSet("pipeKiller", false);
                     if (birdEyeKiller) Utils.Utils.FlagSet("birdEyeKiller", false);
                 }
-                else
+
+                // - we are going to use the code that normally runs for the player but on the follower in order for his experience to be updated : LocationStatisticsCollectorAbstractClass.OnEnemyKill
+                if (!follower.IsSquadMate) return;
+
+                float num = 0f;
+                SessionCountersClass sessionCounters = enemyPlayer.Profile.EftStats.SessionCounters;
+                BackendConfigSettingsClass.GClass1503 GClass1503_0 = Singleton<BackendConfigSettingsClass>.Instance.Experience;
+                if (bodyPart == EBodyPart.Head)
                 {
-                    // - kills made by the squadmates of the boss will help with quests kills
-                    BossPlayers.GetFollowersByBoss(myPlayerProfileId).ForEach(follower =>
+                    if (playerSide - EPlayerSide.Usec > 1)
                     {
-                        BotOwner bot = follower.GetBot();
-                        if (follower.IsSquadMate && !bot.IsDead && bot.BotState == EBotState.Active && bot.ProfileId == aggressor.ProfileId)
+                        if (playerSide != EPlayerSide.Savage)
                         {
-                            list.ForEach(target =>
-                            {
-                                player.AbstractQuestControllerClass.CheckKillConditionCounter(target, __instance.ProfileId, new List<string> { }, weapon2, bodyPart, locationId, distance, __instance.Profile.Info.Settings.Role.ToStringNoBox<WildSpawnType>(), __instance.CurrentHour, __instance.HealthController.BodyPartEffects, __instance.HealthController.BodyPartEffects, __instance.TriggerZones, new string[] { });
-                            });
+                            num = 0f;
                         }
-                    });
+                        else
+                        {
+                            num = GClass1503_0.Kill.BotHeadShotMult;
+                        }
+                    }
+                    else
+                    {
+                        num = GClass1503_0.Kill.PmcHeadShotMult;
+                    }
+                }
+
+                bool flag2 = weapon2 is ThrowWeapItemClass;
+
+                int killExp = __instance.Profile.Info.Settings.Experience;
+
+                int num2 = killExp;
+                switch (playerSide)
+                {
+                    case EPlayerSide.Usec:
+                    case EPlayerSide.Bear:
+                        num2 = GClass1503_0.Kill.VictimLevelExp;
+                        break;
+                    case EPlayerSide.Savage:
+                        num2 = killExp;
+                        if (num2 < 0)
+                        {
+                            num2 = GClass1503_0.Kill.VictimBotLevelExp;
+                        }
+
+                        break;
+                }
+
+                int @int = sessionCounters.GetInt(SessionCounterTypesAbstractClass.Kills);
+                float num3 = (float)GClass1503_0.Kill.GetKillingBonusPercent(@int) / 100f;
+                int num4 = (int)((float)num2 * num);
+                int num5 = (int)((float)num2 * num3);
+
+
+                if (num2 > 0)
+                {
+                    sessionCounters.AddInt(num2, SessionCounterTypesAbstractClass.ExpKillBase);
+                }
+                if (num4 > 0)
+                {
+                    sessionCounters.AddInt(num4, SessionCounterTypesAbstractClass.ExpKillBodyPartBonus);
+                }
+                if (num5 > 0)
+                {
+                    sessionCounters.AddInt(num5, SessionCounterTypesAbstractClass.ExpKillStreakBonus);
                 }
             }
             catch (Exception ex)
@@ -312,5 +379,32 @@ namespace friendlyPMC.Patches
                 Modules.Logger.LogError(ex);
             }
         }
+    }
+    /** Have followers inscrease their skill when they shoot a weapon **/
+    internal class PlayerShotPatch : ModulePatch
+    {
+        protected override MethodBase GetTargetMethod()
+        {
+            return AccessTools.Method(typeof(Player), "ExecuteShotSkill");
+        }
+
+        [PatchPrefix]
+        private static bool PatchPrefix(Player __instance, Item weapon)
+        {
+            foreach (var follower in BossPlayers.GetFollowers())
+            {
+                if (follower.IsSquadMate && follower.GetBot().ProfileId == __instance.ProfileId)
+                {
+                    if (!(weapon is ThrowWeapItemClass))
+                    {
+                        float num = 1f;
+                        __instance.Skills.WeaponShotAction.Complete(weapon, num);
+                    }
+                    return false;
+                }
+            }
+            return true;
+        }
+
     }
 }

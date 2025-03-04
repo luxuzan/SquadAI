@@ -8,6 +8,8 @@ import fs from "fs";
 import { EventOutputHolder } from "@spt/routers/EventOutputHolder";
 import { IAcceptQuestRequestData } from "@spt/models/eft/quests/IAcceptQuestRequestData";
 import { RandomUtil } from "@spt/utils/RandomUtil";
+import { KnightChatBot } from "./KnightChat";
+import { KnightTrader } from "./Trader";
 
 export const Quests = {
 	"677687f2fa281ca31708b17a": {
@@ -21,11 +23,19 @@ export const Quests = {
 
 @injectable()
 export class PitQuestItemEventRouter extends ItemEventRouterDefinition {
-	mydb: { [key: string]: any } = {};
-	mydbplace = "";
+	private _mydb: { [key: string]: any } = {};
+	private _mydbplace = "";
 
 	constructor(@inject("EventOutputHolder") protected eventOutputHolder: EventOutputHolder, @inject("DatabaseService") protected databaseService: DatabaseService, @inject("RandomUtil") protected randomUtil: RandomUtil) {
 		super();
+	}
+
+	private _KnightChatBot: KnightChatBot;
+	private _KnightTrader: KnightTrader;
+
+	setKnightChatBot(knightChatBot: KnightChatBot, knightTrader: KnightTrader) {
+		this._KnightChatBot = knightChatBot;
+		this._KnightTrader = knightTrader;
 	}
 
 	public override getHandledRoutes(): HandledRoute[] {
@@ -40,9 +50,9 @@ export class PitQuestItemEventRouter extends ItemEventRouterDefinition {
 			Object.keys(Quests).forEach(key => {
 				let q = Quests[key];
 				if (info.qid == key) {
-					this.mydb.progress = this.mydb.progress || {};
-					this.mydb.progress[sessionID] = this.mydb.progress[sessionID] || {};
-					const userProgress = this.mydb.progress[sessionID];
+					this._mydb.progress = this._mydb.progress || {};
+					this._mydb.progress[sessionID] = this._mydb.progress[sessionID] || {};
+					const userProgress = this._mydb.progress[sessionID];
 					// - if quest is an item quest, decide where to put the item
 					if (q.itemLocation) {
 						let loc: string = this.randomUtil.getArrayValue(q.itemLocation);
@@ -71,13 +81,16 @@ export class PitQuestItemEventRouter extends ItemEventRouterDefinition {
 			});
 
 			// - save progress
-			if (this.mydb.progress) fs.writeFileSync(this.mydbplace + "progress.json", JSON.stringify(this.mydb.progress, null, 4));
+			if (this._mydb.progress) fs.writeFileSync(this._mydbplace + "progress.json", JSON.stringify(this._mydb.progress, null, 4));
+
+			// - check if player accepted a hostile quest to Knight
+			if (!pmcData.TradersInfo[this._KnightTrader.traderBase._id]?.disabled) this._KnightChatBot.reactToQuestAccept(sessionID, info.qid);
 		} else if (eventAction == "QuestComplete") {
-			if (!this.mydb?.progress || !this.mydb.progress[sessionID]) return;
+			if (!this._mydb?.progress || !this._mydb.progress[sessionID]) return;
 
 			const info: IAcceptQuestRequestData = body;
-			for (let k in this.mydb.progress[sessionID]) {
-				let q = this.mydb.progress[sessionID][k];
+			for (let k in this._mydb.progress[sessionID]) {
+				let q = this._mydb.progress[sessionID][k];
 				if (k == info.qid) {
 					if (q.itemLocation) {
 						let mapData = this.databaseService.getLocation(q.itemLocation.toLowerCase());
@@ -86,12 +99,12 @@ export class PitQuestItemEventRouter extends ItemEventRouterDefinition {
 							mapData.staticContainers.staticForced = mapData.staticContainers.staticForced.filter(container => container.itemTpl != q.itemId);
 						}
 					}
-					delete this.mydb.progress[k];
+					delete this._mydb.progress[k];
 					break;
 				}
 			}
 
-			if (this.mydb.progress) fs.writeFileSync(this.mydbplace + "progress.json", JSON.stringify(this.mydb.progress, null, 4));
+			if (this._mydb.progress) fs.writeFileSync(this._mydbplace + "progress.json", JSON.stringify(this._mydb.progress, null, 4));
 		}
 
 		return {
@@ -101,7 +114,7 @@ export class PitQuestItemEventRouter extends ItemEventRouterDefinition {
 	}
 
 	public ModDB(db: { [key: string]: any }, path: string) {
-		this.mydb = db;
-		this.mydbplace = path;
+		this._mydb = db;
+		this._mydbplace = path;
 	}
 }

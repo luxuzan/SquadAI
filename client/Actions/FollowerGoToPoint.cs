@@ -15,7 +15,7 @@ namespace friendlyPMC.Actions
 
             Vector3 point = botOwner_0.GoToSomePointData.Point;
             if (point != null)
-                _shouldSprint = Utils.Utils.GetNavDistance(botOwner_0.GetPlayer.Transform.position, point) > 15f;
+                _shouldSprint = !Utils.Utils.IsWithinDistance(point, botOwner_0.GetPlayer.Transform.position, 15f);
         }
 
         public override void Update()

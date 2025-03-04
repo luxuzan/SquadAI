@@ -1,5 +1,6 @@
 ﻿using EFT;
 using EFT.UI.Matchmaker;
+using friendlyPMC.Utils;
 using HarmonyLib;
 using Newtonsoft.Json;
 using SPT.Common.Http;
@@ -8,6 +9,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+
+using SPT.Common.Utils;
 
 namespace friendlyPMC.Patches
 {
@@ -26,6 +29,8 @@ namespace friendlyPMC.Patches
         {
             bool badGuy = friendlyPMC.badGuy.Value;
 
+            Utils.SpawnHelper.spawnMemberIds.Clear();
+
             if (MainMenuControllerPatch.GroupPlayers != null)
             {
                 foreach (var player in MainMenuControllerPatch.GroupPlayers)
@@ -42,6 +47,14 @@ namespace friendlyPMC.Patches
                     {
                         Utils.Utils.FlagSet("spawnBirdEye", true);
                     }
+                    else
+                    {
+                        Utils.Utils.FlagSet("spawnKnight", false);
+                        Utils.Utils.FlagSet("spawnBigPipe", false);
+                        Utils.Utils.FlagSet("spawnBirdEye", false);
+                        Utils.SpawnHelper.spawnMemberIds.AddRange(MainMenuControllerPatch.GroupPlayers.Select(x => x.AccountId));
+                        break;
+                    }
                 }
             }
 
@@ -57,69 +70,74 @@ namespace friendlyPMC.Patches
 
             // patch raid settings to determine if user can spawn with a boss do to questing
             List<string> questCompanions = new List<string>();
-            profile.QuestsData.ForEach(quest =>
+
+            if (profile.TryGetTraderInfo(Utils.Props.KnightTrader, out var traderInfo) && !traderInfo.Disabled)
             {
 
-                foreach (var item in Utils.Props.Quests)
+                profile.QuestsData.ForEach(quest =>
                 {
-                    foreach (var item1 in item.Value)
+
+                    foreach (var item in Utils.Props.Quests)
                     {
-                        if (item1 == quest.Id)
+                        foreach (var item1 in item.Value)
                         {
-                            if (quest.Status == EFT.Quests.EQuestStatus.Started)
+                            if (item1 == quest.Id)
                             {
-                                bool isGoonQuest = true;
-
-                                if (Utils.Props.QuestsLocations.TryGetValue(quest.Id, out List<string> locations))
+                                if (quest.Status == EFT.Quests.EQuestStatus.Started)
                                 {
-                                    isGoonQuest = false;
-                                    if (locations.Contains(settings.LocationId.ToLower()))
-                                    {
-                                        isGoonQuest = true;
-                                    }
-                                }
+                                    bool isGoonQuest = true;
 
-                                if (!friendlyPMC.squadSpawn.Value && isGoonQuest)
-                                {
-                                    Utils.Utils.FlagSet("questGoons", true);
-                                    // - when doing Goons quests, we reset any other companions
-                                    Utils.Utils.FlagSet("spawnKnight", false);
-                                    Utils.Utils.FlagSet("spawnBigPipe", false);
-                                    Utils.Utils.FlagSet("spawnBirdEye", false);
-
-                                    // - when doing Goons quests, we are always bad guys
-                                    Utils.Utils.FlagSet("isBadGuy", true);
-                                    badGuy = true;
-
-                                    if (item.Key == "Knight")
+                                    if (Utils.Props.QuestsLocations.TryGetValue(quest.Id, out List<string> locations))
                                     {
-                                        if (!questCompanions.Contains("bossKnight"))
+                                        isGoonQuest = false;
+                                        if (locations.Contains(settings.LocationId.ToLower()))
                                         {
-                                            questCompanions.Add("bossKnight");
-                                        }
-                                    }
-                                    else if (item.Key == "BigPipe")
-                                    {
-                                        if (!questCompanions.Contains("followerBigPipe"))
-                                        {
-                                            questCompanions.Add("followerBigPipe");
-                                        }
-                                    }
-                                    else if (item.Key == "BirdEye")
-                                    {
-                                        if (!questCompanions.Contains("followerBirdEye"))
-                                        {
-                                            questCompanions.Add("followerBirdEye");
+                                            isGoonQuest = true;
                                         }
                                     }
 
-                                    break;
+                                    if (Utils.SpawnHelper.spawnMemberIds.Count < 1 && isGoonQuest)
+                                    {
+                                        Utils.Utils.FlagSet("questGoons", true);
+                                        // - when doing Goons quests, we reset any other companions
+                                        Utils.Utils.FlagSet("spawnKnight", false);
+                                        Utils.Utils.FlagSet("spawnBigPipe", false);
+                                        Utils.Utils.FlagSet("spawnBirdEye", false);
+
+                                        // - when doing Goons quests, we are always bad guys
+                                        Utils.Utils.FlagSet("isBadGuy", true);
+                                        badGuy = true;
+
+                                        if (item.Key == "Knight")
+                                        {
+                                            if (!questCompanions.Contains("bossKnight"))
+                                            {
+                                                questCompanions.Add("bossKnight");
+                                            }
+                                        }
+                                        else if (item.Key == "BigPipe")
+                                        {
+                                            if (!questCompanions.Contains("followerBigPipe"))
+                                            {
+                                                questCompanions.Add("followerBigPipe");
+                                            }
+                                        }
+                                        else if (item.Key == "BirdEye")
+                                        {
+                                            if (!questCompanions.Contains("followerBirdEye"))
+                                            {
+                                                questCompanions.Add("followerBirdEye");
+                                            }
+                                        }
+
+                                        break;
+                                    }
                                 }
                             }
                         }
                     }
-                }
-            });
+                });
+            }
 
             if (questCompanions.Count > 0)
             {
@@ -147,7 +165,7 @@ namespace friendlyPMC.Patches
 
             var _defaultJsonConverters = Traverse.Create(converterClass).Field<JsonConverter[]>("Converters").Value;
 
-            RequestHandler.PutJson("/client/raid/pitconfig", new
+            string pitConfig = RequestHandler.PostJson("/client/raid/pitconfig", new
             {
                 Config = new Dictionary<string, object>
                 {
@@ -159,6 +177,14 @@ namespace friendlyPMC.Patches
                 }
 
             }.ToJson(_defaultJsonConverters));
+
+            PitConfig config = Json.Deserialize<PitConfig>(pitConfig);
+
+            Utils.SpawnHelper.ScavSquad = config.ScavSquad;
+            Utils.SpawnHelper.ScavSquadSize = config.ScavSquadSize;
+            Utils.SpawnHelper.ScavSquadKarma = config.ScavSquadKarma;
+            Utils.SpawnHelper.Pickups = config.Pickups;
+            Utils.SpawnHelper.Restrictions = config.Restrictions;
         }
     }
     /**

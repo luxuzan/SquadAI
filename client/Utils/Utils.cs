@@ -8,16 +8,59 @@ using System;
 
 namespace friendlyPMC.Utils
 {
+    internal class BotDetails
+    {
+        public string Aid { get; set; }
+        public string Tactic { get; set; }
+
+        public string Equipment { get; set; }
+
+        public string Voice { get; set; }
+
+        public string Head { get; set; }
+    }
+    internal class BotChar
+    {
+        public MongoID Id { get; set; }
+        public string Name { get; set; }
+    }
+    internal class BotVoice : BotChar
+    {
+        public string Voice { get; set; }
+    }
+    internal class BotTactic : BotChar
+    {
+        public string Tactic { get; set; }
+    }
+    internal class BotCharacteristics
+    {
+        public List<BotVoice> Voices { get; set; }
+        public List<BotChar> Heads { get; set; }
+        public List<BotChar> Equipment { get; set; }
+        public List<BotTactic> Tactics { get; set; }
+    }
+
+    internal class PitConfig
+    {
+        public bool ScavSquad { get; set; }
+        public int ScavSquadSize { get; set; }
+        public bool ScavSquadKarma { get; set; }
+        public int Pickups { get; set; }
+        public bool Restrictions { get; set; }
+    }
+
     public class Utils
     {
-        
-        private static Dictionary<string,bool> flags = new Dictionary<string,bool>();
 
- 
+        private static Dictionary<string, bool> flags = new Dictionary<string, bool>();
+
+        private static Dictionary<string, int> values = new Dictionary<string, int>();
+
+
         /** Get distance between 2 points via navigation path **/
         public static float GetNavDistance(Vector3 point1, Vector3 point2, NavMeshPath existingMesh = null)
         {
-            NavMeshPath navMeshPath = existingMesh != null ? existingMesh :  new NavMeshPath();
+            NavMeshPath navMeshPath = existingMesh != null ? existingMesh : new NavMeshPath();
             navMeshPath.ClearCorners();
             bool resut = NavMesh.CalculatePath(point1, point2, -1, navMeshPath);
 
@@ -30,6 +73,12 @@ namespace friendlyPMC.Utils
                 return Vector3.Distance(point2, point1);
             }
         }
+
+        public static bool IsWithinDistance(Vector3 point1, Vector3 point2, float distance)
+        {
+            return (point1 - point2).sqrMagnitude <= distance * distance;
+        }
+
         /** Shortcut to check if bot has boss **/
         public static bool HasBoss(BotOwner botOwner)
         {
@@ -68,7 +117,7 @@ namespace friendlyPMC.Utils
             return @class.timer;
         }
         /** Shortcut to EFT method of doign MakeTimer in relation to bot activity **/
-        public static GClass605.IBotTimer SetBotTimer(Action func,float seconds)
+        public static GClass605.IBotTimer SetBotTimer(Action func, float seconds)
         {
             var Timer = StaticManager.Instance.TimerManager.MakeTimer(TimeSpan.FromSeconds(seconds), false);
 
@@ -100,9 +149,26 @@ namespace friendlyPMC.Utils
             return value || false;
         }
 
+        public static void ValueSet(string flag, int value)
+        {
+            values[flag] = value;
+        }
+
+        public static int ValueGet(string flag)
+        {
+            values.TryGetValue(flag, out var value);
+            return value;
+        }
+
         public static void FlagsClear()
         {
             flags.Clear();
+        }
+
+
+        public static void ValuesClear()
+        {
+            values.Clear();
         }
 
         public static float GetScaledValue(float baseValue, float increment, int level, float maxValue)

@@ -1,8 +1,6 @@
 ﻿using SPT.Reflection.Patching;
 using Cysharp.Threading.Tasks;
 using EFT;
-
-using friendlyPMC.Actions;
 using friendlyPMC.Components;
 using friendlyPMC.Modules;
 
@@ -15,9 +13,6 @@ using System.Threading;
 using UnityEngine;
 using friendlyPMC.Utils;
 using Comfort.Common;
-using EFT.InventoryLogic;
-using EFT.Bots;
-using System.Collections;
 using System.Linq;
 
 using IProfileData = GClass652;
@@ -26,9 +21,8 @@ using BotCreator = GClass888;
 
 using System.Threading.Tasks;
 using SPT.Common.Http;
-using Newtonsoft.Json;
 using EFT.Quests;
-using EFT.Hideout;
+using SPT.Common.Utils;
 
 namespace friendlyPMC.Patches
 {
@@ -59,7 +53,7 @@ namespace friendlyPMC.Patches
 
         public static List<pitAIBossPlayer> spawnedPlayers = new List<pitAIBossPlayer>();
 
-        public static Dictionary<string, UniTask<Dictionary<int, Profile>>> followerCreationTask;
+        public static Dictionary<string, UniTask<Dictionary<string, Profile>>> followerCreationTask;
         public static Dictionary<string, Task<BotCreationDataClass>> alliesCreationTask;
         public static Dictionary<string, Task<BotCreationDataClass>> pmcCreationTask;
         public static Dictionary<WildSpawnType, Task<BotCreationDataClass>> bossCreationTask;
@@ -67,7 +61,7 @@ namespace friendlyPMC.Patches
         public BotsControllerPatch()
         {
             if (Instance == null) Instance = this;
-            followerCreationTask = new Dictionary<string, UniTask<Dictionary<int, Profile>>>();
+            followerCreationTask = new Dictionary<string, UniTask<Dictionary<string, Profile>>>();
             alliesCreationTask = new Dictionary<string, Task<BotCreationDataClass>>();
             bossCreationTask = new Dictionary<WildSpawnType, Task<BotCreationDataClass>>();
             pmcCreationTask = new Dictionary<string, Task<BotCreationDataClass>>();
@@ -223,7 +217,7 @@ namespace friendlyPMC.Patches
             }
         }
 
-        private async UniTask ActivateBotFollower(BotCreator botCreator, Profile profile, GClass649 position, BotZone zone, bool shallBeGroup, Func<BotOwner, BotZone, BotsGroup> GroupAction, Action<BotOwner> OnActivate, CancellationToken token)
+        private async UniTask<bool> ActivateBotFollower(BotCreator botCreator, Profile profile, GClass649 position, BotZone zone, bool shallBeGroup, Func<BotOwner, BotZone, BotsGroup> GroupAction, Action<BotOwner> OnActivate, CancellationToken token)
         {
 
             GClass888.Class565 @class = new GClass888.Class565();
@@ -246,102 +240,52 @@ namespace friendlyPMC.Patches
             {
                 Modules.Logger.LogError("Failed to activate bot follower");
                 Modules.Logger.LogError(ex);
+
+                return false;
             }
 
             await Task.Yield();
 
-            /*await botCreator.ActivateBot(
-                profile,
-                position,
-                zone, shallBeGroup,
-                GroupAction,
-                OnActivate,
-                token
-            );*/
+            return true;
         }
 
         /** Fetch Follower Profile data along with custom appearance from server */
-        private async UniTask<Profile> FetchMemberProfile(KeyValuePair<int, List<BepInEx.Configuration.ConfigEntry<string>>> member, Profile boss, BotCreator botCreator, EPlayerSide side, WildSpawnType role, BotSpawnParams spawnParams)
+        private async UniTask<Profile> FetchMemberProfile(string aid, Profile boss, BotCreator botCreator, EPlayerSide side, WildSpawnType role, BotSpawnParams spawnParams)
         {
             IProfileData data = new IProfileData(side, role, BotDifficulty.hard, 0f, spawnParams);
 
             Dictionary<string, dynamic> customization = new Dictionary<string, dynamic>();
 
-            // assign custom clothes, if set
-            if (side != EPlayerSide.Savage)
-            {
-                List<string[]> uniforms = friendlyPMC.GetUniformOptions();
-                string[] equipOptions = friendlyPMC.GetEquipOptions();
+            // send health multiplier
+            customization["Health"] = friendlyPMC.heatlhMultiplier.Value;
+            customization["English"] = friendlyPMC.englishBear.Value;
 
-                string top = member.Value[2].Value;
-                int idxt = uniforms[0].IndexOf(top);
-
-                string btm = member.Value[3].Value;
-                int idxb = uniforms[1].IndexOf(btm);
-
-                if (top != uniforms[0][0])
-                {
-                    // use player clothes if we selected the second option
-                    if (top == uniforms[0][1])
-                    {
-                        customization["Body"] = boss.Customization[EBodyModelPart.Body];
-                    }
-                    else if (friendlyPMC.GetUniformPairs()[0].ContainsKey(idxt))
-                    {
-                        string id = friendlyPMC.GetUniformPairs()[0][idxt];
-                        customization["Body"] = id;
-                    }
-                }
-
-                if (btm != uniforms[1][0])
-                {
-                    // use player pants if we selected the second option
-                    if (btm == uniforms[1][1])
-                    {
-                        customization["Feet"] = boss.Customization[EBodyModelPart.Feet];
-                    }
-                    else if (friendlyPMC.GetUniformPairs()[1].ContainsKey(idxb))
-                    {
-                        string id = friendlyPMC.GetUniformPairs()[1][idxb];
-                        customization["Feet"] = id;
-                    }
-                }
-
-                // assign custom nickname, if set
-                string nickname = member.Value[4].Value;
-                if (nickname != null && nickname.Length > 0)
-                {
-                    customization["Nickname"] = nickname;
-                }
-
-                // assign custom equipment, if set
-                string eq = member.Value[1].Value;
-                if (eq != null && eq != equipOptions[0])
-                {
-                    customization["Equipment"] = eq;
-                }
-
-                // send health multiplier
-                customization["Health"] = friendlyPMC.heatlhMultiplier.Value;
-            }
             var botPresets = AccessTools.Field(typeof(BotCreator), "ginterface21_0").GetValue(botCreator) as BotsPresets;
             var profileEndpoint = AccessTools.Field(typeof(BotsPresets), "iSession").GetValue(botPresets) as ProfileEndPoint;
             var gclass1200_0 = AccessTools.Field(typeof(ProfileEndPoint), "gclass1303_0").GetValue(profileEndpoint) as GClass1303;
 
             List<WaveInfo> limit = botPresets.method_3(data.PrepareToLoadBackend(1).ToList(), out var list3); ;
 
-            customization["English"] = friendlyPMC.englishBear.Value;
             // call backend - follow ProfileEndpointFactoryAbstractClass.LoadBots
-            var result = await profileEndpoint.method_3<GClass1962[]>(new LegacyParamsStruct
+            GClass1962[] result;
+            try
             {
-                Url = gclass1200_0.Main + "/client/game/bot/followergenerate",
-                Params = new Dictionary<string, object>
+                result = await profileEndpoint.method_3<GClass1962[]>(new LegacyParamsStruct
+                {
+                    Url = gclass1200_0.Main + "/client/game/bot/followergenerate",
+                    Params = new Dictionary<string, object>
                     {
                         { "Info",  new Class19<List<WaveInfo>>(limit) },
+                        { "MemberId", aid },
                         { "Custom", customization }
                     },
-                Retries = new byte?(LegacyParamsStruct.DefaultRetries)
-            });
+                    Retries = new byte?(LegacyParamsStruct.DefaultRetries)
+                });
+            }
+            catch
+            {
+                return null;
+            }
 
             Profile profile = result.Select(new Func<GClass1962, Profile>(ProfileEndpointFactoryAbstractClass.Class1410.class1410_0.method_10)).ToList<Profile>().Random();
             // process backend result
@@ -354,11 +298,9 @@ namespace friendlyPMC.Patches
         /** 
          * Task for creating Follower Profiles along with applying custom equipment (if specified) to them 
          * **/
-        private async UniTask<Dictionary<int, Profile>> CreateProfilesJob(pitAIBossPlayer player)
+        private async UniTask<Dictionary<string, Profile>> CreateProfilesJob(pitAIBossPlayer player)
         {
-            Dictionary<int, Profile> profiles = new Dictionary<int, Profile>();
-
-            string[] equipOptions = friendlyPMC.GetEquipOptions();
+            Dictionary<string, Profile> profiles = new Dictionary<string, Profile>();
 
             var botSpawnerClass = Controller.BotSpawner;
             var botCreator = AccessTools.Field(typeof(BotSpawner), "_botCreator").GetValue(botSpawnerClass) as BotCreator;
@@ -379,7 +321,7 @@ namespace friendlyPMC.Patches
                 type = sptUsec;
             }
 
-            int memberCount = friendlyPMC.squadSize.Value;
+            int memberCount = Utils.SpawnHelper.spawnMemberIds.Count;
 
             BotSpawnParams @params = new BotSpawnParams();
             @params.ShallBeGroup = new ShallBeGroupParams(true, false, memberCount + 1);
@@ -388,19 +330,14 @@ namespace friendlyPMC.Patches
 
             List<UniTask> profileTasks = new List<UniTask>();
 
-            if (friendlyPMC.squadSetup.Value)
+            if (Utils.SpawnHelper.spawnMemberIds.Count > 0)
             {
-                foreach (var member in friendlyPMC.squadMembers)
+                foreach (var aid in Utils.SpawnHelper.spawnMemberIds)
                 {
-                    // generate profile only for bots with equipment other than default or player's equipment
-                    if (member.Value[1].Value != equipOptions[0])
-                    {
-                        // fetch profile from server
-                        profileTasks.Add(FetchMemberProfile(member, playerProfile, botCreator, side, type, @params).ContinueWith(dt =>
+                    profileTasks.Add(FetchMemberProfile(aid, playerProfile, botCreator, side, type, @params).ContinueWith(dt =>
                         {
-                            profiles[member.Key] = dt;
+                            if (dt != null) profiles[aid] = dt;
                         }));
-                    }
                 }
             }
 
@@ -420,7 +357,7 @@ namespace friendlyPMC.Patches
 
         }
         /** Promise of Follower Profiles that will be cached for faster use **/
-        public UniTask<Dictionary<int, Profile>>? CreateFollowerProfiles(pitAIBossPlayer player)
+        public UniTask<Dictionary<string, Profile>>? CreateFollowerProfiles(pitAIBossPlayer player)
         {
             if (Controller == null) return null;
             if (followerCreationTask.ContainsKey(player.realPlayer.ProfileId))
@@ -483,7 +420,7 @@ namespace friendlyPMC.Patches
             var botSpawnerClass = Controller.BotSpawner;
             BotCreator botCreator = AccessTools.Field(typeof(BotSpawner), "_botCreator").GetValue(botSpawnerClass) as BotCreator;
 
-            int memberCount = friendlyPMC.squadSize.Value;
+            int memberCount = Utils.SpawnHelper.ScavSquadSize;
 
             BotSpawnParams @params = new BotSpawnParams();
             @params.ShallBeGroup = new ShallBeGroupParams(true, false, memberCount + 1);
@@ -496,7 +433,7 @@ namespace friendlyPMC.Patches
 
             for (int i = 0; i < memberCount; i++)
             {
-                tasks.Add(FetchMemberProfile(new KeyValuePair<int, List<BepInEx.Configuration.ConfigEntry<string>>> { }, player.realPlayer.Profile, botCreator, EPlayerSide.Savage, WildSpawnType.assault, @params));
+                tasks.Add(FetchMemberProfile(null, player.realPlayer.Profile, botCreator, EPlayerSide.Savage, WildSpawnType.assault, @params));
             }
 
             alliesCreationTask[player.realPlayer.ProfileId] = UniTask.WhenAll(tasks).AsTask().ContinueWith((task) =>
@@ -544,7 +481,7 @@ namespace friendlyPMC.Patches
             var botSpawnerClass = Controller.BotSpawner;
             BotCreator botCreator = AccessTools.Field(typeof(BotSpawner), "_botCreator").GetValue(botSpawnerClass) as BotCreator;
 
-            int memberCount = friendlyPMC.squadSize.Value;
+            int memberCount = Utils.SpawnHelper.spawnMemberIds.Count;
 
             BotSpawnParams @params = new BotSpawnParams();
             @params.ShallBeGroup = new ShallBeGroupParams(true, false, memberCount + 1);
@@ -633,9 +570,7 @@ namespace friendlyPMC.Patches
             var closestCorePoint = GetClosestCorePoint(Controller, position);
             bossAlly.AddPosition(position, closestCorePoint.Id);
 
-
-            List<Action> spanwers = new List<Action>();
-
+            List<TaskCompletionSource<bool>> spawnTasks = new List<TaskCompletionSource<bool>>();
 
             bossAlly.Profiles.ForEach(profile =>
             {
@@ -749,134 +684,118 @@ namespace friendlyPMC.Patches
                 if (profile.Skills.Perception.Current < scaledPerception)
                     profile.Skills.Perception.SetCurrent(scaledPerception, true);
 
-                spanwers.Add(() =>
+
+                var task = new TaskCompletionSource<bool>();
+
+                spawnTasks.Add(task);
+
+                Stopwatch stopWatch = new Stopwatch();
+                stopWatch.Start();
+
+                Action<BotOwner> OnActivate = new Action<BotOwner>((BotOwner owner) =>
                 {
-                    Stopwatch stopWatch = new Stopwatch();
-                    stopWatch.Start();
-
-                    // switch role on spawning as original one glitches out
-                    /*if (botRole == WildSpawnType.followerBirdEye)
+                    Action<BotOwner> OnBotState = new Action<BotOwner>((BotOwner me) =>
                     {
-                        if (side == EPlayerSide.Bear)
-                        {
-                            profile.Info.Settings.Role = WildSpawnType.pmcBEAR;
-                        }
-                        else if (side == EPlayerSide.Usec)
-                        {
-                            profile.Info.Settings.Role = WildSpawnType.pmcUSEC;
-                        }
-                        else
-                            profile.Info.Settings.Role = WildSpawnType.assault;
+                        BotOwnerManualUpdatePatch.BotOwnerUpdate.Remove(me.ProfileId); // clear watcher
 
-                    }*/
-
-                    Action<BotOwner> OnActivate = new Action<BotOwner>((BotOwner owner) =>
-                    {
-                        Action<BotOwner> OnBotState = new Action<BotOwner>((BotOwner me) =>
+                        try
                         {
-                            BotOwnerManualUpdatePatch.BotOwnerUpdate.Remove(me.ProfileId); // clear watcher
+                            // prevent attack of player on spawn
+                            me.Memory.DeleteInfoAboutEnemy(player.Player());
 
-                            try
+                            me.GetPlayer.ActiveHealthController.RestoreFullHealth(); // ensure bot has full health
+
+                            me.Memory.IsPeace = true;
+
+                            // force player side on the bot
+                            if (me.Side != side)
                             {
-                                // prevent attack of player on spawn
-                                me.Memory.DeleteInfoAboutEnemy(player.Player());
-
-                                me.GetPlayer.ActiveHealthController.RestoreFullHealth(); // ensure bot has full health
-
-                                me.Memory.IsPeace = true;
-
-                                // force player side on the bot
-                                if (me.Side != side)
-                                {
-                                    me.GetPlayer.Profile.Info.Side = side;
-                                }
-
-                                if (!me.IsRole(botRole))
-                                {
-                                    me.GetPlayer.Profile.Info.Settings.Role = botRole;
-                                }
-
-                                // our Pipe needs the same boss logic as knight due to their shared fighting logic
-                                if (me.IsRole(WildSpawnType.followerBigPipe))
-                                {
-                                    if (me.Boss != null)
-                                    {
-                                        if (me.Boss.BossLogic != null)
-                                            me.Boss.BossLogic.Dispose();
-
-                                        me.Boss.BossLogic = new GClass414(me, me.Boss);
-                                        me.Boss.NeedProtection = false;
-                                    }
-
-                                }
-                                // make bot boss a follower
-                                BossPlayers.AddFollower(me, player, false, botRole);
-
-                                Utils.Utils.SetTimeout(() =>
-                                {
-                                    if (spanwers.Count > 0)
-                                    {
-                                        spanwers[spanwers.Count - 1].Invoke();
-                                        spanwers.RemoveAt(spanwers.Count - 1);
-                                    }
-                                    else
-                                    {
-                                        token.Cancel();
-                                        bossAlly.StopSpawn();
-                                    }
-                                }, 1000);
+                                me.GetPlayer.Profile.Info.Side = side;
                             }
-                            catch (Exception ex)
+
+                            if (!me.IsRole(botRole))
                             {
-                                Modules.Logger.LogError("Failed to add " + me.Profile.Nickname + " as ally");
-                                Modules.Logger.LogError(ex);
+                                me.GetPlayer.Profile.Info.Settings.Role = botRole;
                             }
-                        });
 
-                        BotOwnerManualUpdatePatch.BotOwnerUpdate.Add(owner.ProfileId, OnBotState);
+                            // our Pipe needs the same boss logic as knight due to their shared fighting logic
+                            if (me.IsRole(WildSpawnType.followerBigPipe))
+                            {
+                                if (me.Boss != null)
+                                {
+                                    if (me.Boss.BossLogic != null)
+                                        me.Boss.BossLogic.Dispose();
 
-                        // force player side on the bot
-                        if (owner.Side != side)
-                        {
-                            owner.GetPlayer.Profile.Info.Side = side;
-                        }
+                                    me.Boss.BossLogic = new GClass414(me, me.Boss);
+                                    me.Boss.NeedProtection = false;
+                                }
 
-                        BossPlayers.ShallBeFollower(owner);
-
-                        botSpawnerClass.method_11(owner, bossAlly, new Action<BotOwner>((BotOwner follower) =>
-                        {
-                            Modules.Logger.LogInfo("Ally " + follower.Profile.Nickname + " spawned");
+                            }
+                            // make bot boss a follower
+                            BossPlayers.AddFollower(me, player, false, botRole);
 
                             Utils.Utils.SetTimeout(() =>
                             {
-                                follower.BotTalk.TrySay(EPhraseTrigger.Ready, true);
-                            }, 2000);
-
-                        }), true, stopWatch);
-
+                                task.SetResult(true);
+                            }, 1000);
+                        }
+                        catch (Exception ex)
+                        {
+                            Modules.Logger.LogError("Failed to add " + me.Profile.Nickname + " as ally");
+                            Modules.Logger.LogError(ex);
+                            task.SetResult(false);
+                        }
                     });
 
-                    Func<BotOwner, BotZone, BotsGroup> GroupAction = new Func<BotOwner, BotZone, BotsGroup>((BotOwner bt, BotZone zn) =>
+                    BotOwnerManualUpdatePatch.BotOwnerUpdate.Add(owner.ProfileId, OnBotState);
+
+                    // force player side on the bot
+                    if (owner.Side != side)
                     {
-                        return GetPlayerGroup(player, bt, zn, 0, true);
-                    });
+                        owner.GetPlayer.Profile.Info.Side = side;
+                    }
 
-                    ActivateBotFollower(
-                        botCreator,
-                        profile,
-                        new GClass649(position, closestCorePoint.Id, false),
-                        zone, true,
-                        GroupAction,
-                        OnActivate,
-                        token.GetCancelToken()
-                    ).Forget();
+                    BossPlayers.ShallBeFollower(owner);
+
+                    botSpawnerClass.method_11(owner, bossAlly, new Action<BotOwner>((BotOwner follower) =>
+                    {
+                        Modules.Logger.LogInfo("Ally " + follower.Profile.Nickname + " spawned");
+
+                    }), true, stopWatch);
 
                 });
+
+                Func<BotOwner, BotZone, BotsGroup> GroupAction = new Func<BotOwner, BotZone, BotsGroup>((BotOwner bt, BotZone zn) =>
+                {
+                    return GetPlayerGroup(player, bt, zn, 0, true);
+                });
+
+                ActivateBotFollower(
+                    botCreator,
+                    profile,
+                    new GClass649(position, closestCorePoint.Id, false),
+                    zone, true,
+                    GroupAction,
+                    OnActivate,
+                    token.GetCancelToken()
+                ).ContinueWith(t =>
+                {
+                    if (!t)
+                    {
+                        task.SetResult(false);
+                    }
+                }).Forget();
             });
 
-            spanwers.Reverse();
-            spanwers[spanwers.Count - 1].Invoke();
-            spanwers.RemoveAt(spanwers.Count - 1);
+            await UniTask.WhenAll(spawnTasks.Select(t => t.Task.AsUniTask()));
+
+            if (cancelToken == null)
+            {
+                token.Cancel();
+                bossAlly.StopSpawn();
+            }
+
+            if (player.Followers.Count > 0) player.Followers.Random().BotTalk.TrySay(EPhraseTrigger.Ready, true);
         }
 
         public async UniTask SpawnGroupBots(pitAIBossPlayer player)
@@ -911,7 +830,7 @@ namespace friendlyPMC.Patches
 
             Modules.Logger.LogInfo("Spawn Followers");
 
-            int memberCount = friendlyPMC.squadSize.Value;
+            int memberCount = 0;
 
 
             BotCreationDataClass botsData;
@@ -928,83 +847,55 @@ namespace friendlyPMC.Patches
                 {
                     profileTactic[profile.Id] = "Assist";
                 });
+                memberCount = botsData.Profiles.Count;
             }
             else
             {
-                // 0 squadMembers means no squadSetup, so just use default
-                if (friendlyPMC.squadMembers.Count < 1)
+                memberCount = Utils.SpawnHelper.spawnMemberIds.Count;
+
+                BotSpawnParams @params = new BotSpawnParams();
+                @params.ShallBeGroup = new ShallBeGroupParams(true, false, memberCount + 1);
+
+                IProfileData data = new IProfileData(side, type, BotDifficulty.hard, side == EPlayerSide.Savage ? 5f : 0f, @params);
+
+                Dictionary<string, Profile> botsProfile = await CreateFollowerProfiles(player).Value;
+                Dictionary<string, string> botsTactic = new Dictionary<string, string>();
+
+                try
                 {
-                    botsData = await GetPMCProfiles(player);
+                    string tacticsBE = RequestHandler.GetJson("/client/game/bot/followerdetails");
+
+                    List<BotDetails> BETactics = Json.Deserialize<List<BotDetails>>(tacticsBE);
+                    foreach (var item in BETactics)
+                    {
+                        botsTactic[item.Aid] = item.Tactic;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Modules.Logger.LogError(ex);
                 }
 
-                // else use our own profile generator
-                else
+
+                botsData = await BotCreationDataClass.Create(data, botCreator, 0, botSpawnerClass);
+
+                followerCreationTask.Remove(player.realPlayer.ProfileId);
+
+                foreach (var aid in Utils.SpawnHelper.spawnMemberIds)
                 {
-                    BotSpawnParams @params = new BotSpawnParams();
-                    @params.ShallBeGroup = new ShallBeGroupParams(true, false, memberCount + 1);
-
-                    IProfileData data = new IProfileData(side, type, BotDifficulty.hard, side == EPlayerSide.Savage ? 5f : 0f, @params);
-
-                    Dictionary<int, Profile> botsProfile = await CreateFollowerProfiles(player).Value;
-
-                    botsData = await BotCreationDataClass.Create(data, botCreator, 0, botSpawnerClass);
-
-                    followerCreationTask.Remove(player.realPlayer.ProfileId);
-
-                    foreach (var member in friendlyPMC.squadMembers)
+                    if (botsProfile.TryGetValue(aid, out Profile profile))
                     {
-                        string tactic = member.Value[0].Value;
-                        string[] availableTactics = friendlyPMC.GetTacticOptions();
-
-                        string eq = member.Value[1].Value;
-
-                        // first to try see if this profile has any custom equipment
-                        if (botsProfile.TryGetValue(member.Key, out Profile profile))
+                        botsData.AddProfile(profile);
+                        // see what tactic this follower will have
+                        if (botsTactic.TryGetValue(aid, out string tactic))
                         {
-
-                            botsData.AddProfile(profile);
+                            profileTactic[profile.Id] = tactic;
                         }
                         else
                         {
-                            // else just use the profile as it is
-                            profile = await FetchMemberProfile(member, player.realPlayer.Profile, botCreator, side, type, @params);
-
-                            botsData.AddProfile(profile);
-                        }
-
-                        // see what tactic this follower will have
-                        if (tactic != null && tactic != availableTactics[0])
-                        {
-
-                            if (tactic == availableTactics[3])
-                            {
-                                tactic = "Push";
-                            }
-                            else if (tactic == availableTactics[4])
-                            {
-                                tactic = "Defend";
-                            }
-                            else if (tactic == availableTactics[2])
-                            {
-                                tactic = "Marksman";
-
-                                // - adjust sniper skill only for marskman
-                                float maxSniper = 5500f;
-                                float sniperIncrement = 102f;
-                                int botLevel = profile.Info.Level;
-
-                                float scaledSniper = Utils.Utils.GetScaledValue(0f, sniperIncrement, botLevel, maxSniper);
-                                if (profile.Skills.Sniper.Current < scaledSniper)
-                                    profile.Skills.Sniper.SetCurrent(scaledSniper, true);
-                            }
-                            else if (tactic == availableTactics[1])
-                            {
-                                tactic = "Guard";
-                            }
-                            profileTactic.Add(profile.ProfileId, tactic);
+                            profileTactic[profile.Id] = "Default";
                         }
                     }
-
                 }
 
             }
@@ -1081,16 +972,7 @@ namespace friendlyPMC.Patches
 
                     botSpawnerClass.method_11(owner, botsData, new Action<BotOwner>((BotOwner follower) =>
                     {
-
                         Modules.Logger.LogInfo("Follower " + follower.Profile.Nickname + " spawned");
-
-                        /*spawnedFollowers++;
-
-                        if (spawnedFollowers >= memberCount)
-                        {
-                            token.Cancel();
-                            botsData.StopSpawn();
-                        }*/
 
                     }), shallBeGroup, stopWatch);
 
@@ -1142,8 +1024,6 @@ namespace friendlyPMC.Patches
 
                     PingTeamates.Enable();
 
-                    friendlyPMC.Instance.GetEquipmentBuilds(); // ensure equipment is gathered
-
                     Props.Reset();
 
                     BotsEventsControllerSpawnPatch.squadSpawned = false;
@@ -1170,22 +1050,16 @@ namespace friendlyPMC.Patches
                 {
                     if (playerBoss.Player().Side != EPlayerSide.Savage)
                     {
-                        if (!friendlyPMC.squadSpawn.Value)
+                        if (Utils.Utils.FlagGet("spawnKnight") || Utils.Utils.FlagGet("spawnBigPipe") || Utils.Utils.FlagGet("spawnBirdEye"))
                         {
                             if (!HasFika()) Instance?.PreFetchBossProfiles(playerBoss);
-
                         }
-                        else if (friendlyPMC.squadSetup.Value)
+                        else if (Utils.SpawnHelper.spawnMemberIds.Count > 0)
                         {
-                            if (friendlyPMC.squadMembers.Count < 1)
-                            {
-                                if (!HasFika()) Instance?.PreFetchPMCProfiles(playerBoss);
-                            }
-                            else
-                                Instance?.CreateFollowerProfiles(playerBoss);
+                            Instance?.CreateFollowerProfiles(playerBoss);
                         }
                     }
-                    else if (playerBoss.Player().Side == EPlayerSide.Savage && friendlyPMC.squadSpawn.Value)
+                    else if (playerBoss.Player().Side == EPlayerSide.Savage && Utils.SpawnHelper.ScavSquad)
                     {
                         Instance?.PreFetchScavProfiles(playerBoss);
                     }
@@ -1229,7 +1103,6 @@ namespace friendlyPMC.Patches
                 // do not spawn the Goons if we are running with them
                 if (
                     wave.BossType == WildSpawnType.bossKnight &&
-                    !friendlyPMC.squadSpawn.Value &&
                     (Utils.Utils.FlagGet("spawnKnight") || Utils.Utils.FlagGet("spawnBigPipe") || Utils.Utils.FlagGet("spawnBirdEye"))
                 )
                 {
@@ -1293,12 +1166,25 @@ namespace friendlyPMC.Patches
 
             List<UniTask> squadSpawners = new List<UniTask>();
 
-            if (friendlyPMC.squadSpawn.Value)
+            List<string> scavPlayers = new List<string>();
+            BotsControllerPatch.spawnedPlayers.ForEach(playerBoss =>
+            {
+                if (playerBoss.realPlayer.Side == EPlayerSide.Savage && Utils.SpawnHelper.ScavSquad)
+                {
+                    UniTask scavSpanner = BotsControllerPatch.Instance.SpawnGroupBots(playerBoss);
+                    squadSpawners.Add(scavSpanner);
+                    scavPlayers.Add(playerBoss.realPlayer.ProfileId);
+                    return;
+                }
+            });
+
+            if (Utils.SpawnHelper.spawnMemberIds.Count > 0)
             {
                 Modules.Logger.LogInfo("Start Squad Spawn");
 
                 BotsControllerPatch.spawnedPlayers.ForEach(playerBoss =>
                 {
+                    if (scavPlayers.Contains(playerBoss.realPlayer.ProfileId)) return;
                     UniTask squadSpanner = BotsControllerPatch.Instance.SpawnGroupBots(playerBoss);
                     squadSpawners.Add(squadSpanner);
                 });
@@ -1326,6 +1212,8 @@ namespace friendlyPMC.Patches
 
                     BotsControllerPatch.spawnedPlayers.ForEach(playerBoss =>
                     {
+                        if (scavPlayers.Contains(playerBoss.realPlayer.ProfileId)) return;
+
                         try
                         {
                             WildSpawnType type = WildSpawnType.bossKnight;
@@ -1383,6 +1271,8 @@ namespace friendlyPMC.Patches
             InteractableObjects.Dispose();
             NpcMessage.Dispose();
 
+
+            BossPlayers.SaveFollowersProgress();
             BossPlayers.Dispose();
             Receivers.Dispose();
 
@@ -1400,6 +1290,7 @@ namespace friendlyPMC.Patches
 
             Enemy.ClearEnemiesLocations();
             Utils.Utils.FlagsClear();
+            Utils.Utils.ValuesClear();
 
             AIDataContructPatch.playerAIData.Clear();
 
@@ -1410,6 +1301,15 @@ namespace friendlyPMC.Patches
             LookSensorPatch.FlushSwitches();
 
             Modules.Logger.LogInfo("Raid Ended");
+
+            try
+            {
+                RequestHandler.GetJson("/singleplayer/pitraidend");
+            }
+            catch (Exception ex)
+            {
+                Modules.Logger.LogError(ex);
+            }
 
             return true;
         }
@@ -1462,8 +1362,9 @@ namespace friendlyPMC.Patches
 
             });
 
-            if (boss.realPlayer.Profile.TryGetTraderInfo("67768b19fa281ca31708b187", out var traderInfo))
+            if (boss.realPlayer.Profile.TryGetTraderInfo(Utils.Props.KnightTrader, out var traderInfo))
             {
+                if (traderInfo.Disabled) return;
                 boss.Followers.ForEach(bot =>
                 {
                     if (
@@ -1472,7 +1373,7 @@ namespace friendlyPMC.Patches
                         (bot.IsRole(WildSpawnType.followerBirdEye) && birdEyeIncrease)
                     )
                     {
-                        double standing = boss.realPlayer.Profile.GetTraderStanding("67768b19fa281ca31708b187");
+                        double standing = boss.realPlayer.Profile.GetTraderStanding(Utils.Props.KnightTrader);
                         if (standing < maxStanding)
                         {
                             traderInfo.SetStanding(Math.Min(maxStanding, standing + 0.05));

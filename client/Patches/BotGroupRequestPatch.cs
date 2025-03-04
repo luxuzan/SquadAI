@@ -7,6 +7,7 @@ using friendlyPMC.Modules;
 using HarmonyLib;
 using System;
 using System.Reflection;
+using System.Collections.Generic;
 
 
 namespace friendlyPMC.Patches
@@ -48,14 +49,53 @@ namespace friendlyPMC.Patches
                         }
                     }
                 }
-                
+                // allow player to request a BOT to follow him
                 if (player.Side == posibleExecuter.Side)
                 {
-                    int followLimit = friendlyPMC.extraPickups.Value;
-                    if (friendlyPMC.squadSpawn.Value) followLimit = followLimit + friendlyPMC.squadSize.Value;
+                    bool canPickup = false;
+                    List<BotFollowerPlayer> followers = BossPlayers.GetFollowersByBoss(player.ProfileId);
+                    int currentFollowers = followers.Count;
+                    int pickLimit = Utils.SpawnHelper.Pickups + followers.FindAll(f=>f.IsSquadMate).Count;
+                    // if restrictions are enabled, limit the pickups based on player vs bot level
+                    if(Utils.SpawnHelper.Restrictions && pickLimit > 0) 
+                    {
+                        int playerLevel = player.Profile.Info.Level;
+                        int botLevel = posibleExecuter.Profile.Info.Level;
+                        int maxPickups = 10;
+                        int minLevel = 10; 
+
+                        int currentLimit = pickLimit;
+
+                        if (playerLevel < minLevel)
+                        {
+                            canPickup = false;
+                        } 
+                        else 
+                        {
+                            int allowedMin = playerLevel - Math.Max(1, currentLimit / 2);
+                            int allowedMax = playerLevel + Math.Min(10, currentLimit * 2);
+
+                            if (botLevel < allowedMin || botLevel > allowedMax)
+                            {
+                                canPickup = false;
+                            } 
+                            else 
+                            {
+                                int adjustedLimit = Math.Max(1, currentLimit - (currentFollowers / 2));
+                                if (adjustedLimit > 0 && currentFollowers < maxPickups)
+                                {
+                                    canPickup = true;
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        canPickup = followers.Count < pickLimit;
+                    }
 
                     // add BOT as follower to the player BOSS if limit was not reached
-                    if (BossPlayers.GetFollowersByBoss(player.ProfileId).Count < followLimit)
+                    if (canPickup)
                     {
                         if (BossPlayers.AddFollower(posibleExecuter, playerBoss) != null)
                         {

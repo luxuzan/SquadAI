@@ -209,11 +209,11 @@ namespace friendlyPMC.Components.Tactics
                 if (!botOwner_0.Memory.IsInCover)
                 {
                     // - find cover to shoot from
-                    GetClosestAttackCoverPoint(botPosition,80f);
+                    GetClosestAttackCoverPoint(botPosition, 80f);
 
                     if (customNavigationPoint_0 != null)
                     {
-                        if (commonLayer.GetNavDistance(customNavigationPoint_0.Position) < 25f)
+                        if (!commonLayer.SprintDistance(customNavigationPoint_0.Position,25f))
                         {
                             return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.goToCoverPointTactical, "relocate");
                         }
@@ -305,7 +305,7 @@ namespace friendlyPMC.Components.Tactics
 
                     if (customNavigationPoint_0 != null)
                     {
-                        if (commonLayer.GetNavDistance(customNavigationPoint_0.Position) < commonLayer.sprintDistance)
+                        if (!commonLayer.SprintDistance(customNavigationPoint_0.Position))
                         {
                             botOwner_0.GoToSomePointData.SetPoint(customNavigationPoint_0.Position);
                             return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.goToPoint, "regroupToBoss");

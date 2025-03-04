@@ -355,7 +355,7 @@ namespace friendlyPMC.Components.Tactics
         {
             coverType = type;
         }
-        /** Find a shoot positionm that is closest to the enemy but at a minimum distance and maximum from the enemy **/
+        /** Find a shoot position that is closest to the enemy but at a minimum distance and maximum from the enemy **/
         // customNavigationPoint_1
         public CustomNavigationPoint GetClosestShootCover(Vector3 centerPosition, float maxDistance = 150f, float minDistance = 2f, bool inbetween = false)
         {
@@ -400,7 +400,7 @@ namespace friendlyPMC.Components.Tactics
 
             return customNavigationPoint_1;
         }
-        /** Find the closest cover point to the given position, within the given radius and ensuring it is at minimum safeDistance from danger **/
+        /** Find the closest cover point to the given position **/
         // customNavigationPoint_2
         public CustomNavigationPoint GetClosestCoverPoint(Vector3 centerPosition, float searchRadius)
         {
@@ -408,7 +408,7 @@ namespace friendlyPMC.Components.Tactics
 
             coverTimer_2 = 1f + Time.time;
 
-            CustomNavigationPoint point = Covers.GetCover(botOwner_0, centerPosition, CoverSearchType.closerToSelectedPoint, searchRadius);
+            CustomNavigationPoint point = Covers.GetClosestCoverPoint(botOwner_0, centerPosition, searchRadius);
 
             customNavigationPoint_2 = point;
 
@@ -427,43 +427,13 @@ namespace friendlyPMC.Components.Tactics
 
             Vector3 botPosition = botOwner_0.Transform.position;
             pitAIBossPlayer boss = HasBoss() ? GetBoss() : null;
-            List<CustomNavigationPoint> areaCovers = botOwner_0.Covers.GetClosePoints(centerPosition, searchRadius);
 
-            NavMeshPath _navMeshPath = new NavMeshPath();
-
-            customNavigationPoint_2 = Covers.ClosestPoint(botOwner_0.Id, botPosition, centerPosition, areaCovers, (CustomNavigationPoint point) =>
+            customNavigationPoint_2 = Utils.Covers.GetClosestCoverPoint(botOwner_0, centerPosition, searchRadius, 1f, (CustomNavigationPoint point) =>
             {
                 if (boss != null && (boss.Followers.Count < 2 || !IsPointFreeGroup(point))) return false;
 
-                float range = Vector3.Distance(centerPosition, point.Position);
-                if (range <= maxInnerRadius)
-                {
-                    _navMeshPath.ClearCorners();
-                    bool resut = NavMesh.CalculatePath(botPosition, point.Position, -1, _navMeshPath);
-                    if (resut && _navMeshPath.status == NavMeshPathStatus.PathComplete)
-                    {
-
-                        float dist = _navMeshPath.CalculatePathLength();
-                        if (dist > maxInnerRadius)
-                        {
-                            return false;
-                        }
-                    }
-                    else
-                    {
-                        return false;
-                    }
-                    // check if the point is at a relative same height as the center position
-                    //if (Mathf.Abs(botPosition.y - point.Position.y) > 1f) return false;
-
-                    return true;
-                }
-
-                return false;
-
+                return true;
             });
-
-            botOwner_0.Memory.SetCoverPoints(customNavigationPoint_2);
 
             return customNavigationPoint_2;
 
@@ -477,7 +447,7 @@ namespace friendlyPMC.Components.Tactics
 
             coverTimer_0 = 1f + Time.time;
 
-            CustomNavigationPoint point1 = Covers.GetCover(botOwner_0, centerPosition, CoverSearchType.distToBotAndToCenter, searchRadius);
+            CustomNavigationPoint point1 = Covers.GetCoverPoint(botOwner_0, centerPosition, searchRadius);
 
             customNavigationPoint_0 = point1;
             botOwner_0.Memory.SetCoverPoints(point1);
@@ -492,13 +462,10 @@ namespace friendlyPMC.Components.Tactics
             Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
             EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
 
-            NavMeshPath navMeshPath = new NavMeshPath();
-
-            List<CustomNavigationPoint> areaCovers = botOwner_0.Covers.GetClosePoints(centerPosition, 100f);
-
-            CustomNavigationPoint point = Covers.ClosestPoint(botOwner_0.Id, botPosition, centerPosition, areaCovers, (CustomNavigationPoint pt) =>
+            CustomNavigationPoint point = Utils.Covers.GetClosestCoverPoint(botOwner_0, centerPosition, 100f, 10f, (CustomNavigationPoint pt) =>
             {
                 bool good = true;
+
                 // should not be seen by any enemy
                 try
                 {
@@ -515,25 +482,10 @@ namespace friendlyPMC.Components.Tactics
                     // some unknown error can happen on getting enemy position
                 }
 
-                if (good)
-                {
-                    navMeshPath.ClearCorners();
-                    bool result = NavMesh.CalculatePath(centerPosition, pt.Position, -1, navMeshPath);
-                    if (result && navMeshPath.status == NavMeshPathStatus.PathComplete)
-                    {
-                        float dist = navMeshPath.CalculatePathLength();
-
-                        if (dist > Vector3.Distance(botPosition, pt.Position) + 10f) good = false;
-                    }
-                    else good = false;
-                }
-
                 return good;
-
-            }, safeDistance);
+            });
 
             customNavigationPoint_3 = point;
-            botOwner_0.Memory.SetCoverPoints(point);
 
             if (point != null)
             {
@@ -569,6 +521,11 @@ namespace friendlyPMC.Components.Tactics
         public float GetNavDistance(Vector3 point)
         {
             return Utils.Utils.GetNavDistance(botOwner_0.GetPlayer.Transform.position, point, _navMeshPath);
+        }
+
+        public bool SprintDistance(Vector3 point, float? distance = null)
+        {
+            return !Utils.Utils.IsWithinDistance(point, botOwner_0.GetPlayer.Transform.position, distance.HasValue ? distance.Value : sprintDistance);
         }
 
         public AICoreActionResultStruct<BotLogicDecision>? DogFight(out CustomNavigationPoint navpoint)
@@ -634,7 +591,7 @@ namespace friendlyPMC.Components.Tactics
                     if (customNavigationPoint_2 == null)
                     {
                         ResetTimer("coverTimer_2");
-                        customNavigationPoint_2 = Covers.GetCover(botOwner_0, botPosition, CoverSearchType.closerToSelectedPoint, coverSearchRadius);
+                        customNavigationPoint_2 = Covers.GetClosestCoverPoint(botOwner_0, botPosition, coverSearchRadius);
                     }
 
                     navpoint = customNavigationPoint_2;
@@ -758,7 +715,7 @@ namespace friendlyPMC.Components.Tactics
 
                         if (customNavigationPoint_3 != null)
                         {
-                            if (GetNavDistance(customNavigationPoint_3.Position) > sprintDistance)
+                            if (SprintDistance(customNavigationPoint_3.Position))
                             {
                                 _reachedCover = false;
                                 return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "runToHeal");
@@ -789,7 +746,7 @@ namespace friendlyPMC.Components.Tactics
                     if (customNavigationPoint_2 != null)
                     {
                         botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Ambush);
-                        if (GetNavDistance(customNavigationPoint_2.Position) > sprintDistance && Enemy.DistanceProxy(botOwner_0, botPosition) > Enemy.ProxyDistance.VeryClose)
+                        if (SprintDistance(customNavigationPoint_2.Position) && Enemy.DistanceProxy(botOwner_0, botPosition) > Enemy.ProxyDistance.VeryClose)
                         {
                             _reachedCover = false;
                             return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "runToHeal");
@@ -849,7 +806,7 @@ namespace friendlyPMC.Components.Tactics
                 _reachedCover = false;
                 botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Attack);
 
-                if (GetNavDistance(customNavigationPoint_2.Position) < sprintDistance)
+                if (!SprintDistance(customNavigationPoint_2.Position))
                     return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.goToCoverPointTactical, "moveCloserToBoss");
                 else
                 {
@@ -891,7 +848,7 @@ namespace friendlyPMC.Components.Tactics
 
                 if (customNavigationPoint_1 != null)
                 {
-                    if (GetNavDistance(customNavigationPoint_1.Position) > sprintDistance)
+                    if (SprintDistance(customNavigationPoint_1.Position))
                     {
                         return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "relocateFast");
                     }

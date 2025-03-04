@@ -15,18 +15,17 @@ namespace friendlyPMC.Utils
 
             IPlayer requester = request != null ? bot.BotRequestController.CurRequest.Requester : null;
 
-            if(requester == null && bot.BotFollower.HaveBoss)
+            if (requester == null && bot.BotFollower.HaveBoss)
             {
                 requester = bot.BotFollower.BossToFollow.Player();
             }
 
-            if(requester == null) {
+            if (requester == null)
+            {
                 return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.followerPatrol, "requester.None");
             }
 
             Vector3 requestPos = requester.Transform.position;
-
-            NavMeshPath mesh = new NavMeshPath();
 
             // try to find a valid position within the sphere
             Vector3? finPos = null;
@@ -42,13 +41,14 @@ namespace friendlyPMC.Utils
                 if (!finPos.HasValue)
                 {
                     finPos = navMeshHit.position;
-                } else if((requestPos - navMeshHit.position).sqrMagnitude < (requestPos - finPos.Value).sqrMagnitude)
+                }
+                else if ((requestPos - navMeshHit.position).sqrMagnitude < (requestPos - finPos.Value).sqrMagnitude)
                 {
                     finPos = navMeshHit.position;
                 }
             }
             // no valid point found
-            if(!finPos.HasValue)
+            if (!finPos.HasValue)
             {
                 return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.followerPatrol, "requester.badPosition");
             }

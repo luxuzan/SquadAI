@@ -98,7 +98,7 @@ namespace friendlyPMC.Actions
                 if (float_4 < Time.time)
                 {
                     float_4 = Time.time + 2f;
-                    sprint = Utils.Utils.GetNavDistance(botOwner_0.GetPlayer.Transform.position, coverPosition.Value) > 20f;
+                    sprint = !Utils.Utils.IsWithinDistance(coverPosition.Value, botOwner_0.GetPlayer.Transform.position, 20f);
                 }
                 return;
             }
@@ -131,8 +131,6 @@ namespace friendlyPMC.Actions
                 // - go for closest cover point to the boss
                 CustomNavigationPoint cover = Covers.GetClosestCoverPoint(botOwner_0, bossPos, Props.searchRadius, 5f, (CustomNavigationPoint point) =>
                 {
-                    if (!GClass369.IsDangerPositionFarEnough(point.Position, new Vector3[] { bossPos }, 0.5f * 0.5f)) return false;
-
                     if (botOwner_0.BotsGroup.MembersCount == 1) return true;
 
                     bool isgood = true;
@@ -149,7 +147,7 @@ namespace friendlyPMC.Actions
                     _closestPoint = cover;
                     botOwner_0.GoToSomePointData.SetPoint((Vector3)coverPosition);
 
-                    sprint = Utils.Utils.GetNavDistance(botOwner_0.GetPlayer.Transform.position, (Vector3)coverPosition) > 20f;
+                    sprint = (coverPosition.Value - botOwner_0.GetPlayer.Transform.position).sqrMagnitude > 20f * 20f;
                     botOwner_0.GoToSomePointData.UpdateToGo(sprint);
                     botOwner_0.Steering.LookToPoint(botOwner_0.Memory.GoalEnemy.GetCenterPart());
 

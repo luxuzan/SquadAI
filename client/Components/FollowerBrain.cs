@@ -388,7 +388,7 @@ namespace friendlyPMC.Components
                 if (distance <= 35f)
                 {
                     FakeShot(shootdir);
-                    if (Utils.Utils.GetNavDistance(_owner.Position, position) <= 15f)
+                    if ( Utils.Utils.GetNavDistance(_owner.Position, position) <= 15f)
                     {
                         EnemyInfo enInfo = Utils.Enemy.MakeEnemy(_owner, enemy);
                         enInfo?.SetVisible(true);
@@ -565,7 +565,7 @@ namespace friendlyPMC.Components
                 {
                     _defaultTactic = tactic;
                     // - if default is Support Tactic - change the weapon selector
-                    if (_defaultTactic == "Guard" || _defaultTactic == friendlyPMC.GetTacticOptions()[1])
+                    if (_defaultTactic == "Guard")
                     {
                         SetGrenadierSelector();
                     }

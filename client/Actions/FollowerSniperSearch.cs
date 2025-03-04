@@ -129,7 +129,7 @@ namespace friendlyPMC.Actions
                     if (float_4 < Time.time)
                     {
                         float_4 = Time.time + 2f;
-                        sprint = Utils.Utils.GetNavDistance(botOwner_0.GetPlayer.Transform.position, spotPosition.Value) > 20f;
+                        sprint = !Utils.Utils.IsWithinDistance(spotPosition.Value, botOwner_0.GetPlayer.Transform.position, 20f); ;
                     }
                     return;
                 }
@@ -169,7 +169,7 @@ namespace friendlyPMC.Actions
                     }
 
                     botOwner_0.GoToSomePointData.SetPoint((Vector3)spotPosition);
-                    sprint = Utils.Utils.GetNavDistance(botOwner_0.GetPlayer.Transform.position, (Vector3)spotPosition) > 20f;
+                    sprint = !Utils.Utils.IsWithinDistance(spotPosition.Value, botOwner_0.GetPlayer.Transform.position, 20f);
                     botOwner_0.GoToSomePointData.UpdateToGo(sprint);
                     botOwner_0.LookData.ResetUpdateTime();
                     botOwner_0.LookData.SetLookPointByHearing(null);
@@ -296,7 +296,7 @@ namespace friendlyPMC.Actions
                                     5f,
                                     (CustomNavigationPoint point) =>
                                     {
-                                        if (!GClass369.IsDangerPositionFarEnough(point.Position, new Vector3[] { bossPos }, 0.5f * 0.5f) || !point.CanIHide(new Vector3[] { enemySpot }, 5f, true)) return false;
+                                        if (!point.CanIHide(new Vector3[] { enemySpot }, 5f, true)) return false;
 
                                         return true;
                                     }

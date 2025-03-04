@@ -22,11 +22,14 @@ export abstract class TraderBase {
 		assort: string;
 		quests: string;
 		weapons?: string;
+		settings?: string;
 	};
 
 	public traderBase: ITraderBase;
 	private traderAssort: ITraderAssort;
 	private traderQuests: Record<string, Record<string, string>>;
+
+	public traderSettings: { enabled: boolean };
 
 	constructor(
 		modName: string,
@@ -35,6 +38,7 @@ export abstract class TraderBase {
 			assort: string;
 			quests: string;
 			weapons?: string;
+			settings?: string;
 		},
 		preSptModLoader: PreSptModLoader,
 		imageRouter: ImageRouter,
@@ -82,6 +86,10 @@ export abstract class TraderBase {
 				}
 			}
 		}
+
+		if (this.traderFiles.settings) {
+			this.traderSettings = require(this.traderFiles.settings);
+		}
 	}
 
 	AddToDb(tables: IDatabaseTables) {
@@ -106,6 +114,7 @@ export class KnightTrader extends TraderBase {
 				assort: "../traderKnight/assort.json",
 				quests: "../traderKnight/quests.json",
 				weapons: "../traderKnight/weapons",
+				settings: "../traderKnight/settings.json",
 			},
 			preSptModLoader,
 			imageRouter,
