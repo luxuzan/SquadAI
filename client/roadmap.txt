@@ -38,11 +38,14 @@
 
 - x add localization
 
--- === 4.0.1 - bug fixes === ---:
-- fix shuttering issue in Factory with "Guard" tactic
 
 -- === 4.1.0 === ---:
-- attempt to make transit work while in a group with followers (this needs profile and equipment saving of the bot in order to restore it after transit) - TransitPoint.cs > method_6 capture the result and remove bots from the hashset
+- x - fix shuttering issue in Factory with "Guard" tactic
+- x attempt to make transit work while in a group with followers (this needs profile and equipment saving of the bot in order to restore it after transit) - TransitPoint.cs > method_6 capture the result and remove bots from the hashset
+- x - make transit trigger work
+- x - keep track of what bot was in the group to re add him
+- x - have bot appear again in the raid loading screen (if possible)
+- x - save the bot's profile and equipment to restore it after transit (not actually needed because we send items to the user at raid exist)
 - make "Default" and "Support" tactics be able to handle being equipped with a shotgun and a secondary weapon
 - - shotgun tactic #1 - shotgung is secondary weapon, switch to it when doing a push
 - - shotgun tactic #2 - shotgun is primary weapon, switch to secondary for mid to long range attacks
@@ -58,16 +61,13 @@
 - - when these quests are active enforce same side faction to not be hostile
 - - penalize player for killing same side faction members
 - - if player completes the first quest with both followers alive, choose one to become a teammate
-- player level to determine if he can pick up any extra followers and how many (maximum 3, disable configuration regarding this)
 - scav karma and level to determine with how many followers can the player spawn (maxium 3) and extra pickups (maximum 2 extras)
 
 
 ==================================================================================
-RELEASE NOTES (4.0.0)
-Revamped the setup for spawning with followers, check update decription for more details
-Rogues (including the Goons) will now be hostile towards the player when the player has a quest that requires killing them
-Knight trader can now be disabled. This will disable everything related to the Goons. See Gameplay Guide for more details
-Improved performance of cover search during combat
+RELEASE NOTES (4.1.0)
+Fixed shuttering issue in Factory
+Made transit work while spawning with followers
 
 DESCRIPTION UPDATES:
 - explain the hole squad manager terminal and how to use it

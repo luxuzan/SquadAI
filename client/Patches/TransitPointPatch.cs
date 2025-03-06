@@ -1,6 +1,9 @@
-﻿using EFT;
+﻿using Comfort.Common;
+using EFT;
 using EFT.Interactive;
 using EFT.InventoryLogic;
+using friendlyPMC.Components;
+using friendlyPMC.Modules;
 using HarmonyLib;
 using SPT.Reflection.Patching;
 using System;
@@ -12,20 +15,50 @@ using System.Threading.Tasks;
 
 namespace friendlyPMC.Patches
 {
-    internal class GClass1642Patch : ModulePatch
-
+    /** On extracting via transit point, remember bots the player was with so we can re-spawn them **/
+    internal class TransitPointPatch : ModulePatch
     {
         protected override MethodBase GetTargetMethod()
         {
-            return AccessTools.Method(typeof(GClass1642), "Transit");
+            return AccessTools.Method(typeof(TransitPoint), "method_6");
         }
 
-        [PatchPrefix]
-        private static void PatchPrefix(GClass1642 __instance, TransitPoint point, ref int playersCount, string hash, ref Dictionary<string, ProfileKey> keys, Player player)
+        [PatchPostfix]
+        private static void PatchPostfix(string groupId,
+                        HashSet<string> __result,  // The returned hashSet
+                        HashSet<string> singlePlayers,
+                        HashSet<string> partyPlayers,
+                        ref bool partyIsFull)
         {
-            Modules.Logger.LogInfo("playersCount: " + playersCount);
-            Modules.Logger.LogInfo("hash: " + hash);
-            Modules.Logger.LogInfo("keys: " + keys);
+            partyIsFull = true;
+
+            IEnumerable<IPlayer> groupPlayers = Singleton<GameWorld>.Instance.GroupPlayers(groupId, null);
+
+            foreach (IPlayer player in groupPlayers)
+            {
+                if (BossPlayers.IsPlayerBoss(player.ProfileId))
+                {
+                    pitAIBossPlayer boss = BossPlayers.GetBoss(player.ProfileId);
+                    BossPlayers.GetFollowersByBoss(player.ProfileId).ForEach(follower =>
+                    {
+                        BotOwner bot = follower.GetBot();
+
+                        if (follower != null && !bot.IsDead && (follower.IsSquadMate || Utils.Props.BossFollowersType.Contains(bot.Profile.Info.Settings.Role)))
+                        {
+                            foreach (var info in MainMenuControllerPatch.GroupPlayers)
+                            {
+                                if (info.Id == bot.ProfileId)
+                                {
+                                    MainMenuControllerPatch.TransitPlayers.Add(info);
+                                    Utils.Utils.FlagSet("RaidTransit", true);
+                                    return;
+                                }
+                            }
+                        }
+                    });
+
+                }
+            }
         }
     }
 }

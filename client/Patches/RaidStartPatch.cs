@@ -193,6 +193,7 @@ namespace friendlyPMC.Patches
     internal class MainMenuControllerPatch : ModulePatch
     {
         public static GClass3771<GClass1323> GroupPlayers { get; set; }
+        public static readonly GClass3771<GClass1323> TransitPlayers = new GClass3771<GClass1323>();
 
         protected override MethodBase GetTargetMethod()
         {
@@ -205,6 +206,7 @@ namespace friendlyPMC.Patches
             MatchmakerPlayerControllerClass matchmakerPlayerControllerClass = AccessTools.Field(typeof(MainMenuController), "matchmakerPlayerControllerClass").GetValue(__instance) as MatchmakerPlayerControllerClass;
 
             GroupPlayers = new GClass3771<GClass1323>();
+
             foreach (var item in matchmakerPlayerControllerClass.GroupPlayers)
             {
                 if (item != matchmakerPlayerControllerClass.CurrentPlayer)
@@ -215,6 +217,17 @@ namespace friendlyPMC.Patches
             {
                 matchmakerPlayerControllerClass.GroupPlayers.Remove(item);
             }
+
+            if (TransitPlayers.Count > 0)
+            {
+                foreach (var item in TransitPlayers)
+                {
+                    var player = GroupPlayers.FirstOrDefault(x => x.AccountId == item.AccountId);
+                    if (player == null) GroupPlayers.Add(item);
+                }
+            }
+
+            TransitPlayers.Clear();
 
             RaidSettings raidSettings_0 = AccessTools.Field(typeof(MainMenuController), "raidSettings_0").GetValue(__instance) as RaidSettings;
             raidSettings_0.RaidMode = ERaidMode.Local;
@@ -245,6 +258,34 @@ namespace friendlyPMC.Patches
         {
             RaidSettings _raidSettings = AccessTools.Field(typeof(TarkovApplication), "_raidSettings").GetValue(__instance) as RaidSettings;
             _raidSettings.RaidMode = ERaidMode.Local;
+        }
+    }
+    /** Ensure raid loading screen reflects the correct number of players **/
+    internal class MatchmakerTimeHasComeShowPatch : ModulePatch
+    {
+        protected override MethodBase GetTargetMethod()
+        {
+            return AccessTools.Method(typeof(MatchmakerTimeHasCome), "Show", new Type[]
+            {
+                typeof(ISession),
+                typeof(RaidSettings),
+                typeof(MatchmakerPlayerControllerClass)
+            });
+        }
+        [PatchPrefix]
+        private static void PatchPrefix(MatchmakerTimeHasCome __instance, ISession session, RaidSettings raidSettings, MatchmakerPlayerControllerClass matchmaker)
+        {
+            if (MainMenuControllerPatch.TransitPlayers.Count > 0)
+            {
+                foreach (var item in MainMenuControllerPatch.TransitPlayers)
+                {
+                    var player = matchmaker.GroupPlayers.FirstOrDefault(x => x.AccountId == item.AccountId);
+                    if (player == null)
+                    {
+                        matchmaker.GroupPlayers.Add(item);
+                    }
+                }
+            }
         }
     }
 }

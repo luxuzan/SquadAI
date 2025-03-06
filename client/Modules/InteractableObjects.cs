@@ -81,13 +81,9 @@ namespace friendlyPMC.Modules
 
             if (flatItems != null && flatItems.Any())
             {
-                var info = Instance._followersWithLoot.Values.Random();
-
                 RequestHandler.PutJson("/singleplayer/returnitems", new
                 {
                     items = flatItems,
-                    member = info,
-                    alive = !_isBossDead
                 }.ToJson(_defaultJsonConverters));
 
                 return true;

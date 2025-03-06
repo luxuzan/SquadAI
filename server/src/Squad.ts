@@ -301,14 +301,7 @@ class friendlyPMC {
 			"friendlyPMC",
 			[
 				new RouteAction("/singleplayer/returnitems", (url: string, info: any, sessionID: string, output: string): any => {
-					let member = <IUserDialogInfo>info.member;
-
-					this.squadBot.getSquadList(sessionID).forEach(friend => {
-						if (friend.aid.toString() == member.aid.toString()) {
-							member = friend;
-						}
-					});
-
+					let member = this.squadBot.getChatBot();
 					member._id = this.hashUtil.generate(); // ensure it will be a new dialog
 
 					const details: ISendMessageDetails = {
@@ -316,7 +309,7 @@ class friendlyPMC {
 						sender: MessageType.USER_MESSAGE,
 						senderDetails: member,
 						//@prettier-ignore
-						messageText: randomUtil.getArrayValue(info.alive ? this.lang.returnItems : this.lang.returnItemsDeath),
+						messageText: randomUtil.getArrayValue(this.lang.returnItems),
 					};
 
 					// Add items to message - recreation of sendMessageToPlayer in order to insert the NPC as a user

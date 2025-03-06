@@ -264,6 +264,7 @@ namespace friendlyPMC.Patches
             var profileEndpoint = AccessTools.Field(typeof(BotsPresets), "iSession").GetValue(botPresets) as ProfileEndPoint;
             var gclass1200_0 = AccessTools.Field(typeof(ProfileEndPoint), "gclass1303_0").GetValue(profileEndpoint) as GClass1303;
 
+
             List<WaveInfo> limit = botPresets.method_3(data.PrepareToLoadBackend(1).ToList(), out var list3); ;
 
             // call backend - follow ProfileEndpointFactoryAbstractClass.LoadBots
@@ -282,8 +283,10 @@ namespace friendlyPMC.Patches
                     Retries = new byte?(LegacyParamsStruct.DefaultRetries)
                 });
             }
-            catch
+            catch (Exception ex)
             {
+                Modules.Logger.LogError("Failed to fetch member profile");
+                Modules.Logger.LogError(ex);
                 return null;
             }
 
@@ -857,8 +860,18 @@ namespace friendlyPMC.Patches
                 @params.ShallBeGroup = new ShallBeGroupParams(true, false, memberCount + 1);
 
                 IProfileData data = new IProfileData(side, type, BotDifficulty.hard, side == EPlayerSide.Savage ? 5f : 0f, @params);
+                Dictionary<string, Profile> botsProfile;
 
-                Dictionary<string, Profile> botsProfile = await CreateFollowerProfiles(player).Value;
+                try
+                {
+                    botsProfile = await CreateFollowerProfiles(player).Value;
+                }
+                catch (Exception ex)
+                {
+                    Modules.Logger.LogError(ex);
+                    return;
+                }
+
                 Dictionary<string, string> botsTactic = new Dictionary<string, string>();
 
                 try
@@ -904,8 +917,6 @@ namespace friendlyPMC.Patches
             {
                 return GetPlayerGroup(player, bt, zn, memberCount);
             });
-
-            List<UniTask> activateTasks = new List<UniTask>();
 
             var closestCorePoint = GetClosestCorePoint(Controller, position);
             botsData.AddPosition(position, closestCorePoint.Id);
@@ -1145,6 +1156,7 @@ namespace friendlyPMC.Patches
         [PatchPostfix]
         private static void PatchPostfix(BotsEventsController __instance)
         {
+            Utils.Utils.FlagSet("RaidTransit", false);
             try
             {
                 SpawnFollowers();
@@ -1258,6 +1270,9 @@ namespace friendlyPMC.Patches
         [PatchPrefix]
         private static bool PatchPrefix(BotsController __instance)
         {
+
+            bool raidTransit = Utils.Utils.FlagGet("RaidTransit");
+
             try
             {
                 BossStandingSave(__instance);
@@ -1304,7 +1319,7 @@ namespace friendlyPMC.Patches
 
             try
             {
-                RequestHandler.GetJson("/singleplayer/pitraidend");
+                if (!raidTransit) RequestHandler.GetJson("/singleplayer/pitraidend");
             }
             catch (Exception ex)
             {

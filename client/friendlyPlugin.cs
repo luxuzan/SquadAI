@@ -258,6 +258,9 @@ namespace friendlyPMC
 
             new OtherPlayerProfileScreenPatch().Enable();
             new OtherPlayerProfileScreenClosePatch().Enable();
+
+            new TransitPointPatch().Enable();
+            new MatchmakerTimeHasComeShowPatch().Enable();
         }
 
 
