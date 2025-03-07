@@ -446,7 +446,7 @@ namespace friendlyPMC.Actions
                 NavMeshHit navMeshHit;
                 if (!NavMesh.SamplePosition(randomPosition, out navMeshHit, 10f, -1)) continue;
 
-                if (!GClass369.IsDangerPositionFarEnough(navMeshHit.position, finalcarePositions, 2f * 2f)) continue;
+                if (!Utils.Utils.IsDangerPositionFarEnough(navMeshHit.position, finalcarePositions, 2f * 2f)) continue;
 
                 if (botOwner_0.GoToPoint(navMeshHit.position, true, -1f, false, true, true, false) == NavMeshPathStatus.PathComplete)
                 {

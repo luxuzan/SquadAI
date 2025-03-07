@@ -64,6 +64,7 @@ namespace friendlyPMC.Components.Tactics
         private bool dangerIgnoreEquipResult = false;
 
         private float _lastHitTime = 0f;
+
         public float LastTimeHit
         {
             get
@@ -337,14 +338,14 @@ namespace friendlyPMC.Components.Tactics
             if (!ignoreEquip)
             {
                 dangerTimer = Time.time + 1f;
-                dangerResult = botOwner_0.Memory.AttackImmediately && Utils.Enemy.GetEnemiesAtLocation(botOwner_0, botOwner_0.Memory.GoalEnemy.ProfileId, botOwner_0.Memory.GoalEnemy.CurrPosition) <= maximumEnemies;
+                dangerResult = botOwner_0.Memory.AttackImmediately && Utils.Enemy.GetEnemiesAtLocation(botOwner_0, botOwner_0.Memory.GoalEnemy, botOwner_0.Memory.GoalEnemy.CurrPosition) <= maximumEnemies;
 
                 return dangerResult;
             }
             else
             {
                 dangerIgnoreEquipTimer = Time.time + 1f;
-                dangerIgnoreEquipResult = Utils.Enemy.GetEnemiesAtLocation(botOwner_0, botOwner_0.Memory.GoalEnemy.ProfileId, botOwner_0.Memory.GoalEnemy.CurrPosition) < 3;
+                dangerIgnoreEquipResult = Utils.Enemy.GetEnemiesAtLocation(botOwner_0, botOwner_0.Memory.GoalEnemy, botOwner_0.Memory.GoalEnemy.CurrPosition) < 3;
 
                 return dangerIgnoreEquipResult;
             }
@@ -374,7 +375,7 @@ namespace friendlyPMC.Components.Tactics
                 // has distance enough to shoot
                 if ((point.Position - shootPointClass.Point).sqrMagnitude >= _weaponShootDistMaxSqr) return false;
                 // can shoot from this point
-                if (GClass344.CanShootToTarget(shootPointClass, point, botOwner_0.LookSensor.Mask, false))
+                if (Utils.Utils.CanShootToTarget(shootPointClass, point, botOwner_0.LookSensor.Mask, false))
                 {
                     point.CanIShootToEnemy = true;
                     return true;
@@ -1080,6 +1081,21 @@ namespace friendlyPMC.Components.Tactics
             }
 
             return base.EndRunToEnemy();
+        }
+
+        public override AICoreActionEndStruct EndGoToEnemy()
+        {
+            if (!botOwner_0.Memory.HaveEnemy)
+            {
+                return new AICoreActionEndStruct("enemy.None", true);
+            }
+
+            if (botOwner_0.Memory.GoalEnemy.CanShoot && botOwner_0.LookSensor.EnoughDistToShoot(out var info))
+            {
+                return new AICoreActionEndStruct("enemy.canSh", true);
+            }
+
+            return base.EndGoToEnemy();
         }
 
         public override AICoreActionEndStruct EndHeal()

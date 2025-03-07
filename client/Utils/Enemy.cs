@@ -2,6 +2,7 @@
 using EFT;
 using System;
 using System.Collections.Generic;
+using System.Collections.Concurrent;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.AI;
@@ -24,10 +25,8 @@ namespace friendlyPMC.Utils
             }
         }
 
-        private static Dictionary<(Vector3, string), CachedEnemyInfo> enemyLocationCache = new Dictionary<(Vector3, string), CachedEnemyInfo>();
-        private static object enemyLocationCacheLock = new object();
-
-        private static List<string> enemies = new List<string>();
+        private static ConcurrentDictionary<(Vector3, string), CachedEnemyInfo> enemyLocationCache = new ConcurrentDictionary<(Vector3, string), CachedEnemyInfo>();
+        private static ConcurrentBag<string> enemies = new ConcurrentBag<string>();
 
         public enum EnemyDistance
         {
@@ -62,7 +61,7 @@ namespace friendlyPMC.Utils
 
             if (distance < 12f) return ProxyDistance.VeryClose;
 
-            if (distance < 30f)
+            if (distance <= 30f)
             {
                 return ProxyDistance.Close;
             }
@@ -109,21 +108,22 @@ namespace friendlyPMC.Utils
 
         }
 
-        public static float GetEnemiesAtLocation(BotOwner bot, string enemyId, Vector3 position, float radius = 30f)
+        public static float GetEnemiesAtLocation(BotOwner bot, EnemyInfo enemy, Vector3 position, float radius = 22f)
         {
             try
             {
+                // Ensure enemy is tracked
+                string enemyId = enemy.ProfileId;
                 if (!enemies.Contains(enemyId))
                 {
-                    Player enemy = Singleton<GameWorld>.Instance.GetAlivePlayerByProfileID(enemyId);
-
-                    enemy.OnIPlayerDeadOrUnspawn += (IPlayer pl) =>
+                    enemy.Person.OnIPlayerDeadOrUnspawn += (IPlayer pl) =>
                     {
                         ClearEnemyLocations(enemyId);
-                        enemies.Remove(enemyId);
+                        enemies = new ConcurrentBag<string>(enemies.Where(x => x != enemyId));
                     };
                 }
 
+                // Use a 10x10x10 grid for caching
                 Vector3 cacheKey = new Vector3(
                     Mathf.Floor(position.x / 10f) * 10f,
                     Mathf.Floor(position.y / 10f) * 10f,
@@ -131,71 +131,48 @@ namespace friendlyPMC.Utils
                 );
                 (Vector3, string) cacheKeyWithId = (cacheKey, enemyId);
 
-
-                lock (enemyLocationCacheLock)
+                // Check cache first
+                if (enemyLocationCache.TryGetValue(cacheKeyWithId, out CachedEnemyInfo cachedInfo))
                 {
-
-                    if (enemyLocationCache.TryGetValue(cacheKeyWithId, out CachedEnemyInfo cachedInfo))
-                    {
-
-                        if (cachedInfo.CachedPosition == cacheKey)
-                        {
-
-                            return cachedInfo.EnemyCount;
-                        }
-                        else
-                        {
-                            enemyLocationCache.Remove(cacheKeyWithId);
-                        }
-                    }
+                    return cachedInfo.EnemyCount;
                 }
 
-                int nr = 0;
-
-                Collider[] hits = new Collider[20];
-
-                int numHits = Physics.OverlapSphereNonAlloc(
-                    position,
-                    radius,
-                    hits,
-                    LayerMaskClass.PlayerMask
-                );
+                // Find enemies in range
+                Collider[] hits = new Collider[20]; // Pre-allocated array to prevent memory allocation
+                int numHits = Physics.OverlapSphereNonAlloc(position, radius, hits, LayerMaskClass.PlayerMask);
 
                 if (numHits == 0)
                 {
-                    lock (enemyLocationCacheLock)
-                    {
-                        enemyLocationCache[cacheKeyWithId] = new CachedEnemyInfo(0f, position);
-                    }
-
+                    enemyLocationCache[cacheKeyWithId] = new CachedEnemyInfo(0f, cacheKey);
                     return 0;
                 }
 
+                int nr = 0;
+                HashSet<string> processedEnemies = new HashSet<string>();
+
                 for (int i = 0; i < numHits; i++)
                 {
-                    var enemy = bot.ShootData.method_4(hits[i]);
+                    Player pl = bot.ShootData.method_4(hits[i]);
+                    if (pl == null || !pl.HealthController.IsAlive || processedEnemies.Contains(pl.ProfileId))
+                        continue;
 
-                    if (enemy != null &&
-                        enemy.HealthController.IsAlive &&
-                        (bot.EnemiesController.IsEnemy(enemy) ||
-                         bot.Settings.FileSettings.Mind.ENEMY_BOT_TYPES.Contains(enemy.GetPlayer.Profile.Info.Settings.Role)) &&
-                        bot.GetPlayer.ProfileId != enemy.ProfileId &&
-                        !(enemy.IsAI && bot.BotsGroup.Contains(enemy.AIData.BotOwner)) &&
-                        !bot.BotsGroup.IsAlly(enemy))
+                    if (bot.EnemiesController.IsEnemy(pl) ||
+                        bot.Settings.FileSettings.Mind.ENEMY_BOT_TYPES.Contains(pl.GetPlayer.Profile.Info.Settings.Role))
                     {
-                        nr++;
+                        if (bot.GetPlayer.ProfileId != enemy.ProfileId &&
+                            !(pl.IsAI && bot.BotsGroup.Contains(pl.AIData.BotOwner)) &&
+                            !bot.BotsGroup.IsAlly(pl))
+                        {
+                            nr++;
+                            processedEnemies.Add(enemy.ProfileId);
+                        }
                     }
                 }
 
-                float result = nr;
+                // Store in cache
+                enemyLocationCache[cacheKeyWithId] = new CachedEnemyInfo(nr, cacheKey);
 
-                lock (enemyLocationCacheLock)
-                {
-                    enemyLocationCache[cacheKeyWithId] = new CachedEnemyInfo(result, cacheKey);
-                }
-
-                return result;
-
+                return nr;
             }
             catch (Exception ex)
             {
@@ -204,6 +181,7 @@ namespace friendlyPMC.Utils
                 return 1;
             }
         }
+
 
         public static EnemyInfo MakeEnemy(BotOwner bot, Player enemy, EBotEnemyCause cause = EBotEnemyCause.addPlayerToBoss)
         {
@@ -243,20 +221,17 @@ namespace friendlyPMC.Utils
 
         public static void ClearEnemyLocations(string enemyId)
         {
-            lock (enemyLocationCacheLock)
+            var keysToRemove = enemyLocationCache.Keys.Where(key => key.Item2 == enemyId).ToList();
+            foreach (var key in keysToRemove)
             {
-                var keysToRemove = enemyLocationCache.Keys.Where(key => key.Item2 == enemyId).ToList();
-                foreach (var key in keysToRemove)
-                {
-                    enemyLocationCache.Remove(key);
-                }
+                enemyLocationCache.TryRemove(key, out _);
             }
         }
 
         public static void ClearEnemiesLocations()
         {
             enemyLocationCache.Clear();
-            enemies.Clear();
+            enemies = new ConcurrentBag<string>();
         }
 
         public static bool IsClosestEnemy(BotOwner botOwner_0)

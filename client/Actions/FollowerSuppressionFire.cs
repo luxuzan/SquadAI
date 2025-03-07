@@ -130,7 +130,7 @@ namespace friendlyPMC.Actions
                     return;
                 }
 
-                
+
                 Vector3? point = botOwner_0.SuppressShoot.GetPoint();
 
                 // need to find a spot to suppress from
@@ -138,7 +138,7 @@ namespace friendlyPMC.Actions
                 {
                     ShootPointClass shootPointClass = new ShootPointClass(point.Value, 1f);
 
-                    if (GClass344.CanShootToTarget(shootPointClass, botOwner_0.WeaponRoot.position, botOwner_0.LookSensor.Mask, false))
+                    if (Utils.Utils.CanShootToTarget(shootPointClass, botOwner_0.WeaponRoot.position, botOwner_0.LookSensor.Mask, false))
                     {
                         bool_1 = true;
                         botOwner_0.StopMove();
@@ -148,7 +148,7 @@ namespace friendlyPMC.Actions
 
                     Vector3? firePosition = Utils.Covers.FindShootPosition(botOwner_0, 12f, 50f, position =>
                     {
-                        if (GClass344.CanShootToTarget(shootPointClass, position + botOwner_0.WeaponRoot.position, botOwner_0.LookSensor.Mask, false))
+                        if (Utils.Utils.CanShootToTarget(shootPointClass, position + botOwner_0.WeaponRoot.position, botOwner_0.LookSensor.Mask, false))
                         {
                             return true;
                         }
@@ -158,7 +158,7 @@ namespace friendlyPMC.Actions
                     }, shootPointClass.Point);
 
                     if (firePosition.HasValue)
-                    {   
+                    {
                         botOwner_0.GoToSomePointData.SetPoint(firePosition.Value);
                         botOwner_0.Steering.LookToPoint(shootPointClass.Point);
                         botOwner_0.GoToSomePointData.UpdateToGo(true);

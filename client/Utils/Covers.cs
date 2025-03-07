@@ -8,6 +8,7 @@ using UnityEngine;
 using friendlyPMC.Components;
 using friendlyPMC.Modules;
 using System.Diagnostics;
+using System.Linq;
 
 namespace friendlyPMC.Utils
 {
@@ -17,42 +18,57 @@ namespace friendlyPMC.Utils
 
         private static float STATIC_DISTANCE = 150f;
         private static float SQUARE_SIZE = 15f;
+        public static int MAX_COVERS_IRT = 30;
+
+        public static void ResetMaxCoversIritation()
+        {
+            MAX_COVERS_IRT = 30;
+            STATIC_DISTANCE = 150f;
+        }
+
+        public static void SetLowMaxCoversIritation()
+        {
+            MAX_COVERS_IRT = 15;
+            STATIC_DISTANCE = 40f;
+        }
+
         /**
-         *  Get closest cover point for the bot to given to the position, within the search radius and at a min distance from danger 
+         *  Get closest cover point for the bot to given to the position, within the search radius, optionally filtered by an extra check function
          */
         public static CustomNavigationPoint GetClosestCoverPoint(BotOwner botOwner, Vector3 centerPosition, float searchRadius, Func<CustomNavigationPoint, bool> extraChecks = null)
         {
             pitAIBossPlayer boss = botOwner.BotFollower.HaveBoss ? botOwner.BotFollower.BossToFollow as pitAIBossPlayer : null;
+            
+            searchRadius = Math.Min(searchRadius, STATIC_DISTANCE);
 
             List<CustomNavigationPoint> areaCovers = botOwner.Covers.GetClosePoints(centerPosition, searchRadius);
 
-            List<Vector3> friendsPositions = new List<Vector3>();
+            areaCovers = areaCovers.OrderBy(cover => (cover.Position - centerPosition).sqrMagnitude).Take(MAX_COVERS_IRT).ToList();
 
-            if(boss != null)
+            // ensure point is not too close to teammates to avoid clustering
+            List<Vector3> friendsPositions = new List<Vector3>();
+            if (boss != null)
             {
                 friendsPositions.Add(boss.realPlayer.Transform.position);
                 boss.Followers.ForEach(follower =>
                 {
-                    if(follower != botOwner)
-                    friendsPositions.Add(follower.GetPlayer.Transform.position);
+                    if (follower != botOwner)
+                        friendsPositions.Add(follower.GetPlayer.Transform.position);
                 });
             }
 
             CustomNavigationPoint pt = ClosestPoint(botOwner.Id, botOwner.GetPlayer.Transform.position, centerPosition, areaCovers, (CustomNavigationPoint point) =>
             {
-                if (boss != null && !GClass369.IsDangerPositionFarEnough(point.Position, friendsPositions, 0.7f * 0.7f)) return false;
-                if (extraChecks != null && !extraChecks(point)) return false;
+                return extraChecks == null ? true : extraChecks(point);
 
-                return true;
-
-            });
+            }, 0.7f, friendsPositions.ToArray());
 
             botOwner.Memory.SetCoverPoints(pt);
 
             return pt;
         }
         /**
-         *  Get closest cover point for the bot to pointA within the area between pointA and pointB, at a min safe distance from danger 
+         *  Get closest cover point for the bot to pointA within the area between pointA and pointB, at a min safe distance from danger and optionally filtered by an extra check function 
          */
         public static CustomNavigationPoint GetClosestCoverPointBetween(BotOwner botOwner, Vector3 pointA, Vector3 pointB, float safeDistance = 5f, Func<GroupPoint, bool> eligibilityCheck = null)
         {
@@ -60,8 +76,11 @@ namespace friendlyPMC.Utils
 
 
             Vector3 centerPosition = (pointA + pointB) / 2f;
+            float searchRadius = Math.Min((pointA - pointB).magnitude, STATIC_DISTANCE);
 
-            List<CustomNavigationPoint> areaCovers = botOwner.Covers.GetClosePoints(centerPosition, (pointA - pointB).magnitude);
+            List<CustomNavigationPoint> areaCovers = botOwner.Covers.GetClosePoints(centerPosition, searchRadius);
+            areaCovers = areaCovers.OrderBy(cover => (cover.Position - centerPosition).sqrMagnitude).Take(MAX_COVERS_IRT).ToList();
+
 
             List<Vector3> friendsPositions = new List<Vector3>();
             if (boss != null)
@@ -76,24 +95,26 @@ namespace friendlyPMC.Utils
 
             ShootPointClass shootPointClass = botOwner.CurrentEnemyTargetPosition(true);
 
-            CustomNavigationPoint pt =botOwner.Covers.GetClosestPoint(centerPosition, point =>
+            CustomNavigationPoint pt = ClosestPoint(botOwner.Id, botOwner.GetPlayer.Transform.position, centerPosition, areaCovers, point =>
             {
+                // ensure point is between the two points
                 if (!IsPointBetween(point.Position, pointA, pointB)) return false;
-                if (!GClass369.IsDangerPositionFarEnough(point.Position, friendsPositions, 0.7f * 0.7f)) return false;
-                if(!GClass369.IsDangerPositionFarEnough(point.Position, new Vector3[] { shootPointClass.Point }, safeDistance * safeDistance)) return false;
+                // ensure point is not too close to teammates to avoid clustering
+                if (!Utils.IsDangerPositionFarEnough(point.Position, friendsPositions, 0.7f * 0.7f)) return false;
+                // ensure point is not too close to the enemy
+                if (!Utils.IsDangerPositionFarEnough(point.Position, new Vector3[] { shootPointClass.Point }, safeDistance * safeDistance)) return false;
 
-
-                if (eligibilityCheck != null && !eligibilityCheck(point)) return false;
+                if (eligibilityCheck != null && !eligibilityCheck(point.GroupPoint)) return false;
 
                 return true;
-            }, false, 800);
+            });
 
             botOwner.Memory.SetCoverPoints(pt);
 
             return pt;
         }
         /**
-         * Get all cover poins around the center positions
+         * Get all cover poins around the center position
          */
         public static List<CustomNavigationPoint> GetCoverPoints(BotOwner botOwner, Vector3 centerPosition, float searchRadius, Func<CustomNavigationPoint, bool> eligibilityCheck = null)
         {
@@ -127,6 +148,8 @@ namespace friendlyPMC.Utils
          */
         public static CustomNavigationPoint GetCoverPoint(BotOwner botOwner, Vector3 centerPosition, float searchRadius, Func<CustomNavigationPoint, bool> eligibilityCheck = null)
         {
+            searchRadius = Math.Min(searchRadius, STATIC_DISTANCE);
+
             List<CustomNavigationPoint> points = GetCoverPoints(botOwner, centerPosition, searchRadius, eligibilityCheck);
 
             CustomNavigationPoint point = null;
@@ -146,6 +169,8 @@ namespace friendlyPMC.Utils
         /** Utility to use CustomNavigationPoint when searching for a point. It is meant to replace FindPoint in BaseLogicLayerSimpleClass of bots **/
         public static CustomNavigationPoint FindPoint(BotOwner botOwner, CustomNavigationPoint customNavigationPoint, float searchRadius = 50f)
         {
+            searchRadius = Math.Min(searchRadius, STATIC_DISTANCE);
+
             if (customNavigationPoint != null && (!customNavigationPoint.IsFreeById(botOwner.Id) || customNavigationPoint.IsSpotted))
             {
                 customNavigationPoint = null;
@@ -166,7 +191,7 @@ namespace friendlyPMC.Utils
 
             return customNavigationPoint;
         }
-        /** Get closest cover to the desired position basd on the eligibility check */
+        /** Get closest cover to the desired position based on an eligibility check */
         public static CustomNavigationPoint GetClosestCover(
             BotOwner botOwner,
             Vector3 desiredPostion,
@@ -187,11 +212,12 @@ namespace friendlyPMC.Utils
                     if (follower != botOwner)
                         friendsPositions.Add(follower.GetPlayer.Transform.position);
                 });
-            };
+            }
+            ;
 
             botOwner.Covers.GetClosestPoint(desiredPostion, point =>
             {
-                if (boss != null && !GClass369.IsDangerPositionFarEnough(point.Position, friendsPositions, 1.5f * 1.5f)) return false;
+                if (boss != null && !Utils.IsDangerPositionFarEnough(point.Position, friendsPositions, 1.5f * 1.5f)) return false;
                 if (!eligibiityCheck(point)) return false;
                 return true;
             });
@@ -219,8 +245,7 @@ namespace friendlyPMC.Utils
                 if (
                     !(point.CoverLevel == CoverLevel.Sit || point.CoverLevel == CoverLevel.Stay) ||
                     !point.IsFreeById(botOwnerId) ||
-                    (dangerPositions != null && !GClass369.IsDangerPositionFarEnough(point.Position, dangerPositions, safeDistance * safeDistance)) ||
-                    //Vector3.Distance(point.Position, botPosition) <= 1f ||
+                    (dangerPositions != null && !Utils.IsDangerPositionFarEnough(point.Position, dangerPositions, safeDistance * safeDistance)) ||
                     !eligibleCheck(point)
                 )
                 {
@@ -298,7 +323,7 @@ namespace friendlyPMC.Utils
                 if (!NavMesh.SamplePosition(scanPosition, out navMeshHit, 10f, NavMesh.AllAreas)) continue;
 
                 // - check if the position is valid based on conditions
-                if (!GClass369.IsDangerPositionFarEnough(navMeshHit.position, new Vector3[] { targetPosition }, minDistance * minDistance)) continue;
+                if (!Utils.IsDangerPositionFarEnough(navMeshHit.position, new Vector3[] { targetPosition }, minDistance * minDistance)) continue;
                 if (!IsNavigablePoint(botPosition, navMeshHit.position, 150f, mesh)) continue;
 
                 // - check if position meets the eligibility requirements
@@ -309,8 +334,8 @@ namespace friendlyPMC.Utils
                 foreach (var target in shootTarget)
                 {
                     ShootPointClass shootPoint = new ShootPointClass(target, 0.8f);
-                    if (GClass344.CanShootToTarget(shootPoint, navMeshHit.position + botWeaponOffset, Mask, false) ||
-                        GClass344.CanShootToTarget(shootPoint, navMeshHit.position + botWeaponOffset * 0.5f, Mask, false))
+                    if (Utils.CanShootToTarget(shootPoint, navMeshHit.position + botWeaponOffset, Mask, false) ||
+                        Utils.CanShootToTarget(shootPoint, navMeshHit.position + botWeaponOffset * 0.5f, Mask, false))
                     {
                         canShoot = true;
                         break;

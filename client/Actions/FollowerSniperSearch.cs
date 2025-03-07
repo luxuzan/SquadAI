@@ -253,9 +253,8 @@ namespace friendlyPMC.Actions
                     point =>
                     {
                         if ((point.Position - shootPointClass.Point).sqrMagnitude >= _weaponShootDistMaxSqr) return false;
-                        if (GClass344.CanShootToTarget(shootPointClass, point, botOwner_0.LookSensor.Mask, false))
+                        if (Utils.Utils.CanShootToTarget(shootPointClass, point, botOwner_0.LookSensor.Mask, false))
                         {
-                            point.CanIShootToEnemy = true;
                             return true;
                         }
                         return false;

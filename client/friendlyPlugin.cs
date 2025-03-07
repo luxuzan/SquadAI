@@ -117,7 +117,7 @@ namespace friendlyPMC
         public string[] friendlyEscaped { get; set; }
     }
 
-    [BepInPlugin("xyz.pit.friendlypmc", "friendlyPMC", "4.0.0")]
+    [BepInPlugin("xyz.pit.friendlypmc", "friendlyPMC", "4.1.0")]
     [BepInDependency("xyz.drakia.bigbrain")]
     [BepInDependency("com.Arys.UnityToolkit")]
     public class friendlyPMC : BaseUnityPlugin
@@ -391,7 +391,8 @@ namespace friendlyPMC
 
                         foreach (EBodyPart part in Enum.GetValues(typeof(EBodyPart)))
                         {
-                            bot.AIData.Player.ActiveHealthController.RestoreBodyPart(part, 0);
+                            if(bot.AIData.Player.ActiveHealthController.Dictionary_0.ContainsKey(part))
+                                bot.AIData.Player.ActiveHealthController.RestoreBodyPart(part, 0);
                         }
 
                         (bot.Brain.BaseBrain as FollowerBrain).HandsReset();

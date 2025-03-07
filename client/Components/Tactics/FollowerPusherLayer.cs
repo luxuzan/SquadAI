@@ -71,7 +71,7 @@ namespace friendlyPMC.Components.Tactics
             Utils.Enemy.EnemyDistance distanceToEnemy = Utils.Enemy.Distance(botOwner_0);
             float enemiesAtLocation = 0;
             if (botOwner_0.Memory.GoalEnemy.ProfileId != null)
-                enemiesAtLocation = Utils.Enemy.GetEnemiesAtLocation(botOwner_0, botOwner_0.Memory.GoalEnemy.ProfileId, enemyPos);
+                enemiesAtLocation = Utils.Enemy.GetEnemiesAtLocation(botOwner_0, botOwner_0.Memory.GoalEnemy, enemyPos);
 
             // PUSH CASE
             if (botOwner_0.Memory.AttackImmediately || pushOrdered)
@@ -445,7 +445,7 @@ namespace friendlyPMC.Components.Tactics
 
         public CustomNavigationPoint GetClosestCoverPointBetween(Vector3 pointA, Vector3 pointB)
         {
-            customNavigationPoint_0 = Utils.Covers.GetClosestCoverPointBetween(botOwner_0,pointA,pointB);
+            customNavigationPoint_0 = Utils.Covers.GetClosestCoverPointBetween(botOwner_0, pointA, pointB);
             if (customNavigationPoint_0 != null) botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Attack);
             return customNavigationPoint_0;
         }

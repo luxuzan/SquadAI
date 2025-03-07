@@ -46,6 +46,7 @@ namespace friendlyPMC.Utils
             bossOuterRadius = _def_bossOuterRadius;
             bossMaxCoverDistance = _def_bossMaxCoverDistance;
             bossMinCoverDistance = _def_bossMinCoverDistance;
+            Covers.ResetMaxCoversIritation();
         }
 
         public static void FactoryMapSett()
@@ -55,6 +56,7 @@ namespace friendlyPMC.Utils
             bossOuterRadius = 40f;
             coverSearchRadius = 40f;
             searchRadius = 40f;
+            Covers.SetLowMaxCoversIritation();
         }
 
         public static List<WildSpawnType> friendlyBotTypes = new List<WildSpawnType> {

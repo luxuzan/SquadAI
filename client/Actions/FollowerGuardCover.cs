@@ -51,9 +51,8 @@ namespace friendlyPMC.Actions
                         maxDist,
                         point =>
                         {
-                            if (GClass344.CanShootToTarget(shootPointClass, point, botOwner_0.LookSensor.Mask, false))
+                            if (Utils.Utils.CanShootToTarget(shootPointClass, point, botOwner_0.LookSensor.Mask, false))
                             {
-                                point.CanIShootToEnemy = true;
                                 return true;
                             }
                             return false;
@@ -82,13 +81,13 @@ namespace friendlyPMC.Actions
                         mdist,
                         point =>
                         {
-                            if((point.Position - bossPos).sqrMagnitude > maxDistFromBoss) return false;
+                            if ((point.Position - bossPos).sqrMagnitude > maxDistFromBoss) return false;
 
-                            if (GClass344.CanShootToTarget(shootPointClass, point.FirePosition, botOwner_0.LookSensor.Mask, false))
+                            if (Utils.Utils.CanShootToTarget(shootPointClass, point.FirePosition, botOwner_0.LookSensor.Mask, false))
                             {
                                 return true;
                             }
-                            else if (GClass369.CanIHide(point.Position,point.WallDirection, new Vector3[] { enemySpot }, mdist * mdist, true))
+                            else if (GClass369.CanIHide(point.Position, point.WallDirection, new Vector3[] { enemySpot }, mdist * mdist, true))
                             {
                                 return true;
                             }
@@ -133,9 +132,8 @@ namespace friendlyPMC.Actions
                                     point =>
                                     {
 
-                                        if (GClass344.CanShootToTarget(shootPointClass, point, botOwner_0.LookSensor.Mask, false))
+                                        if (Utils.Utils.CanShootToTarget(shootPointClass, point, botOwner_0.LookSensor.Mask, false))
                                         {
-                                            point.CanIShootToEnemy = true;
                                             return true;
                                         }
                                         return false;
@@ -160,9 +158,8 @@ namespace friendlyPMC.Actions
                                         Props.bossMaxCoverDistance,
                                         point =>
                                         {
-                                            if (GClass344.CanShootToTarget(shootPointClass, point, botOwner_0.LookSensor.Mask, false))
+                                            if (Utils.Utils.CanShootToTarget(shootPointClass, point, botOwner_0.LookSensor.Mask, false))
                                             {
-                                                point.CanIShootToEnemy = true;
                                                 return true;
                                             }
                                             else if (point.CanIHide(new Vector3[] { enemySpot }, 5f, true))
@@ -191,7 +188,7 @@ namespace friendlyPMC.Actions
                                     30f,
                                     point =>
                                     {
-                                        if (GClass344.CanShootToTarget(shootPointClass, point, botOwner_0.LookSensor.Mask, false))
+                                        if (Utils.Utils.CanShootToTarget(shootPointClass, point, botOwner_0.LookSensor.Mask, false))
                                         {
                                             point.CanIShootToEnemy = true;
                                         }
