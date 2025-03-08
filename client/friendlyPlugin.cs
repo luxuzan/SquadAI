@@ -251,14 +251,18 @@ namespace friendlyPMC
             // set configuration manager
             SetConfiguration();
 
+            new OtherPlayerProfileScreenPatch().Enable();
+            new OtherPlayerProfileScreenClosePatch().Enable();
+
+
             // attempt to patch some sain methods
             SAINPatch.PatchSAINIfInstalled(harmony);
             // attempt to patch some questing methods
             QuestingPatch.PatchQuestingIfInstalled(harmony);
+            // patch Donuts to prevent despawning
+            DonutsPatch.PatchDonutsIfInstalled(harmony);
 
-            new OtherPlayerProfileScreenPatch().Enable();
-            new OtherPlayerProfileScreenClosePatch().Enable();
-
+            // transit paches
             new TransitPointPatch().Enable();
             new MatchmakerTimeHasComeShowPatch().Enable();
         }

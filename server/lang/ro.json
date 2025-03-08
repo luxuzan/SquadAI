@@ -173,8 +173,9 @@
 		},
 		"add": {
 			"description": "Adaugă un nou membru în echipă",
-			"success": "Membrul {0} a fost adăugat în echipă",
-            "error" : "Restricțiile sunt activate. Nu poți adăuga membri în echipă, poți doar recruta."
+			"success": "Membrul {0} a fost adăugat în echipă. Verifică lista de prieteni pentru detalii",
+            "error01": "Membrul {0} este deja în echipă.",
+            "error02" : "Restricțiile sunt activate. Nu poți adăuga membri în echipă, poți doar recruta."
 		},
 		"delete": {
 			"description": "Elimină un membru din echipă",

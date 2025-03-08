@@ -1,5 +1,5 @@
 {
-	"returnItems": ["Items received from your teammate. Ready for you to claim.", "Your teammate transferred these. Awaiting your confirmation.", "Your items are attached. Select 'Receive all' to collect them.", "Transfer from your teammate completed. Items are ready to be claimed.", "All items from your teammate are prepared. Confirm to receive.", "These were handed over by your teammate. Ready for pickup."],
+"returnItems": ["Items received from your teammate. Ready for you to claim.", "Your teammate transferred these. Awaiting your confirmation.", "Your items are attached. Select 'Receive all' to collect them.", "Transfer from your teammate completed. Items are ready to be claimed.", "All items from your teammate are prepared. Confirm to receive.", "These were handed over by your teammate. Ready for pickup."],
 
 	"teamEscaped": ["Nice!\nWe managed to get out.", "And that's a wrap! We made it boss.", "When the last man hit the extract, it was like clockwork—everyone's safe", "We coordinated perfectly, and now the whole crew's out and ready to gear up again"],
 
@@ -175,8 +175,9 @@
 		},
 		"add": {
 			"description": "Add a new member to the squad",
-			"success": "Member {0} added to the squad",
-            "error": "Restrictions are enabled. You cannot add members to the squad, you can only recruit."
+			"success": "Member {0} added to the squad. Check friends list for details.",
+            "error01": "Member {0} is already in the squad.",
+            "error02": "Restrictions are enabled. You cannot add members to the squad, you can only recruit."
 		},
 		"delete": {
 			"description": "Remove a member from the squad",

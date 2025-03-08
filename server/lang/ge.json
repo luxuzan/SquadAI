@@ -175,8 +175,9 @@
 		},
 		"add": {
 			"description": "Füge ein neues Mitglied zum Trupp hinzu",
-			"success": "Mitglied {0} wurde dem Trupp hinzugefügt",
-            "error" : "Beschränkungen sind aktiviert. Du kannst keine Mitglieder zum Trupp hinzufügen, du kannst nur rekrutieren."
+			"success": "Mitglied {0} wurde dem Trupp hinzugefügt. Überprüfe die Freundesliste für details.",
+            "error01": "Truppmitglieder sind auf {0} begrenzt.",
+            "error02" : "Beschränkungen sind aktiviert. Du kannst keine Mitglieder zum Trupp hinzufügen, du kannst nur rekrutieren."
 		},
 		"delete": {
 			"description": "Entferne ein Mitglied aus dem Trupp",

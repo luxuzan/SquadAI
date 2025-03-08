@@ -8,7 +8,7 @@
 - x - save the bot's profile and equipment to restore it after transit (not actually needed because we send items to the user at raid exist)
 - x make "Default" and "Support" tactics be able to handle being equipped with a shotgun and a secondary weapon
 - x - shotgun tactic #1 - shotgung is secondary weapon, switch to it when doing a push
-- attempt to prevent Donuts for despawning the bot (hook to Donuts.Spawning.Services.Donuts.Spawning.Services > RegisterBot, Donuts)
+- attempt to prevent Donuts for despawning the bot (hook to Donuts.Spawning.Services > RegisterBot, Donuts)
 
 --- ==== 4.2.0 (final phase - "The General" for followers quest) ==== ---:
 - add "limited command points" options to:
@@ -27,6 +27,7 @@
 RELEASE NOTES (4.1.0)
 Fixed shuttering issue in Factory
 Made transit work while spawning with followers
+Added patch for dealing with Despawn of follower in Donuts - tested in nubmer of raids, along with FIKA and without. With prefetch on and off. Seems to work fine now.
 
 DESCRIPTION UPDATES:
 - explain the hole squad manager terminal and how to use it

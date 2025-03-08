@@ -115,7 +115,7 @@ export class SquadChatBot implements IDialogueChatBot {
 
                 if(this.hasRestrictions(sessionId)) {
                     setTimeout(() => {
-                        this._sendMessage(sessionId, this._StringFormat(this._commandsLang.add.error, nickname));
+                        this._sendMessage(sessionId, this._StringFormat(this._commandsLang.add.error02, nickname));
                     },500);
                     return;
                 }
@@ -123,7 +123,7 @@ export class SquadChatBot implements IDialogueChatBot {
 				this._generateMember(sessionId, nickname);
                 setTimeout(() => {
                     this._sendMessage(sessionId, this._StringFormat(this._commandsLang.add.success, nickname));
-                },500);
+                },800);
             },
             params:["nickname"],
             paramsrequired:false
@@ -542,7 +542,7 @@ export class SquadChatBot implements IDialogueChatBot {
 				}
 			}
 		} catch (e) {
-			this.logUtil.error(e);
+			this.logUtil.error(e.message);
 			this._sendMessage(sessionId, "An error occurred while processing your command.");
 		}
 
@@ -1056,7 +1056,7 @@ export class SquadChatBot implements IDialogueChatBot {
 			const existingProfile = this._squadProfiles[sessionId]?.find(profile => profile.Info.Nickname.toLowerCase() == nickname.toLowerCase());
 			if (existingProfile) {
 				setTimeout(() => {
-					this._sendMessage(sessionId, "Member already exists in squad.");
+					this._sendMessage(sessionId, this._StringFormat(this._commandsLang.add.error01, nickname));
 				}, 500);
 				return;
 			}
@@ -1106,11 +1106,6 @@ export class SquadChatBot implements IDialogueChatBot {
 			},
 		};
 		this.notificationSendHelper.sendMessage(sessionId, notification);
-
-		setTimeout(() => {
-			let messageText = "Added " + info.Info.Nickname + " to your squad. Check friends list for details.";
-			this._sendMessage(sessionId, messageText);
-		}, 1000);
 
 		this._SaveProfile(sessionId, result);
 	}
