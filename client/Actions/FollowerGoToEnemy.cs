@@ -44,6 +44,7 @@ namespace friendlyPMC.Actions
             }
             else
             {
+                flag = true;
                 botOwner_0.Steering.LookToPoint(goalEnemy.CurrPosition);
             }
 
@@ -114,11 +115,10 @@ namespace friendlyPMC.Actions
             {
                 float_1 = Time.time + 2f;
                 var shootPointClass = botOwner_0.CurrentEnemyTargetPosition(true);
-                var point = Utils.Covers.GetClosestCoverPoint(botOwner_0, centerPos, 50f, 0.5f, cover =>
+                var point = Utils.Covers.GetClosestCoverPoint(botOwner_0, centerPos, 50f, cover =>
                 {
-                    if (GClass344.CanShootToTarget(shootPointClass, cover, botOwner_0.LookSensor.Mask, false))
+                    if (Utils.Utils.CanShootToTarget(shootPointClass, cover, botOwner_0.LookSensor.Mask, false))
                     {
-                        cover.CanIShootToEnemy = true;
                         return true;
                     }
 
@@ -181,7 +181,7 @@ namespace friendlyPMC.Actions
 
             if (customNavigationPoint == null)
             {
-                CustomNavigationPoint freeClosePoint = Utils.Covers.GetClosestCoverPoint(botOwner_0, targetPoint, 30f, 1f);
+                CustomNavigationPoint freeClosePoint = Utils.Covers.GetClosestCoverPoint(botOwner_0, targetPoint, 30f);
                 if (freeClosePoint != null)
                 {
                     customNavigationPoint = freeClosePoint;

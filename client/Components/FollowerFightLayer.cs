@@ -29,7 +29,8 @@ namespace friendlyPMC.Components
         }
 
         private float coverTimer = 0f;
-        private float suppressTime = 0f;
+
+        private float float_0 = 0f;
 
         private float grSuppressTime = 0f;
         private bool grSupport = false;
@@ -334,30 +335,33 @@ namespace friendlyPMC.Components
                 return GuardTactic();
             }
 
-            AICoreActionResultStruct<BotLogicDecision> defaultDecision = DefaultTactic();
-
-            if (!guardTactic && !sniperTactic && botOwner_0.Memory.HaveEnemy)
+            if (!guardTactic && !sniperTactic && botOwner_0.Memory.HaveEnemy && float_0 < Time.time)
             {
+
+                float_0 = Time.time + GClass824.Random(3f, 5f);
+                EnemyInfo enemyInfo = botOwner_0.Memory.GoalEnemy;
+
                 // borrow the auto suppression from guard layer
-                if (!botOwner_0.Memory.GoalEnemy.IsSuppressed() && botOwner_0.Memory.GoalEnemy.ShallISuppress())
+                if (!enemyInfo.IsSuppressed() && enemyInfo.ShallISuppress())
                 {
+
                     bool useGrenade = botOwner_0.Settings.FileSettings.Core.CanGrenade && GClass824.Random(0f, 2f) > 1f && Utils.Enemy.Distance(botOwner_0) == Utils.Enemy.EnemyDistance.Close;
-                    ThrowWeapType? grenadeType = new ThrowWeapType?(ThrowWeapType.frag_grenade);
                     // - check if player is too close when using grenade
-                    if (useGrenade && botOwner_0.WeaponManager.Grenades.HaveGrenadeOfType(grenadeType.Value))
+                    Vector3 playerPos = commonLayer.HasBoss() ? commonLayer.GetBoss().Player().Transform.position : botOwner_0.GetPlayer.Position;
+                    if ((playerPos - enemyInfo.CurrPosition).sqrMagnitude < 12f * 12f)
                     {
-                        Vector3 playerPos = commonLayer.HasBoss() ? commonLayer.GetBoss().Player().Transform.position : botOwner_0.GetPlayer.Position;
-                        if (Vector3.Distance(playerPos, botOwner_0.Memory.GoalEnemy.CurrPosition) < 12f)
-                        {
-                            useGrenade = false;
-                        }
+                        useGrenade = false;
                     }
 
-                    return guardLayer.method_29(useGrenade, defaultDecision.Action);
+                    AICoreActionResultStruct<BotLogicDecision>? suppress = guardLayer.SuppressFire(useGrenade);
+
+                    if (suppress.HasValue) return suppress.Value;
+
+                    return DefaultTactic();
                 }
             }
 
-            return defaultDecision;
+            return DefaultTactic();
         }
         public override AICoreActionResultStruct<BotLogicDecision> GetDecision()
         {
@@ -453,9 +457,9 @@ namespace friendlyPMC.Components
                     }
                 }
 
-                suppressTime = Time.time + 2.5f;
-
-                return guardLayer.method_29(false, guardLayer.method_31());
+                AICoreActionResultStruct<BotLogicDecision>? suppress = guardLayer.SuppressFire(false);
+                if (suppress.HasValue) return suppress.Value;
+                return new AICoreActionResultStruct<BotLogicDecision>(guardLayer.SuppressFallback(), "No Sup");
             }
 
             // throw grenade request
@@ -584,6 +588,7 @@ namespace friendlyPMC.Components
             {
                 ordersAreAttack = false;
                 ordersAreHold = false;
+
                 return DecideTactic();
             }
 
@@ -596,7 +601,11 @@ namespace friendlyPMC.Components
                 return decision;
             }
 
-            return DecideTactic();
+            AICoreActionResultStruct<BotLogicDecision> tct02 = DecideTactic();
+
+           //guardLayer.AutoToShotgun(tct02);
+
+            return tct02;
         }
 
         public override AICoreActionEndStruct EndHoldPosition()
@@ -654,6 +663,11 @@ namespace friendlyPMC.Components
         public override AICoreActionEndStruct EndRunToEnemy()
         {
             return commonLayer.EndRunToEnemy();
+        }
+
+        public override AICoreActionEndStruct EndGoToEnemy()
+        {
+            return commonLayer.EndGoToEnemy();
         }
 
         public override AICoreActionEndStruct EndGoToPoint()
@@ -785,7 +799,7 @@ namespace friendlyPMC.Components
 
         public void GetClosestCoverPoint(Vector3 centerPosition, float searchRadius, float safeDistance = 5f, Func<CustomNavigationPoint, bool> extraChecks = null)
         {
-            customNavigationPoint_0 = Utils.Covers.GetClosestCoverPoint(botOwner_0, centerPosition, searchRadius, 5f, extraChecks);
+            customNavigationPoint_0 = Utils.Covers.GetClosestCoverPoint(botOwner_0, centerPosition, searchRadius, extraChecks);
         }
         /** Find the closest safe cover point to the given position, within the given radius **/
         public void GetClosestSafeCoverPoint(Vector3 centerPosition, float safeDistance = 10f)

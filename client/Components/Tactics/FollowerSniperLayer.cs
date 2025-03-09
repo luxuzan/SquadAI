@@ -122,7 +122,7 @@ namespace friendlyPMC.Components.Tactics
                     // - else find better spot
                     else
                     {
-                        GetClosestAttackCoverPoint(botPosition, 20f);
+                        GetClosestAttackCoverPoint(botPosition);
                         if (customNavigationPoint_0 != null && coverTimer < Time.time)
                         {
                             coverTimer = Time.time + GClass824.Random(3f, 5f);
@@ -273,9 +273,9 @@ namespace friendlyPMC.Components.Tactics
             return commonLayer.EndGoToPoint();
         }
 
-        protected virtual void GetClosestAttackCoverPoint(Vector3 centerPosition, float minDistance = 15f)
+        protected virtual void GetClosestAttackCoverPoint(Vector3 centerPosition)
         {
-            customNavigationPoint_0 = commonLayer.GetClosestShootCover(centerPosition, 150f, minDistance);
+            customNavigationPoint_0 = commonLayer.GetClosestShootCover(centerPosition, 150f);
         }
 
         protected virtual void GetClosestCoverPoint(Vector3 centerPosition, float searchRadius, float safeDistance = 5f, Func<CustomNavigationPoint, bool> extraChecks = null)

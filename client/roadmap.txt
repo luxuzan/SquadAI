@@ -1,52 +1,14 @@
--- === 4.0.0 === ---:
-- x switch to squad manager terminal for followers
-- x - find a way to make bot's experience and level progress with kills
-- x - add dropdowns for controlling follower face and voice
-- x - update icons for the dropdowns of tactics and equipment
-- x - add command to rename followers in the squad manager terminal
-- x - fix showing the clothing dropdown for boss friends
-- x - see if we can play the voice when we select it in the dropdown
-- x - switch back to OnBeenKilledByAggressor because FIKA will not fire "OnEnemyKill"
-- x - add command to toggle recruit mode in the squad manager terminal
-- x - fix player visualization for bot in recruit mode
-- x - add ability for follower you picked up to send  friend request at raid end
-- x - hook into friend request deny to remove the bot from the recruitment list
-- x - hook into the friend remove code to remove followers from the squad manager (can also be a command in the terminal)
-- x - add equipment freeze command for when bot uses "default" preset
-- x - add command to give details about the bot's skills 
-- x - add command to restrict equipment so 2 bots cannot have the same equipment and player cannot have the same items equipped as the build
-- x restrict number of pickups based on player level when "restrictions" are enabled
-- x - move the scav companion options into the squad manager terminal
-- x - restrict number of companions based on scav karma level when "restrictions" are enabled
-- x make Rogues turn hostile on the player when the player has a quest that requires killing them
-- x add option to disable the knight trader
-
-- x improve cover search performance
-- x measure performance of decision logic (seems fine)
-
-- x investigate why there is a shutter for "Guard" tactic when decision is "No Sup"
-- x - update more instances where nav distance is used when not really needed
-
-- x remove "return on death" option
-
-- x see [Error  : Unity Log] Can't remove RectTransform because Image (Script), Image (Script), Image (Script), LayoutElement (Script) depends on it - it's related to the custom icons on the "other screen" patch
-
-- x confirm mod works with the latest MOAR mod - confirmed
-- x try and resolve conflict with the latest DONUTS mod - all is working
-- x check conflict with live flee prices mod - no apparent conflict
-- check is SVM static loot multiplier can cause issue with Knight's quest
-
-- x add localization
-
--- === 4.0.1 - bug fixes === ---:
-
 
 -- === 4.1.0 === ---:
-- attempt to make transit work while in a group with followers (this needs profile and equipment saving of the bot in order to restore it after transit)
-- make "Default" and "Support" tactics be able to handle being equipped with a shotgun and a secondary weapon
-- - shotgun tactic #1 - shotgung is secondary weapon, switch to it when doing a push
-- - shotgun tactic #2 - shotgun is primary weapon, switch to secondary for mid to long range attacks
-
+- x - fix shuttering issue in Factory with "Guard" tactic
+- x attempt to make transit work while in a group with followers (this needs profile and equipment saving of the bot in order to restore it after transit) - TransitPoint.cs > method_6 capture the result and remove bots from the hashset
+- x - make transit trigger work
+- x - keep track of what bot was in the group to re add him
+- x - have bot appear again in the raid loading screen (if possible)
+- x - save the bot's profile and equipment to restore it after transit (not actually needed because we send items to the user at raid exist)
+- x make "Default" and "Support" tactics be able to handle being equipped with a shotgun and a secondary weapon
+- x - shotgun tactic #1 - shotgung is secondary weapon, switch to it when doing a push
+- attempt to prevent Donuts for despawning the bot (hook to Donuts.Spawning.Services > RegisterBot, Donuts)
 
 --- ==== 4.2.0 (final phase - "The General" for followers quest) ==== ---:
 - add "limited command points" options to:
@@ -58,16 +20,14 @@
 - - when these quests are active enforce same side faction to not be hostile
 - - penalize player for killing same side faction members
 - - if player completes the first quest with both followers alive, choose one to become a teammate
-- player level to determine if he can pick up any extra followers and how many (maximum 3, disable configuration regarding this)
 - scav karma and level to determine with how many followers can the player spawn (maxium 3) and extra pickups (maximum 2 extras)
 
 
 ==================================================================================
-RELEASE NOTES (4.0.0)
-Revamped the setup for spawning with followers, check update decription for more details
-Rogues (including the Goons) will now be hostile towards the player when the player has a quest that requires killing them
-Knight trader can now be disabled. This will disable everything related to the Goons. See Gameplay Guide for more details
-Improved performance of cover search during combat
+RELEASE NOTES (4.1.0)
+Fixed shuttering issue in Factory
+Made transit work while spawning with followers
+Added patch for dealing with Despawn of follower in Donuts - tested in nubmer of raids, along with FIKA and without. With prefetch on and off. Seems to work fine now.
 
 DESCRIPTION UPDATES:
 - explain the hole squad manager terminal and how to use it

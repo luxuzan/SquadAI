@@ -81,13 +81,9 @@ namespace friendlyPMC.Modules
 
             if (flatItems != null && flatItems.Any())
             {
-                var info = Instance._followersWithLoot.Values.Random();
-
                 RequestHandler.PutJson("/singleplayer/returnitems", new
                 {
                     items = flatItems,
-                    member = info,
-                    alive = !_isBossDead
                 }.ToJson(_defaultJsonConverters));
 
                 return true;
@@ -505,12 +501,12 @@ namespace friendlyPMC.Modules
                             Vector3 firePos = player.PlayerBones.WeaponRoot.position;
                             // - we check if any part of the enemy is visible to the player
                             if (
-                                GClass344.CanShootToTarget(new ShootPointClass(enemy.MainParts[BodyPartType.head].Position, 1), firePos, LayerMaskClass.HighPolyWithTerrainMask, false) ||
-                                GClass344.CanShootToTarget(new ShootPointClass(enemy.MainParts[BodyPartType.body].Position, 1), firePos, LayerMaskClass.HighPolyWithTerrainMask, false) ||
-                                GClass344.CanShootToTarget(new ShootPointClass(enemy.MainParts[BodyPartType.leftArm].Position, 1), firePos, LayerMaskClass.HighPolyWithTerrainMask, false) ||
-                                GClass344.CanShootToTarget(new ShootPointClass(enemy.MainParts[BodyPartType.rightArm].Position, 1), firePos, LayerMaskClass.HighPolyWithTerrainMask, false) ||
-                                GClass344.CanShootToTarget(new ShootPointClass(enemy.MainParts[BodyPartType.leftLeg].Position, 1), firePos, LayerMaskClass.HighPolyWithTerrainMask, false) ||
-                                GClass344.CanShootToTarget(new ShootPointClass(enemy.MainParts[BodyPartType.rightLeg].Position, 1), firePos, LayerMaskClass.HighPolyWithTerrainMask, false)
+                                Utils.Utils.CanShootToTarget(new ShootPointClass(enemy.MainParts[BodyPartType.head].Position, 1), firePos, LayerMaskClass.HighPolyWithTerrainMask, false) ||
+                                Utils.Utils.CanShootToTarget(new ShootPointClass(enemy.MainParts[BodyPartType.body].Position, 1), firePos, LayerMaskClass.HighPolyWithTerrainMask, false) ||
+                                Utils.Utils.CanShootToTarget(new ShootPointClass(enemy.MainParts[BodyPartType.leftArm].Position, 1), firePos, LayerMaskClass.HighPolyWithTerrainMask, false) ||
+                                Utils.Utils.CanShootToTarget(new ShootPointClass(enemy.MainParts[BodyPartType.rightArm].Position, 1), firePos, LayerMaskClass.HighPolyWithTerrainMask, false) ||
+                                Utils.Utils.CanShootToTarget(new ShootPointClass(enemy.MainParts[BodyPartType.leftLeg].Position, 1), firePos, LayerMaskClass.HighPolyWithTerrainMask, false) ||
+                                Utils.Utils.CanShootToTarget(new ShootPointClass(enemy.MainParts[BodyPartType.rightLeg].Position, 1), firePos, LayerMaskClass.HighPolyWithTerrainMask, false)
                             )
                             {
                                 Instance._enemiesSeen.Add(enemy);

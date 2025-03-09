@@ -388,15 +388,15 @@ namespace friendlyPMC.Components
                 if (distance <= 35f)
                 {
                     FakeShot(shootdir);
-                    if ( Utils.Utils.GetNavDistance(_owner.Position, position) <= 15f)
+                    if (Utils.Utils.GetNavDistance(_owner.Position, position) <= 15f)
                     {
                         EnemyInfo enInfo = Utils.Enemy.MakeEnemy(_owner, enemy);
                         enInfo?.SetVisible(true);
                     }
                 }
                 else if (
-                    GClass344.CanShootToTarget(new ShootPointClass(_owner.GetPlayer.MainParts[BodyPartType.head].Position, 1f), enemy.PlayerBones.WeaponRoot.position, _owner.LookSensor.Mask) ||
-                    GClass344.CanShootToTarget(new ShootPointClass(_owner.GetPlayer.MainParts[BodyPartType.head].Position, 1f), enemy.PlayerBones.WeaponRoot.position, _owner.LookSensor.Mask)
+                    Utils.Utils.CanShootToTarget(new ShootPointClass(_owner.GetPlayer.MainParts[BodyPartType.head].Position, 1f), enemy.PlayerBones.WeaponRoot.position, _owner.LookSensor.Mask) ||
+                    Utils.Utils.CanShootToTarget(new ShootPointClass(_owner.GetPlayer.MainParts[BodyPartType.head].Position, 1f), enemy.PlayerBones.WeaponRoot.position, _owner.LookSensor.Mask)
                 )
                 {
                     FakeShot(shootdir);

@@ -54,9 +54,9 @@ namespace friendlyPMC.Components.BossFollower
 
             if (botOwner_0.WeaponManager.Grenades != null) botOwner_0.WeaponManager.Grenades.OnGrenadeThrowStart -= OnThrowGrenade;
 
-            if(gclass413_0 == null)
+            if (gclass413_0 == null)
             {
-                gclass413_0 = new GClass413(botOwner_0,botOwner_0.Boss);
+                gclass413_0 = new GClass413(botOwner_0, botOwner_0.Boss);
             }
         }
 
@@ -266,12 +266,8 @@ namespace friendlyPMC.Components.BossFollower
             // player requested a suppression fire
             if (request != null && request.BotRequestType == BotRequestType.suppressionFire)
             {
-                AICoreActionResultStruct<BotLogicDecision> decision = guardLayer.method_29(false, BotLogicDecision.debugGrenade);
-
-                if (decision.Action != BotLogicDecision.debugGrenade)
-                {
-                    return decision;
-                }
+                AICoreActionResultStruct<BotLogicDecision>? suppress = guardLayer.SuppressFire(false);
+                if (suppress.HasValue) return suppress.Value;
             }
 
             // do not pursue a marksman
@@ -400,12 +396,8 @@ namespace friendlyPMC.Components.BossFollower
 
             bool useGrenade = botOwner_0.Settings.FileSettings.Core.CanGrenade && GClass824.Random(0f, 2f) > 1f && Utils.Enemy.Distance(botOwner_0) == Utils.Enemy.EnemyDistance.Close;
 
-            AICoreActionResultStruct<BotLogicDecision> decision = guardLayer.method_29(useGrenade, BotLogicDecision.debugGrenade);
-
-            if (decision.Action != BotLogicDecision.debugGrenade)
-            {
-                return decision;
-            }
+            AICoreActionResultStruct<BotLogicDecision>? suppress = guardLayer.SuppressFire(useGrenade);
+            if (suppress.HasValue) return suppress.Value;
 
             AICoreActionResultStruct<BotLogicDecision> push = pusherLayer.EngageEnemy();
             customNavigationPoint_0 = pusherLayer.NavigationPoint;

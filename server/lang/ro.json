@@ -1,6 +1,6 @@
 {
-	"returnItems": ["Iată lucrurile tale. Uhm, există ceva acolo pentru mine?", "Am lucrurile tale chiar aici.", "Iată tot ce mi-ai dat. Așa că... împărțim asta, nu?", "Uite, acestea sunt toate lucrurile pe care mi le-ai dat.\nExistă ceva acolo pentru mine?", "Iată, prietene, toate lucrurile pe care mi le-ai dat.", "Am lucrurile tale chiar aici. Există ceva ce poți să-mi dai?"],
-	"returnItemsDeath": ["Nu-ți face griji, șefu', am reușit să ieșim.\n Am ce mi-ai dat aici. Totuși, nu am putut să iau echipamentul tău, jackalii erau deja pe el.", "Am reușit să ieșim de acolo. Iată tot ce mi-ai dat. Sper că lucrurile tale sunt asigurate, că nu am putut să le iau."],
+	"returnItems": ["Obiectele au fost primite de la coechipierul tău. Gata de revendicare.", "Colegul tău de echipă a transferat aceste obiecte. Așteaptă confirmarea ta.", "Obiectele tale sunt atașate. Selectează 'Primește tot' pentru a le colecta.", "Transferul de la coechipierul tău a fost finalizat. Obiectele sunt gata de revendicare.", "Toate obiectele de la coechipierul tău sunt pregătite. Confirmă pentru a le primi.", "Acestea au fost predate de coechipierul tău. Gata pentru ridicare."],
+
 	"teamEscaped": ["Super!\nAm reușit să ieșim.", "Și asta a fost! Am reușit, șefu'.", "Când ultimul om a ajuns la extracție, a fost ca un ceas— toată lumea este în siguranță.", "Ne-am coordonat perfect și acum toată echipa este afară și gata să se echipeze din nou."],
 	"teamSomeEscaped": ["Ei bine, e păcat de {0}, dar măcar restul dintre noi am reușit.", "Câțiva dintre noi au fost loviți, dar sunt bucuros că unii au reușit să iasă în viață."],
 	"friendlyEscaped": ["Mă bucur că am reușit.\nMulțumesc că m-ai lăsat să te însoțesc.", "Uf, mă bucur că te-am găsit.\nNu știam dacă voi reuși. Mulțumesc!", "Nu este cel mai bun rezultat, pierzând câțiva colegi, dar mă bucur că măcar am ieșit.", "Mulțumesc pentru ajutor. Îmi car echipamentul colegilor căzuți înapoi; măcar atât pot să fac."],
@@ -173,8 +173,9 @@
 		},
 		"add": {
 			"description": "Adaugă un nou membru în echipă",
-			"success": "Membrul {0} a fost adăugat în echipă",
-            "error" : "Restricțiile sunt activate. Nu poți adăuga membri în echipă, poți doar recruta."
+			"success": "Membrul {0} a fost adăugat în echipă. Verifică lista de prieteni pentru detalii",
+            "error01": "Membrul {0} este deja în echipă.",
+            "error02" : "Restricțiile sunt activate. Nu poți adăuga membri în echipă, poți doar recruta."
 		},
 		"delete": {
 			"description": "Elimină un membru din echipă",

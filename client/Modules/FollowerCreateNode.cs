@@ -1,6 +1,9 @@
 ﻿using EFT;
 using friendlyPMC.Actions;
+using HarmonyLib;
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 
 namespace friendlyPMC.Modules
 {
@@ -22,29 +25,11 @@ namespace friendlyPMC.Modules
             if (type == BotLogicDecision.attackMovingWithSuppress)
                 return new FollowerAttackMove(bot, true);
 
-            if (type == (BotLogicDecision)CustomBotDecisions.attackRetreat)
-                return new FollowerAttackRetreat(bot);
-
             if (type == BotLogicDecision.holdPosition)
                 return new FollowerHoldPosition(bot);
 
             if (type == BotLogicDecision.goToPoint)
                 return new FollowerGoToPoint(bot);
-
-            if (type == (BotLogicDecision)CustomBotDecisions.MoveToPoint)
-                return new FollowerMoveToPoint(bot);
-
-            if (type == (BotLogicDecision)CustomBotDecisions.SniperSearch)
-                return new FollowerSniperSearch(bot);
-
-            if (type == (BotLogicDecision)CustomBotDecisions.CoverToCover)
-                return new FollowerCoverToCover(bot);
-
-            if (type == (BotLogicDecision)CustomBotDecisions.GuardToCover)
-                return new FollowerGuardCover(bot);
-
-            if (type == (BotLogicDecision)CustomBotDecisions.EnemySearch)
-                return new GClass213(bot);
 
             if (type == BotLogicDecision.goToEnemy)
                 return new FollowerGoToEnemy(bot);
@@ -63,13 +48,32 @@ namespace friendlyPMC.Modules
                 return new FollowerPatrol(bot);
             }
 
+            if (type == (BotLogicDecision)CustomBotDecisions.attackRetreat)
+                return new FollowerAttackRetreat(bot);
+
+            if (type == (BotLogicDecision)CustomBotDecisions.MoveToPoint)
+                return new FollowerMoveToPoint(bot);
+
+            if (type == (BotLogicDecision)CustomBotDecisions.SniperSearch)
+                return new FollowerSniperSearch(bot);
+
+            if (type == (BotLogicDecision)CustomBotDecisions.CoverToCover)
+                return new FollowerCoverToCover(bot);
+
+            if (type == (BotLogicDecision)CustomBotDecisions.GuardToCover)
+                return new FollowerGuardCover(bot);
+
+            if (type == (BotLogicDecision)CustomBotDecisions.EnemySearch)
+                return new GClass213(bot);
 
             return GClass507.CreateNode(type, bot);
         }
 
         public static Dictionary<BotLogicDecision, GClass156> ActionsList(BotOwner bot)
         {
+
             Dictionary<BotLogicDecision, GClass156> dictionary = new Dictionary<BotLogicDecision, GClass156>();
+
             smethod_0(dictionary, BotLogicDecision.holdPosition, bot);
             smethod_0(dictionary, BotLogicDecision.goToCoverPoint, bot);
             smethod_0(dictionary, BotLogicDecision.attackMoving, bot);
@@ -78,7 +82,9 @@ namespace friendlyPMC.Modules
             smethod_0(dictionary, BotLogicDecision.simplePatrol, bot);
             smethod_0(dictionary, BotLogicDecision.followerPatrol, bot);
             smethod_0(dictionary, BotLogicDecision.lay, bot);
+            smethod_0(dictionary, BotLogicDecision.plantMine, bot);
             smethod_0(dictionary, BotLogicDecision.crawl, bot);
+            smethod_0(dictionary, BotLogicDecision.moveStealthy, bot);
             smethod_0(dictionary, BotLogicDecision.teleportToCover, bot);
             smethod_0(dictionary, BotLogicDecision.runToCover, bot);
             smethod_0(dictionary, BotLogicDecision.goToEnemy, bot);
@@ -88,12 +94,8 @@ namespace friendlyPMC.Modules
             smethod_0(dictionary, BotLogicDecision.shootFromStationary, bot);
             smethod_0(dictionary, BotLogicDecision.dogFight, bot);
             smethod_0(dictionary, BotLogicDecision.search, bot);
-
-            smethod_0(dictionary, (BotLogicDecision)CustomBotDecisions.SniperSearch, bot);
-            smethod_0(dictionary, (BotLogicDecision)CustomBotDecisions.CoverToCover, bot);
-            smethod_0(dictionary, (BotLogicDecision)CustomBotDecisions.EnemySearch, bot);
-
             smethod_0(dictionary, BotLogicDecision.shootFromCover, bot);
+            smethod_0(dictionary, BotLogicDecision.deactivateMine, bot);
             smethod_0(dictionary, BotLogicDecision.runAwayGrenade, bot);
             smethod_0(dictionary, BotLogicDecision.runAwayBTR, bot);
             smethod_0(dictionary, BotLogicDecision.runToEnemyZigZag, bot);
@@ -103,6 +105,7 @@ namespace friendlyPMC.Modules
             smethod_0(dictionary, BotLogicDecision.heal, bot);
             smethod_0(dictionary, BotLogicDecision.repairMalfunction, bot);
             smethod_0(dictionary, BotLogicDecision.goToPoint, bot);
+            smethod_0(dictionary, BotLogicDecision.goToPointTactical, bot);
             smethod_0(dictionary, BotLogicDecision.axeTarget, bot);
             smethod_0(dictionary, BotLogicDecision.oneMeleeAttack, bot);
             smethod_0(dictionary, BotLogicDecision.grenadeSuicide, bot);
@@ -125,6 +128,8 @@ namespace friendlyPMC.Modules
             smethod_0(dictionary, BotLogicDecision.throwGrenadeFromPlace, bot);
             smethod_0(dictionary, BotLogicDecision.alternativePatrol, bot);
             smethod_0(dictionary, BotLogicDecision.botDropItem, bot);
+            smethod_0(dictionary, BotLogicDecision.goToLootPointNode, bot);
+            smethod_0(dictionary, BotLogicDecision.goToExfiltrationPointNode, bot);
             smethod_0(dictionary, BotLogicDecision.botTakeItem, bot);
             smethod_0(dictionary, BotLogicDecision.flashed, bot);
             smethod_0(dictionary, BotLogicDecision.standBy, bot);
@@ -134,12 +139,23 @@ namespace friendlyPMC.Modules
             smethod_0(dictionary, BotLogicDecision.summon, bot);
             smethod_0(dictionary, BotLogicDecision.khorovodChristmasEvent, bot);
             smethod_0(dictionary, BotLogicDecision.doGiftChristmasEvent, bot);
+            smethod_0(dictionary, BotLogicDecision.goToCoverPointTactical, bot);
+            // - our custom decisions
+            smethod_0(dictionary, (BotLogicDecision)CustomBotDecisions.attackRetreat, bot);
+            smethod_0(dictionary, (BotLogicDecision)CustomBotDecisions.MoveToPoint, bot);
+            smethod_0(dictionary, (BotLogicDecision)CustomBotDecisions.SniperSearch, bot);
+            smethod_0(dictionary, (BotLogicDecision)CustomBotDecisions.CoverToCover, bot);
+            smethod_0(dictionary, (BotLogicDecision)CustomBotDecisions.GuardToCover, bot);
+            smethod_0(dictionary, (BotLogicDecision)CustomBotDecisions.EnemySearch, bot);
+
             return dictionary;
         }
 
         public static void smethod_0(Dictionary<BotLogicDecision, GClass156> dictionary, BotLogicDecision botLogicDecision, BotOwner bot)
         {
-            dictionary.Add(botLogicDecision, CreateNode(botLogicDecision, bot));
+            GClass156 decision = CreateNode(botLogicDecision, bot);
+
+            dictionary.Add(botLogicDecision, decision);
         }
     }
 }

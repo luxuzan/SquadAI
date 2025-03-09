@@ -175,5 +175,49 @@ namespace friendlyPMC.Utils
         {
             return Math.Min(baseValue + (increment * level), maxValue);
         }
+        /** Optimized version of GClass369.IsDangerPositionFarEnough **/
+        public static bool IsDangerPositionFarEnough(Vector3 positionToCheck, IEnumerable<Vector3> positionsIMustCare, float minSDistToEnemy)
+        {
+            foreach (var pos in positionsIMustCare)
+            {
+                if ((pos - positionToCheck).sqrMagnitude < minSDistToEnemy)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /** Optimized version of GClass344.CanShootToTarget **/
+        public static bool CanShootToTarget(ShootPointClass shootToPoint, Vector3 firePos, LayerMask mask, bool doubleSide = false)
+        {
+            if (shootToPoint == null) return false;
+
+            Vector3 direction = shootToPoint.Point - firePos;
+            float distance = direction.magnitude; // Precompute magnitude
+
+            RaycastHit[] hits = new RaycastHit[1]; // Prevents memory allocations
+
+            // Try shooting forward first
+            if (Physics.RaycastNonAlloc(new Ray(firePos, direction), hits, distance * shootToPoint.DistCoef, mask) == 0)
+            {
+                return true; // No obstruction, we can shoot
+            }
+
+            // If doubleSide is enabled, try shooting from the target back to firePos
+            if (doubleSide && Physics.RaycastNonAlloc(new Ray(shootToPoint.Point, -direction), hits, distance, mask) == 0)
+            {
+                return true; // No obstruction from the other side either
+            }
+
+            return false; // Something is blocking the shot
+        }
+
+        public static bool CanShootToTarget(ShootPointClass shootToPoint, CustomNavigationPoint point, LayerMask mask, bool doubleSide = false)
+        {
+            bool flag = CanShootToTarget(shootToPoint, point.FirePosition, mask, doubleSide);
+            point.CanIShootToEnemy = flag;
+            return flag;
+        }
     }
 }

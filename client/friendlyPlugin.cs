@@ -117,7 +117,7 @@ namespace friendlyPMC
         public string[] friendlyEscaped { get; set; }
     }
 
-    [BepInPlugin("xyz.pit.friendlypmc", "friendlyPMC", "4.0.0")]
+    [BepInPlugin("xyz.pit.friendlypmc", "friendlyPMC", "4.1.0")]
     [BepInDependency("xyz.drakia.bigbrain")]
     [BepInDependency("com.Arys.UnityToolkit")]
     public class friendlyPMC : BaseUnityPlugin
@@ -251,13 +251,20 @@ namespace friendlyPMC
             // set configuration manager
             SetConfiguration();
 
+            new OtherPlayerProfileScreenPatch().Enable();
+            new OtherPlayerProfileScreenClosePatch().Enable();
+
+
             // attempt to patch some sain methods
             SAINPatch.PatchSAINIfInstalled(harmony);
             // attempt to patch some questing methods
             QuestingPatch.PatchQuestingIfInstalled(harmony);
+            // patch Donuts to prevent despawning
+            DonutsPatch.PatchDonutsIfInstalled(harmony);
 
-            new OtherPlayerProfileScreenPatch().Enable();
-            new OtherPlayerProfileScreenClosePatch().Enable();
+            // transit paches
+            new TransitPointPatch().Enable();
+            new MatchmakerTimeHasComeShowPatch().Enable();
         }
 
 
@@ -388,7 +395,8 @@ namespace friendlyPMC
 
                         foreach (EBodyPart part in Enum.GetValues(typeof(EBodyPart)))
                         {
-                            bot.AIData.Player.ActiveHealthController.RestoreBodyPart(part, 0);
+                            if(bot.AIData.Player.ActiveHealthController.Dictionary_0.ContainsKey(part))
+                                bot.AIData.Player.ActiveHealthController.RestoreBodyPart(part, 0);
                         }
 
                         (bot.Brain.BaseBrain as FollowerBrain).HandsReset();

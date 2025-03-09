@@ -64,6 +64,7 @@ namespace friendlyPMC.Components.Tactics
         private bool dangerIgnoreEquipResult = false;
 
         private float _lastHitTime = 0f;
+
         public float LastTimeHit
         {
             get
@@ -337,14 +338,14 @@ namespace friendlyPMC.Components.Tactics
             if (!ignoreEquip)
             {
                 dangerTimer = Time.time + 1f;
-                dangerResult = botOwner_0.Memory.AttackImmediately && Utils.Enemy.GetEnemiesAtLocation(botOwner_0, botOwner_0.Memory.GoalEnemy.ProfileId, botOwner_0.Memory.GoalEnemy.CurrPosition) <= maximumEnemies;
+                dangerResult = botOwner_0.Memory.AttackImmediately && Utils.Enemy.GetEnemiesAtLocation(botOwner_0, botOwner_0.Memory.GoalEnemy, botOwner_0.Memory.GoalEnemy.CurrPosition) <= maximumEnemies;
 
                 return dangerResult;
             }
             else
             {
                 dangerIgnoreEquipTimer = Time.time + 1f;
-                dangerIgnoreEquipResult = Utils.Enemy.GetEnemiesAtLocation(botOwner_0, botOwner_0.Memory.GoalEnemy.ProfileId, botOwner_0.Memory.GoalEnemy.CurrPosition) < 3;
+                dangerIgnoreEquipResult = Utils.Enemy.GetEnemiesAtLocation(botOwner_0, botOwner_0.Memory.GoalEnemy, botOwner_0.Memory.GoalEnemy.CurrPosition) < 3;
 
                 return dangerIgnoreEquipResult;
             }
@@ -357,7 +358,7 @@ namespace friendlyPMC.Components.Tactics
         }
         /** Find a shoot position that is closest to the enemy but at a minimum distance and maximum from the enemy **/
         // customNavigationPoint_1
-        public CustomNavigationPoint GetClosestShootCover(Vector3 centerPosition, float maxDistance = 150f, float minDistance = 2f, bool inbetween = false)
+        public CustomNavigationPoint GetClosestShootCover(Vector3 centerPosition, float maxDistance = 150f, bool inbetween = false)
         {
             if (coverTimer_1 > Time.time) return customNavigationPoint_1;
 
@@ -367,14 +368,14 @@ namespace friendlyPMC.Components.Tactics
 
             float _weaponShootDistMaxSqr = botOwner_0.LookSensor.MaxShootDist * botOwner_0.LookSensor.MaxShootDist;
 
-            customNavigationPoint_1 = Covers.GetClosestCoverPoint(botOwner_0, centerPosition, maxDistance, minDistance, point =>
+            customNavigationPoint_1 = Covers.GetClosestCoverPoint(botOwner_0, centerPosition, maxDistance, point =>
             {
                 // does it need to be between the bot and the enemy
                 if (inbetween && !Covers.IsPointBetween(point.Position, botOwner_0.Position, centerPosition)) return false;
                 // has distance enough to shoot
                 if ((point.Position - shootPointClass.Point).sqrMagnitude >= _weaponShootDistMaxSqr) return false;
                 // can shoot from this point
-                if (GClass344.CanShootToTarget(shootPointClass, point, botOwner_0.LookSensor.Mask, false))
+                if (Utils.Utils.CanShootToTarget(shootPointClass, point, botOwner_0.LookSensor.Mask, false))
                 {
                     point.CanIShootToEnemy = true;
                     return true;
@@ -396,7 +397,7 @@ namespace friendlyPMC.Components.Tactics
 
             coverTimer_1 = 1f + Time.time;
 
-            GetClosestShootCover((botOwner_0.Position + botOwner_0.Memory.GoalEnemy.CurrPosition) / 2f, 120f, 5f, inbetween);
+            GetClosestShootCover((botOwner_0.Position + botOwner_0.Memory.GoalEnemy.CurrPosition) / 2f, 120f, inbetween);
 
             return customNavigationPoint_1;
         }
@@ -428,7 +429,7 @@ namespace friendlyPMC.Components.Tactics
             Vector3 botPosition = botOwner_0.Transform.position;
             pitAIBossPlayer boss = HasBoss() ? GetBoss() : null;
 
-            customNavigationPoint_2 = Utils.Covers.GetClosestCoverPoint(botOwner_0, centerPosition, searchRadius, 1f, (CustomNavigationPoint point) =>
+            customNavigationPoint_2 = Utils.Covers.GetClosestCoverPoint(botOwner_0, centerPosition, searchRadius, (CustomNavigationPoint point) =>
             {
                 if (boss != null && (boss.Followers.Count < 2 || !IsPointFreeGroup(point))) return false;
 
@@ -462,7 +463,7 @@ namespace friendlyPMC.Components.Tactics
             Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
             EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
 
-            CustomNavigationPoint point = Utils.Covers.GetClosestCoverPoint(botOwner_0, centerPosition, 100f, 10f, (CustomNavigationPoint pt) =>
+            CustomNavigationPoint point = Utils.Covers.GetClosestCoverPoint(botOwner_0, centerPosition, 100f, (CustomNavigationPoint pt) =>
             {
                 bool good = true;
 
@@ -1080,6 +1081,21 @@ namespace friendlyPMC.Components.Tactics
             }
 
             return base.EndRunToEnemy();
+        }
+
+        public override AICoreActionEndStruct EndGoToEnemy()
+        {
+            if (!botOwner_0.Memory.HaveEnemy)
+            {
+                return new AICoreActionEndStruct("enemy.None", true);
+            }
+
+            if (botOwner_0.Memory.GoalEnemy.CanShoot && botOwner_0.LookSensor.EnoughDistToShoot(out var info))
+            {
+                return new AICoreActionEndStruct("enemy.canSh", true);
+            }
+
+            return base.EndGoToEnemy();
         }
 
         public override AICoreActionEndStruct EndHeal()

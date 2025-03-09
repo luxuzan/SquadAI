@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using friendlyPMC.Modules;
 using UnityEngine;
+using System.Diagnostics;
 
 namespace friendlyPMC.Components
 {
@@ -17,7 +18,6 @@ namespace friendlyPMC.Components
         public event EventHandler<EventArgs> OnDispose;
         public override void Update()
         {
-
             try
             {
                 base.Update();
