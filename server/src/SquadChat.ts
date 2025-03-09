@@ -191,7 +191,7 @@ export class SquadChatBot implements IDialogueChatBot {
                 this._toggleRecruitment(sessionId, state == "on");
 
                 setTimeout(() => {
-                    this._sendMessage(sessionId, this._StringFormat(this._commandsLang.help.recruit.success,state == "on" ? "ON" : "OFF"));
+                    this._sendMessage(sessionId, this._StringFormat(this._commandsLang.recruit.success,state == "on" ? "ON" : "OFF"));
                 },500);
             },
             params:["state"],
