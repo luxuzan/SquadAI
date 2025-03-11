@@ -167,6 +167,7 @@
     <Compile Include="Actions\FollowerAttackRetreat.cs" />
     <Compile Include="Actions\FollowerCoverToCover.cs" />
     <Compile Include="Actions\FollowerDogFight.cs" />
+    <Compile Include="Actions\FollowerGoToCoverTactical.cs" />
     <Compile Include="Actions\FollowerGoToEnemy.cs" />
     <Compile Include="Actions\FollowerGuardCover.cs" />
     <Compile Include="Actions\FollowerMoveToPoint.cs" />

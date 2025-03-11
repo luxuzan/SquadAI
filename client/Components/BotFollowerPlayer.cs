@@ -115,23 +115,6 @@ namespace friendlyPMC.Components
                     Modules.Logger.LogInfo("Looting brain not found");
                 }
             }
-            // remove questing brain, if present
-            /*if (QuestingPatch.isQuestingInstalled())
-            {
-                Type questingBrain = Type.GetType("SPTQuestingBots.BotLogic.Objective.BotObjectiveManager, SPTQuestingBots");
-                if (questingBrain != null)
-                {
-                    if (_bot.GetPlayer.gameObject.TryGetComponent(questingBrain, out Component component))
-                    {
-                        Modules.Logger.LogInfo("Questing brain found, removing it");
-                        UnityEngine.Object.Destroy(component);
-                    }
-                }
-                else
-                {
-                    Modules.Logger.LogInfo("Questing brain not found");
-                }
-            }*/
 
             // reset bot animation stances
             _bot.GetPlayer.MovementContext.SetPatrol(false);
@@ -431,10 +414,17 @@ namespace friendlyPMC.Components
             }
 
 
-            // follower can turn enemy to anyone and cares the boss
+            // follower can turn enemy to anyone and cares only for the boss
             settings.FileSettings.Mind.WARN_BOT_TYPES = new WildSpawnType[] { };
             settings.FileSettings.Mind.REVENGE_BOT_TYPES = new WildSpawnType[] { };
             settings.FileSettings.Mind.FRIENDLY_BOT_TYPES = Utils.Props.friendlyBotTypes.ToArray();
+
+            settings.FileSettings.Mind.BULLET_FEEL_CLOSE_SDIST = 2.5f;
+            settings.FileSettings.Mind.CHANCE_FUCK_YOU_ON_CONTACT_100 = 0;
+            settings.FileSettings.Mind.DIST_TO_ENEMY_SPOTTED_ON_HIT = 20;
+            settings.FileSettings.Mind.DOG_FIGHT_IN = 3f;
+            settings.FileSettings.Mind.DOG_FIGHT_OUT = 6f;
+            settings.FileSettings.Mind.SHOOT_INSTEAD_DOG_FIGHT = 3f;
 
             settings.FileSettings.Patrol.PICKUP_ITEMS_TO_BACKPACK_OR_CONTAINER = true;
             settings.FileSettings.Patrol.CHANCE_TO_PLAY_VOICE_WHEN_CLOSE = 50;
@@ -473,7 +463,11 @@ namespace friendlyPMC.Components
             settings.FileSettings.Aiming.ANYTIME_LIGHT_WHEN_AIM_100 = 70;
             settings.FileSettings.Aiming.BAD_SHOOTS_MAX = 3;
             settings.FileSettings.Aiming.BAD_SHOOTS_MIN = 1;
-            settings.FileSettings.Aiming.MAX_AIMING_UPGRADE_BY_TIME = 0.20f;
+            settings.FileSettings.Aiming.MAX_AIMING_UPGRADE_BY_TIME = 0.25f;
+            settings.FileSettings.Aiming.MAX_AIM_PRECICING = 2.0f;
+            settings.FileSettings.Aiming.BETTER_PRECICING_COEF = 0.9f;
+            settings.FileSettings.Aiming.HARD_AIM = 0.75f;
+            settings.FileSettings.Aiming.HARD_AIM_CHANCE_100 = 80;
 
 
             settings.FileSettings.Look.CAN_USE_LIGHT = true;
@@ -496,11 +490,19 @@ namespace friendlyPMC.Components
             settings.FileSettings.Look.NO_GREEN_DIST = 4.0f;
             settings.FileSettings.Look.NO_GRASS_DIST = 5.0f;
 
+            settings.FileSettings.Look.CHECK_HEAD_ANY_DIST = true;
+            settings.FileSettings.Look.MIDDLE_DIST_CAN_SHOOT_HEAD = true;
+
             settings.FileSettings.Hearing.DISPERSION_COEF = 1.6f;
             settings.FileSettings.Hearing.CLOSE_DIST = 7f;
             settings.FileSettings.Hearing.FAR_DIST = 35f;
 
             settings.FileSettings.Cover.SIT_DOWN_WHEN_HOLDING = true;
+
+            settings.FileSettings.Shoot.WAIT_NEXT_SINGLE_SHOT = 0.2f;
+            settings.FileSettings.Shoot.WAIT_NEXT_SINGLE_SHOT_LONG_MAX = 3f;
+            settings.FileSettings.Shoot.WAIT_NEXT_SINGLE_SHOT_LONG_MIN = 0.4f;
+            settings.FileSettings.Shoot.NEXT_SINGLE_SHOT_PAUSE = 4f;
 
             settings.FileSettings.Boss.EFFECT_REGENERATION_PER_MIN = 40f;
 

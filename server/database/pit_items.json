@@ -33,7 +33,7 @@
                 "IsUnbuyable": true,
                 "IsUngivable": true,
                 "IsLockedafterEquip": false,
-                "QuestItem": false,
+                "QuestItem": true,
                 "LootExperience": 20,
                 "ExamineExperience": 4,
                 "HideEntrails": false,

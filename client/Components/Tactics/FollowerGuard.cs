@@ -487,7 +487,7 @@ namespace friendlyPMC.Components.Tactics
         public void AutoToShotgun(AICoreActionResultStruct<BotLogicDecision> decision)
         {
             if (!botOwner_0.WeaponManager.Selector.CanChangeToSecondWeapons) return;
-            if (botOwner_0.WeaponManager.Selector.SecondPrimaryWeapon is ShotgunItemClass == false) return;
+            if (botOwner_0.WeaponManager.Selector.SecondPrimaryWeapon == null || botOwner_0.WeaponManager.SecondWeaponInfo.weapon is ShotgunItemClass == false) return;
 
             List<string> decisions = new List<string> {
                 "relocateFast",

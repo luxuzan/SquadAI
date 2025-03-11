@@ -48,6 +48,9 @@ namespace friendlyPMC.Modules
                 return new FollowerPatrol(bot);
             }
 
+            if (type == BotLogicDecision.goToCoverPointTactical)
+                return new FollowerGoToCoverTactical(bot);
+
             if (type == (BotLogicDecision)CustomBotDecisions.attackRetreat)
                 return new FollowerAttackRetreat(bot);
 

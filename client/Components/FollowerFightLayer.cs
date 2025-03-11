@@ -603,7 +603,7 @@ namespace friendlyPMC.Components
 
             AICoreActionResultStruct<BotLogicDecision> tct02 = DecideTactic();
 
-           //guardLayer.AutoToShotgun(tct02);
+            guardLayer.AutoToShotgun(tct02);
 
             return tct02;
         }

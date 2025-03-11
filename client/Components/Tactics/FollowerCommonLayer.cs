@@ -424,17 +424,7 @@ namespace friendlyPMC.Components.Tactics
 
             coverTimer_2 = 1.5f + Time.time;
 
-            float maxInnerRadius = searchRadius;
-
-            Vector3 botPosition = botOwner_0.Transform.position;
-            pitAIBossPlayer boss = HasBoss() ? GetBoss() : null;
-
-            customNavigationPoint_2 = Utils.Covers.GetClosestCoverPoint(botOwner_0, centerPosition, searchRadius, (CustomNavigationPoint point) =>
-            {
-                if (boss != null && (boss.Followers.Count < 2 || !IsPointFreeGroup(point))) return false;
-
-                return true;
-            });
+            customNavigationPoint_2 = Utils.Covers.GetClosestCoverPoint(botOwner_0, centerPosition, searchRadius, null);
 
             return customNavigationPoint_2;
 
