@@ -364,7 +364,7 @@ namespace friendlyPMC.Components.Tactics
 
             coverTimer_1 = 1f + Time.time;
 
-            ShootPointClass shootPointClass = botOwner_0.CurrentEnemyTargetPosition(false);
+            ShootPointClass shootPointClass = botOwner_0.CurrentEnemyTargetPosition(true);
 
             float _weaponShootDistMaxSqr = botOwner_0.LookSensor.MaxShootDist * botOwner_0.LookSensor.MaxShootDist;
 
@@ -389,7 +389,7 @@ namespace friendlyPMC.Components.Tactics
             return customNavigationPoint_1;
         }
 
-        /** Find a shooting cover between bot and enemy, that is the closest to the middle point between bot and enemy **/
+        /** Find a shooting cover that is the closest to the middle point between bot and enemy **/
         // customNavigationPoint_1
         public CustomNavigationPoint GetApproachableCover(bool inbetween = false)
         {

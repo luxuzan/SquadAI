@@ -48,6 +48,9 @@ namespace friendlyPMC.Modules
                 return new FollowerPatrol(bot);
             }
 
+            if (type == BotLogicDecision.goToPointTactical)
+                return new FollowerGoToPointTactical(bot);
+
             if (type == BotLogicDecision.goToCoverPointTactical)
                 return new FollowerGoToCoverTactical(bot);
 

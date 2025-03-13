@@ -1,10 +1,16 @@
 -- === 4.1.1 === ---:
-- test - fix followers going way off in some cases during combat
-- investigate and fix look direction of followers as they approach the enemy
-- investigate and fix why sometimes followers do not go for push when ordered
+- x - fix followers going way off in some cases during combat
+- x - fix look direction of followers as they approach the enemy
+- x - fix case where followers are not adding as enemy a friendly bot that the player attacked
+- x - investigate and fix why sometimes followers do not go for push when ordered
 - x - fix BigPipe's grenade launcher spawning outside the quest
+- test - try to reduce the time the bot takes to start shooting after he sees the enemy
+- add more trade items to Knight
 
---- ==== 4.2.0 (final phase - "The General" for followers quest) ==== ---:
+--- === 4.2.0 === ---:
+- upgrade the mod for SPT 4
+
+--- ==== 4.3.0 (final phase - "The General" for followers quest - this is to be worked on after SPT 4 is released) ==== ---:
 - add "limited command points" options to:
 - - use a "command points" system that is based on player's level to limit the number of followers
 - - command points will be deducted based on level difference between player and follower
@@ -19,7 +25,9 @@
 
 ==================================================================================
 RELEASE NOTES (4.1.1)
-
+fixed case where followers would start going way off during combat
+fixed case where followers would turn and look behind while moving towards the enemy
+improved reaction time of followers when they see the enemy for the first time
 ==================================================================================
 
 OPTIONAL:

@@ -12,7 +12,7 @@ namespace friendlyPMC.Components
      */
     public class FollowerLayer : GClass121
     {
-        protected float float_2 = 0f;
+        
 
         protected CustomNavigationPoint customNavigationPoint_0;
 
@@ -22,7 +22,13 @@ namespace friendlyPMC.Components
 
         protected bool _triedFillMagazines = false;
 
+        protected bool _tryReloadSec = false;
+        protected bool _triedToReloadSecondary = false;
+
         protected float float_3 = 0f;
+        protected float float_2 = 0f;
+
+        protected float float_0 = 0f;
 
         public FollowerLayer(BotOwner bot, int priority) : base(bot, priority)
         {
@@ -34,7 +40,7 @@ namespace friendlyPMC.Components
             botOwner_0.PriorityAxeTarget.FindTarget();
             var brain = botOwner_0.Brain.BaseBrain as FollowerBrain;
 
-            bool shouldUse = false; ;
+            bool shouldUse = false;
 
             if (brain != null && brain.UnderFire && !botOwner_0.Memory.HaveEnemy)
                 shouldUse = true;
@@ -45,6 +51,9 @@ namespace friendlyPMC.Components
             {
                 _triedToSwitchToMain = false;
                 _triedFillMagazines = false;
+                _triedToReloadSecondary = false;
+                _tryReloadSec = false;
+                float_0 = Time.time;
             }
 
             return shouldUse;
@@ -128,23 +137,57 @@ namespace friendlyPMC.Components
                 }
 
                 PatrolWay way = botOwner_0.PatrollingData.Way;
+                
 
-                // switch to main weapon when out of combat - useful for bots that have launchers as secondary weapon
-                if (!_triedToSwitchToMain && botOwner_0.WeaponManager.IsReady && botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EquipmentSlot.SecondPrimaryWeapon)
+                if (botOwner_0.WeaponManager.IsWeaponReady && !botOwner_0.WeaponManager.Reload.Reloading && float_0 + 7f < Time.time)
                 {
-                    botOwner_0.WeaponManager.Selector.TryChangeToMain();
-                    float_2 = Time.time + 5f;
-                    float_3 = Time.time + 5f;
-                    _triedToSwitchToMain = true;
-                }
+                    // try to reload secondary weapon when out of combat
+                    if (
+                        !_triedToReloadSecondary &&
+                        botOwner_0.WeaponManager.Selector.CanChangeToSecondWeapons &&
+                        botOwner_0.WeaponManager.Selector.SecondPrimaryWeapon != null &&
+                        botOwner_0.WeaponManager.Selector.LastEquipmentSlot != EquipmentSlot.SecondPrimaryWeapon &&
+                        botOwner_0.WeaponManager.Selector.SecondPrimaryWeapon.GetCurrentMagazine() != null &&
+                        botOwner_0.WeaponManager.Selector.SecondPrimaryWeapon.GetCurrentMagazine().MaxCount != (botOwner_0.WeaponManager.Selector.SecondPrimaryWeapon as Weapon).GetCurrentMagazineCount()
+                    )
+                        {
+                            botOwner_0.WeaponManager.Selector.TryChangeWeapon(true);
+                            
+                            _triedToReloadSecondary = true;
+                            _tryReloadSec = true;
 
-                if ((float)botOwner_0.WeaponManager.Reload.BulletCount / (float)botOwner_0.WeaponManager.Reload.MaxBulletCount < 0.6f && float_2 < Time.time)
-                {
-                    float_2 = Time.time + 30f;
-                    botOwner_0.WeaponManager.Reload.TryReload();
-                }
+                            float_2 = Time.time + 5f;
+                            float_3 = Time.time + 5f;
+                        }
 
-                if (!_triedFillMagazines && !botOwner_0.WeaponManager.Reload.Reloading && float_3 < Time.time)
+                    // try switch to main weapon when out of combat - useful for bots that have launchers or shotguns as secondary weapon
+                    if (
+                        !_tryReloadSec && !_triedToSwitchToMain &&
+                        botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EquipmentSlot.SecondPrimaryWeapon
+                    )
+                    {
+                        botOwner_0.WeaponManager.Selector.TryChangeToMain();
+                        float_2 = Time.time + 5f;
+                        float_3 = Time.time + 5f;
+                        _triedToSwitchToMain = true;
+                    }
+
+                    // try reload current weapon
+                    if (botOwner_0.WeaponManager.IsWeaponReady && (float)botOwner_0.WeaponManager.Reload.BulletCount / (float)botOwner_0.WeaponManager.Reload.MaxBulletCount < 0.6f && float_2 < Time.time)
+                    {
+                        float_2 = Time.time + 30f;
+                        _tryReloadSec = botOwner_0.WeaponManager.Reload.TryReload();
+                    }
+                    
+                    // mark that reloading is done
+                    if (_tryReloadSec && !botOwner_0.WeaponManager.Reload.Reloading)
+                    {
+                        _tryReloadSec = false;
+                    }
+                }
+                
+                // try fill magazines of current weapon
+                if (botOwner_0.WeaponManager.IsWeaponReady && !botOwner_0.WeaponManager.Reload.Reloading && !_triedFillMagazines && float_3 < Time.time)
                 {
                     botOwner_0.WeaponManager.Reload.TryFillMagazines();
                     _triedFillMagazines = true;

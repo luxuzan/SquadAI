@@ -14,7 +14,7 @@ namespace friendlyPMC.Components
         private FollowerCommonLayer commonLayer;
 
         bool btrRegroup = false;
-        
+
         List<string> regroupDecisions = new List<string>
         {
             "moveCloserToBoss",
@@ -37,7 +37,14 @@ namespace friendlyPMC.Components
             }
 
 
-            if (use == false) btrRegroup = false;
+            if (use == false)
+            {
+                btrRegroup = false;
+                if (botOwner_0.Memory.IsUnderFire && !botOwner_0.Memory.HaveEnemy)
+                {
+                    use = true;
+                }
+            }
 
             return use;
         }
@@ -65,14 +72,21 @@ namespace friendlyPMC.Components
                 return BotLogicDecisions.RegroupToBoss(botOwner_0);
             }
 
+            if (botOwner_0.Memory.IsUnderFire && !botOwner_0.Memory.IsInCover)
+            {
+                CustomNavigationPoint customNavigationPoint = Utils.Covers.GetClosestCoverPoint(botOwner_0, botOwner_0.Position, 50f);
+                if (customNavigationPoint != null)
+                    return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "runForCover");
+            }
+
             return base.GetDecision();
         }
 
         public override AICoreActionEndStruct ShallEndCurrentDecision(AICoreActionResultStruct<BotLogicDecision> curDecision)
         {
-            
+
             AICoreActionEndStruct result = base.ShallEndCurrentDecision(curDecision);
-            if(result.Value && !regroupDecisions.Contains(curDecision.Reason))
+            if (result.Value && !regroupDecisions.Contains(curDecision.Reason))
             {
                 btrRegroup = false;
             }

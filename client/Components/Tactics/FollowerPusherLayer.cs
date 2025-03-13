@@ -112,6 +112,11 @@ namespace friendlyPMC.Components.Tactics
                             }
                             return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.goToCoverPointTactical, "getInCloseSlow");
                         }
+                        else if (distanceToEnemy <= Utils.Enemy.EnemyDistance.VeryClose)
+                        {
+                            botOwner_0.GoToSomePointData.SetPoint(enemyPos);
+                            return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.goToPointTactical, "getInCloseSlow");
+                        }
                     }
                 }
 
@@ -214,6 +219,11 @@ namespace friendlyPMC.Components.Tactics
                         {
                             botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Attack);
                             return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.goToCoverPointTactical, "getInCloseSlow");
+                        }
+                        else if (distanceToEnemy <= Utils.Enemy.EnemyDistance.VeryClose)
+                        {
+                            botOwner_0.GoToSomePointData.SetPoint(enemyPos);
+                            return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.goToPointTactical, "getInCloseSlow");
                         }
                         else
                         {

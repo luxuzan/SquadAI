@@ -290,7 +290,7 @@ namespace friendlyPMC.Actions
                                 CustomNavigationPoint cover = Utils.Covers.GetClosestCoverPoint(
                                     botOwner_0,
                                     protectBoss ? bossPos : bossPos,
-                                    40f,
+                                    50f,
                                     (CustomNavigationPoint point) =>
                                     {
                                         if (!point.CanIHide(new Vector3[] { enemySpot }, 5f, true)) return false;

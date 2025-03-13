@@ -3,11 +3,11 @@ using EFT;
 using EFT.InventoryLogic;
 using friendlyPMC.Actions;
 using friendlyPMC.Modules;
-
+using HarmonyLib;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-
+using static EFT.Player;
 using HandEvent = GEventArgs1;
 
 namespace friendlyPMC.Components
@@ -619,26 +619,43 @@ namespace friendlyPMC.Components
 
         private void SetGrenadierSelector()
         {
-            _owner.WeaponManager.Selector.Dispose();
-            _owner.WeaponManager.Selector = new GClass441(_owner);
+            try
+            {
+                // do not change the selector if the bot has a shotgun as a secondary weapon
+                if (
+                _owner.WeaponManager.Selector.CanChangeToSecondWeapons &&
+                _owner.WeaponManager.Selector.SecondPrimaryWeapon != null &&
+                _owner.WeaponManager.Selector.SecondPrimaryWeapon is ShotgunItemClass
+            )
+                {
+                    return;
+                }
 
-            GClass441 selector = _owner.WeaponManager.Selector as GClass441;
+                _owner.WeaponManager.Selector.Dispose();
+                _owner.WeaponManager.Selector = new GClass441(_owner);
 
-            selector.OnActiveEquipmentSlotChanged = (Action<EquipmentSlot>)Delegate.Combine(selector.OnActiveEquipmentSlotChanged, new Action<EquipmentSlot>(_owner.WeaponManager.method_0));
+                GClass441 selector = _owner.WeaponManager.Selector as GClass441;
 
-            selector.UpdateWeaponsList();
-            selector.TakeMainWeapon();
+                selector.OnActiveEquipmentSlotChanged = (Action<EquipmentSlot>)Delegate.Combine(selector.OnActiveEquipmentSlotChanged, new Action<EquipmentSlot>(_owner.WeaponManager.method_0));
 
-            selector.Activate();
+                selector.UpdateWeaponsList();
+                selector.TakeMainWeapon();
+
+                selector.Activate();
+            }
+            catch (Exception ex)
+            {
+                Modules.Logger.LogError("SetGrenadierSelector Error: ");
+                Modules.Logger.LogError(ex);
+            }
         }
-
+        // Credit to Lacyway's "Hands are Not Busy" mod https://github.com/Lacyway/HandsAreNotBusy/blob/main/HANB_Component.cs
         public void HandsReset()
         {
             Player player = Singleton<GameWorld>.Instance.GetAlivePlayerByProfileID(_owner.ProfileId);
             InventoryController inventoryController = player.InventoryController;
             if (inventoryController == null)
             {
-                _busyTimer = 0f;
                 return;
             }
             int length = inventoryController.List_0.Count;
@@ -650,6 +667,50 @@ namespace friendlyPMC.Components
                 {
                     inventoryController.RemoveActiveEvent(queuedEvent);
                 }
+            }
+
+            AbstractHandsController handsController = player.HandsController;
+
+            if (handsController is FirearmController currentFirearmController)
+            {
+                player.MovementContext.OnStateChanged -= currentFirearmController.method_17;
+                player.Physical.OnSprintStateChangedEvent -= currentFirearmController.method_16;
+                currentFirearmController.RemoveBallisticCalculator();
+            }
+
+            try
+            {
+                player.SpawnController(player.method_127());
+            }
+            catch
+            {
+            }
+
+            if (player.LastEquippedWeaponOrKnifeItem != null)
+            {
+                InteractionsHandlerClass.Discard(player.LastEquippedWeaponOrKnifeItem, inventoryController, true);
+
+                player.ProcessStatus = EProcessStatus.None;
+                player.TrySetLastEquippedWeapon();
+            }
+            else
+            {
+                player.ProcessStatus = EProcessStatus.None;
+                player.SetFirstAvailableItem(PlayerOwner.Class1643.class1643_0.method_0);
+            }
+
+            player.SetInventoryOpened(false);
+            handsController?.Destroy();
+
+            if (handsController != null)
+            {
+                GameObject.Destroy(handsController);
+            }
+
+  
+            if (player.HandsController is FirearmController firearmController && firearmController.Weapon != null)
+            {
+                Traverse.Create(player.ProceduralWeaponAnimation).Field("_firearmAnimationData").SetValue(firearmController);
             }
         }
     }

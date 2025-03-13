@@ -30,18 +30,6 @@ namespace friendlyPMC.Components
         protected override void SetFollowerSettings(BotOwner bot)
         {
 
-            settingModif.PrecicingSpeedCoef = 1.35f;
-            settingModif.AccuratySpeedCoef = 1.35f;
-            settingModif.ScatteringCoef = 1.7f;
-
-            settingModif.VisibleDistCoef = 0.8f;
-            if (bot.IsRole(WildSpawnType.followerBirdEye))
-            {
-                settingModif.VisibleDistCoef = 0.9f;
-            }
-
-            //bot.Settings.FileSettings.Look.FULL_SECTOR_VIEW = true;
-
             base.SetFollowerSettings(bot);
 
             

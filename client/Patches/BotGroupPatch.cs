@@ -282,6 +282,35 @@ namespace friendlyPMC.Patches
         }
     }
 
+    /**
+     * Patch to make friendly bots who just turned on the player to be marked as an enemy by the player's followers
+     */
+    internal class BotsGroupCheckAddPatch : ModulePatch
+    {
+        protected override MethodBase GetTargetMethod()
+        {
+            return AccessTools.Method(typeof(BotsGroup), "CheckAndAddEnemy");
+
+        }
+        [PatchPostfix]
+        private static void PatchPostfix(BotsGroup __instance, IPlayer player, bool ignoreAI = false)
+        {
+            if (player == null || !player.IsAI) return;
+            pitAIBossPlayer boss = BossPlayers.GetBoss(player.ProfileId);
+
+            if (boss == null) return;
+            if (boss.bossGroup == null) return;
+
+            if (__instance.Id == boss.bossGroup.Id) return;
+
+            for (int i = 0; i < __instance.MembersCount; i++)
+            {
+                boss.bossGroup.AddEnemy(__instance.Member(i), EBotEnemyCause.addPlayerToBoss);
+            }
+
+        }
+    }
+
     // this is used only in case of squad spawnt
     internal class BotsGroupPlayer : BotsGroup
     {

@@ -256,8 +256,10 @@ namespace friendlyPMC.Components.Tactics
         public override AICoreActionResultStruct<BotLogicDecision> GetDecision()
         {
             Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
-            bool enemyVisible = botOwner_0.Memory.GoalEnemy.IsVisible;
-            Vector3 enemyPos = botOwner_0.Memory.GoalEnemy.CurrPosition;
+            EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
+            bool enemyVisible = goalEnemy.IsVisible;
+            Vector3 enemyPos = goalEnemy.CurrPosition;
+            float enemyDistance = goalEnemy.Distance;
 
             if (enemyVisible)
             {
@@ -345,7 +347,7 @@ namespace friendlyPMC.Components.Tactics
                 }
 
                 // - look for a shooting spot
-                GetApproachablePoint();
+                GetApproachablePoint(enemyDistance > Utils.Props.searchRadius);
                 if (customNavigationPoint_0 == null)
                     GetClosestAttackCoverPoint(commonLayer.GetBoss().realPlayer.Transform.position, 50f);
 
@@ -486,69 +488,88 @@ namespace friendlyPMC.Components.Tactics
          */
         public void AutoToShotgun(AICoreActionResultStruct<BotLogicDecision> decision)
         {
-            if (!botOwner_0.WeaponManager.Selector.CanChangeToSecondWeapons) return;
-            if (botOwner_0.WeaponManager.Selector.SecondPrimaryWeapon == null || botOwner_0.WeaponManager.SecondWeaponInfo.weapon is ShotgunItemClass == false) return;
-
-            List<string> decisions = new List<string> {
-                "relocateFast",
-                "getInCloseSlow",
-                "getInCloseFast",
-                "pushEnemy"
-
-            };
-
-            List<string> closeDecisions = new List<string> {
-                "enemy.Search",
-                "wait4it",
-                "waitAbit",
-                "coverBoss",
-                "getInCloseSlow",
-            };
-
-            List<string> ignoreDecisions = new List<string> {
-                "runToHeal",
-                "healInCover",
-                "usingStims",
-                "moveToHeal"
-            };
-
-            Utils.Enemy.EnemyDistance enemyDistant = Utils.Enemy.Distance(botOwner_0);
-            bool isclose = enemyDistant <= Utils.Enemy.EnemyDistance.Close;
-            if (isclose && botOwner_0.Memory.GoalEnemy.PersonalLastSeenTime <= 1f) isclose = false;
-
-            if (ignoreDecisions.Contains(decision.Reason)) return;
-
-            EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
-
-            if (goalEnemy == null) return;
-
-            if (botOwner_0.Memory.GoalEnemy.HaveSeen && Time.time - botOwner_0.Memory.GoalEnemy.PersonalLastSeenTime > 1.2f && (float_11 < Time.time || isclose))
+            try
             {
-                float_11 = Time.time + GClass824.Random(3f, 5f);
-                // switch back to primary weapon if we are not in a close combat situation
-                if (
-                    (!isclose && !decisions.Contains(decision.Reason)) ||
-                    (isclose && !closeDecisions.Contains(decision.Reason))
-                )
-                {
-                    if (botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EquipmentSlot.FirstPrimaryWeapon) return;
+                bool canDo = botOwner_0.WeaponManager.Selector.CanChangeToSecondWeapons;
 
-                    Weapon primaryWeapon = botOwner_0.GetPlayer.InventoryController.Inventory.Equipment.GetSlot(EquipmentSlot.FirstPrimaryWeapon).ContainedItem as Weapon;
-                    if (primaryWeapon != null && primaryWeapon.GetCurrentMagazine() != null && primaryWeapon.GetCurrentMagazine().Cartridges.Count > 0)
+                if (!canDo) return;
+
+                canDo = botOwner_0.WeaponManager.Selector.SecondPrimaryWeapon != null;
+
+                if (!canDo) return;
+
+                canDo = botOwner_0.WeaponManager.Selector.SecondPrimaryWeapon is ShotgunItemClass;
+
+                if (!canDo) return;
+
+
+
+                EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
+
+                if (goalEnemy == null) return;
+
+                List<string> decisions = new List<string> {
+                    "relocateFast",
+                    "getInCloseSlow",
+                    "getInCloseFast",
+                    "pushEnemy"
+
+                };
+
+                List<string> closeDecisions = new List<string> {
+                    "enemy.Search",
+                    "wait4it",
+                    "waitAbit",
+                    "coverBoss",
+                    "getInCloseSlow",
+                };
+
+                List<string> ignoreDecisions = new List<string> {
+                    "runToHeal",
+                    "healInCover",
+                    "usingStims",
+                    "moveToHeal"
+                };
+
+                Utils.Enemy.EnemyDistance enemyDistant = Utils.Enemy.Distance(botOwner_0);
+                bool isclose = enemyDistant <= Utils.Enemy.EnemyDistance.VeryClose;
+                if (isclose && goalEnemy.PersonalLastSeenTime <= 1f) isclose = false;
+
+                if (ignoreDecisions.Contains(decision.Reason)) return;
+
+                if (goalEnemy.HaveSeen && Time.time - goalEnemy.PersonalLastSeenTime > 1.5f && (float_11 < Time.time || isclose))
+                {
+                    float_11 = Time.time + GClass824.Random(3f, 5f);
+                    // switch back to primary weapon if we are not in a close combat situation
+                    if (
+                        (!isclose && !decisions.Contains(decision.Reason)) ||
+                        (isclose && !closeDecisions.Contains(decision.Reason))
+                    )
                     {
-                        botOwner_0.WeaponManager.Selector.TryChangeToMain();
+                        if (botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EquipmentSlot.FirstPrimaryWeapon) return;
+
+                        Weapon primaryWeapon = botOwner_0.GetPlayer.InventoryController.Inventory.Equipment.GetSlot(EquipmentSlot.FirstPrimaryWeapon).ContainedItem as Weapon;
+                        if (primaryWeapon != null && primaryWeapon.GetCurrentMagazine() != null && primaryWeapon.GetCurrentMagazine().Cartridges.Count > 0)
+                        {
+                            botOwner_0.WeaponManager.Selector.TryChangeToMain();
+                        }
+
+                        return;
                     }
+                    // switch to shotgun if we are in close combat situation or closing in on the enemy
+                    if (botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EquipmentSlot.SecondPrimaryWeapon) return;
 
-                    return;
+                    Weapon SecondaryWeapon = botOwner_0.GetPlayer.InventoryController.Inventory.Equipment.GetSlot(EquipmentSlot.SecondPrimaryWeapon).ContainedItem as Weapon;
+                    if (SecondaryWeapon != null && SecondaryWeapon.GetCurrentMagazine() != null && SecondaryWeapon.GetCurrentMagazine().Cartridges.Count >= 4)
+                    {
+                        botOwner_0.WeaponManager.Selector.TryChangeWeapon(true);
+                    }
                 }
-                // switch to shotgun if we are in close combat situation or closing in on the enemy
-                if (botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EquipmentSlot.SecondPrimaryWeapon) return;
-
-                Weapon SecondaryWeapon = botOwner_0.GetPlayer.InventoryController.Inventory.Equipment.GetSlot(EquipmentSlot.SecondPrimaryWeapon).ContainedItem as Weapon;
-                if (SecondaryWeapon != null && SecondaryWeapon.GetCurrentMagazine() != null && SecondaryWeapon.GetCurrentMagazine().Cartridges.Count > 0)
-                {
-                    botOwner_0.WeaponManager.Selector.TryChangeWeapon(true);
-                }
+            }
+            catch (Exception ex)
+            {
+                Modules.Logger.LogError("AutoToShotgun Error: ");
+                Modules.Logger.LogError(ex);
             }
         }
 
@@ -616,9 +637,9 @@ namespace friendlyPMC.Components.Tactics
             customNavigationPoint_0 = commonLayer.GetClosestCoverPoint(centerPosition, searchRadius);
         }
 
-        public virtual void GetApproachablePoint()
+        public virtual void GetApproachablePoint(bool inbetween = false)
         {
-            customNavigationPoint_0 = commonLayer.GetApproachableCover();
+            customNavigationPoint_0 = commonLayer.GetApproachableCover(inbetween);
         }
     }
 }

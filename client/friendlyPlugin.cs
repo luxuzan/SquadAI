@@ -166,11 +166,6 @@ namespace friendlyPMC
 
         private static Dictionary<ConfigDefinition, string> savedConfigValues;
 
-        private List<CancellationTokenSource> refreshTokens = new List<CancellationTokenSource>();
-
-
-        private List<string> _EquipmentPresets = new List<string>();
-
         private void Awake()
         {
 
@@ -186,7 +181,8 @@ namespace friendlyPMC
 
             // bot patches to help with various scenarios while being a follower of the player
             new BotGroupAddEnemyPatch().Enable();
-            //new BotMemoryDamagePatch().Enable();
+            new BotsGroupCheckAddPatch().Enable();
+            new BotMemoryDamagePatch().Enable();
             new BotGroupUsecEnemyPatch().Enable();
             new ExUsecBrainHitPatch().Enable();
 

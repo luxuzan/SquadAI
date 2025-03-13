@@ -38,7 +38,7 @@ namespace friendlyPMC.Utils
         public static CustomNavigationPoint GetClosestCoverPoint(BotOwner botOwner, Vector3 centerPosition, float searchRadius, Func<CustomNavigationPoint, bool> extraChecks = null)
         {
             pitAIBossPlayer boss = botOwner.BotFollower.HaveBoss ? botOwner.BotFollower.BossToFollow as pitAIBossPlayer : null;
-            
+
             searchRadius = Math.Min(searchRadius, STATIC_DISTANCE);
 
             List<CustomNavigationPoint> areaCovers = botOwner.Covers.GetClosePoints(centerPosition, searchRadius);
@@ -312,6 +312,8 @@ namespace friendlyPMC.Utils
             float angleStep = 360f / numSteps;
             float scanDistance = maxRadius;
 
+            float _weaponShootDistMaxSqr = botOwner.LookSensor.MaxShootDist * botOwner.LookSensor.MaxShootDist;
+
             // evaluate positions around the bot in a circular pattern
             for (int i = 0; i < numSteps; i++)
             {
@@ -333,7 +335,13 @@ namespace friendlyPMC.Utils
                 bool canShoot = false;
                 foreach (var target in shootTarget)
                 {
-                    ShootPointClass shootPoint = new ShootPointClass(target, 0.8f);
+                    ShootPointClass shootPoint = new ShootPointClass(target, 1f);
+
+                    if ((navMeshHit.position - shootPoint.Point).sqrMagnitude >= _weaponShootDistMaxSqr)
+                    {
+                        break;
+                    }
+
                     if (Utils.CanShootToTarget(shootPoint, navMeshHit.position + botWeaponOffset, Mask, false) ||
                         Utils.CanShootToTarget(shootPoint, navMeshHit.position + botWeaponOffset * 0.5f, Mask, false))
                     {

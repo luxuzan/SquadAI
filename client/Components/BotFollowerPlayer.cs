@@ -50,7 +50,7 @@ namespace friendlyPMC.Components
 
             _IsSquadMate = isSquad;
 
-            settingModif = new GClass580(1.2f, 1.2f, 1f, 1.1f, 1f, 1f, 1.2f, 1f, 1f);
+            settingModif = new GClass580(0.8f, 0.8f, 1f, 0.9f, 1f, 1f, 1f, 1f, 1f);
 
             NpcMessage.AddNpc(bot, isSquad);
 
@@ -354,7 +354,7 @@ namespace friendlyPMC.Components
 
             settings.FileSettings.Mind.DIST_TO_STOP_RUN_ENEMY = 15f;
             settings.FileSettings.Mind.TIME_TO_FORGOR_ABOUT_ENEMY_SEC = friendlyPMC.enemyRemember.Value;
-            settings.FileSettings.Mind.TIME_TO_FIND_ENEMY = 6f;
+            settings.FileSettings.Mind.TIME_TO_FIND_ENEMY = 5f;
             settings.FileSettings.Mind.ATTACK_IMMEDIATLY_CHANCE_0_100 = 0f;
             settings.FileSettings.Mind.CAN_TALK = true;
             settings.FileSettings.Mind.CAN_STAND_BY = false;
@@ -419,7 +419,7 @@ namespace friendlyPMC.Components
             settings.FileSettings.Mind.REVENGE_BOT_TYPES = new WildSpawnType[] { };
             settings.FileSettings.Mind.FRIENDLY_BOT_TYPES = Utils.Props.friendlyBotTypes.ToArray();
 
-            settings.FileSettings.Mind.BULLET_FEEL_CLOSE_SDIST = 2.5f;
+            settings.FileSettings.Mind.BULLET_FEEL_CLOSE_SDIST = 2f * 2f;
             settings.FileSettings.Mind.CHANCE_FUCK_YOU_ON_CONTACT_100 = 0;
             settings.FileSettings.Mind.DIST_TO_ENEMY_SPOTTED_ON_HIT = 20;
             settings.FileSettings.Mind.DOG_FIGHT_IN = 3f;
@@ -441,8 +441,7 @@ namespace friendlyPMC.Components
             settings.FileSettings.Look.MINIMUM_VISIBLE_DIST = 15f;
 
             settings.FileSettings.Core.CanGrenade = friendlyPMC.botGrenades.Value;
-            settings.FileSettings.Core.CanRun = true;
-            settings.FileSettings.Core.AccuratySpeed = 0.25f;
+            settings.FileSettings.Core.CanRun = true;;
 
             settings.FileSettings.Cover.CHECK_CLOSEST_FRIEND = true;
             settings.FileSettings.Cover.DOG_FIGHT_AFTER_LEAVE = 1;
@@ -455,23 +454,21 @@ namespace friendlyPMC.Components
             settings.FileSettings.Cover.SPOTTED_GRENADE_RADIUS = 24f;
             settings.FileSettings.Cover.SPOTTED_GRENADE_TIME = 7;
 
+            // - faster aiming sett
             settings.FileSettings.Aiming.COEF_IF_MOVE = 1f;
-            settings.FileSettings.Aiming.MAX_AIM_TIME = 1.5f;
+            settings.FileSettings.Aiming.BOTTOM_COEF = 0.05f;
+            settings.FileSettings.Aiming.COEF_FROM_COVER = 0.25f;
+            settings.FileSettings.Aiming.PANIC_COEF = 1f;
+
             settings.FileSettings.Aiming.SHPERE_FRIENDY_FIRE_SIZE = 0.5f;
             settings.FileSettings.Aiming.AIMING_TYPE = 6; // the head is a priority
-            settings.FileSettings.Aiming.ANY_PART_SHOOT_TIME = 0.3f; // what is this, what does it do?
+            settings.FileSettings.Aiming.ANY_PART_SHOOT_TIME = 0.3f;
             settings.FileSettings.Aiming.ANYTIME_LIGHT_WHEN_AIM_100 = 70;
             settings.FileSettings.Aiming.BAD_SHOOTS_MAX = 3;
             settings.FileSettings.Aiming.BAD_SHOOTS_MIN = 1;
-            settings.FileSettings.Aiming.MAX_AIMING_UPGRADE_BY_TIME = 0.25f;
-            settings.FileSettings.Aiming.MAX_AIM_PRECICING = 2.0f;
-            settings.FileSettings.Aiming.BETTER_PRECICING_COEF = 0.9f;
-            settings.FileSettings.Aiming.HARD_AIM = 0.75f;
-            settings.FileSettings.Aiming.HARD_AIM_CHANCE_100 = 80;
 
 
             settings.FileSettings.Look.CAN_USE_LIGHT = true;
-            //settings.FileSettings.Look.FULL_SECTOR_VIEW = true; // seems this makes them aware of everything around them
             settings.FileSettings.Look.NIGHT_VISION_ON = 100.0f;
             settings.FileSettings.Look.NIGHT_VISION_OFF = 110.0f;
             settings.FileSettings.Look.NIGHT_VISION_DIST = 160.0f;
