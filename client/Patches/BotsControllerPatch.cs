@@ -586,35 +586,29 @@ namespace friendlyPMC.Patches
                     profile.Health.BodyParts.TryGetValue(part, out var bodyPart);
                     if (bodyPart != null)
                     {
+                        float adjuster = 1f;
                         switch (part)
                         {
                             case EBodyPart.Head:
-                                bodyPart.Health.Minimum = 120 * friendlyPMC.heatlhMultiplier.Value;
-                                bodyPart.Health.Maximum = 120 * friendlyPMC.heatlhMultiplier.Value;
-                                bodyPart.Health.Current = 120 * friendlyPMC.heatlhMultiplier.Value;
-                                break;
-                            case EBodyPart.Chest:
-                            case EBodyPart.Stomach:
-                                bodyPart.Health.Minimum = 220 * friendlyPMC.heatlhMultiplier.Value;
-                                bodyPart.Health.Maximum = 220 * friendlyPMC.heatlhMultiplier.Value;
-                                bodyPart.Health.Current = 220 * friendlyPMC.heatlhMultiplier.Value;
+                                adjuster = 1.5f;
                                 break;
                             case EBodyPart.RightArm:
                             case EBodyPart.LeftArm:
-                                bodyPart.Health.Minimum = 150 * friendlyPMC.heatlhMultiplier.Value;
-                                bodyPart.Health.Maximum = 150 * friendlyPMC.heatlhMultiplier.Value;
-                                bodyPart.Health.Current = 150 * friendlyPMC.heatlhMultiplier.Value;
+                                adjuster = 1.3f;
                                 break;
                             case EBodyPart.RightLeg:
                             case EBodyPart.LeftLeg:
-                                bodyPart.Health.Minimum = 170 * friendlyPMC.heatlhMultiplier.Value;
-                                bodyPart.Health.Maximum = 170 * friendlyPMC.heatlhMultiplier.Value;
-                                bodyPart.Health.Current = 170 * friendlyPMC.heatlhMultiplier.Value;
+                                adjuster = 1.7f;
                                 break;
 
                             default:
+                                adjuster = 1f;
                                 break;
                         }
+
+                        bodyPart.Health.Minimum = Mathf.Round(adjuster * friendlyPMC.heatlhMultiplier.Value * bodyPart.Health.Minimum);
+                        bodyPart.Health.Maximum = Mathf.Round(adjuster * friendlyPMC.heatlhMultiplier.Value * bodyPart.Health.Maximum);
+                        bodyPart.Health.Current = Mathf.Round(adjuster * friendlyPMC.heatlhMultiplier.Value * bodyPart.Health.Current);
                     }
                 }
 

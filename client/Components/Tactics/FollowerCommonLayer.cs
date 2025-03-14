@@ -542,12 +542,7 @@ namespace friendlyPMC.Components.Tactics
                 _reachedCover = false;
                 return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.dogFight, "cdg");
             }
-            else if (dogFightState == BotDogFightStatus.shootFromPlace)
-            {
-                _reachedCover = false;
-                return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.shootFromPlace, "cdgfp");
-            }
-
+            
             // Check if the enemy is visible and can be shot
             if (botOwner_0.Memory.GoalEnemy.IsVisible && botOwner_0.Memory.GoalEnemy.CanShoot)
             {
@@ -604,6 +599,12 @@ namespace friendlyPMC.Components.Tactics
                         }
                     }
                 }
+            }
+
+            if (dogFightState == BotDogFightStatus.shootFromPlace)
+            {
+                _reachedCover = false;
+                return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.shootFromPlace, "cdgfp");
             }
 
 

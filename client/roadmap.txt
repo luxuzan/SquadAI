@@ -4,7 +4,9 @@
 - x - fix case where followers are not adding as enemy a friendly bot that the player attacked
 - x - investigate and fix why sometimes followers do not go for push when ordered
 - x - fix BigPipe's grenade launcher spawning outside the quest
-- test - try to reduce the time the bot takes to start shooting after he sees the enemy
+- x - try to reduce the time the bot takes to start shooting after he sees the enemy
+- x - change how Goon's health is set to allow BackEnd to control base value of each body part before applying modifiers
+- x - add a small passive health regeneration to followers
 - add more trade items to Knight
 
 --- === 4.2.0 === ---:
@@ -25,9 +27,16 @@
 
 ==================================================================================
 RELEASE NOTES (4.1.1)
-fixed case where followers would start going way off during combat
+fixed case where followers would start going way off during combat (Support and Default tactics)
 fixed case where followers would turn and look behind while moving towards the enemy
-improved reaction time of followers when they see the enemy for the first time
+fixed case where player shoots a friendly then marks him as enemy (through 'contact' command) but followers do not attack
+improvements on the reactions of the followers
+changed how Goon's health is set to allow BackEnd to control base value of each body part before applying modifiers
+added a passive health regeneration to followers
+followers equipped with a shotgun as a secondary weapon can now switch to it for close combat scenarios
+
+Known Issues:
+Sometimes bots will not pick up an item even though they have space in their inventory. Pick up the item and drop it and try to see if the bot will take it then.
 ==================================================================================
 
 OPTIONAL:

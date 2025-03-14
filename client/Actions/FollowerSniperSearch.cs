@@ -218,10 +218,9 @@ namespace friendlyPMC.Actions
 
         protected virtual void SetSearchPosition()
         {
-            botOwner_0.SetPose(searchPose);
+            if(botOwner_0.Mover.TargetPose != searchPose) botOwner_0.SetPose(searchPose);
             botOwner_0.StopMove();
-            if (botOwner_0.Memory.HaveEnemy)
-                botOwner_0.Steering.LookToPoint(botOwner_0.Memory.GoalEnemy.GetCenterPart());
+            if (botOwner_0.Memory.HaveEnemy) botOwner_0.Steering.LookToPoint(botOwner_0.Memory.GoalEnemy.GetCenterPart());
         }
 
         protected virtual void UpdateShootPosition()

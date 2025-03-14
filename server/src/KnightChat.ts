@@ -189,7 +189,7 @@ export class KnightChatBot implements IDialogueChatBot {
 	protected _PlayerHasHostileQuests(sessionId: string): boolean {
 		const profile = this.profileHelper.getPmcProfile(sessionId);
 
-		return profile.Quests.some(quest => this._hostileQuests.includes(quest.qid) && quest.status != 4);
+		return profile.Quests.some(quest => this._hostileQuests.includes(quest.qid) && [2, 3].includes(quest.status));
 	}
 
 	public isQuestHostile(questId: string): boolean {

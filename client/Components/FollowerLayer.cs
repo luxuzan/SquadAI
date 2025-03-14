@@ -12,7 +12,7 @@ namespace friendlyPMC.Components
      */
     public class FollowerLayer : GClass121
     {
-        
+
 
         protected CustomNavigationPoint customNavigationPoint_0;
 
@@ -30,6 +30,8 @@ namespace friendlyPMC.Components
 
         protected float float_0 = 0f;
 
+        protected float float_4 = 0f;
+
         public FollowerLayer(BotOwner bot, int priority) : base(bot, priority)
         {
             float_2 = Time.time + 60f;
@@ -42,9 +44,13 @@ namespace friendlyPMC.Components
 
             bool shouldUse = false;
 
-            if (brain != null && brain.UnderFire && !botOwner_0.Memory.HaveEnemy)
+            if (brain == null) return false;
+
+            bool hasEnemy = botOwner_0.Memory.HaveEnemy;
+
+            if (brain.UnderFire && !hasEnemy)
                 shouldUse = true;
-            else
+            else if (!hasEnemy)
                 shouldUse = HasBoss() && !InteractableObjects.IsTaker(botOwner_0) && !InteractableObjects.IsOpener(botOwner_0);
 
             if (!shouldUse)
@@ -53,7 +59,10 @@ namespace friendlyPMC.Components
                 _triedFillMagazines = false;
                 _triedToReloadSecondary = false;
                 _tryReloadSec = false;
-                float_0 = Time.time;
+
+                float_0 = Time.time + 5f;
+                float_4 = float_0;
+
             }
 
             return shouldUse;
@@ -91,6 +100,43 @@ namespace friendlyPMC.Components
                     if (customNavigationPoint_0 != null)
                     {
                         return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "runHide");
+                    }
+                }
+
+                // start auto healing process when not in combat
+                
+                if (botOwner_0.Medecine.FirstAid.Using || botOwner_0.Medecine.SurgicalKit.Using)
+                {
+                    float_4 = Time.time + 7f;
+                }
+
+                if (float_4 < Time.time)
+                {
+                    float_4 = Time.time + 3f;
+                    try
+                    {
+                        Player player = botOwner_0.GetPlayer;
+
+                        foreach (EBodyPart ebodyPart in GClass2795.RealBodyParts)
+                        {
+                            if(player.ActiveHealthController.Dictionary_0.ContainsKey(ebodyPart))
+                            {
+                                var bodyPart = player.ActiveHealthController.Dictionary_0[ebodyPart];
+                                if (bodyPart.IsDestroyed)
+                                {
+                                    player.ActiveHealthController.RestoreBodyPart(ebodyPart, 0);
+                                }
+                            }
+
+                            if (!player.ActiveHealthController.GetBodyPartHealth(ebodyPart, false).AtMaximum && !player.ActiveHealthController.IsBodyPartDestroyed(ebodyPart))
+                            {
+                                player.ActiveHealthController.ChangeHealth(ebodyPart, 5f, GClass2788.StimulatorUse);
+                            }
+                        }
+                    }
+                    catch (Exception e)
+                    {
+                        Modules.Logger.LogError(e);
                     }
                 }
 
@@ -137,9 +183,9 @@ namespace friendlyPMC.Components
                 }
 
                 PatrolWay way = botOwner_0.PatrollingData.Way;
-                
 
-                if (botOwner_0.WeaponManager.IsWeaponReady && !botOwner_0.WeaponManager.Reload.Reloading && float_0 + 7f < Time.time)
+
+                if (botOwner_0.WeaponManager.IsWeaponReady && !botOwner_0.WeaponManager.Reload.Reloading && float_0 < Time.time)
                 {
                     // try to reload secondary weapon when out of combat
                     if (
@@ -150,15 +196,15 @@ namespace friendlyPMC.Components
                         botOwner_0.WeaponManager.Selector.SecondPrimaryWeapon.GetCurrentMagazine() != null &&
                         botOwner_0.WeaponManager.Selector.SecondPrimaryWeapon.GetCurrentMagazine().MaxCount != (botOwner_0.WeaponManager.Selector.SecondPrimaryWeapon as Weapon).GetCurrentMagazineCount()
                     )
-                        {
-                            botOwner_0.WeaponManager.Selector.TryChangeWeapon(true);
-                            
-                            _triedToReloadSecondary = true;
-                            _tryReloadSec = true;
+                    {
+                        botOwner_0.WeaponManager.Selector.TryChangeWeapon(true);
 
-                            float_2 = Time.time + 5f;
-                            float_3 = Time.time + 5f;
-                        }
+                        _triedToReloadSecondary = true;
+                        _tryReloadSec = true;
+
+                        float_2 = Time.time + 5f;
+                        float_3 = Time.time + 5f;
+                    }
 
                     // try switch to main weapon when out of combat - useful for bots that have launchers or shotguns as secondary weapon
                     if (
@@ -178,21 +224,23 @@ namespace friendlyPMC.Components
                         float_2 = Time.time + 30f;
                         _tryReloadSec = botOwner_0.WeaponManager.Reload.TryReload();
                     }
-                    
+
                     // mark that reloading is done
                     if (_tryReloadSec && !botOwner_0.WeaponManager.Reload.Reloading)
                     {
                         _tryReloadSec = false;
                     }
+
+                    // try fill magazines of current weapon
+                    if (botOwner_0.WeaponManager.IsWeaponReady && !botOwner_0.WeaponManager.Reload.Reloading && !_triedFillMagazines && float_3 < Time.time)
+                    {
+                        botOwner_0.WeaponManager.Reload.TryFillMagazines();
+                        _triedFillMagazines = true;
+                        float_3 = Time.time + 20f;
+                    }
                 }
-                
-                // try fill magazines of current weapon
-                if (botOwner_0.WeaponManager.IsWeaponReady && !botOwner_0.WeaponManager.Reload.Reloading && !_triedFillMagazines && float_3 < Time.time)
-                {
-                    botOwner_0.WeaponManager.Reload.TryFillMagazines();
-                    _triedFillMagazines = true;
-                    float_3 = Time.time + 20f;
-                }
+
+
 
                 if (HasBoss())
                 {
@@ -209,6 +257,8 @@ namespace friendlyPMC.Components
             }
             else
             {
+                float_4 = Time.time + 7f;
+
                 BotRequest request = botOwner_0.BotRequestController.CurRequest;
                 if (request != null && request.BotRequestType != BotRequestType.wait) request.Complete(); // cancel requests when needing to heal
 

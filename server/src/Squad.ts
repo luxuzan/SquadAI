@@ -295,14 +295,12 @@ class friendlyPMC {
 				};
 			}
 		}
-		let groupStatus: { [key: string]: any } = {};
 
 		staticRouterModService.registerStaticRouter(
 			"friendlyPMC",
 			[
 				new RouteAction("/singleplayer/returnitems", (url: string, info: any, sessionID: string, output: string): any => {
-					let member = this.squadBot.getChatBot();
-					member._id = this.hashUtil.generate(); // ensure it will be a new dialog
+					let member = this.squadBot.getDeliveryBot();
 
 					const details: ISendMessageDetails = {
 						recipientId: sessionID,

@@ -574,6 +574,20 @@ export class SquadChatBot implements IDialogueChatBot {
 		};
 	}
 
+	getDeliveryBot(): IUserDialogInfo {
+		return {
+			_id: "67d3a28a3d6f4f7dbd09ed13",
+			aid: 1113680,
+			Info: {
+				Level: 1,
+				MemberCategory: MemberCategory.EMISSARY,
+				SelectedMemberCategory: MemberCategory.EMISSARY,
+				Nickname: "SquadDelivery",
+				Side: "Usec",
+			},
+		};
+	}
+
 	getSquadList(sessionID: string) {
 		return (this._squadProfiles[sessionID] || []).map(profile => {
 			return {
