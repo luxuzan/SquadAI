@@ -61,7 +61,7 @@ namespace friendlyPMC.Components
                 _tryReloadSec = false;
 
                 float_0 = Time.time + 5f;
-                float_4 = float_0;
+                float_4 = Time.time + 10f;
 
             }
 
@@ -104,41 +104,49 @@ namespace friendlyPMC.Components
                 }
 
                 // start auto healing process when not in combat
-                
                 if (botOwner_0.Medecine.FirstAid.Using || botOwner_0.Medecine.SurgicalKit.Using)
                 {
-                    float_4 = Time.time + 7f;
+                    float_4 = Time.time + 10f;
                 }
-
-                if (float_4 < Time.time)
+                else
                 {
-                    float_4 = Time.time + 3f;
-                    try
-                    {
-                        Player player = botOwner_0.GetPlayer;
 
-                        foreach (EBodyPart ebodyPart in GClass2795.RealBodyParts)
-                        {
-                            if(player.ActiveHealthController.Dictionary_0.ContainsKey(ebodyPart))
-                            {
-                                var bodyPart = player.ActiveHealthController.Dictionary_0[ebodyPart];
-                                if (bodyPart.IsDestroyed)
-                                {
-                                    player.ActiveHealthController.RestoreBodyPart(ebodyPart, 0);
-                                }
-                            }
+                    AICoreActionResultStruct<BotLogicDecision> lastDecision = botOwner_0.Brain.Agent.LastResult();
 
-                            if (!player.ActiveHealthController.GetBodyPartHealth(ebodyPart, false).AtMaximum && !player.ActiveHealthController.IsBodyPartDestroyed(ebodyPart))
-                            {
-                                player.ActiveHealthController.ChangeHealth(ebodyPart, 5f, GClass2788.StimulatorUse);
-                            }
-                        }
-                    }
-                    catch (Exception e)
+                    if (lastDecision.Action == BotLogicDecision.heal)
                     {
-                        Modules.Logger.LogError(e);
+                        float_4 = Time.time + 10f;
                     }
                 }
+                // - disabled for now
+                /* if (float_4 < Time.time)
+                 {
+                     float_4 = Time.time + 5f;
+                     try
+                     {
+                         Player player = botOwner_0.GetPlayer;
+
+                         List<EBodyPart> damagedParts = new List<EBodyPart>();
+
+                         foreach (var part in GClass2795.RealBodyParts)
+                         {
+                             if (!player.ActiveHealthController.GetBodyPartHealth(part, false).AtMaximum) damagedParts.Add(part);
+                         }
+
+                         EBodyPart randomPart = damagedParts.Random();
+
+                         if (damagedParts.Count > 0)
+                         {
+                             if(player.ActiveHealthController.IsBodyPartBroken(randomPart)) player.ActiveHealthController.RemoveNegativeEffects(randomPart);
+                             if (player.ActiveHealthController.IsBodyPartDestroyed(randomPart)) player.ActiveHealthController.RestoreBodyPart(randomPart, 0);
+                             player.ActiveHealthController.ChangeHealth(randomPart, 5f, GClass2788.StimulatorUse);
+                         }
+                     }
+                     catch (Exception e)
+                     {
+                         Modules.Logger.LogError(e);
+                     }
+                 }*/
 
                 if (botOwner_0.SmokeGrenade.IsInSmoke)
                 {
@@ -257,7 +265,7 @@ namespace friendlyPMC.Components
             }
             else
             {
-                float_4 = Time.time + 7f;
+                float_4 = Time.time + 10f;
 
                 BotRequest request = botOwner_0.BotRequestController.CurRequest;
                 if (request != null && request.BotRequestType != BotRequestType.wait) request.Complete(); // cancel requests when needing to heal
