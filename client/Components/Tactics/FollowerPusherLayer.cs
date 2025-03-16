@@ -147,8 +147,8 @@ namespace friendlyPMC.Components.Tactics
                                 {
 
                                     botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Ambush);
-                                    float timer = GClass824.Random(2f, 5f);
-                                    holdTimer = Time.time + timer + GClass824.Random(2f, 3f);
+                                    float timer = Utils.Utils.Random(2f, 5f);
+                                    holdTimer = Time.time + timer + Utils.Utils.Random(2f, 3f);
                                     return new AICoreActionResultStruct<BotLogicDecision>(HoldFor(timer), "wait4it");
                                 }
                                 else
@@ -184,8 +184,8 @@ namespace friendlyPMC.Components.Tactics
                             if (holdTimer < Time.time)
                             {
                                 botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Ambush);
-                                float timer = GClass824.Random(2f, 5f);
-                                holdTimer = Time.time + timer + GClass824.Random(2f, 3f);
+                                float timer = Utils.Utils.Random(2f, 5f);
+                                holdTimer = Time.time + timer + Utils.Utils.Random(2f, 3f);
                                 return new AICoreActionResultStruct<BotLogicDecision>(HoldFor(timer), "wait4it");
                             }
                         }
@@ -232,8 +232,8 @@ namespace friendlyPMC.Components.Tactics
                             {
 
                                 botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Ambush);
-                                float timer = GClass824.Random(2f, 5f);
-                                holdTimer = Time.time + timer + GClass824.Random(2f, 3f);
+                                float timer = Utils.Utils.Random(2f, 5f);
+                                holdTimer = Time.time + timer + Utils.Utils.Random(2f, 3f);
                                 return new AICoreActionResultStruct<BotLogicDecision>(HoldFor(timer), "wait4it");
                             }
                         }
@@ -254,8 +254,8 @@ namespace friendlyPMC.Components.Tactics
                             if (holdTimer < Time.time)
                             {
                                 botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Ambush);
-                                float timer = GClass824.Random(2f, 5f);
-                                holdTimer = Time.time + timer + GClass824.Random(2f, 3f);
+                                float timer = Utils.Utils.Random(2f, 5f);
+                                holdTimer = Time.time + timer + Utils.Utils.Random(2f, 3f);
                                 return new AICoreActionResultStruct<BotLogicDecision>(HoldFor(timer), "wait4it");
                             }
                             else
@@ -264,7 +264,7 @@ namespace friendlyPMC.Components.Tactics
                     }
                 }
                 // - if the enemy is not visible
-                else if (Time.time - lastEnemySeenTime < GClass824.Random(2f, 5f))
+                else if (Time.time - lastEnemySeenTime < Utils.Utils.Random(2f, 5f))
                 {
                     // -- find a cover point closer to the enemy's last known position
                     GetApproachablePoint(distanceToEnemy > Utils.Enemy.EnemyDistance.Mid);
@@ -290,8 +290,8 @@ namespace friendlyPMC.Components.Tactics
             {
 
                 botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Ambush);
-                float timer = GClass824.Random(2f, 5f);
-                holdTimer = Time.time + timer + GClass824.Random(2f, 3f);
+                float timer = Utils.Utils.Random(2f, 5f);
+                holdTimer = Time.time + timer + Utils.Utils.Random(2f, 3f);
                 return new AICoreActionResultStruct<BotLogicDecision>(HoldFor(timer), "waitAbit");
             }
             else

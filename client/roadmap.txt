@@ -1,4 +1,4 @@
--- === 4.1.1 === ---:
+-- === 4.2.0 === ---:
 - x - fix followers going way off in some cases during combat
 - x - fix look direction of followers as they approach the enemy
 - x - fix case where followers are not adding as enemy a friendly bot that the player attacked
@@ -8,11 +8,12 @@
 - x - change how Goon's health is set to allow BackEnd to control base value of each body part before applying modifiers
 - x - add a small passive health regeneration to followers
 - add more trade items to Knight
+- upgrade to SPT 3.11
 
---- === 4.2.0 === ---:
+--- === 4.3.0 === ---:
 - upgrade the mod for SPT 4
 
---- ==== 4.3.0 (final phase - "The General" for followers quest - this is to be worked on after SPT 4 is released) ==== ---:
+--- ==== 4.4.0 (final phase - "The General" for followers quest - this is to be worked on after SPT 4 is released) ==== ---:
 - add "limited command points" options to:
 - - use a "command points" system that is based on player's level to limit the number of followers
 - - command points will be deducted based on level difference between player and follower
@@ -26,7 +27,8 @@
 
 
 ==================================================================================
-RELEASE NOTES (4.1.1)
+RELEASE NOTES (4.2.0):
+upgraded to SPT 3.11
 fixed case where followers would start going way off during combat (Support and Default tactics)
 fixed case where followers would turn and look behind while moving towards the enemy
 fixed case where player shoots a friendly then marks him as enemy (through 'contact' command) but followers do not attack
@@ -34,6 +36,7 @@ improvements on the reactions of the followers
 changed how Goon's health is set to allow BackEnd to control base value of each body part before applying modifiers
 added a passive health regeneration to followers
 followers equipped with a shotgun as a secondary weapon can now switch to it for close combat scenarios
+killing any member of the Goon will turn all Rogues hostile for the duration of the raid
 
 Known Issues:
 Sometimes bots will not pick up an item even though they have space in their inventory. Pick up the item and drop it and try to see if the bot will take it then.

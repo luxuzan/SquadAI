@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using UnityEngine.AI;
 using UnityEngine;
 using friendlyPMC.Components;
-using friendlyPMC.Modules;
 using System;
 
 namespace friendlyPMC.Utils
@@ -218,6 +217,16 @@ namespace friendlyPMC.Utils
             bool flag = CanShootToTarget(shootToPoint, point.FirePosition, mask, doubleSide);
             point.CanIShootToEnemy = flag;
             return flag;
+        }
+
+        public static float Random(float a, float b)
+        {
+            return GClass824.Random(a, b);
+        }
+
+        public static int RandomSing()
+        {
+            return GClass824.RandomSing();
         }
     }
 }

@@ -151,7 +151,7 @@ namespace friendlyPMC.Components.BossFollower
 
             if (commonLayer.ReachedCover)
             {
-                return commonLayer.HoldPositionFor(GClass824.Random(2f, 3f));
+                return commonLayer.HoldPositionFor(Utils.Utils.Random(2f, 3f));
             }
 
             // do not go after distant enemies
@@ -168,7 +168,7 @@ namespace friendlyPMC.Components.BossFollower
             {
                 Modules.Logger.LogInfo("KnightFight Error: " + ex.Message);
                 Modules.Logger.LogInfo("Trace: " + ex.StackTrace);
-                return new AICoreActionResultStruct<BotLogicDecision>(HoldFor(GClass824.Random(1f, 2f)), "decision.Error");
+                return new AICoreActionResultStruct<BotLogicDecision>(HoldFor(Utils.Utils.Random(1f, 2f)), "decision.Error");
             }
         }
 
@@ -394,7 +394,7 @@ namespace friendlyPMC.Components.BossFollower
 
             if (baseDecision.HasValue) return baseDecision.Value;
 
-            bool useGrenade = botOwner_0.Settings.FileSettings.Core.CanGrenade && GClass824.Random(0f, 2f) > 1f && Utils.Enemy.Distance(botOwner_0) == Utils.Enemy.EnemyDistance.Close;
+            bool useGrenade = botOwner_0.Settings.FileSettings.Core.CanGrenade && Utils.Utils.Random(0f, 2f) > 1f && Utils.Enemy.Distance(botOwner_0) == Utils.Enemy.EnemyDistance.Close;
 
             AICoreActionResultStruct<BotLogicDecision>? suppress = guardLayer.SuppressFire(useGrenade);
             if (suppress.HasValue) return suppress.Value;

@@ -76,7 +76,7 @@ namespace friendlyPMC.Components.Tactics
 
             if (!botOwner_0.Memory.HaveEnemy)
             {
-                return commonLayer.HoldPositionFor(Time.time + GClass824.Random(1f, 2f));
+                return commonLayer.HoldPositionFor(Time.time + Utils.Utils.Random(1f, 2f));
             }
 
             Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
@@ -98,14 +98,14 @@ namespace friendlyPMC.Components.Tactics
                         {
                             return new AICoreActionResultStruct<BotLogicDecision>((BotLogicDecision)CustomBotDecisions.attackRetreat, "relocate");
                         }
-                        coverTimer = Time.time + GClass824.Random(3f, 5f);
+                        coverTimer = Time.time + Utils.Utils.Random(3f, 5f);
                         return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "relocateFast");
                     }
                     // - found nothing, fallback
                     if (holdTimer < Time.time)
                     {
-                        float timer = GClass824.Random(2f, 5f);
-                        holdTimer = Time.time + timer + GClass824.Random(2f, 3f);
+                        float timer = Utils.Utils.Random(2f, 5f);
+                        holdTimer = Time.time + timer + Utils.Utils.Random(2f, 3f);
                         return commonLayer.HoldPositionFor(timer);
                     }
 
@@ -125,7 +125,7 @@ namespace friendlyPMC.Components.Tactics
                         GetClosestAttackCoverPoint(botPosition);
                         if (customNavigationPoint_0 != null && coverTimer < Time.time)
                         {
-                            coverTimer = Time.time + GClass824.Random(3f, 5f);
+                            coverTimer = Time.time + Utils.Utils.Random(3f, 5f);
                             return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.goToCoverPointTactical, "relocate");
                         }
                     }
@@ -133,8 +133,8 @@ namespace friendlyPMC.Components.Tactics
                     // -- fallback #1, just wait
                     if (holdTimer < Time.time)
                     {
-                        float timer = GClass824.Random(2f, 5f);
-                        holdTimer = Time.time + timer + GClass824.Random(3f, 5f);
+                        float timer = Utils.Utils.Random(2f, 5f);
+                        holdTimer = Time.time + timer + Utils.Utils.Random(3f, 5f);
                         return commonLayer.HoldPositionFor(timer);
                     }
 
@@ -155,8 +155,8 @@ namespace friendlyPMC.Components.Tactics
                 // -- fallback #1, just wait
                 if (holdTimer < Time.time)
                 {
-                    float timer = GClass824.Random(2f, 5f);
-                    holdTimer = Time.time + timer + GClass824.Random(3f, 5f);
+                    float timer = Utils.Utils.Random(2f, 5f);
+                    holdTimer = Time.time + timer + Utils.Utils.Random(3f, 5f);
                     return commonLayer.HoldPositionFor(timer);
                 }
 

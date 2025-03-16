@@ -12,6 +12,8 @@ using System.Reflection;
 
 using SPT.Common.Utils;
 
+using playerGroup =  GClass3771<GClass1323>;
+
 namespace friendlyPMC.Patches
 {
     internal class RaidStartPatch : ModulePatch
@@ -192,8 +194,8 @@ namespace friendlyPMC.Patches
      */
     internal class MainMenuControllerPatch : ModulePatch
     {
-        public static GClass3771<GClass1323> GroupPlayers { get; set; }
-        public static readonly GClass3771<GClass1323> TransitPlayers = new GClass3771<GClass1323>();
+        public static playerGroup GroupPlayers { get; set; }
+        public static readonly playerGroup TransitPlayers = new playerGroup();
 
         protected override MethodBase GetTargetMethod()
         {
@@ -205,7 +207,7 @@ namespace friendlyPMC.Patches
         {
             MatchmakerPlayerControllerClass matchmakerPlayerControllerClass = AccessTools.Field(typeof(MainMenuController), "matchmakerPlayerControllerClass").GetValue(__instance) as MatchmakerPlayerControllerClass;
 
-            GroupPlayers = new GClass3771<GClass1323>();
+            GroupPlayers = new playerGroup();
 
             foreach (var item in matchmakerPlayerControllerClass.GroupPlayers)
             {
