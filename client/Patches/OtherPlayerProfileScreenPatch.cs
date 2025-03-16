@@ -20,13 +20,15 @@ using UnityEngine;
 
 using friendlyPMC.Utils;
 
+using dropDownItem = GClass3318;
+
 namespace friendlyPMC.Patches
 {
 
 
 
 
-    internal class DropDownItem : GClass3318
+    internal class DropDownItem : dropDownItem
     {
         public string Type;
     }
@@ -35,7 +37,7 @@ namespace friendlyPMC.Patches
     [HarmonyPatch(typeof(GClass3316), "NameLocalizationKey", MethodType.Getter)]
     public static class NameLocalizationKeyPatch
     {
-        static bool Prefix(GClass3318 __instance, ref string __result)
+        static bool Prefix(dropDownItem __instance, ref string __result)
         {
             if (OtherPlayerProfileScreenPatch.EquipIds.Contains(__instance.Id))
             {
@@ -240,7 +242,7 @@ namespace friendlyPMC.Patches
         /**
          * Update Bot's profile with the new customization
          */
-        public static void PlayerModelWithStatsWindow_OnCustomizationChanged(GClass3318 suit)
+        public static void PlayerModelWithStatsWindow_OnCustomizationChanged(dropDownItem suit)
         {
             if (viewedProfile == null) return;
 
@@ -267,16 +269,16 @@ namespace friendlyPMC.Patches
             @class.inventoryPlayerModelWithStatsWindow_0 = window;
             @class.inventoryController = inventoryController;
 
-            IEnumerable<GClass3318> availableSuites = Singleton<GClass1597>.Instance.AvailableSuites;
-            List<GClass3318> list = new List<GClass3318>();
-            List<GClass3318> list2 = new List<GClass3318>();
+            IEnumerable<dropDownItem> availableSuites = Singleton<GClass1597>.Instance.AvailableSuites;
+            List<dropDownItem> list = new List<dropDownItem>();
+            List<dropDownItem> list2 = new List<dropDownItem>();
             MongoID mongoID = @class.playerVisualRepresentation.Customization[EBodyModelPart.Body];
             MongoID mongoID2 = @class.playerVisualRepresentation.Customization[EBodyModelPart.Feet];
-            GClass3318 gclass = null;
-            GClass3318 gclass2 = null;
-            foreach (GClass3318 gclass3 in availableSuites)
+            dropDownItem gclass = null;
+            dropDownItem gclass2 = null;
+            foreach (dropDownItem gclass3 in availableSuites)
             {
-                GClass3318 gclass4 = gclass3;
+                dropDownItem gclass4 = gclass3;
                 if (gclass4 != null)
                 {
                     GClass3319 gclass5;
@@ -304,7 +306,7 @@ namespace friendlyPMC.Patches
                     gclass2 = gclass3;
                 }
             }
-            inventoryClothingSelectionPanel.Show(list, gclass, list2, gclass2, false, new Action<GClass3318>(@class.method_0));
+            inventoryClothingSelectionPanel.Show(list, gclass, list2, gclass2, false, new Action<dropDownItem>(@class.method_0));
         }
 
         private static void DisplayEquipmentOptions(OtherPlayerProfileScreen.GClass3523 controller, InventoryClothingSelectionPanel inventoryClothingSelectionPanel, InventoryPlayerModelWithStatsWindow window, BotCharacteristics BEChars, BotDetails BEDetails)
@@ -312,18 +314,18 @@ namespace friendlyPMC.Patches
             GClass1327 profile = controller.Profile;
 
 
-            GClass3318 currentTacticItem = null;
-            GClass3318 currentEquipmentItem = null;
+            dropDownItem currentTacticItem = null;
+            dropDownItem currentEquipmentItem = null;
 
-            List<GClass3318> tactics = new List<GClass3318>();
-            List<GClass3318> equipment = new List<GClass3318>();
+            List<dropDownItem> tactics = new List<dropDownItem>();
+            List<dropDownItem> equipment = new List<dropDownItem>();
 
             try
             {
 
                 foreach (var x in BEChars.Tactics)
                 {
-                    GClass3318 item = new GClass3318
+                    dropDownItem item = new dropDownItem
                     {
                         Name = x.Name,
                         Id = x.Id
@@ -345,7 +347,7 @@ namespace friendlyPMC.Patches
 
                 foreach (var eq in BEChars.Equipment)
                 {
-                    GClass3318 item = new GClass3318
+                    dropDownItem item = new dropDownItem
                     {
                         Name = eq.Name,
                         Id = eq.Id
@@ -373,7 +375,7 @@ namespace friendlyPMC.Patches
 
 
             inventoryClothingSelectionPanel.Show(tactics, currentTacticItem, equipment, currentEquipmentItem, false,
-            new Action<GClass3318>((GClass3318 suit) =>
+            new Action<dropDownItem>((dropDownItem suit) =>
             {
                 if (viewedProfile == null) return;
 
@@ -477,8 +479,8 @@ namespace friendlyPMC.Patches
             }
 
 
-            List<GClass3318> voices = new List<GClass3318>();
-            List<GClass3318> heads = new List<GClass3318>();
+            List<dropDownItem> voices = new List<dropDownItem>();
+            List<dropDownItem> heads = new List<dropDownItem>();
 
             DropDownItem currentVoiceItem = new DropDownItem
             {
@@ -532,7 +534,7 @@ namespace friendlyPMC.Patches
             }
 
 
-            inventoryClothingSelectionPanel.Show(voices, currentVoiceItem, heads, currentHeadItem, false, (GClass3318 suit) =>
+            inventoryClothingSelectionPanel.Show(voices, currentVoiceItem, heads, currentHeadItem, false, (dropDownItem suit) =>
             {
                 DropDownItem dropDownItem = suit as DropDownItem;
 

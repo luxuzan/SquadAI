@@ -117,7 +117,7 @@ namespace friendlyPMC
         public string[] friendlyEscaped { get; set; }
     }
 
-    [BepInPlugin("xyz.pit.friendlypmc", "friendlyPMC", "4.1.1")]
+    [BepInPlugin("xyz.pit.friendlypmc", "friendlyPMC", "4.2.0")]
     [BepInDependency("xyz.drakia.bigbrain")]
     [BepInDependency("com.Arys.UnityToolkit")]
     public class friendlyPMC : BaseUnityPlugin
@@ -384,24 +384,24 @@ namespace friendlyPMC
                 foreach (var follower in followers)
                 {
                     var bot = follower.GetBot();
+                    var player = bot.GetPlayer;
+
                     if (follower != null && bot.HealthController.IsAlive)
                     {
+                        foreach (var part in GClass2795.RealBodyParts)
+                        {
+                            if (player.ActiveHealthController.IsBodyPartBroken(part)) player.ActiveHealthController.RemoveNegativeEffects(part);
+                            if (player.ActiveHealthController.IsBodyPartDestroyed(part)) player.ActiveHealthController.RestoreBodyPart(part, 0);
+                        }
 
                         bot.AIData.Player.ActiveHealthController.RestoreFullHealth();
-
-                        foreach (EBodyPart part in Enum.GetValues(typeof(EBodyPart)))
-                        {
-                            if (bot.AIData.Player.ActiveHealthController.Dictionary_0.ContainsKey(part))
-                                bot.AIData.Player.ActiveHealthController.RestoreBodyPart(part, 0);
-                        }
 
                         (bot.Brain.BaseBrain as FollowerBrain).HandsReset();
                         bot.WeaponManager.Selector.TakePrevWeapon();
 
-                        GClass441 selector = bot.WeaponManager.Selector as GClass441;
-                        if (selector != null && (selector.SecondPrimaryWeapon as Weapon) != null && (selector.SecondPrimaryWeapon as Weapon).IsGrenadeLauncher)
+                        if(bot.WeaponManager.Selector.LastEquipmentSlot != EquipmentSlot.FirstPrimaryWeapon)
                         {
-                            selector.TryChangeToMain();
+                            bot.WeaponManager.Selector.TryChangeToMain();
                         }
                     }
                 }

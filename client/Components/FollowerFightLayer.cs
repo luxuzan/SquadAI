@@ -338,14 +338,14 @@ namespace friendlyPMC.Components
             if (!guardTactic && !sniperTactic && botOwner_0.Memory.HaveEnemy && float_0 < Time.time)
             {
 
-                float_0 = Time.time + GClass824.Random(3f, 5f);
+                float_0 = Time.time + Utils.Utils.Random(3f, 5f);
                 EnemyInfo enemyInfo = botOwner_0.Memory.GoalEnemy;
 
                 // borrow the auto suppression from guard layer
                 if (!enemyInfo.IsSuppressed() && enemyInfo.ShallISuppress())
                 {
 
-                    bool useGrenade = botOwner_0.Settings.FileSettings.Core.CanGrenade && GClass824.Random(0f, 2f) > 1f && Utils.Enemy.Distance(botOwner_0) == Utils.Enemy.EnemyDistance.Close;
+                    bool useGrenade = botOwner_0.Settings.FileSettings.Core.CanGrenade && Utils.Utils.Random(0f, 2f) > 1f && Utils.Enemy.Distance(botOwner_0) == Utils.Enemy.EnemyDistance.Close;
                     // - check if player is too close when using grenade
                     Vector3 playerPos = commonLayer.HasBoss() ? commonLayer.GetBoss().Player().Transform.position : botOwner_0.GetPlayer.Position;
                     if ((playerPos - enemyInfo.CurrPosition).sqrMagnitude < 12f * 12f)
@@ -580,7 +580,7 @@ namespace friendlyPMC.Components
 
             if (commonLayer.ReachedCover)
             {
-                return commonLayer.HoldPositionFor(GClass824.Random(2f, 3f));
+                return commonLayer.HoldPositionFor(Utils.Utils.Random(2f, 3f));
             }
 
             // ally tactic will make the bot always fight in hold mode

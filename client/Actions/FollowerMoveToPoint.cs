@@ -134,7 +134,7 @@ namespace friendlyPMC.Actions
                 Vector3 requestPos = requester.Position;
                 Vector3 dir01 = requester.LookDirection;
 
-                float offset = GClass824.RandomSing() * GClass824.Random(1f, 2f);
+                float offset = Utils.Utils.RandomSing() * Utils.Utils.Random(1f, 2f);
                 Vector3 direction = Vector3.Cross(Vector3.up, dir01).normalized;
 
                 Vector3 finPos = requestPos + direction * offset;
@@ -165,7 +165,7 @@ namespace friendlyPMC.Actions
 
                 if (ischecking)
                 {
-                    checkTime = Time.time + GClass824.Random(4f, 6f);
+                    checkTime = Time.time + Utils.Utils.Random(4f, 6f);
                     var _listOfRequests = AccessTools.Field(typeof(BotGroupRequestController), "_listOfRequests").GetValue(botOwner_0.BotsGroup.RequestsController) as List<BotRequest>;
                     var req = _listOfRequests.Find(request => (request is FollowerHold));
                     if (req != null)

@@ -177,7 +177,7 @@ namespace friendlyPMC.Components.Tactics
 
             if (float_2 < Time.time) return null;
 
-            float_2 = Time.time + GClass824.Random(3f, 5f);
+            float_2 = Time.time + Utils.Utils.Random(3f, 5f);
 
             Vector3 playerPos = commonLayer.HasBoss() ? commonLayer.GetBoss().Player().Transform.position : botOwner_0.GetPlayer.Position;
 
@@ -238,7 +238,7 @@ namespace friendlyPMC.Components.Tactics
 
             if (!botOwner_0.Memory.GoalEnemy.IsSuppressed() && goalEnemy.ShallISuppress())
             {
-                bool useGrenade = botOwner_0.Settings.FileSettings.Core.CanGrenade && GClass824.Random(0f, 2f) > 1f && Utils.Enemy.Distance(botOwner_0) == Utils.Enemy.EnemyDistance.Close;
+                bool useGrenade = botOwner_0.Settings.FileSettings.Core.CanGrenade && Utils.Utils.Random(0f, 2f) > 1f && Utils.Enemy.Distance(botOwner_0) == Utils.Enemy.EnemyDistance.Close;
 
                 if ((playerPos - goalEnemy.CurrPosition).sqrMagnitude < 12f * 12f)
                 {
@@ -353,7 +353,7 @@ namespace friendlyPMC.Components.Tactics
 
                 if (customNavigationPoint_0 != null && coverTimer < Time.time)
                 {
-                    coverTimer = Time.time + GClass824.Random(3f, 5f);
+                    coverTimer = Time.time + Utils.Utils.Random(3f, 5f);
                     return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "relocateFast");
                 }
 
@@ -539,7 +539,7 @@ namespace friendlyPMC.Components.Tactics
 
                 if (goalEnemy.HaveSeen && Time.time - goalEnemy.PersonalLastSeenTime > 1.5f && (float_11 < Time.time || isclose))
                 {
-                    float_11 = Time.time + GClass824.Random(3f, 5f);
+                    float_11 = Time.time + Utils.Utils.Random(3f, 5f);
                     // switch back to primary weapon if we are not in a close combat situation
                     if (
                         (!isclose && !decisions.Contains(decision.Reason)) ||

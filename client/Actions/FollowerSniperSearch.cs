@@ -136,7 +136,7 @@ namespace friendlyPMC.Actions
 
                 if (_lastTarget.HasValue && float_5 < Time.time)
                 {
-                    float_5 = Time.time + GClass824.Random(3f, 4f);
+                    float_5 = Time.time + Utils.Utils.Random(3f, 4f);
 
                     UpdateShootPosition();
 

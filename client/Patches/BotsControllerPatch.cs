@@ -16,8 +16,14 @@ using Comfort.Common;
 using System.Linq;
 
 using IProfileData = GClass652;
+
 using ProfileEndPoint = ProfileEndpointFactoryAbstractClass;
+using ProfileEndPointHelper = GClass1303;
+using ProfileResult = GClass1962;
+
 using BotCreator = GClass888;
+using BotCreateSubClass = GClass888.Class565;
+using spawnPosition = GClass649;
 
 using System.Threading.Tasks;
 using SPT.Common.Http;
@@ -217,10 +223,10 @@ namespace friendlyPMC.Patches
             }
         }
 
-        private async UniTask<bool> ActivateBotFollower(BotCreator botCreator, Profile profile, GClass649 position, BotZone zone, bool shallBeGroup, Func<BotOwner, BotZone, BotsGroup> GroupAction, Action<BotOwner> OnActivate, CancellationToken token)
+        private async UniTask<bool> ActivateBotFollower(BotCreator botCreator, Profile profile, spawnPosition position, BotZone zone, bool shallBeGroup, Func<BotOwner, BotZone, BotsGroup> GroupAction, Action<BotOwner> OnActivate, CancellationToken token)
         {
 
-            GClass888.Class565 @class = new GClass888.Class565();
+            BotCreateSubClass @class = new BotCreateSubClass();
             @class.gclass888_0 = botCreator;
             @class.zone = zone;
             @class.callback = OnActivate;
@@ -262,16 +268,16 @@ namespace friendlyPMC.Patches
 
             var botPresets = AccessTools.Field(typeof(BotCreator), "ginterface21_0").GetValue(botCreator) as BotsPresets;
             var profileEndpoint = AccessTools.Field(typeof(BotsPresets), "iSession").GetValue(botPresets) as ProfileEndPoint;
-            var gclass1200_0 = AccessTools.Field(typeof(ProfileEndPoint), "gclass1303_0").GetValue(profileEndpoint) as GClass1303;
+            var gclass1200_0 = AccessTools.Field(typeof(ProfileEndPoint), "gclass1303_0").GetValue(profileEndpoint) as ProfileEndPointHelper;
 
 
             List<WaveInfo> limit = botPresets.method_3(data.PrepareToLoadBackend(1).ToList(), out var list3); ;
 
             // call backend - follow ProfileEndpointFactoryAbstractClass.LoadBots
-            GClass1962[] result;
+            ProfileResult[] result;
             try
             {
-                result = await profileEndpoint.method_3<GClass1962[]>(new LegacyParamsStruct
+                result = await profileEndpoint.method_3<ProfileResult[]>(new LegacyParamsStruct
                 {
                     Url = gclass1200_0.Main + "/client/game/bot/followergenerate",
                     Params = new Dictionary<string, object>
@@ -290,7 +296,7 @@ namespace friendlyPMC.Patches
                 return null;
             }
 
-            Profile profile = result.Select(new Func<GClass1962, Profile>(ProfileEndpointFactoryAbstractClass.Class1410.class1410_0.method_10)).ToList<Profile>().Random();
+            Profile profile = result.Select(new Func<ProfileResult, Profile>(ProfileEndpointFactoryAbstractClass.Class1410.class1410_0.method_10)).ToList<Profile>().Random();
             // process backend result
             await Singleton<PoolManager>.Instance.LoadBundlesAndCreatePools(PoolManager.PoolsCategory.Raid, PoolManager.AssemblyType.Local, profile.GetAllPrefabPaths(false).ToArray<ResourceKey>(), JobPriority.General, null, PoolManager.DefaultCancellationToken);
 
@@ -770,7 +776,7 @@ namespace friendlyPMC.Patches
                 ActivateBotFollower(
                     botCreator,
                     profile,
-                    new GClass649(position, closestCorePoint.Id, false),
+                    new spawnPosition(position, closestCorePoint.Id, false),
                     zone, true,
                     GroupAction,
                     OnActivate,
@@ -995,7 +1001,7 @@ namespace friendlyPMC.Patches
                     await ActivateBotFollower(
                         botCreator,
                         profile,
-                        new GClass649(position, botsData.GetPosition().CorePointId, false),
+                        new spawnPosition(position, botsData.GetPosition().CorePointId, false),
                         zone, true,
                         GroupAction,
                         OnActivate,

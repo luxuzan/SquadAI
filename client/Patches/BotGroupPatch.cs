@@ -45,6 +45,9 @@ namespace friendlyPMC.Patches
 
             bool hasKnightQuest = false;
             bool hasKnightHostileQuest = false;
+
+            if (Utils.Utils.FlagGet("knightKiller")) return false;
+
             foreach (var data in playerProfile.QuestsData)
             {
                 if (Utils.Props.QuestsHostile["Knight"].Contains(data.Id))

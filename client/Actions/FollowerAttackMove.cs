@@ -47,7 +47,7 @@ namespace friendlyPMC.Actions
         {
             if (float_3 < Time.time)
             {
-                float_3 = Time.time + GClass824.Random(2f, 4f);
+                float_3 = Time.time + Utils.Utils.Random(2f, 4f);
                 bool_0 = !bool_0;
             }
 
@@ -61,7 +61,7 @@ namespace friendlyPMC.Actions
 
             if (goalEnemy != null && float_4 < Time.time)
             {
-                float_4 = Time.time + GClass824.Random(2f, 3f);
+                float_4 = Time.time + Utils.Utils.Random(2f, 3f);
                 botOwner_0.Steering.LookToPoint(botOwner_0.Memory.GoalEnemy.EnemyLastPosition + new Vector3(0,0.6f, 0));
             }
         }

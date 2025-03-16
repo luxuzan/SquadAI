@@ -11,11 +11,10 @@ using friendlyPMC.Components;
 using Comfort.Common;
 using EFT.InventoryLogic;
 using UnityEngine;
-using static EFT.Profile;
-using UnityEngine.Profiling;
-using EFT.Counters;
+
 using EFT.HealthSystem;
-using System.Data;
+
+using GestureData = GClass501;
 
 namespace friendlyPMC.Patches
 {
@@ -129,7 +128,7 @@ namespace friendlyPMC.Patches
 
                         foreach (var receiver in Receivers.GetReceivers())
                         {
-                            GClass501 data = new GClass501
+                            GestureData data = new GestureData
                             {
                                 Gesture = (EInteraction)CustomGestures.OverThere,
                                 Player = __instance.Player
@@ -146,7 +145,7 @@ namespace friendlyPMC.Patches
 
                         foreach (var receiver in Receivers.GetReceivers())
                         {
-                            GClass501 data = new GClass501
+                            GestureData data = new GestureData
                             {
                                 Gesture = (EInteraction)CustomGestures.OverThere,
                                 Player = __instance.Player
@@ -166,7 +165,7 @@ namespace friendlyPMC.Patches
 
                 foreach (var receiver in Receivers.GetReceivers())
                 {
-                    receiver.Value.GestusShown(new GClass501
+                    receiver.Value.GestusShown(new GestureData
                     {
                         Gesture = (EInteraction)actionId,
                         Player = boss.Player()
@@ -204,6 +203,22 @@ namespace friendlyPMC.Patches
 
                         double standing = player.Profile.GetTraderStanding(Utils.Props.KnightTrader);
                         traderInfo.SetStanding(Math.Max(0.1, standing - 0.1));
+                        
+                        if (groupId == player.Profile.Info.GroupId) break;
+
+                        // - turn the Rogue faction hostile for the duration of the raid
+                        Utils.Utils.FlagSet("knightKiller", true);
+                        foreach (KeyValuePair<BotZone, GClass539> keyValuePair in Singleton<IBotGame>.Instance.BotsController.Groups())
+                        {
+                            foreach (BotsGroup botsGroup in keyValuePair.Value.GetGroups(true))
+                            {
+                                if(botsGroup.Side == EPlayerSide.Savage && botsGroup.InitialBotType == WildSpawnType.exUsec)
+                                {
+                                    botsGroup.AddEnemy(player,EBotEnemyCause.addPlayerToBoss);
+                                }
+                            }
+                        }
+
                         break;
                     }
                 }

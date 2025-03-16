@@ -25,7 +25,7 @@ namespace friendlyPMC.Actions
 
             if (!botOwner_0.Memory.HaveEnemy && timer < Time.time && (brain == null || (!brain.UnderFire && !brain.WasHit)))
             {
-                timer = Time.time + GClass824.Random(3f, 6f);
+                timer = Time.time + Utils.Utils.Random(3f, 6f);
                 botOwner_0.LookData.SetLookPointByHearing(null);
             }
         }
