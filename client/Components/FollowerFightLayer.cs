@@ -797,14 +797,14 @@ namespace friendlyPMC.Components
             return customNavigationPoint_0;
         }
 
-        public void GetClosestCoverPoint(Vector3 centerPosition, float searchRadius, float safeDistance = 5f, Func<CustomNavigationPoint, bool> extraChecks = null)
+        public void GetClosestCoverPoint(Vector3 centerPosition, float searchRadius, Func<CustomNavigationPoint, bool> extraChecks = null)
         {
             customNavigationPoint_0 = Utils.Covers.GetClosestCoverPoint(botOwner_0, centerPosition, searchRadius, extraChecks);
         }
         /** Find the closest safe cover point to the given position, within the given radius **/
-        public void GetClosestSafeCoverPoint(Vector3 centerPosition, float safeDistance = 10f)
+        public void GetClosestSafeCoverPoint(Vector3 centerPosition)
         {
-            customNavigationPoint_0 = commonLayer.GetClosestSafeCoverPoint(centerPosition, safeDistance);
+            customNavigationPoint_0 = commonLayer.GetClosestSafeCoverPoint(centerPosition);
         }
 
         /** Find closest cover point to pointA between pointA and pointB ensuring it is at minimum safeDistance from danger **/

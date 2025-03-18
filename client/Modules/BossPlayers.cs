@@ -488,13 +488,13 @@ namespace friendlyPMC.Modules
         public static bool IsFollower(BotOwner bot, AIBossPlayer boss = null)
         {
             if (Instance == null || bot == null) return false;
-            return Instance.IsBotFollower(bot, boss) || Instance._shallBeFollower.Contains(bot.name);
+            return Instance.IsBotFollower(bot, boss) || Instance._shallBeFollower.Contains(bot.AccountId);
         }
 
         public static bool WillBeFollower(BotOwner bot)
         {
             if (Instance == null || bot == null) return false;
-            return Instance._shallBeFollower.Contains(bot.name);
+            return Instance._shallBeFollower.Contains(bot.AccountId);
         }
 
         public static void AddGroupToBoss(pitAIBossPlayer player, BotsGroup group)
@@ -575,7 +575,7 @@ namespace friendlyPMC.Modules
 
         public static void ShallBeFollower(BotOwner bot)
         {
-            if (!Instance._shallBeFollower.Contains(bot.name)) Instance._shallBeFollower.Add(bot.name);
+            if (!Instance._shallBeFollower.Contains(bot.AccountId)) Instance._shallBeFollower.Add(bot.AccountId);
         }
     }
 }

@@ -447,7 +447,7 @@ namespace friendlyPMC.Components.Tactics
         }
         /** Find the closest safe cover point to the given position, within the given radius **/
         // customNavigationPoint_3
-        public CustomNavigationPoint GetClosestSafeCoverPoint(Vector3 centerPosition, float safeDistance = 10f)
+        public CustomNavigationPoint GetClosestSafeCoverPoint(Vector3 centerPosition)
         {
             Vector3 dangerPosition = botOwner_0.Memory.GoalEnemy.CurrPosition;
             Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
@@ -542,7 +542,7 @@ namespace friendlyPMC.Components.Tactics
                 _reachedCover = false;
                 return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.dogFight, "cdg");
             }
-            
+
             // Check if the enemy is visible and can be shot
             if (botOwner_0.Memory.GoalEnemy.IsVisible && botOwner_0.Memory.GoalEnemy.CanShoot)
             {
@@ -585,7 +585,7 @@ namespace friendlyPMC.Components.Tactics
                     if (navpoint != null)
                     {
                         // -- critical damage and enemy has enough distance, run for cover
-                        if (health < 50f && Enemy.Distance(botOwner_0) > Enemy.EnemyDistance.VeryClose)
+                        if (health <= 50f && Enemy.Distance(botOwner_0) > Enemy.EnemyDistance.VeryClose)
                         {
                             _reachedCover = false;
                             return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "damageCritical");
