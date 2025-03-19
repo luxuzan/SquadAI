@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Linq;
+using UnityEngine;
 
 namespace friendlyPMC.Patches
 {
@@ -95,19 +96,20 @@ namespace friendlyPMC.Patches
                 return false;
             }
 
-            var plBoss = BossPlayers.GetBoss(person.ProfileId);
-            var isAPlayerGroup = BossPlayers.IsBossGroup(__instance.Id);
+            pitAIBossPlayer plBoss = BossPlayers.GetBoss(person.ProfileId);
+            bool isAPlayerGroup = BossPlayers.IsBossGroup(__instance.Id);
             BotsGroup bossGroup = plBoss != null ? plBoss.bossGroup : null;
 
             bool isInitialCause = (cause == EBotEnemyCause.initial || cause == EBotEnemyCause.AddNewMember || cause == EBotEnemyCause.warn || cause == EBotEnemyCause.addBotNoGroup);
 
+            bool badGuy = friendlyPMC.badGuy.Value || Utils.Utils.FlagGet("isBadGuy");
+
             // prevent Rogues from adding the player and his followers as enemies if they are friends with the Goons
-            var _members = AccessTools.Field(typeof(BotsGroup), "_members").GetValue(__instance) as List<BotOwner>;
-            var groupRole = __instance.InitialBotType;
-            var _rougeTypes = Utils.Props.BossFollowersType.ToList();
+            WildSpawnType groupRole = __instance.InitialBotType;
+            List<WildSpawnType> _rougeTypes = Utils.Props.BossFollowersType.ToList();
             _rougeTypes.Add(WildSpawnType.exUsec);
 
-            if (isInitialCause && _members != null)
+            if (!isAPlayerGroup && isInitialCause && __instance.MembersCount > 0)
             {
                 var followerOfBoss = BossPlayers.GetFollowers().Find(x => x.GetBot().ProfileId == person.ProfileId);
 
@@ -117,8 +119,10 @@ namespace friendlyPMC.Patches
                 )
                 {
                     bool isRogue = false;
-                    foreach (var mem in _members)
+                    for (int i = 0; i < __instance.MembersCount; i++)
                     {
+                        var mem = __instance.Member(i);
+
                         if (_rougeTypes.Contains(mem.Profile.Info.Settings.Role))
                         {
                             isRogue = true;
@@ -135,37 +139,36 @@ namespace friendlyPMC.Patches
                 }
             }
 
-            // if friendly PMC side is on, prevent groups from adding same side players as enemies
-            if (friendlyPMC.friendlyPMCFLAG.Value && isInitialCause)
-            {
-                // - bad guy flag will exclude the player and his followers from the friendly PMC
-                if (friendlyPMC.badGuy.Value || Utils.Utils.FlagGet("isBadGuy"))
-                {
-                    if (plBoss != null && !isAPlayerGroup) return true;
-
-                    else if (person.IsAI && person.AIData.BotOwner && BossPlayers.IsFollower(person.AIData.BotOwner))
-                    {
-                        return true;
-                    }
-
-                }
-
-                if (
-                    person.Profile.Info.Side == __instance.Side &&
-                    (
-                        !(friendlyPMC.badGuy.Value || Utils.Utils.FlagGet("isBadGuy")) ||
-                        !isAPlayerGroup
-                    )
+            // bad guy flag takes will exclude the player and his followers from the friendly PMC
+            if (
+                badGuy &&
+                !isAPlayerGroup &&
+                person.Profile.Info.Side == __instance.Side &&
+                (
+                    plBoss != null ||
+                    BossPlayers.GetFollowers().Find(x => x.GetBot().ProfileId == person.ProfileId) != null
                 )
+            )
+            {
+                return true;
+
+            }
+
+            // if friendly PMC side is on, prevent groups from adding same side players as enemies
+            if (
+                friendlyPMC.friendlyPMCFLAG.Value && isInitialCause &&
+                person.Profile.Info.Side == __instance.Side
+            )
+            {
+
+                for (int i = 0; i < __instance.MembersCount; i++)
                 {
-                    foreach (var mem in _members)
-                    {
-                        mem.Settings.FileSettings.Boss.SHALL_WARN = false;
-                        mem.Settings.FileSettings.Patrol.MAX_YDIST_TO_START_WARN_REQUEST_TO_REQUESTER = 0f;
-                    }
-                    __result = false;
-                    return false;
+                    var mem = __instance.Member(i);
+                    mem.Settings.FileSettings.Boss.SHALL_WARN = false;
+                    mem.Settings.FileSettings.Patrol.MAX_YDIST_TO_START_WARN_REQUEST_TO_REQUESTER = 0f;
                 }
+                __result = false;
+                return false;
             }
 
             // from this point if this is not the player boss group, allow adding enemies
@@ -174,10 +177,10 @@ namespace friendlyPMC.Patches
             // prevent boss players from being added as enemy to the group
             if (plBoss != null && bossGroup != null && __instance.Id == bossGroup.Id)
             {
-
                 __result = false;
                 return false;
             }
+
             // prevent followers group from adding friendly bots as enemies
             if (
                 person.Profile?.Info?.Settings?.Role != null &&
@@ -190,10 +193,11 @@ namespace friendlyPMC.Patches
                 __result = false;
                 return false;
             }
-            // prevent Rogues from being added as enemies if they are friends with the player
-            var bossOfGroup = BossPlayers.GetBossByGroup(__instance.Id);
 
-            var personRole = person.Profile?.Info?.Settings?.Role;
+            // prevent Rogues from being added as enemies if they are friends with the player
+            pitAIBossPlayer bossOfGroup = BossPlayers.GetBossByGroup(__instance.Id);
+
+            WildSpawnType? personRole = person.Profile?.Info?.Settings?.Role;
 
             if (isInitialCause && personRole != null && bossOfGroup != null)
             {
@@ -212,7 +216,6 @@ namespace friendlyPMC.Patches
                 }
             }
 
-
             return true;
         }
         /**
@@ -228,24 +231,20 @@ namespace friendlyPMC.Patches
 
             if (cause == EBotEnemyCause.warn) return;
 
-            var _members = AccessTools.Field(typeof(BotsGroup), "_members").GetValue(__instance) as List<BotOwner>;
-
             var plBoss = BossPlayers.GetBoss(person.ProfileId);
 
             bool isFriend = false;
 
-            if (_members != null)
+            for (int i = 0; i < __instance.MembersCount; i++)
             {
-                foreach (var mem in _members)
+                var mem = __instance.Member(i);
+                // ignore BTR 
+                if (
+                    mem.Profile.Info.Settings.Role == WildSpawnType.shooterBTR
+                )
                 {
-                    // ignore BTR 
-                    if (
-                        mem.Profile.Info.Settings.Role == WildSpawnType.shooterBTR
-                    )
-                    {
-                        isFriend = true;
-                        break;
-                    }
+                    isFriend = true;
+                    break;
                 }
             }
 
@@ -258,7 +257,20 @@ namespace friendlyPMC.Patches
                 {
                     var friendly = Utils.Props.BossFollowersType.ToList();
                     friendly.Add(WildSpawnType.exUsec);
-                    if (PlayerHasKnightQuest(plBoss.realPlayer.Profile))
+
+                    bool isFriendly = false;
+
+                    for (int i = 0; i < __instance.MembersCount; i++)
+                    {
+                        var mem = __instance.Member(i);
+                        if (friendly.Contains(mem.Profile.Info.Settings.Role))
+                        {
+                            isFriendly = true;
+                            break;
+                        }
+                    }
+
+                    if (isFriendly && PlayerHasKnightQuest(plBoss.realPlayer.Profile))
                     {
                         return;
                     }
@@ -268,12 +280,10 @@ namespace friendlyPMC.Patches
                 {
                     BotsGroup bossGroup = plBoss.bossGroup;
 
-                    if (_members != null)
+                    for (int i = 0; i < __instance.MembersCount; i++)
                     {
-                        foreach (var item in _members)
-                        {
-                            bossGroup.AddEnemy(item, EBotEnemyCause.addPlayerToBoss);
-                        }
+                        var item = __instance.Member(i);
+                        bossGroup.AddEnemy(item, cause == EBotEnemyCause.AddNewMember ? EBotEnemyCause.AddNewMember : EBotEnemyCause.addPlayerToBoss);
                     }
                 }
                 catch (Exception ex)
@@ -284,6 +294,79 @@ namespace friendlyPMC.Patches
             }
         }
     }
+    /**
+    * Patch to force aggression between player groups and same side AI groups when bad guy flag is on
+    */
+    /*internal class BotsGroupIsPlayerEnemyPatch : ModulePatch
+    {
+        protected override MethodBase GetTargetMethod()
+        {
+            return AccessTools.Method(typeof(BotsGroup), "IsPlayerEnemy");
+
+        }
+        [PatchPrefix]
+        private static bool PatchPrefix(BotsGroup __instance, ref bool __result, IPlayer player)
+        {
+            bool badGuy = friendlyPMC.badGuy.Value || Utils.Utils.FlagGet("isBadGuy");
+            if (!badGuy) return true;
+
+            if (player == null)
+            {
+                return true;
+            }
+
+            if (player.Side != __instance.Side) return true;
+
+            
+
+            bool isAPlayerGroup = BossPlayers.IsBossGroup(__instance.Id);
+            // if this is player's group - make same side AI an enemy
+            if (isAPlayerGroup)
+            {
+                bool isMember = false;
+                for (int i = 0; i < __instance.MembersCount; i++)
+                {
+                    if (__instance.Member(i).ProfileId == player.ProfileId)
+                    {
+                        isMember = true;
+                        break;
+                    }
+                }
+
+                if (isMember)
+                {
+                    __result = false;
+                    return false;
+                }
+
+                __result = true;
+                return false;
+            }
+
+
+
+            // if person is player - make them an enemy to the group
+            bool isBoss = BossPlayers.IsPlayerBoss(player.ProfileId);
+
+            if (isBoss)
+            {
+                __result = true;
+                return false;
+            }
+
+            // if person a follower - make them an enemy to the group
+            BotOwner botOwner = player.IsAI ? player.AIData?.BotOwner : null;
+
+            if (botOwner != null && BossPlayers.IsFollower(botOwner))
+            {
+                __result = true;
+                return false;
+            }
+
+
+            return true;
+        }
+    }*/
 
     /**
      * Patch to make friendly bots who just turned on the player to be marked as an enemy by the player's followers

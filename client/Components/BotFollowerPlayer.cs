@@ -393,31 +393,44 @@ namespace friendlyPMC.Components
             settings.FileSettings.Mind.FRIEND_DEAD_AGR_LOW = -0.000001f;
             settings.FileSettings.Mind.REVENGE_FOR_SAVAGE_PLAYERS = false;
 
+            // follower can turn enemy to anyone and cares only for the boss
+            settings.GetWarnBotTypes().Clear();
+            settings.FileSettings.Mind.WARN_BOT_TYPES = new WildSpawnType[] { };
+            settings.FileSettings.Mind.REVENGE_BOT_TYPES = new WildSpawnType[] { };
+            List<WildSpawnType> friendList = settings.GetFriendlyBotTypes();
+            friendList.AddRange(Utils.Props.friendlyBotTypes);
+            settings.FileSettings.Mind.FRIENDLY_BOT_TYPES = Utils.Props.friendlyBotTypes.ToArray();
+
             // opposing sides are always enemies
             if (playerSide == EPlayerSide.Bear)
-            {
                 settings.FileSettings.Mind.DEFAULT_USEC_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
-            }
+
             else if (playerSide == EPlayerSide.Usec)
-            {
                 settings.FileSettings.Mind.DEFAULT_BEAR_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
-            }
 
             if (playerSide != EPlayerSide.Savage)
             {
                 settings.FileSettings.Mind.DEFAULT_SAVAGE_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
+                // - bad guy is hostile to everyone    
+                if (Utils.Utils.FlagGet("isBadGuy"))
+                {
+                    settings.FileSettings.Mind.DEFAULT_USEC_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
+                    settings.FileSettings.Mind.DEFAULT_BEAR_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
+
+                    List<WildSpawnType> enemyList = settings.GetEnemyBotTypes();
+
+                    if (!enemyList.Contains(WildSpawnType.pmcUSEC))
+                        enemyList.Add(WildSpawnType.pmcUSEC);
+
+                    if (!enemyList.Contains(WildSpawnType.pmcBEAR))
+                        enemyList.Add(WildSpawnType.pmcBEAR);
+                }
             }
             else
             {
                 settings.FileSettings.Mind.DEFAULT_USEC_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
                 settings.FileSettings.Mind.DEFAULT_BEAR_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
             }
-
-
-            // follower can turn enemy to anyone and cares only for the boss
-            settings.FileSettings.Mind.WARN_BOT_TYPES = new WildSpawnType[] { };
-            settings.FileSettings.Mind.REVENGE_BOT_TYPES = new WildSpawnType[] { };
-            settings.FileSettings.Mind.FRIENDLY_BOT_TYPES = Utils.Props.friendlyBotTypes.ToArray();
 
             settings.FileSettings.Mind.BULLET_FEEL_CLOSE_SDIST = 2f * 2f;
             settings.FileSettings.Mind.CHANCE_FUCK_YOU_ON_CONTACT_100 = 0;
@@ -441,7 +454,7 @@ namespace friendlyPMC.Components
             settings.FileSettings.Look.MINIMUM_VISIBLE_DIST = 15f;
 
             settings.FileSettings.Core.CanGrenade = friendlyPMC.botGrenades.Value;
-            settings.FileSettings.Core.CanRun = true;;
+            settings.FileSettings.Core.CanRun = true;
 
             settings.FileSettings.Cover.CHECK_CLOSEST_FRIEND = true;
             settings.FileSettings.Cover.DOG_FIGHT_AFTER_LEAVE = 1;
@@ -455,16 +468,16 @@ namespace friendlyPMC.Components
             settings.FileSettings.Cover.SPOTTED_GRENADE_TIME = 7;
 
             // - faster aiming sett
-            settings.FileSettings.Aiming.COEF_IF_MOVE = 1f;
-            settings.FileSettings.Aiming.BOTTOM_COEF = 0.05f;
-            settings.FileSettings.Aiming.COEF_FROM_COVER = 0.25f;
+            settings.FileSettings.Aiming.COEF_IF_MOVE = 0.7f;
+            settings.FileSettings.Aiming.BOTTOM_COEF = 0.03f;
+            settings.FileSettings.Aiming.COEF_FROM_COVER = 0.2f;
             settings.FileSettings.Aiming.PANIC_COEF = 1f;
 
             settings.FileSettings.Aiming.SHPERE_FRIENDY_FIRE_SIZE = 0.5f;
             settings.FileSettings.Aiming.AIMING_TYPE = 6; // the head is a priority
             settings.FileSettings.Aiming.ANY_PART_SHOOT_TIME = 0.3f;
             settings.FileSettings.Aiming.ANYTIME_LIGHT_WHEN_AIM_100 = 70;
-            settings.FileSettings.Aiming.BAD_SHOOTS_MAX = 3;
+            settings.FileSettings.Aiming.BAD_SHOOTS_MAX = 2;
             settings.FileSettings.Aiming.BAD_SHOOTS_MIN = 1;
 
 

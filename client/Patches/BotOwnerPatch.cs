@@ -93,6 +93,7 @@ namespace friendlyPMC.Patches
                if(Utils.Props.BossFollowersType.Contains(bot.Profile.Info.Settings.Role))
                {
                    bot.Settings.FileSettings.Mind.DEFAULT_USEC_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
+                   bot.Settings.FileSettings.Mind.DEFAULT_BEAR_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
                }
            })   
         };

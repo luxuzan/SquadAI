@@ -80,7 +80,7 @@ namespace friendlyPMC.Patches
             return groupPoint.CorePointInGame;
         }
 
-        private BotsGroup GetPlayerGroup(pitAIBossPlayer player, BotOwner bt, BotZone zn, int groupSize = 0, bool badGuyGroup = false)
+        private BotsGroup GetPlayerGroup(pitAIBossPlayer player, BotOwner bt, BotZone zn, int groupSize = 0)
         {
             if (player.bossGroup != null) return player.bossGroup;
 
@@ -113,12 +113,13 @@ namespace friendlyPMC.Patches
                 roleh = WildSpawnType.assault;
             }
 
-            if (!badGuyGroup) GetSameSideFriendly(roleh, player.realPlayer.Side, out sameSideFriendly);
+            GetSameSideFriendly(roleh, player.realPlayer.Side, out sameSideFriendly);
 
             EPlayerSide side = player.realPlayer.Side;
 
             BotsGroup botsGroup;
             List<BotOwner> list = new List<BotOwner>();
+
 
             if (side != EPlayerSide.Savage)
             {
@@ -126,41 +127,28 @@ namespace friendlyPMC.Patches
                 bt.Settings.FileSettings.Mind.ENEMY_BY_GROUPS_PMC_PLAYERS = side != EPlayerSide.Savage ? false : true;
                 bt.Settings.FileSettings.Mind.ENEMY_BY_GROUPS_SAVAGE_PLAYERS = side == EPlayerSide.Savage ? false : true;
 
-                var oldBehaviourBear = bt.Settings.FileSettings.Mind.DEFAULT_BEAR_BEHAVIOUR;
-                var oldBehaviorUsec = bt.Settings.FileSettings.Mind.DEFAULT_USEC_BEHAVIOUR;
-                var oldBehaviorSavage = bt.Settings.FileSettings.Mind.DEFAULT_SAVAGE_BEHAVIOUR;
-
                 var old_reasons = bt.Settings.FileSettings.Mind.VALID_REASONS_TO_ADD_ENEMY;
 
                 bt.Settings.FileSettings.Mind.USE_ADD_TO_ENEMY_VALIDATION = true;
                 bt.Settings.FileSettings.Mind.VALID_REASONS_TO_ADD_ENEMY = new EBotEnemyCause[] { };
 
-                bt.Settings.FileSettings.Mind.DEFAULT_SAVAGE_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
-
-                if (badGuyGroup)
+                if (!sameSideFriendly)
                 {
+                    bt.Settings.FileSettings.Mind.DEFAULT_SAVAGE_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
                     bt.Settings.FileSettings.Mind.DEFAULT_BEAR_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
                     bt.Settings.FileSettings.Mind.DEFAULT_USEC_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
-
-                }
-                else
+                } else if( side != EPlayerSide.Savage)
                 {
-
-                    if (side == EPlayerSide.Bear)
-                    {
-                        bt.Settings.FileSettings.Mind.DEFAULT_BEAR_BEHAVIOUR = sameSideFriendly ? EWarnBehaviour.AlwaysFriends : oldBehaviourBear;
-                    }
-                    else
-                    {
-                        bt.Settings.FileSettings.Mind.DEFAULT_USEC_BEHAVIOUR = sameSideFriendly ? EWarnBehaviour.AlwaysFriends : oldBehaviorUsec;
-                    }
+                    bt.Settings.FileSettings.Mind.DEFAULT_SAVAGE_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
                 }
+
                 foreach (BotOwner item2 in botSpawnerClass.method_4(bt))
                 {
                     list.Add(item2);
                 }
 
                 botsGroup = new BotsGroupPlayer(zn, botGame, bt, list, deadBodiesController, allPlayers, player);
+
                 if (groupSize != 0) botsGroup.TargetMembersCount = groupSize;
 
                 if (_freeForAll)
@@ -177,9 +165,6 @@ namespace friendlyPMC.Patches
                 // revert changes
                 bt.Settings.FileSettings.Mind.USE_ADD_TO_ENEMY_VALIDATION = false;
                 bt.Settings.FileSettings.Mind.VALID_REASONS_TO_ADD_ENEMY = old_reasons;
-                bt.Settings.FileSettings.Mind.DEFAULT_BEAR_BEHAVIOUR = oldBehaviourBear;
-                bt.Settings.FileSettings.Mind.DEFAULT_USEC_BEHAVIOUR = oldBehaviorUsec;
-                bt.Settings.FileSettings.Mind.DEFAULT_SAVAGE_BEHAVIOUR = oldBehaviorSavage;
 
             }
             else
@@ -770,7 +755,7 @@ namespace friendlyPMC.Patches
 
                 Func<BotOwner, BotZone, BotsGroup> GroupAction = new Func<BotOwner, BotZone, BotsGroup>((BotOwner bt, BotZone zn) =>
                 {
-                    return GetPlayerGroup(player, bt, zn, 0, true);
+                    return GetPlayerGroup(player, bt, zn, bossAlly.Count);
                 });
 
                 ActivateBotFollower(
