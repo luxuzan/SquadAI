@@ -116,7 +116,9 @@ namespace friendlyPMC.Components.Tactics
             "getInCloseSlow",
             "repositionFast",
             "reposition",
-            "enemy.Search"
+            "enemy.Search",
+            "assaultApproach",
+            "assaultRush"
         };
 
 
@@ -528,19 +530,22 @@ namespace friendlyPMC.Components.Tactics
             EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
             Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
 
-            AICoreActionResultStruct<BotLogicDecision>? aicoreActionResultStruct = InFightLogic();
-
-            if (aicoreActionResultStruct != null)
-            {
-                _reachedCover = false;
-                return aicoreActionResultStruct.Value;
-            }
+            if (goalEnemy.Distance < 16f && goalEnemy.Distance > botOwner_0.Settings.FileSettings.Mind.DOG_FIGHT_IN && goalEnemy.IsVisible)
+                return new AICoreActionResultStruct<BotLogicDecision>((BotLogicDecision)CustomBotDecisions.DogFight, "cdg");
 
             var dogFightState = botOwner_0.DogFight.DogFightState;
             if (dogFightState == BotDogFightStatus.dogFight)
             {
                 _reachedCover = false;
                 return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.dogFight, "cdg");
+            }
+
+            AICoreActionResultStruct<BotLogicDecision>? aicoreActionResultStruct = InFightLogic();
+
+            if (aicoreActionResultStruct != null)
+            {
+                _reachedCover = false;
+                return aicoreActionResultStruct.Value;
             }
 
             // Check if the enemy is visible and can be shot

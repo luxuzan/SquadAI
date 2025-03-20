@@ -169,8 +169,42 @@ namespace friendlyPMC.Modules
                                     {
                                         _toSendItems.Add(item.CloneItem());
                                         gathered.Add(stored);
+                                        found = true;
                                         break;
                                     }
+                                }
+                            }
+                            
+                            if(!found)
+                            {
+                                var primaryWeapon = _botInventoryController.Inventory.Equipment.GetSlot(EquipmentSlot.FirstPrimaryWeapon).ContainedItem;
+                                if(primaryWeapon != null && primaryWeapon.Id == stored)
+                                {
+                                    _toSendItems.Add(primaryWeapon.CloneItem());
+                                    gathered.Add(stored);
+                                    found = true;
+                                }
+                            }
+
+                            if (!found)
+                            {
+                                var secondaryWeapon = _botInventoryController.Inventory.Equipment.GetSlot(EquipmentSlot.SecondPrimaryWeapon).ContainedItem;
+                                if (secondaryWeapon != null && secondaryWeapon.Id == stored)
+                                {
+                                    _toSendItems.Add(secondaryWeapon.CloneItem());
+                                    gathered.Add(stored);
+                                    found = true;
+                                }
+                            }
+
+                            if (!found)
+                            {
+                                var meleeWeapon = _botInventoryController.Inventory.Equipment.GetSlot(EquipmentSlot.Holster).ContainedItem;
+                                if (meleeWeapon != null && meleeWeapon.Id == stored)
+                                {
+                                    _toSendItems.Add(meleeWeapon.CloneItem());
+                                    gathered.Add(stored);
+                                    found = true;
                                 }
                             }
                         }
@@ -290,7 +324,6 @@ namespace friendlyPMC.Modules
                 {
                     var thrownItems = (HashSet<LootItem>)AccessTools.Field(typeof(BotItemTaker), "_thrownItems").GetValue(bot.ItemTaker);
                     thrownItems.Add(Instance._lootItem);
-                    AccessTools.Field(typeof(BotItemTaker), "_itemToTake").SetValue(bot.ItemTaker, Instance._lootItem);
 
                     Collider collider = Instance._lootItem.GetComponentInChildren<Collider>();
 

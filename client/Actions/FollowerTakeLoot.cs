@@ -15,6 +15,7 @@ using EFT.Interactive;
 using Comfort.Common;
 using friendlyPMC.Requests;
 using Diz.LanguageExtensions;
+using System.Linq;
 
 namespace friendlyPMC.Actions
 {
@@ -104,9 +105,13 @@ namespace friendlyPMC.Actions
                 return;
             }
 
+
+
             try
             {
                 InventoryController inventoryControllerClass = botOwner_0.GetPlayer.InventoryController;
+                InventoryEquipment equipment = inventoryControllerClass.Inventory.Equipment;
+
                 // order for general loot
                 List<EquipmentSlot> possibleSlots = new List<EquipmentSlot> {
                     EquipmentSlot.Backpack,
@@ -121,42 +126,82 @@ namespace friendlyPMC.Actions
                     EquipmentSlot.ArmorVest,
                     EquipmentSlot.Backpack,
                 };
-
-                List<object> equipTypes = new List<object>
+                List<Type> equipTypes = new List<Type>
                 {
                     typeof(ThrowWeapItemClass),
-                    typeof(MedicalItemClass)
+                    typeof(MedicalItemClass),
+                    typeof(MagazineItemClass)
                 };
-
-                foreach (var item1 in equipTypes)
-                {
-                    Type type = (Type)item1;
-
-                    if (type.IsInstanceOfType(item))
-                    {
-                        possibleSlots = equipSlots;
-                        break;
-                    }
-                }
-
                 // find an available grid in the equipment slots to which the key can be transferred
                 bool wasTransferred = false;
-                foreach (EquipmentSlot slot in possibleSlots)
+
+                // - for special items, like grenades or mags, see if they can be equipped in the tactical vest
+                bool isSpecial = equipTypes.Any(t => item.GetType() == t);
+                if (isSpecial)
                 {
-                    if(botOwner_0.ItemTaker.method_10(slot, _lootItem))
+                    GStruct446<GInterface385> gStruct01 = InteractionsHandlerClass.QuickFindAppropriatePlace(_lootItem.Item, inventoryControllerClass, equipment.ToEnumerable<InventoryEquipment>(), InteractionsHandlerClass.EMoveItemOrder.PrioritizeTargetsOrder, true);
+                    if (gStruct01.Succeeded)
                     {
+                        botOwner_0.ItemTaker.method_1(botOwner_0.GetPlayer, gStruct01.Value, _lootItem.ItemOwner.RootItem, _lootItem.LastOwner);
                         wasTransferred = true;
-                        break;
+
+
+                        if (item is MagazineItemClass mag)
+                        {
+                            inventoryControllerClass.StrictCheckMagazine(mag, false, 0, false, true);
+                        }
                     }
                 }
-                
+
+                // - if the item is a weapon, check if it can be equipped
+                if (!wasTransferred && item is Weapon weapon)
+                {
+                    bool noPistol = equipment.GetSlot(EquipmentSlot.Holster).ContainedItem == null;
+                    bool noFirstPrimary = equipment.GetSlot(EquipmentSlot.FirstPrimaryWeapon).ContainedItem == null;
+                    bool noSecondPrimary = equipment.GetSlot(EquipmentSlot.SecondPrimaryWeapon).ContainedItem == null;
+                    ItemAddress location = inventoryControllerClass.FindSlotToPickUp(weapon);
+
+                    if (location != null)
+                    {
+                        GStruct446<GClass3132> gstruct = InteractionsHandlerClass.Move(weapon, location, inventoryControllerClass, true);
+                        if (gstruct.Succeeded)
+                        {
+                            wasTransferred = true;
+
+                            await inventoryControllerClass.TryRunNetworkTransaction(gstruct, null);
+
+                            try
+                            {
+                                botOwner_0.WeaponManager.UpdateWeaponsList();
+
+                                await Task.Delay(1800);
+                            }
+                            catch (Exception e)
+                            {
+                                Modules.Logger.LogError(e);
+                            }
+                        }
+                    }
+
+                }
+
+                if (!wasTransferred) foreach (EquipmentSlot slot in possibleSlots)
+                    {
+
+                        if (botOwner_0.ItemTaker.method_10(slot, _lootItem))
+                        {
+                            wasTransferred = true;
+                            break;
+                        }
+                    }
+
                 if (botOwner_0.IsDead || botOwner_0.BotState != EBotState.Active)
                 {
                     ClearLoot();
                     return;
                 }
 
-                if(!wasTransferred)
+                if (!wasTransferred)
                 {
                     botOwner_0.BotTalk.TrySay(EPhraseTrigger.DontKnow, true);
                 }
@@ -179,9 +224,12 @@ namespace friendlyPMC.Actions
 
         private void ClearLoot()
         {
-            AccessTools.Field(typeof(BotItemTaker), "_itemToTake").SetValue(botOwner_0.ItemTaker, null);
+            _lootItem = AccessTools.Field(typeof(BotItemTaker), "_itemToTake").GetValue(botOwner_0.ItemTaker) as LootItem;
+            if (_lootItem != null) botOwner_0.ItemTaker.method_7(_lootItem);
+
             InteractableObjects.RemoveTaker(botOwner_0);
             InteractableObjects.ClearCurLootItem();
+
             BotRequest currRequest = botOwner_0.BotRequestController.CurRequest;
             if (currRequest != null && currRequest.BotRequestType == (BotRequestType)CustomBotRequestType.TakeLoot)
             {

@@ -22,7 +22,7 @@ namespace friendlyPMC.Components
 
             if (brain != null && brain.UnderFire)
             {
-                if(isTaker) InteractableObjects.RemoveTaker(botOwner_0);
+                if (isTaker) InteractableObjects.RemoveTaker(botOwner_0);
                 return false;
             }
 
@@ -32,7 +32,7 @@ namespace friendlyPMC.Components
                 return false;
             }
 
-            if(botOwner_0.Memory.HaveEnemy)
+            if (botOwner_0.Memory.HaveEnemy)
             {
                 if (isTaker) InteractableObjects.RemoveTaker(botOwner_0);
                 return false;
@@ -49,7 +49,7 @@ namespace friendlyPMC.Components
         {
             if (!InteractableObjects.IsTaker(botOwner_0))
                 return new AICoreActionEndStruct("item.None", true);
-            
+
             return aICoreActionEndStruct;
         }
         public override AICoreActionEndStruct EndFollowerPatrolItem()
@@ -62,15 +62,25 @@ namespace friendlyPMC.Components
 
         public override AICoreActionResultStruct<BotLogicDecision> GetDecision()
         {
-            
+
             if (!InteractableObjects.IsTaker(botOwner_0))
             {
                 InteractableObjects.RemoveTaker(botOwner_0);
                 return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.followerPatrol, "loot.Error");
             }
-            
+            try
+            {
+                botOwner_0.ItemTaker.RefreshClosestItems();
+                if (botOwner_0.ItemTaker.HaveItemToTake())
+                {
+                    return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.botTakeItem, "takeItem");
+                }
+            } catch
+            {
+            }
 
-            return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.botTakeItem, "takeItem");
+            InteractableObjects.RemoveTaker(botOwner_0);
+            return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.followerPatrol, "loot.Error");
         }
 
     }

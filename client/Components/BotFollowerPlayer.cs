@@ -437,7 +437,7 @@ namespace friendlyPMC.Components
             settings.FileSettings.Mind.DIST_TO_ENEMY_SPOTTED_ON_HIT = 20;
             settings.FileSettings.Mind.DOG_FIGHT_IN = 3f;
             settings.FileSettings.Mind.DOG_FIGHT_OUT = 6f;
-            settings.FileSettings.Mind.SHOOT_INSTEAD_DOG_FIGHT = 3f;
+            settings.FileSettings.Mind.SHOOT_INSTEAD_DOG_FIGHT = 1f;
 
             settings.FileSettings.Patrol.PICKUP_ITEMS_TO_BACKPACK_OR_CONTAINER = true;
             settings.FileSettings.Patrol.CHANCE_TO_PLAY_VOICE_WHEN_CLOSE = 50;
@@ -548,85 +548,8 @@ namespace friendlyPMC.Components
         protected void AddExtraAmmo()
         {
 
-            InventoryController inventory = GetInventoryController();
-            SearchableItemItemClass secureContainer;
+            (_bot.Brain.BaseBrain as FollowerBrain).AddExtraAmmoForWeapon();
 
-            try
-            {
-                secureContainer = (SearchableItemItemClass)inventory.Inventory.Equipment.GetSlot(EquipmentSlot.SecuredContainer).ContainedItem;
-            }
-            catch
-            {
-                Modules.Logger.LogError("Cannot access secure container of bot, extra ammo will not be added");
-                return;
-            }
-
-            if (secureContainer == null)
-            {
-                Modules.Logger.LogError("Bot has no secure container, cannot add extra ammo");
-                return;
-            }
-
-
-
-            StashGridClass stashGridClass = secureContainer.Grids.FirstOrDefault();
-
-            if (stashGridClass == null)
-            {
-                return;
-            }
-
-            Weapon weapon = _bot.AIData.Player.HandsController.Item as Weapon;
-
-            Item ammoToAdd =
-                    weapon.GetCurrentMagazine()?.FirstRealAmmo()
-                    ?? Singleton<ItemFactoryClass>.Instance.CreateItem(
-                        MongoID.Generate(),
-                        weapon.CurrentAmmoTemplate._id,
-                        null
-                    );
-
-            if (ammoToAdd == null)
-            {
-                Modules.Logger.LogError("Bot has no weapon to add ammo");
-                return;
-            }
-
-            int ammoAdded = 0;
-
-            for (int i = 0; i < 10; i++)
-            {
-                Item ammo = ammoToAdd.CloneItem();
-                ammo.StackObjectsCount = ammo.StackMaxSize;
-
-                var location = stashGridClass.FindFreeSpace(ammo);
-
-                if (location != null)
-                {
-                    var result = stashGridClass.AddItemWithoutRestrictions(ammo, location);
-
-                    if (result.Succeeded)
-                    {
-                        ammoAdded += ammo.StackObjectsCount;
-                    }
-                    else
-                    {
-                        Modules.Logger.LogError("Failed to add ammo to bot's secure container");
-                        break;
-                    }
-                }
-                else
-                {
-                    Modules.Logger.LogInfo("No more space in secure container for ammo");
-                    break;
-                }
-            }
-
-        }
-
-        public InventoryController GetInventoryController()
-        {
-            return _bot.GetPlayer.InventoryController;
         }
 
         public virtual FollowerBrain GetFollowerBrain(BotOwner bot, pitAIBossPlayer boss)

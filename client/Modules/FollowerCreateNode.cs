@@ -34,11 +34,14 @@ namespace friendlyPMC.Modules
             if (type == BotLogicDecision.goToEnemy)
                 return new FollowerGoToEnemy(bot);
 
-            if(type == BotLogicDecision.shootFromPlace)
+            if (type == BotLogicDecision.shootFromPlace)
                 return new FollowerShootFromPlace(bot);
 
-            if (type == BotLogicDecision.dogFight)
+            if (type == (BotLogicDecision)CustomBotDecisions.DogFight)
                 return new FollowerDogFight(bot);
+
+            if (type == BotLogicDecision.dogFight)
+                return new AltDogFight(bot);
 
             if (type == BotLogicDecision.suppressFire)
                 return new FollowerSuppressionFire(bot);

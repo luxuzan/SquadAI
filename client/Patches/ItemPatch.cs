@@ -29,15 +29,16 @@ namespace friendlyPMC.Patches
             {
                 foreach (var itemId in items)
                 {
-                    if(itemId == __instance.Item.Id)
+                    if (itemId == __instance.Item.Id)
                     {
                         isBotEquiptment = true;
                         break;
                     }
                 }
             });
-            
-            if(isBotEquiptment) {
+
+            if (isBotEquiptment)
+            {
                 __result = true;
                 return false;
             }
@@ -58,19 +59,21 @@ namespace friendlyPMC.Patches
         {
             bool isBotEquiptment = false;
 
-            Modules.InteractableObjects.GetStoredEquipment().ExecuteForEach((id, items) =>
+            foreach (var stack in Modules.InteractableObjects.GetStoredEquipment())
             {
-                foreach (var itemId in items)
+                foreach (var itemId in stack.Value)
                 {
                     if (itemId == __instance.Id)
                     {
                         isBotEquiptment = true;
-                        return;
+                        break;
                     }
                 }
-            });
-            
-            if(isBotEquiptment)
+
+                if (isBotEquiptment) break;
+            }
+
+            if (isBotEquiptment)
             {
                 __result = false;
                 return false;
@@ -96,17 +99,20 @@ namespace friendlyPMC.Patches
             if (slot.Locked)
             {
                 bool isBotEquiptment = false;
-                Modules.InteractableObjects.GetStoredEquipment().ExecuteForEach((pid, items) =>
+
+                foreach (var stack in Modules.InteractableObjects.GetStoredEquipment())
                 {
-                    foreach (var itemId in items)
+                    foreach (var itemId in stack.Value)
                     {
                         if (itemId == id)
                         {
                             isBotEquiptment = true;
-                            return;
+                            break;
                         }
                     }
-                });
+
+                    if (isBotEquiptment) break;
+                }
 
                 if (!isBotEquiptment) return true;
 

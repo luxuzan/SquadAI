@@ -217,7 +217,8 @@ namespace friendlyPMC.Components
                     // try switch to main weapon when out of combat - useful for bots that have launchers or shotguns as secondary weapon
                     if (
                         !_tryReloadSec && !_triedToSwitchToMain &&
-                        botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EquipmentSlot.SecondPrimaryWeapon
+                        (botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EquipmentSlot.SecondPrimaryWeapon ||
+                         botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EquipmentSlot.Holster)
                     )
                     {
                         botOwner_0.WeaponManager.Selector.TryChangeToMain();
@@ -231,6 +232,7 @@ namespace friendlyPMC.Components
                     {
                         float_2 = Time.time + 30f;
                         _tryReloadSec = botOwner_0.WeaponManager.Reload.TryReload();
+                        float_3 = Time.time + 10f;
                     }
 
                     // mark that reloading is done
@@ -397,6 +399,11 @@ namespace friendlyPMC.Components
             }
 
             if (curDecision.Action == BotLogicDecision.runToCover && (curDecision.Reason == "runToHeal" || curDecision.Reason == "relocateFast"))
+            {
+                return new AICoreActionEndStruct("enemy.None", true);
+            }
+
+            if(!botOwner_0.Memory.HaveEnemy && curDecision.Action == BotLogicDecision.goToCoverPoint && curDecision.Reason != "PeaceSmoke")
             {
                 return new AICoreActionEndStruct("enemy.None", true);
             }

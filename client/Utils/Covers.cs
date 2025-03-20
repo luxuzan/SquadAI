@@ -355,5 +355,27 @@ namespace friendlyPMC.Utils
 
             return null;
         }
+
+        public static CustomNavigationPoint FindPointForAssault(BotOwner botOwner)
+        {
+            
+            ShootPointClass shootPointClass = botOwner.CurrentEnemyTargetPosition(true);
+            CoverShootType coverShootType = CoverShootType.shoot;
+            if (shootPointClass == null)
+            {
+                coverShootType = CoverShootType.hide;
+            }
+            PointsArrayType pointsArrayType = PointsArrayType.both;
+            float num = 1600f;
+            int num2 = 20;
+            CoverSearchData coverSearchData = new CoverSearchData((botOwner.Position + botOwner.Memory.GoalEnemy.CurrPosition) * 0.5f, botOwner.CoverSearchInfo, coverShootType, num, 0f, CoverSearchType.distToToCenter, shootPointClass, null, new Vector3?(botOwner.Position), ECheckSHootHide.shootAndHide, new CoverSearchDefenceDataClass(0f), PointsArrayType.covers, false, null, new int?(num2), "Default");
+            coverSearchData.UseSelfFindPoint = false;
+            coverSearchData.ArrayType = pointsArrayType;
+            coverSearchData.UseLineCastToCover = true;
+            CustomNavigationPoint coverPointMain = botOwner.BotsGroup.CoverPointMaster.GetCoverPointMain(coverSearchData, false);
+            botOwner.Memory.BotCurrentCoverInfo.SetCover(coverPointMain, true);
+            
+            return coverPointMain;
+        }
     }
 }

@@ -40,7 +40,7 @@ namespace friendlyPMC.Actions
             }
             else if (!goalEnemy.IsVisible && Time.time - goalEnemy.GroupInfo.EnemyLastSeenTimeSense >= 5f)
             {
-                botOwner_0.LookData.SetLookPointByHearing(null);
+                AimingAndShoot();
             }
             else
             {
@@ -140,6 +140,26 @@ namespace friendlyPMC.Actions
             AimingAndShoot();
         }
 
+        public override void AimingAndShoot()
+        {
+            EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
+            if (goalEnemy != null && goalEnemy.CanShoot && goalEnemy.IsVisible)
+            {
+                gclass158_0.Update();
+                return;
+            }
+            Vector3 botPos = botOwner_0.GetPlayer.Transform.position;
+            Vector3 corner = botOwner_0.Mover.CurrentCornerPoint;
+
+            if (Utils.Covers.IsPointBetween(corner, botPos, goalEnemy.CurrPosition))
+            {
+                botOwner_0.Steering.LookToPoint(corner - botOwner_0.Position + Vector3.up * 0.5f);
+            }
+            else
+            {
+                botOwner_0.Steering.LookToPoint(goalEnemy.GetCenterPart());
+            }
+        }
         // replication of MoveToEnemyData.TryToMoveToEnemy, but adapted to use our cover system
         public bool TryMoveToEnemy(Vector3 targetPoint)
         {

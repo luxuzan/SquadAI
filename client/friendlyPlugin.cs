@@ -49,6 +49,8 @@ namespace friendlyPMC
         GuardToCover = 105,
         FollowBoss = 106,
         attackRetreat = 107,
+
+        DogFight = 108,
     }
 
     public enum CustomPhrases
@@ -182,8 +184,10 @@ namespace friendlyPMC
             // bot patches to help with various scenarios while being a follower of the player
             new BotGroupAddEnemyPatch().Enable();
             new BotsGroupCheckAddPatch().Enable();
-            new BotMemoryDamagePatch().Enable();
+            //new BotsGroupIsPlayerEnemyPatch().Enable();
             new BotGroupUsecEnemyPatch().Enable();
+
+            new BotMemoryDamagePatch().Enable();
             new ExUsecBrainHitPatch().Enable();
 
             new BotOwnerIsFolowerPatch().Enable();
@@ -399,7 +403,7 @@ namespace friendlyPMC
                         (bot.Brain.BaseBrain as FollowerBrain).HandsReset();
                         bot.WeaponManager.Selector.TakePrevWeapon();
 
-                        if(bot.WeaponManager.Selector.LastEquipmentSlot != EquipmentSlot.FirstPrimaryWeapon)
+                        if (bot.WeaponManager.Selector.LastEquipmentSlot != EquipmentSlot.FirstPrimaryWeapon)
                         {
                             bot.WeaponManager.Selector.TryChangeToMain();
                         }
