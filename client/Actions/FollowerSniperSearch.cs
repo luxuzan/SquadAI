@@ -9,12 +9,14 @@ using System.Linq;
 
 using UnityEngine;
 
+using StandardBrain = GClass26;
+
 namespace friendlyPMC.Actions
 {
     /**
      * Shooting position search action for a bot sniper follower
      */
-    public class FollowerSniperSearch : GClass193<GClass26>
+    public class FollowerSniperSearch : GClass193<StandardBrain>
     {
         private Vector3? spotPosition;
 
@@ -59,7 +61,7 @@ namespace friendlyPMC.Actions
 
             _init = true;
         }
-        protected void OnAgentUpdate(AICoreActionResultStruct<BotLogicDecision, GClass26> decision)
+        protected void OnAgentUpdate(AICoreActionResultStruct<BotLogicDecision, StandardBrain> decision)
         {
             if (
                 decision.Action != Action
@@ -79,7 +81,7 @@ namespace friendlyPMC.Actions
             _init = false;
         }
 
-        public override void UpdateNodeByBrain(GClass26 data)
+        public override void UpdateNodeByBrain(StandardBrain data)
         {
             try
             {

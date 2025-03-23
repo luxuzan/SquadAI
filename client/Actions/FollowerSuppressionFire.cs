@@ -4,6 +4,8 @@ using friendlyPMC.Components;
 using System;
 using UnityEngine;
 
+using StandardBrain = GClass26;
+
 namespace friendlyPMC.Actions
 {
     /**
@@ -33,7 +35,7 @@ namespace friendlyPMC.Actions
 
             _init = true;
         }
-        protected void OnAgentUpdate(AICoreActionResultStruct<BotLogicDecision, GClass26> decision)
+        protected void OnAgentUpdate(AICoreActionResultStruct<BotLogicDecision, StandardBrain> decision)
         {
             if (
                 decision.Action != BotLogicDecision.suppressFire && decision.Reason != "suppressFireLauncher"

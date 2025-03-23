@@ -4,6 +4,8 @@ using UnityEngine.AI;
 using UnityEngine;
 using System.Collections.Generic;
 
+using StandardBrain = GClass26;
+
 namespace friendlyPMC.Actions
 {
     /**
@@ -96,7 +98,7 @@ namespace friendlyPMC.Actions
         }
 
 
-        public override void UpdateNodeByBrain(GClass26 data)
+        public override void UpdateNodeByBrain(StandardBrain data)
         {
 
             EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
@@ -163,7 +165,7 @@ namespace friendlyPMC.Actions
 
         }
 
-        public override void UpdateNodeByBrain(GClass26 data)
+        public override void UpdateNodeByBrain(StandardBrain data)
         {
 
             EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;

@@ -7,6 +7,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
+using StandardBrain = GClass26;
+
 namespace friendlyPMC.Components.Tactics
 {
     /** 
@@ -945,7 +947,7 @@ namespace friendlyPMC.Components.Tactics
             return result;
         }
         /** Shall end the current decision for followers with tactic set to "Assist" **/
-        public AICoreActionEndStruct? ShallEndCurrentDecisionAllies(AICoreActionResultStruct<BotLogicDecision> curDecision, bool? ordersChanged = null)
+        public AICoreActionEndStruct? ShallEndCurrentDecisionAllies(AICoreActionResultStruct<BotLogicDecision, StandardBrain> curDecision, bool? ordersChanged = null)
         {
             if (!botOwner_0.Medecine.FirstAid.Using && !botOwner_0.Medecine.SurgicalKit.Using) return null;
 

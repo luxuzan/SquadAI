@@ -6,12 +6,14 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+using StandardBrain = GClass26;
+
 namespace friendlyPMC.Actions
 {
     /**
      * Follower action to move from cover to cover around the boss
      */
-    public class FollowerCoverToCover : GClass193<GClass26>
+    public class FollowerCoverToCover : GClass193<StandardBrain>
     {
         private Vector3? _coverTarget;
         private Vector3? coverPosition;
@@ -38,7 +40,7 @@ namespace friendlyPMC.Actions
             (botOwner_0.Brain.Agent as FollowerAIAgent<BotLogicDecision>).OnUpdate += OnAgentUpdate;
             (botOwner_0.Brain.Agent as FollowerAIAgent<BotLogicDecision>).OnDispose += OnAgentDispose;
         }
-        protected void OnAgentUpdate(AICoreActionResultStruct<BotLogicDecision, GClass26> decision)
+        protected void OnAgentUpdate(AICoreActionResultStruct<BotLogicDecision, StandardBrain> decision)
         {
             if (
                 decision.Action != (BotLogicDecision)CustomBotDecisions.CoverToCover
@@ -56,7 +58,7 @@ namespace friendlyPMC.Actions
             (botOwner_0.Brain.Agent as FollowerAIAgent<BotLogicDecision>).OnDispose -= OnAgentDispose;
         }
 
-        public override void UpdateNodeByBrain(GClass26 data)
+        public override void UpdateNodeByBrain(StandardBrain data)
         {
             botOwner_0.DoorOpener.Update();
 

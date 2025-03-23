@@ -33,7 +33,7 @@ namespace friendlyPMC.Components.Tactics
         private float float_11 = 0f;
         private readonly List<Vector3> list_1 = new List<Vector3>();
 
-        private readonly GClass441 gclass396_0 = null;
+        private readonly GClass454 gclass396_0 = null;
 
         public CustomNavigationPoint NavigationPoint
         {
@@ -56,7 +56,7 @@ namespace friendlyPMC.Components.Tactics
             }
             else commonLayer = new FollowerCommonLayer(bot, priority);
 
-            gclass396_0 = botOwner_0.WeaponManager.Selector as GClass441;
+            gclass396_0 = botOwner_0.WeaponManager.Selector as GClass454;
         }
 
         public override string Name()
@@ -116,7 +116,7 @@ namespace friendlyPMC.Components.Tactics
         public bool HasGrenadeLauncher()
         {
             if (!botOwner_0.WeaponManager.Selector.CanChangeToSecondWeapons) return false;
-            GClass441 selector = botOwner_0.WeaponManager.Selector as GClass441;
+            GClass454 selector = botOwner_0.WeaponManager.Selector as GClass454;
 
             if (selector != null && (selector.SecondPrimaryWeapon as Weapon) != null && (selector.SecondPrimaryWeapon as Weapon).IsGrenadeLauncher)
             {

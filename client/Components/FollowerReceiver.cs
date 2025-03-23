@@ -547,7 +547,7 @@ namespace friendlyPMC.Components
                 {
                     bool isGrenadier = false;
 
-                    GClass441 selector = botOwner_0.WeaponManager.Selector as GClass441;
+                    GClass454 selector = botOwner_0.WeaponManager.Selector as GClass454;
                     if (
                         selector != null &&
                         selector.SecondPrimaryWeapon as Weapon != null &&

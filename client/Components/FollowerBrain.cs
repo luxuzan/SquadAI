@@ -12,8 +12,8 @@ using static EFT.Player;
 
 using HandEvent = GEventArgs1;
 
-using LauncherSelector = GClass441;
-using WeaponSelector = GClass442;
+using LauncherSelector = GClass454;
+using WeaponSelector = GClass455;
 
 namespace friendlyPMC.Components
 {
@@ -228,10 +228,10 @@ namespace friendlyPMC.Components
             method_0(3, layer6, true);
 
             // - grenade and BTR
-            GClass36 layer = new FollowerAvoidDanger(_owner, 130);
+            FollowerAvoidDanger layer = new FollowerAvoidDanger(_owner, 130);
             method_0(4, layer, true);
             // - weapon malfunction
-            GClass105 layer3 = new GClass105(_owner, 88);
+            GClass115 layer3 = new GClass115(_owner, 88);
             method_0(5, layer3, true);
             // - stay at position in prone mode
             //GClass123 layer8 = new GClass123(_owner, 10, false, CoverLevel.Lay);
@@ -249,9 +249,9 @@ namespace friendlyPMC.Components
             return "FLBPlayer";
         }
 
-        public override GClass635 EventsPriority()
+        public override GClass649 EventsPriority()
         {
-            return new GClass635(1, 75, 45, 76);
+            return new GClass649(1, 75, 45, 76);
         }
 
         protected virtual void OnDead(EDamageType damageType)
@@ -557,8 +557,6 @@ namespace friendlyPMC.Components
             {
                 Modules.Logger.LogError(ex);
             }
-
-
         }
 
         public virtual void SetBossTactic(string tactic)
@@ -629,8 +627,8 @@ namespace friendlyPMC.Components
                 // do not change the selector if the bot does not have a grenade launcher as a secondary weapon
                 if (
                 !_owner.WeaponManager.Selector.CanChangeToSecondWeapons ||
-                _owner.WeaponManager.Selector.SecondPrimaryWeapon == null ||
-                !(_owner.WeaponManager.Selector.SecondPrimaryWeapon as Weapon).IsGrenadeLauncher
+                _owner.WeaponManager.Selector.SecondPrimaryWeaponItem == null ||
+                !(_owner.WeaponManager.Selector.SecondPrimaryWeaponItem as Weapon).IsGrenadeLauncher
             )
                 {
                     return;
@@ -661,8 +659,8 @@ namespace friendlyPMC.Components
 
             if (
                 _owner.WeaponManager.Selector.CanChangeToSecondWeapons &&
-                _owner.WeaponManager.Selector.SecondPrimaryWeapon != null &&
-                (_owner.WeaponManager.Selector.SecondPrimaryWeapon as Weapon).IsGrenadeLauncher
+                _owner.WeaponManager.Selector.SecondPrimaryWeaponItem != null &&
+                (_owner.WeaponManager.Selector.SecondPrimaryWeaponItem as Weapon).IsGrenadeLauncher
             )
             {
                 _owner.WeaponManager.Selector = new LauncherSelector(_owner);
@@ -702,8 +700,6 @@ namespace friendlyPMC.Components
                 return;
             }
 
-
-
             StashGridClass stashGridClass = secureContainer.Grids.FirstOrDefault();
 
             if (stashGridClass == null)
@@ -711,7 +707,7 @@ namespace friendlyPMC.Components
                 return;
             }
 
-            if(weapon == null) weapon = _owner.AIData.Player.HandsController.Item as Weapon;
+            if (weapon == null) weapon = _owner.AIData.Player.HandsController.Item as Weapon;
 
             Item ammoToAdd =
                     weapon.GetCurrentMagazine()?.FirstRealAmmo()
@@ -795,7 +791,7 @@ namespace friendlyPMC.Components
 
             try
             {
-                player.SpawnController(player.method_127());
+                player.SpawnController(player.method_156());
             }
             catch
             {
@@ -811,7 +807,7 @@ namespace friendlyPMC.Components
             else
             {
                 player.ProcessStatus = EProcessStatus.None;
-                player.SetFirstAvailableItem(PlayerOwner.Class1643.class1643_0.method_0);
+                player.SetFirstAvailableItem(PlayerOwner.Class1667.class1667_0.method_0);
             }
 
             player.SetInventoryOpened(false);

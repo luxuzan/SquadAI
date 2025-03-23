@@ -2,6 +2,8 @@
 using HarmonyLib;
 using UnityEngine;
 
+using StandardBrain = GClass26;
+
 namespace friendlyPMC.Actions
 {
     /**
@@ -21,7 +23,7 @@ namespace friendlyPMC.Actions
             _withSuppress = withSuppress;
         }
 
-        public override void UpdateNodeByBrain(GClass26 data)
+        public override void UpdateNodeByBrain(StandardBrain data)
         {
             if (!_autoCover)
             {
@@ -43,7 +45,7 @@ namespace friendlyPMC.Actions
             base.UpdateNodeByBrain(data);
         }
 
-        public override void AimingAndShoot(GClass26 data)
+        public override void AimingAndShoot(StandardBrain data)
         {
             if (float_3 < Time.time)
             {

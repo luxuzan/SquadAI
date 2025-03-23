@@ -3,12 +3,14 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.AI;
 
+using StandardBrain = GClass26;
+
 namespace friendlyPMC.Utils
 {
     public class BotLogicDecisions
     {
         public static readonly float sprintDistance = 15f;
-        public static AICoreActionResultStruct<BotLogicDecision> RegroupToBoss(BotOwner bot)
+        public static AICoreActionResultStruct<BotLogicDecision, StandardBrain> RegroupToBoss(BotOwner bot)
         {
 
             BotRequest request = bot.BotRequestController.CurRequest;
@@ -22,7 +24,7 @@ namespace friendlyPMC.Utils
 
             if (requester == null)
             {
-                return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.followerPatrol, "requester.None");
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.followerPatrol, "requester.None");
             }
 
             Vector3 requestPos = requester.Transform.position;
@@ -50,7 +52,7 @@ namespace friendlyPMC.Utils
             // no valid point found
             if (!finPos.HasValue)
             {
-                return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.followerPatrol, "requester.badPosition");
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.followerPatrol, "requester.badPosition");
             }
 
             bot.GoToSomePointData.SetPoint(finPos.Value);
@@ -59,7 +61,7 @@ namespace friendlyPMC.Utils
             bot.GoToSomePointData.UpdateToGo(shouldSprint01);
             if (!shouldSprint01) bot.Sprint(false);
 
-            return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.goToPoint, shouldSprint01 ? "regroupToBossFast" : "regroupToBoss");
+            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.goToPoint, shouldSprint01 ? "regroupToBossFast" : "regroupToBoss");
         }
     }
 }

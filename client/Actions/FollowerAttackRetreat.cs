@@ -5,6 +5,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using StandardBrain = GClass26;
+
 namespace friendlyPMC.Actions
 {
     internal class FollowerAttackRetreat : FollowerAttackMove
@@ -14,7 +16,7 @@ namespace friendlyPMC.Actions
             _autoCover = false;
         }
 
-        public override void UpdateNodeByBrain(GClass26 data)
+        public override void UpdateNodeByBrain(StandardBrain data)
         {
             base.UpdateNodeByBrain(data);
         }

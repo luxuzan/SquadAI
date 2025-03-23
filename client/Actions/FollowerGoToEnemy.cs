@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
+using StandardBrain = GClass26;
+
 namespace friendlyPMC.Actions
 {
     /**
@@ -19,7 +21,7 @@ namespace friendlyPMC.Actions
         {
         }
 
-        public override void UpdateNodeByBrain(GClass26 data)
+        public override void UpdateNodeByBrain(StandardBrain data)
         {
             EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
 
@@ -93,7 +95,7 @@ namespace friendlyPMC.Actions
             TryMoveToEnemy(currPosition);
         }
 
-        public void AimAndMove(GClass26 data)
+        public void AimAndMove(StandardBrain data)
         {
 
             bool flag;
@@ -138,7 +140,7 @@ namespace friendlyPMC.Actions
             AimingAndShoot(data);
         }
 
-        public override void AimingAndShoot(GClass26 data)
+        public override void AimingAndShoot(StandardBrain data)
         {
             EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
             if (goalEnemy != null && goalEnemy.CanShoot && goalEnemy.IsVisible)

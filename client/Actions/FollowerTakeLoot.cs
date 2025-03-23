@@ -13,12 +13,14 @@ using HarmonyLib;
 using EFT.Interactive;
 using System.Linq;
 
+using StandardBrain = GClass26;
+
 namespace friendlyPMC.Actions
 {
     /**
      * Action for a bot follower to take loot given by the player
      */
-    public class FollowerTakeLoot : GClass170<GClass26>
+    public class FollowerTakeLoot : GClass170<StandardBrain>
     {
         private BotFollowerPlayer _follower;
 
@@ -32,7 +34,7 @@ namespace friendlyPMC.Actions
         {
         }
 
-        public override void UpdateNodeByBrain(GClass26 data)
+        public override void UpdateNodeByBrain(StandardBrain data)
         {
             botOwner_0.DoorOpener.Update();
 

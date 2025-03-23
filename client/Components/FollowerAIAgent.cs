@@ -5,6 +5,8 @@ using friendlyPMC.Modules;
 using UnityEngine;
 using System.Diagnostics;
 
+using StandardBrain = GClass26;
+
 namespace friendlyPMC.Components
 {
     internal class FollowerAIAgent<T> : AICoreAgentClass<T>
@@ -14,14 +16,14 @@ namespace friendlyPMC.Components
 
         }
 
-        public event Action<AICoreActionResultStruct<T, GClass26>> OnUpdate;
+        public event Action<AICoreActionResultStruct<T, StandardBrain>> OnUpdate;
         public event EventHandler<EventArgs> OnDispose;
         public override void Update()
         {
             try
             {
                 base.Update();
-                AICoreActionResultStruct<T, GClass26>? actionResultStruct = base.LastResult();
+                AICoreActionResultStruct<T, StandardBrain>? actionResultStruct = base.LastResult();
 
                 if (actionResultStruct.HasValue) OnUpdate?.Invoke(actionResultStruct.Value);
 

@@ -2,12 +2,14 @@
 using System;
 using UnityEngine;
 
+using StandardBrain = GClass26;
+
 namespace friendlyPMC.Components.BossFollower
 {
     /**
      * Ovewrite Weapon Malfunction Layer for Knight to use our cover system
      */
-    internal class KnightWeaponMtnLayer : GClass105
+    internal class KnightWeaponMtnLayer : GClass115
     {
         protected CustomNavigationPoint customNavigationPoint_0;
 
@@ -44,7 +46,7 @@ namespace friendlyPMC.Components.BossFollower
 
         }
 
-        public override AICoreActionResultStruct<BotLogicDecision> GetDecision()
+        public override AICoreActionResultStruct<BotLogicDecision, StandardBrain> GetDecision()
         {
             float searchRadius = 70f;
             GetCoverPoint(HasBoss() ? GetBoss().Position : botOwner_0.GetPlayer.Transform.position, searchRadius);

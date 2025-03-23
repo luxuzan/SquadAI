@@ -3,12 +3,14 @@ using friendlyPMC.Components.Tactics;
 using friendlyPMC.Utils;
 using System.Collections.Generic;
 
+using StandardBrain = GClass26;
+
 namespace friendlyPMC.Components
 {
     /**
      * Ovewrite of the default avoid danger layer to regroup with the boss if needed - this is for BTR case when they run from it
      */
-    internal class FollowerAvoidDanger : GClass37
+    internal class FollowerAvoidDanger : GClass46
     {
 
         private FollowerCommonLayer commonLayer;
@@ -49,7 +51,7 @@ namespace friendlyPMC.Components
             return use;
         }
 
-        public override AICoreActionResultStruct<BotLogicDecision> GetDecision()
+        public override AICoreActionResultStruct<BotLogicDecision, StandardBrain> GetDecision()
         {
 
             BotRequest request = botOwner_0.BotRequestController.CurRequest;
@@ -76,13 +78,13 @@ namespace friendlyPMC.Components
             {
                 CustomNavigationPoint customNavigationPoint = Utils.Covers.GetClosestCoverPoint(botOwner_0, botOwner_0.Position, 50f);
                 if (customNavigationPoint != null)
-                    return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "runForCover");
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "runForCover");
             }
 
             return base.GetDecision();
         }
 
-        public override AICoreActionEndStruct ShallEndCurrentDecision(AICoreActionResultStruct<BotLogicDecision> curDecision)
+        public override AICoreActionEndStruct ShallEndCurrentDecision(AICoreActionResultStruct<BotLogicDecision, StandardBrain> curDecision)
         {
 
             AICoreActionEndStruct result = base.ShallEndCurrentDecision(curDecision);
