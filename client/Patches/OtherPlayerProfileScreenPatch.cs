@@ -1,10 +1,9 @@
 ﻿using Comfort.Common;
-using Cysharp.Threading.Tasks;
 using EFT;
-using EFT.Builds;
+
 using EFT.InventoryLogic;
 using EFT.UI;
-using GPUInstancer;
+
 using HarmonyLib;
 using Newtonsoft.Json;
 using SPT.Common.Http;
@@ -26,6 +25,7 @@ using OtherProfileController = EFT.UI.OtherPlayerProfileScreen.GClass3593;
 using ViewProfile = GClass1345;
 using ResultProfile = GClass1981;
 using LastPlayerStateClass = GClass1952;
+using System.Threading.Tasks;
 
 namespace friendlyPMC.Patches
 {
@@ -424,7 +424,7 @@ namespace friendlyPMC.Patches
                             equipment = suit.NameLocalizationKey
                         }.ToJson(_defaultJsonConverters));
 
-                        UniTask.Void(async () =>
+                        Task.Run(async () =>
                         {
                             Result<ResultProfile> result = await PatchConstants.BackEndSession.GetOtherPlayerProfile(viewedProfile.AccountId);
                             FieldInfo equipmentField = typeof(GClass1917).GetField("Equipment", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
@@ -449,7 +449,7 @@ namespace friendlyPMC.Patches
                                 }
                                 window.method_3(profile.PlayerVisualRepresentation, controller.InventoryController);
                             }
-                        });
+                        }).HandleExceptions();
                     }
                     catch (Exception ex)
                     {
@@ -562,7 +562,7 @@ namespace friendlyPMC.Patches
 
                 if (dropDownItem.Type == "Head")
                 {
-                    UniTask.Void(async () =>
+                    Task.Run(async () =>
                     {
                         Result<ResultProfile> result = await PatchConstants.BackEndSession.GetOtherPlayerProfile(viewedProfile.AccountId);
                         FieldInfo equipmentField = typeof(GClass1917).GetField("Equipment", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
@@ -587,11 +587,11 @@ namespace friendlyPMC.Patches
                             }
                             window.method_3(profile.PlayerVisualRepresentation, controller.InventoryController);
                         }
-                    });
+                    }).HandleExceptions();
                 }
                 else
                 {
-                    UniTask.Void(async () =>
+                    Task.Run(async () =>
                     {
                         try
                         {
@@ -609,7 +609,7 @@ namespace friendlyPMC.Patches
                         {
                             Modules.Logger.LogError(ex);
                         }
-                    });
+                    }).HandleExceptions();
                 }
             });
 

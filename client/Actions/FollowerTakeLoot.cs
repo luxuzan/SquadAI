@@ -4,7 +4,6 @@ using friendlyPMC.Modules;
 
 using UnityEngine;
 
-using Cysharp.Threading.Tasks;
 using System;
 
 using EFT.InventoryLogic;
@@ -12,9 +11,6 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using HarmonyLib;
 using EFT.Interactive;
-using Comfort.Common;
-using friendlyPMC.Requests;
-using Diz.LanguageExtensions;
 using System.Linq;
 
 namespace friendlyPMC.Actions
@@ -69,7 +65,9 @@ namespace friendlyPMC.Actions
                 if (botOwner_0.GoToSomePointData.IsCome() && !bool_1)
                 {
                     bool_1 = true;
-                    PickupLoot().Forget();
+
+                    PickupLoot().HandleExceptions();
+
                     return;
                 }
 
@@ -84,7 +82,7 @@ namespace friendlyPMC.Actions
         }
 
 
-        private async UniTask PickupLoot()
+        private async Task PickupLoot()
         {
             Item item = _lootItem.Item;
 

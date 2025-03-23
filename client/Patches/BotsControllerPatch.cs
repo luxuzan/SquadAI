@@ -1,5 +1,4 @@
 ﻿using SPT.Reflection.Patching;
-using Cysharp.Threading.Tasks;
 using EFT;
 using friendlyPMC.Components;
 using friendlyPMC.Modules;
@@ -760,7 +759,6 @@ namespace friendlyPMC.Patches
                 );
             });
 
-            //await UniTask.WhenAll(spawnTasks.Select(t => t.Task.AsUniTask()));
 
             if (cancelToken == null)
             {
@@ -1174,7 +1172,7 @@ namespace friendlyPMC.Patches
                 {
                     BotsControllerPatch.alliesCreationTask.Clear();
                     BotsControllerPatch.pmcCreationTask.Clear();
-                }, TaskScheduler.FromCurrentSynchronizationContext());
+                }).HandleExceptions();
 
             }
             else if (Utils.Utils.FlagGet("spawnKnight") || Utils.Utils.FlagGet("spawnBigPipe") || Utils.Utils.FlagGet("spawnBirdEye"))
@@ -1222,9 +1220,7 @@ namespace friendlyPMC.Patches
                     await Task.WhenAll(bossSpawners);
                     BotsControllerPatch.bossCreationTask.Clear();
 
-                }).ContinueWith(t =>
-                {
-                }, TaskScheduler.FromCurrentSynchronizationContext());
+                }).HandleExceptions();
             }
         }
 
