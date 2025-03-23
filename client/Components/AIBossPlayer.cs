@@ -75,7 +75,7 @@ namespace friendlyPMC.Components
             _group.CheckAndAddEnemy(enemy);
         }
 
-        public void PhraseSaid(BotEventHandler.GClass659 info)
+        public void PhraseSaid(BotEventHandler.GClass670 info)
         {
             if (info.PlayerRequester != null && info.PlayerRequester.ProfileId == realPlayer.ProfileId)
             {
@@ -89,7 +89,7 @@ namespace friendlyPMC.Components
                 }
             }
         }
-        public void GestusShown(GClass501 info)
+        public void GestusShown(GClass516 info)
         {
             if (info.Player != null && info.Player.ProfileId == realPlayer.ProfileId)
             {

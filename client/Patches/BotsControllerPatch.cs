@@ -15,15 +15,15 @@ using friendlyPMC.Utils;
 using Comfort.Common;
 using System.Linq;
 
-using IProfileData = GClass652;
+using IProfileData = GClass663;
 
 using ProfileEndPoint = ProfileEndpointFactoryAbstractClass;
-using ProfileEndPointHelper = GClass1303;
-using ProfileResult = GClass1962;
+using ProfileEndPointHelper = GClass1321;
+using ProfileResult = GClass1998;
 
-using BotCreator = GClass888;
-using BotCreateSubClass = GClass888.Class565;
-using spawnPosition = GClass649;
+using BotCreator = GClass898;
+
+using spawnPosition = GClass660;
 
 using System.Threading.Tasks;
 using SPT.Common.Http;
@@ -86,11 +86,11 @@ namespace friendlyPMC.Patches
 
             BotSpawner botSpawnerClass = Controller.BotSpawner;
 
-            var botGame = AccessTools.Field(typeof(BotSpawner), "_game").GetValue(botSpawnerClass) as IBotGame;
+            var botGame = botSpawnerClass.BotGame;
 
-            var spawnGroups = AccessTools.Field(typeof(BotSpawner), "_groups").GetValue(botSpawnerClass) as BotZoneGroupsDictionary;
-            var deadBodiesController = AccessTools.Field(typeof(BotSpawner), "_deadBodiesController").GetValue(botSpawnerClass) as DeadBodiesController;
-            var allPlayers = AccessTools.Field(typeof(BotSpawner), "_allPlayers").GetValue(botSpawnerClass) as List<Player>;
+            var spawnGroups = botSpawnerClass.Groups;
+            var deadBodiesController = botSpawnerClass._deadBodiesController;
+            var allPlayers = botSpawnerClass._allPlayers;
 
             bool _freeForAll = true;
 
@@ -118,8 +118,8 @@ namespace friendlyPMC.Patches
             EPlayerSide side = player.realPlayer.Side;
 
             BotsGroup botsGroup;
-            List<BotOwner> list = new List<BotOwner>();
 
+            List<BotOwner> list = new List<BotOwner>();
 
             if (side != EPlayerSide.Savage)
             {
@@ -142,7 +142,8 @@ namespace friendlyPMC.Patches
                     bt.Settings.FileSettings.Mind.DEFAULT_SAVAGE_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
                 }
 
-                foreach (BotOwner item2 in botSpawnerClass.method_4(bt))
+
+                foreach (BotOwner item2 in botSpawnerClass.method_5(bt))
                 {
                     list.Add(item2);
                 }
@@ -169,7 +170,7 @@ namespace friendlyPMC.Patches
             }
             else
             {
-                foreach (BotOwner item2 in botSpawnerClass.method_4(bt))
+                foreach (BotOwner item2 in botSpawnerClass.method_5(bt))
                 {
                     list.Add(item2);
                 }
@@ -210,22 +211,10 @@ namespace friendlyPMC.Patches
 
         private async UniTask<bool> ActivateBotFollower(BotCreator botCreator, Profile profile, spawnPosition position, BotZone zone, bool shallBeGroup, Func<BotOwner, BotZone, BotsGroup> GroupAction, Action<BotOwner> OnActivate, CancellationToken token)
         {
-
-            BotCreateSubClass @class = new BotCreateSubClass();
-            @class.gclass888_0 = botCreator;
-            @class.zone = zone;
-            @class.callback = OnActivate;
-            @class.groupAction = GroupAction;
-            if (profile == null)
-            {
-                Modules.Logger.LogError("Profile is null");
-            }
-
-            await Task.Yield();
-
+            
             try
             {
-                await botCreator.method_2(profile, position, new Action<BotOwner>(@class.method_0), true, token);
+                await botCreator.ActivateBot(profile,position,zone,false,GroupAction,OnActivate,token);
             }
             catch (Exception ex)
             {
@@ -256,7 +245,7 @@ namespace friendlyPMC.Patches
             var gclass1200_0 = AccessTools.Field(typeof(ProfileEndPoint), "gclass1303_0").GetValue(profileEndpoint) as ProfileEndPointHelper;
 
 
-            List<WaveInfo> limit = botPresets.method_3(data.PrepareToLoadBackend(1).ToList(), out var list3); ;
+            List<WaveInfoClass> limit = GClass368.OptimizeBotWaves(data.PrepareToLoadBackend(1).ToList(), out var list3); ;
 
             // call backend - follow ProfileEndpointFactoryAbstractClass.LoadBots
             ProfileResult[] result;
@@ -267,7 +256,7 @@ namespace friendlyPMC.Patches
                     Url = gclass1200_0.Main + "/client/game/bot/followergenerate",
                     Params = new Dictionary<string, object>
                     {
-                        { "Info",  new Class19<List<WaveInfo>>(limit) },
+                        { "Info",  new Class19<List<WaveInfoClass>>(limit) },
                         { "MemberId", aid },
                         { "Custom", customization }
                     },
@@ -281,9 +270,9 @@ namespace friendlyPMC.Patches
                 return null;
             }
 
-            Profile profile = result.Select(new Func<ProfileResult, Profile>(ProfileEndpointFactoryAbstractClass.Class1410.class1410_0.method_10)).ToList<Profile>().Random();
+            Profile profile = result.Select(new Func<ProfileResult, Profile>(ProfileEndpointFactoryAbstractClass.Class1426.class1426_0.method_10)).ToList<Profile>().Random();
             // process backend result
-            await Singleton<PoolManager>.Instance.LoadBundlesAndCreatePools(PoolManager.PoolsCategory.Raid, PoolManager.AssemblyType.Local, profile.GetAllPrefabPaths(false).ToArray<ResourceKey>(), JobPriority.General, null, PoolManager.DefaultCancellationToken);
+            await Singleton<PoolManagerClass>.Instance.LoadBundlesAndCreatePools(PoolManagerClass.PoolsCategory.Raid, PoolManagerClass.AssemblyType.Local, profile.GetAllPrefabPaths(false).ToArray<ResourceKey>(), JobPriorityClass.General, null, PoolManagerClass.DefaultCancellationToken);
 
             Modules.Logger.LogInfo("Generated Follower Profile " + profile.Nickname + " with level " + profile.Info.Level);
 
@@ -714,7 +703,7 @@ namespace friendlyPMC.Patches
                                     if (me.Boss.BossLogic != null)
                                         me.Boss.BossLogic.Dispose();
 
-                                    me.Boss.BossLogic = new GClass414(me, me.Boss);
+                                    me.Boss.BossLogic = new GClass429(me, me.Boss);
                                     me.Boss.NeedProtection = false;
                                 }
 

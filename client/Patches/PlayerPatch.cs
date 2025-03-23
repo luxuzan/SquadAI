@@ -14,7 +14,7 @@ using UnityEngine;
 
 using EFT.HealthSystem;
 
-using GestureData = GClass501;
+using GestureData = GClass516;
 
 namespace friendlyPMC.Patches
 {
@@ -97,7 +97,7 @@ namespace friendlyPMC.Patches
 
                 if (boss != null)
                 {
-                    BotEventHandler.GClass659 info = new BotEventHandler.GClass659
+                    BotEventHandler.GClass670 info = new BotEventHandler.GClass670
                     {
                         phrase = (EPhraseTrigger)CustomPhrases.TeamStatus,
                         PlayerRequester = __instance.Player

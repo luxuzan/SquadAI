@@ -20,7 +20,11 @@ using UnityEngine;
 
 using friendlyPMC.Utils;
 
-using dropDownItem = GClass3318;
+using dropDownItem = GClass3398;
+using OtherProfileController = EFT.UI.OtherPlayerProfileScreen.GClass3593;
+
+using ViewProfile = GClass1345;
+using ResultProfile = GClass1981;
 
 namespace friendlyPMC.Patches
 {
@@ -34,7 +38,7 @@ namespace friendlyPMC.Patches
     }
 
     /** Patch how items name are displayed in the dropdown as we cannot rely on the game's built-in localization for all */
-    [HarmonyPatch(typeof(GClass3316), "NameLocalizationKey", MethodType.Getter)]
+    [HarmonyPatch(typeof(GClass3388), "NameLocalizationKey", MethodType.Getter)]
     public static class NameLocalizationKeyPatch
     {
         static bool Prefix(dropDownItem __instance, ref string __result)
@@ -51,7 +55,7 @@ namespace friendlyPMC.Patches
 
     internal class OtherPlayerProfileScreenPatch : ModulePatch
     {
-        public static GClass1327 viewedProfile = null;
+        public static ViewProfile viewedProfile = null;
 
         public static Transform equipSelector = null;
 
@@ -95,13 +99,13 @@ namespace friendlyPMC.Patches
 
         protected override MethodBase GetTargetMethod()
         {
-            return AccessTools.Method(typeof(OtherPlayerProfileScreen), "Show", new System.Type[] { typeof(OtherPlayerProfileScreen.GClass3523) });
+            return AccessTools.Method(typeof(OtherPlayerProfileScreen), "Show", new System.Type[] { typeof(OtherProfileController) });
         }
         /**
          * Patch the OtherPlayerProfileScreen to show the customization dropdowns for the bot
          */
         [PatchPostfix]
-        private static void PatchPostfix(OtherPlayerProfileScreen __instance, OtherPlayerProfileScreen.GClass3523 controller)
+        private static void PatchPostfix(OtherPlayerProfileScreen __instance, OtherProfileController controller)
         {
             var fieldInfo = AccessTools.Field(typeof(OtherPlayerProfileScreen), "_playerModelWithStatsWindow");
             if (fieldInfo != null)
@@ -153,7 +157,7 @@ namespace friendlyPMC.Patches
                         var UIInfo = AccessTools.Field(typeof(OtherPlayerProfileScreen), "UI");
                         if (UIInfo != null)
                         {
-                            var UI = UIInfo.GetValue(__instance) as AddViewList;
+                            var UI = UIInfo.GetValue(__instance) as AddViewListClass;
                             if (UI != null)
                             {
                                 // duplicate the clothing panel so we can add the tactic and equipment dropdowns
@@ -262,14 +266,21 @@ namespace friendlyPMC.Patches
         /*
         * Replicated and adapted from method_2 of InventoryPlayerModelWithStatsWindow
         */
-        private static void DisplayClothingOptions(GClass1917 playerVisualRepresentation, InventoryPlayerModelWithStatsWindow window, InventoryController inventoryController, InventoryClothingSelectionPanel inventoryClothingSelectionPanel)
+        private static void DisplayClothingOptions(LastPlayerStateClass playerVisualRepresentation, InventoryPlayerModelWithStatsWindow window, InventoryController inventoryController, InventoryClothingSelectionPanel inventoryClothingSelectionPanel)
         {
-            InventoryPlayerModelWithStatsWindow.Class2936 @class = new InventoryPlayerModelWithStatsWindow.Class2936();
+            InventoryPlayerModelWithStatsWindow.Class2983 @class = new InventoryPlayerModelWithStatsWindow.Class2983();
             @class.playerVisualRepresentation = playerVisualRepresentation;
             @class.inventoryPlayerModelWithStatsWindow_0 = window;
             @class.inventoryController = inventoryController;
 
-            IEnumerable<dropDownItem> availableSuites = Singleton<GClass1597>.Instance.AvailableSuites;
+            IEnumerable<dropDownItem> availableSuites;
+
+            IEnumerable<dropDownItem> availableSuitesBear = Singleton<CustomizationSolverClass>.Instance.GetAvailableSuites(EPlayerSide.Bear);
+            IEnumerable<dropDownItem> availableSuitesUsec = Singleton<CustomizationSolverClass>.Instance.GetAvailableSuites(EPlayerSide.Usec);
+            IEnumerable<dropDownItem> availableSuitesSavage = Singleton<CustomizationSolverClass>.Instance.GetAvailableSuites(EPlayerSide.Savage);
+            // make all suites available, regardless of faction
+            availableSuites = availableSuitesBear.Concat(availableSuitesUsec).Concat(availableSuitesSavage);
+
             List<dropDownItem> list = new List<dropDownItem>();
             List<dropDownItem> list2 = new List<dropDownItem>();
             MongoID mongoID = @class.playerVisualRepresentation.Customization[EBodyModelPart.Body];
@@ -281,19 +292,19 @@ namespace friendlyPMC.Patches
                 dropDownItem gclass4 = gclass3;
                 if (gclass4 != null)
                 {
-                    GClass3319 gclass5;
-                    if ((gclass5 = gclass4 as GClass3319) == null)
+                    GClass3399 gclass5;
+                    if ((gclass5 = gclass4 as GClass3399) == null)
                     {
-                        GClass3320 gclass6;
-                        if ((gclass6 = gclass4 as GClass3320) != null)
+                        GClass3400 gclass6;
+                        if ((gclass6 = gclass4 as GClass3400) != null)
                         {
-                            GClass3320 gclass7 = gclass6;
+                            GClass3400 gclass7 = gclass6;
                             list2.Add(gclass7);
                         }
                     }
                     else
                     {
-                        GClass3319 gclass8 = gclass5;
+                        GClass3399 gclass8 = gclass5;
                         list.Add(gclass8);
                     }
                 }
@@ -309,9 +320,9 @@ namespace friendlyPMC.Patches
             inventoryClothingSelectionPanel.Show(list, gclass, list2, gclass2, false, new Action<dropDownItem>(@class.method_0));
         }
 
-        private static void DisplayEquipmentOptions(OtherPlayerProfileScreen.GClass3523 controller, InventoryClothingSelectionPanel inventoryClothingSelectionPanel, InventoryPlayerModelWithStatsWindow window, BotCharacteristics BEChars, BotDetails BEDetails)
+        private static void DisplayEquipmentOptions(OtherProfileController controller, InventoryClothingSelectionPanel inventoryClothingSelectionPanel, InventoryPlayerModelWithStatsWindow window, BotCharacteristics BEChars, BotDetails BEDetails)
         {
-            GClass1327 profile = controller.Profile;
+            ViewProfile profile = controller.Profile;
 
 
             dropDownItem currentTacticItem = null;
@@ -417,7 +428,7 @@ namespace friendlyPMC.Patches
 
                         UniTask.Void(async () =>
                         {
-                            Result<GClass1945> result = await PatchConstants.BackEndSession.GetOtherPlayerProfile(viewedProfile.AccountId);
+                            Result<ResultProfile> result = await PatchConstants.BackEndSession.GetOtherPlayerProfile(viewedProfile.AccountId);
                             FieldInfo equipmentField = typeof(GClass1917).GetField("Equipment", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
                             if (result.Failed)
                             {
@@ -451,9 +462,9 @@ namespace friendlyPMC.Patches
         }
 
 
-        private static void DisplayCharacteristicsOptions(OtherPlayerProfileScreen.GClass3523 controller, InventoryClothingSelectionPanel inventoryClothingSelectionPanel, InventoryPlayerModelWithStatsWindow window, BotCharacteristics BEChars, BotDetails currentDetails)
+        private static void DisplayCharacteristicsOptions(OtherProfileController controller, InventoryClothingSelectionPanel inventoryClothingSelectionPanel, InventoryPlayerModelWithStatsWindow window, BotCharacteristics BEChars, BotDetails currentDetails)
         {
-            GClass1327 profile = controller.Profile;
+            ViewProfile profile = controller.Profile;
 
             string currentVoiceId = currentDetails.Voice ?? new MongoID();
             string currentHeadId = currentDetails.Head ?? new MongoID();
@@ -555,7 +566,7 @@ namespace friendlyPMC.Patches
                 {
                     UniTask.Void(async () =>
                     {
-                        Result<GClass1945> result = await PatchConstants.BackEndSession.GetOtherPlayerProfile(viewedProfile.AccountId);
+                        Result<ResultProfile> result = await PatchConstants.BackEndSession.GetOtherPlayerProfile(viewedProfile.AccountId);
                         FieldInfo equipmentField = typeof(GClass1917).GetField("Equipment", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
                         if (result.Failed)
                         {
@@ -588,7 +599,7 @@ namespace friendlyPMC.Patches
                         {
                             BotVoice vc = BEChars.Voices.Find(x => x.Id == suit.Id);
 
-                            TagBank voice = await Singleton<GClass868>.Instance.TakeVoice(vc.Voice, EPhraseTrigger.OnMutter);
+                            TagBank voice = await Singleton<GClass878>.Instance.TakeVoice(vc.Voice, EPhraseTrigger.OnMutter);
                             Modules.Logger.LogInfo("Clips length " + voice.Clips.Length);
 
                             int num = global::UnityEngine.Random.Range(0, voice.Clips.Length);

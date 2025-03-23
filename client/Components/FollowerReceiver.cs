@@ -209,7 +209,7 @@ namespace friendlyPMC.Components
             return IsBossRequester(requester) || (requester != null && botOwner_0.BotsGroup.IsAlly(requester));
         }
 
-        public virtual void GestusShown(GClass501 data)
+        public virtual void GestusShown(GClass516 data)
         {
 
             EInteraction gesture = data.Gesture;
@@ -396,7 +396,7 @@ namespace friendlyPMC.Components
             base.method_6(data);
         }
 
-        public virtual void PhraseSaid(BotEventHandler.GClass659 info)
+        public virtual void PhraseSaid(BotEventHandler.GClass670 info)
         {
             IPlayer requester = info.PlayerRequester;
             Player playerRequester = Singleton<GameWorld>.Instance.GetAlivePlayerByProfileID(requester.ProfileId);
