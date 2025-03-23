@@ -82,7 +82,7 @@ namespace friendlyPMC.Patches
         [PatchPostfix]
         public static void PatchPostfix(Player __instance, BetterSource ___NestedStepSoundSource)
         {
-            float volume = __instance.MovementContext.CovertMovementVolumeBySpeed * __instance.method_54();
+            float volume = __instance.MovementContext.CovertMovementVolumeBySpeed * __instance.method_55();
             float range = ___NestedStepSoundSource.MaxDistance * 0.85f;
 
             if (BossPlayers.IsPlayerBoss(__instance.ProfileId)) return;
@@ -110,10 +110,6 @@ namespace friendlyPMC.Patches
             }
         }
 
-        private static float calcVolume(Player player)
-        {
-            return player.MovementContext.CovertMovementVolumeBySpeed * player.method_54();
-        }
     }
 
     internal class PlayerSayPatch : ModulePatch
@@ -161,7 +157,7 @@ namespace friendlyPMC.Patches
                 {
                     if (distance < 16f)
                     {
-                        if (!reportEnemy) bot.BotsGroup.ReportAboutEnemy(__instance, EEnemyPartVisibleType.visible);
+                        if (!reportEnemy) bot.BotsGroup.ReportAboutEnemy(__instance, EEnemyPartVisibleType.Visible);
                         EnemyInfo info = Utils.Enemy.MakeEnemy(bot, __instance);
 
                         reported = Time.time + 3f;
@@ -175,7 +171,7 @@ namespace friendlyPMC.Patches
                         brain.FakeShot(__instance.MainParts[BodyPartType.body].Position);
                         if (!reportEnemy)
                         {
-                            bot.BotsGroup.ReportAboutEnemy(__instance, EEnemyPartVisibleType.notVisible);
+                            bot.BotsGroup.ReportAboutEnemy(__instance, EEnemyPartVisibleType.NotVisible);
                             bot.BotTalk.TrySay(EPhraseTrigger.NoisePhrase, true);
                         }
                         reportEnemy = true;

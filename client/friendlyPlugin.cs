@@ -237,7 +237,7 @@ namespace friendlyPMC
             // raid patches to help with questing, having bots as being friends and part of the same group, and sending config changes to the server
             new RaidStartPatch().Enable();
             new MainMenuControllerPatch().Enable();
-            new TarkovApplicationPatch().Enable();
+            //new TarkovApplicationPatch().Enable();
             // quests related patches
             new GClass1999KillPatch().Enable();
             new PlayerKilledPatch().Enable();
@@ -392,7 +392,7 @@ namespace friendlyPMC
 
                     if (follower != null && bot.HealthController.IsAlive)
                     {
-                        foreach (var part in GClass2795.RealBodyParts)
+                        foreach (var part in GClass2862.RealBodyParts)
                         {
                             if (player.ActiveHealthController.IsBodyPartBroken(part)) player.ActiveHealthController.RemoveNegativeEffects(part);
                             if (player.ActiveHealthController.IsBodyPartDestroyed(part)) player.ActiveHealthController.RestoreBodyPart(part, 0);

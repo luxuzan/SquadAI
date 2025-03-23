@@ -22,14 +22,14 @@ namespace friendlyPMC.Patches
     internal class AIDataContructPatch : ModulePatch
     {
 
-        public static Dictionary<string, GClass551> playerAIData = new Dictionary<string, GClass551>();
+        public static Dictionary<string, GClass567> playerAIData = new Dictionary<string, GClass567>();
         protected override MethodBase GetTargetMethod()
         {
-            return AccessTools.Constructor(typeof(GClass551), new Type[] { typeof(BotOwner), typeof(Player) });
+            return AccessTools.Constructor(typeof(GClass567), new Type[] { typeof(BotOwner), typeof(Player) });
         }
         // overwrite AIData to make it use our pitAIBossPlayer
         [PatchPostfix]
-        private static void PatchPostfix(GClass551 __instance, BotOwner owner, Player player)
+        private static void PatchPostfix(GClass567 __instance, BotOwner owner, Player player)
         {
             if (owner == null && player != null)
             {
@@ -43,7 +43,7 @@ namespace friendlyPMC.Patches
                         // replace AIBossPlayer with ours
                         if (boss != null)
                         {
-                            var field = AccessTools.Field(typeof(GClass551), "<AIBossPlayer>k__BackingField");
+                            var field = AccessTools.Field(typeof(GClass567), "<AIBossPlayer>k__BackingField");
                             field.SetValue(__instance, boss);
                             Logger.LogInfo("Replaced AIBossPlayer in AIData with ours");
                         }
@@ -187,9 +187,7 @@ namespace friendlyPMC.Patches
         [PatchPostfix]
         private static void PatchPostfix(LocationStatisticsCollectorAbstractClass __instance, DamageInfoStruct damage, EDamageType lethalDamageType, EBodyPart bodyPart, EPlayerSide playerSide, WildSpawnType role, string playerAccountId, string playerProfileId, string playerName, string groupId, int level, int killExp, float distance, int hour, List<string> targetEquipment, HealthEffects enemyEffects, List<string> zoneIds, bool isFriendly, bool isAI)
         {
-            var playerField = typeof(LocationStatisticsCollectorAbstractClass).GetField("player_0", BindingFlags.NonPublic | BindingFlags.Instance);
-            if (playerField == null) return;
-            Player player = (Player)playerField.GetValue(__instance);
+            Player player = __instance.player_0;
             if (player == null || !BossPlayers.IsPlayerBoss(player.ProfileId)) return;
 
             // penalize Knight standing if player kills any of the goons after they become netural
@@ -203,18 +201,18 @@ namespace friendlyPMC.Patches
 
                         double standing = player.Profile.GetTraderStanding(Utils.Props.KnightTrader);
                         traderInfo.SetStanding(Math.Max(0.1, standing - 0.1));
-                        
+
                         if (groupId == player.Profile.Info.GroupId) break;
 
                         // - turn the Rogue faction hostile for the duration of the raid
                         Utils.Utils.FlagSet("knightKiller", true);
-                        foreach (KeyValuePair<BotZone, GClass539> keyValuePair in Singleton<IBotGame>.Instance.BotsController.Groups())
+                        foreach (KeyValuePair<BotZone, GClass555> keyValuePair in Singleton<IBotGame>.Instance.BotsController.Groups())
                         {
                             foreach (BotsGroup botsGroup in keyValuePair.Value.GetGroups(true))
                             {
-                                if(botsGroup.Side == EPlayerSide.Savage && botsGroup.InitialBotType == WildSpawnType.exUsec)
+                                if (botsGroup.Side == EPlayerSide.Savage && botsGroup.InitialBotType == WildSpawnType.exUsec)
                                 {
-                                    botsGroup.AddEnemy(player,EBotEnemyCause.addPlayerToBoss);
+                                    botsGroup.AddEnemy(player, EBotEnemyCause.addPlayerToBoss);
                                 }
                             }
                         }
@@ -329,7 +327,7 @@ namespace friendlyPMC.Patches
 
                 float num = 0f;
                 SessionCountersClass sessionCounters = enemyPlayer.Profile.EftStats.SessionCounters;
-                BackendConfigSettingsClass.GClass1503 GClass1503_0 = Singleton<BackendConfigSettingsClass>.Instance.Experience;
+                BackendConfigSettingsClass.GClass1483 GClass1503_0 = Singleton<BackendConfigSettingsClass>.Instance.Experience;
                 if (bodyPart == EBodyPart.Head)
                 {
                     if (playerSide - EPlayerSide.Usec > 1)

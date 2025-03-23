@@ -23,7 +23,7 @@ namespace friendlyPMC.Patches
         }
 
         [PatchPostfix]
-        private static void PatchPostfix(SocialNetworkClass __instance, IChatInteractions session, InventoryController inventoryController, string version)
+        private static void PatchPostfix(SocialNetworkClass __instance, IChatInteractions session, InventoryController inventoryController, string matchingVersion)
         {
             socialNetworkClass = __instance;
             iChatInteractions = session;
@@ -36,7 +36,7 @@ namespace friendlyPMC.Patches
             if (socialNetworkClass != null && delay < Time.time)
             {
                 delay = Time.time + 2;
-                iChatInteractions.GetFriendsList(new Callback<GClass1010>(socialNetworkClass.method_13));
+                iChatInteractions.GetFriendsList(new Callback<GClass1023>(socialNetworkClass.method_13));
             }
         }
     }

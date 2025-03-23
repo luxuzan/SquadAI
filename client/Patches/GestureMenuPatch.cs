@@ -10,6 +10,9 @@ using EFT;
 using UnityEngine;
 using Comfort.Common;
 
+using GestureMenuItem = EFT.UI.Gestures.GesturesMenu.Class3218;
+using GestureAction = EFT.UI.Gestures.GestureBaseItem.GStruct438;
+
 namespace friendlyPMC.Patches
 {
     // Add new prhases to the menu
@@ -33,30 +36,30 @@ namespace friendlyPMC.Patches
 
                     enemyPhrases.ForEach(phrase =>
                     {
-                        GesturesMenu.Class3160 @class = new GesturesMenu.Class3160();
+                        GestureMenuItem @class = new GestureMenuItem();
                         @class.gesturesMenu_0 = __instance;
                         @class.isSituational = false;
                         GestureBaseItem gestureBaseItem = item.CreateNewPhrase(phrase, false);
-                        gestureBaseItem.OnPointerClicked.Subscribe(new Action<GestureBaseItem.GStruct431>(@class.method_0));
+                        gestureBaseItem.OnPointerClicked.Subscribe(new Action<GestureAction>(@class.method_0));
                         list_1.Add(gestureBaseItem);
                     });
                 }
 
                 else if (item.gameObject.name == "TEAM STATUS")
                 {
-                    List<CustomPhrases> statusPhrases = new List<CustomPhrases> { CustomPhrases.TeamStatus};
+                    List<CustomPhrases> statusPhrases = new List<CustomPhrases> { CustomPhrases.TeamStatus };
 
                     statusPhrases.ForEach(phrase =>
                     {
-                        GesturesMenu.Class3160 @class = new GesturesMenu.Class3160();
+                        GestureMenuItem @class = new GestureMenuItem();
                         @class.gesturesMenu_0 = __instance;
                         @class.isSituational = false;
-                        GestureBaseItem gestureBaseItem = item.CreateNewPhrase((EPhraseTrigger)phrase,false);
-                        gestureBaseItem.OnPointerClicked.Subscribe(new Action<GestureBaseItem.GStruct431>(@class.method_0));
+                        GestureBaseItem gestureBaseItem = item.CreateNewPhrase((EPhraseTrigger)phrase, false);
+                        gestureBaseItem.OnPointerClicked.Subscribe(new Action<GestureAction>(@class.method_0));
                         list_1.Add(gestureBaseItem);
                     });
 
-                    
+
                 }
             });
         }

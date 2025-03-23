@@ -12,7 +12,7 @@ using System.Reflection;
 
 using SPT.Common.Utils;
 
-using playerGroup =  GClass3771<GClass1323>;
+using playerGroup = GClass3868<GClass1341>;
 
 namespace friendlyPMC.Patches
 {
@@ -24,10 +24,10 @@ namespace friendlyPMC.Patches
         }
         protected override MethodBase GetTargetMethod()
         {
-            return AccessTools.Method(typeof(Class301), "SendRaidSettings");
+            return AccessTools.Method(typeof(Class303), "SendRaidSettings");
         }
         [PatchPostfix]
-        private static void PatchPostfix(Class301 __instance, RaidSettings settings)
+        private static void PatchPostfix(Class303 __instance, RaidSettings settings)
         {
             bool badGuy = friendlyPMC.badGuy.Value;
 
@@ -199,13 +199,14 @@ namespace friendlyPMC.Patches
 
         protected override MethodBase GetTargetMethod()
         {
-            return AccessTools.Method(typeof(MainMenuController), "method_46");
+            return AccessTools.Method(typeof(MainMenuControllerClass), "method_49");
         }
 
         [PatchPrefix]
-        private static void PatchPrefix(MainMenuController __instance)
+        private static void PatchPrefix(MainMenuControllerClass __instance)
         {
-            MatchmakerPlayerControllerClass matchmakerPlayerControllerClass = AccessTools.Field(typeof(MainMenuController), "matchmakerPlayerControllerClass").GetValue(__instance) as MatchmakerPlayerControllerClass;
+
+            MatchmakerPlayerControllerClass matchmakerPlayerControllerClass = __instance.matchmakerPlayerControllerClass;
 
             GroupPlayers = new playerGroup();
 
@@ -231,14 +232,14 @@ namespace friendlyPMC.Patches
 
             TransitPlayers.Clear();
 
-            RaidSettings raidSettings_0 = AccessTools.Field(typeof(MainMenuController), "raidSettings_0").GetValue(__instance) as RaidSettings;
+            RaidSettings raidSettings_0 = __instance.raidSettings_0;
             raidSettings_0.RaidMode = ERaidMode.Local;
         }
 
         [PatchPostfix]
-        private static void PatchPostfix(MainMenuController __instance)
+        private static void PatchPostfix(MainMenuControllerClass __instance)
         {
-            MatchmakerPlayerControllerClass matchmakerPlayerControllerClass = AccessTools.Field(typeof(MainMenuController), "matchmakerPlayerControllerClass").GetValue(__instance) as MatchmakerPlayerControllerClass;
+            MatchmakerPlayerControllerClass matchmakerPlayerControllerClass = __instance.matchmakerPlayerControllerClass; ;
 
             foreach (var item in GroupPlayers)
             {
@@ -249,7 +250,7 @@ namespace friendlyPMC.Patches
     /**
      * Ensure the game is set to Local mode even when player is part of a group
      */
-    internal class TarkovApplicationPatch : ModulePatch
+    /* internal class TarkovApplicationPatch : ModulePatch
     {
         protected override MethodBase GetTargetMethod()
         {
@@ -258,10 +259,9 @@ namespace friendlyPMC.Patches
         [PatchPrefix]
         private static void PatchPrefix(TarkovApplication __instance)
         {
-            RaidSettings _raidSettings = AccessTools.Field(typeof(TarkovApplication), "_raidSettings").GetValue(__instance) as RaidSettings;
-            _raidSettings.RaidMode = ERaidMode.Local;
+            __instance.CurrentRaidSettings.RaidMode = ERaidMode.Local;
         }
-    }
+    } */
     /** Ensure raid loading screen reflects the correct number of players **/
     internal class MatchmakerTimeHasComeShowPatch : ModulePatch
     {

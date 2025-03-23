@@ -10,6 +10,8 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 
+using ModSlotViewTP = EFT.UI.DragAndDrop.ModSlotView.GStruct437;
+
 namespace friendlyPMC.Patches
 {
     // Make all followers items unlootable
@@ -91,7 +93,7 @@ namespace friendlyPMC.Patches
         }
 
         [PatchPrefix]
-        public static bool PatchPrefix(ItemSpecificationPanel __instance, ref KeyValuePair<EModLockedState, ModSlotView.GStruct430> __result, Slot slot)
+        public static bool PatchPrefix(ItemSpecificationPanel __instance, ref KeyValuePair<EModLockedState, ModSlotViewTP> __result, Slot slot)
         {
             string itemName = (slot.ContainedItem != null) ? slot.ContainedItem.Name.Localized(null) : string.Empty;
             string id = (slot.ContainedItem != null) ? slot.ContainedItem.Id : null;
@@ -116,7 +118,7 @@ namespace friendlyPMC.Patches
 
                 if (!isBotEquiptment) return true;
 
-                __result = new KeyValuePair<EModLockedState, ModSlotView.GStruct430>(EModLockedState.RaidLock, new ModSlotView.GStruct430
+                __result = new KeyValuePair<EModLockedState, ModSlotViewTP>(EModLockedState.RaidLock, new ModSlotViewTP
                 {
                     Error = "<color=red>" + "Raid lock".Localized(null) + "</color>",
                     ItemName = itemName

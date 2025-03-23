@@ -25,12 +25,10 @@ using OtherProfileController = EFT.UI.OtherPlayerProfileScreen.GClass3593;
 
 using ViewProfile = GClass1345;
 using ResultProfile = GClass1981;
+using LastPlayerStateClass = GClass1952;
 
 namespace friendlyPMC.Patches
 {
-
-
-
 
     internal class DropDownItem : dropDownItem
     {
