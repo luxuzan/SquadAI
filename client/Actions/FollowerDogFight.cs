@@ -9,9 +9,8 @@ namespace friendlyPMC.Actions
     /**
      * Custom DogFight
      */
-    public class FollowerDogFight : GClass183
+    public class FollowerDogFight : GClass196
     {
-        private GClass163 gclass158_0;
         public FollowerDogFight(BotOwner bot) : base(bot)
         {
 
@@ -97,12 +96,8 @@ namespace friendlyPMC.Actions
         }
 
 
-        public override void Update()
+        public override void UpdateNodeByBrain(GClass26 data)
         {
-            if (gclass158_0 == null)
-            {
-                gclass158_0 = AccessTools.Field(typeof(GClass183), "gclass158_0").GetValue(this) as GClass163;
-            }
 
             EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
 
@@ -142,7 +137,7 @@ namespace friendlyPMC.Actions
                 }
 
                 botOwner_0.Steering.LookToPoint(goalEnemy.GetCenterPart());
-                gclass158_0.Update();
+                gclass171_0.UpdateNodeByBrain(data as GClass27);
 
                 return;
             }
@@ -161,20 +156,15 @@ namespace friendlyPMC.Actions
     /**
      * Overwrite of dogFight decision to fix bot's aiming direction
      */
-    public class AltDogFight : GClass183
+    public class AltDogFight : GClass196
     {
-        private GClass163 gclass158_0;
         public AltDogFight(BotOwner bot) : base(bot)
         {
 
         }
 
-        public override void Update()
+        public override void UpdateNodeByBrain(GClass26 data)
         {
-            if (gclass158_0 == null)
-            {
-                gclass158_0 = AccessTools.Field(typeof(GClass183), "gclass158_0").GetValue(this) as GClass163;
-            }
 
             EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
             botOwner_0.Mover.SetTargetMoveSpeed(1f);
@@ -191,7 +181,7 @@ namespace friendlyPMC.Actions
             if (goalEnemy != null && goalEnemy.CanShoot && goalEnemy.IsVisible)
             {
                 botOwner_0.Steering.LookToPoint(goalEnemy.GetCenterPart());
-                gclass158_0.Update();
+                gclass171_0.UpdateNodeByBrain(data as GClass27);
                 return;
             }
             else if (!tense)

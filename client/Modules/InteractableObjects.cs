@@ -174,11 +174,11 @@ namespace friendlyPMC.Modules
                                     }
                                 }
                             }
-                            
-                            if(!found)
+
+                            if (!found)
                             {
                                 var primaryWeapon = _botInventoryController.Inventory.Equipment.GetSlot(EquipmentSlot.FirstPrimaryWeapon).ContainedItem;
-                                if(primaryWeapon != null && primaryWeapon.Id == stored)
+                                if (primaryWeapon != null && primaryWeapon.Id == stored)
                                 {
                                     _toSendItems.Add(primaryWeapon.CloneItem());
                                     gathered.Add(stored);
@@ -322,8 +322,7 @@ namespace friendlyPMC.Modules
             {
                 try
                 {
-                    var thrownItems = (HashSet<LootItem>)AccessTools.Field(typeof(BotItemTaker), "_thrownItems").GetValue(bot.ItemTaker);
-                    thrownItems.Add(Instance._lootItem);
+                    bot.ItemTaker._thrownItems.Add(Instance._lootItem);
 
                     Collider collider = Instance._lootItem.GetComponentInChildren<Collider>();
 

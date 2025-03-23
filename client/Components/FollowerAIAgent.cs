@@ -9,19 +9,19 @@ namespace friendlyPMC.Components
 {
     internal class FollowerAIAgent<T> : AICoreAgentClass<T>
     {
-        public FollowerAIAgent(AICoreControllerClass aiCoreController, AICoreStrategyAbstractClass<T> strategy, Dictionary<T, GClass156> nodesDictionary, GameObject monoBehObject, string name, Func<T, GClass156> lazyGetter) : base(aiCoreController, strategy, nodesDictionary, monoBehObject, name, lazyGetter)
+        public FollowerAIAgent(AICoreControllerClass aiCoreController, AICoreStrategyAbstractClass<T> strategy, Dictionary<T, GClass168> nodesDictionary, GameObject monoBehObject, string name, Func<T, GClass168> lazyGetter) : base(aiCoreController, strategy, nodesDictionary, monoBehObject, name, lazyGetter)
         {
 
         }
 
-        public event Action<AICoreActionResultStruct<T>> OnUpdate;
+        public event Action<AICoreActionResultStruct<T, GClass26>> OnUpdate;
         public event EventHandler<EventArgs> OnDispose;
         public override void Update()
         {
             try
             {
                 base.Update();
-                AICoreActionResultStruct<T>? actionResultStruct = base.LastResult();
+                AICoreActionResultStruct<T, GClass26>? actionResultStruct = base.LastResult();
 
                 if (actionResultStruct.HasValue) OnUpdate?.Invoke(actionResultStruct.Value);
 

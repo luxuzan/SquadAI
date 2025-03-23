@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace friendlyPMC.Actions
 {
-    internal class FollowerGoToCoverTactical : GClass216
+    internal class FollowerGoToCoverTactical : GClass231
     {
         public FollowerGoToCoverTactical(BotOwner bot) : base(bot)
         {
@@ -17,20 +17,21 @@ namespace friendlyPMC.Actions
         public override void LookSimple()
         {
             CustomNavigationPoint dest = botOwner_0.Memory.CurCustomCoverPoint;
-            if(dest != null)
+            if (dest != null)
             {
                 Vector3 botPos = botOwner_0.GetPlayer.Transform.position;
                 Vector3 corner = botOwner_0.Mover.CurrentCornerPoint;
 
-                if (Utils.Covers.IsPointBetween(corner, botPos,dest.Position))
+                if (Utils.Covers.IsPointBetween(corner, botPos, dest.Position))
                 {
-                    gclass471_0.SetVectorToLook(corner - botOwner_0.Position);
-                } else
+                    gclass486_0.SetVectorToLook(corner - botOwner_0.Position);
+                }
+                else
                 {
-                    gclass471_0.SetVectorToLook(dest.Position - botPos);
+                    gclass486_0.SetVectorToLook(dest.Position - botPos);
                 }
             }
-            gclass471_0.Update();
+            gclass486_0.Update();
         }
 
     }

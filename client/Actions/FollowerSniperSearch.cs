@@ -14,7 +14,7 @@ namespace friendlyPMC.Actions
     /**
      * Shooting position search action for a bot sniper follower
      */
-    public class FollowerSniperSearch : GClass180
+    public class FollowerSniperSearch : GClass193<GClass26>
     {
         private Vector3? spotPosition;
 
@@ -59,7 +59,7 @@ namespace friendlyPMC.Actions
 
             _init = true;
         }
-        protected void OnAgentUpdate(AICoreActionResultStruct<BotLogicDecision> decision)
+        protected void OnAgentUpdate(AICoreActionResultStruct<BotLogicDecision, GClass26> decision)
         {
             if (
                 decision.Action != Action
@@ -79,7 +79,7 @@ namespace friendlyPMC.Actions
             _init = false;
         }
 
-        public override void Update()
+        public override void UpdateNodeByBrain(GClass26 data)
         {
             try
             {
@@ -218,7 +218,7 @@ namespace friendlyPMC.Actions
 
         protected virtual void SetSearchPosition()
         {
-            if(botOwner_0.Mover.TargetPose != searchPose) botOwner_0.SetPose(searchPose);
+            if (botOwner_0.Mover.TargetPose != searchPose) botOwner_0.SetPose(searchPose);
             botOwner_0.StopMove();
             if (botOwner_0.Memory.HaveEnemy) botOwner_0.Steering.LookToPoint(botOwner_0.Memory.GoalEnemy.GetCenterPart());
         }

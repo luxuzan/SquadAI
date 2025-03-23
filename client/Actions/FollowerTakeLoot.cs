@@ -22,7 +22,7 @@ namespace friendlyPMC.Actions
     /**
      * Action for a bot follower to take loot given by the player
      */
-    public class FollowerTakeLoot : BaseNodeAbstractClass
+    public class FollowerTakeLoot : GClass170<GClass26>
     {
         private BotFollowerPlayer _follower;
 
@@ -36,7 +36,7 @@ namespace friendlyPMC.Actions
         {
         }
 
-        public override void Update()
+        public override void UpdateNodeByBrain(GClass26 data)
         {
             botOwner_0.DoorOpener.Update();
 
@@ -139,7 +139,7 @@ namespace friendlyPMC.Actions
                 bool isSpecial = equipTypes.Any(t => item.GetType() == t);
                 if (isSpecial)
                 {
-                    GStruct446<GInterface385> gStruct01 = InteractionsHandlerClass.QuickFindAppropriatePlace(_lootItem.Item, inventoryControllerClass, equipment.ToEnumerable<InventoryEquipment>(), InteractionsHandlerClass.EMoveItemOrder.PrioritizeTargetsOrder, true);
+                    var gStruct01 = InteractionsHandlerClass.QuickFindAppropriatePlace(_lootItem.Item, inventoryControllerClass, equipment.ToEnumerable<InventoryEquipment>(), InteractionsHandlerClass.EMoveItemOrder.PrioritizeTargetsOrder, true);
                     if (gStruct01.Succeeded)
                     {
                         botOwner_0.ItemTaker.method_1(botOwner_0.GetPlayer, gStruct01.Value, _lootItem.ItemOwner.RootItem, _lootItem.LastOwner);
@@ -163,7 +163,7 @@ namespace friendlyPMC.Actions
 
                     if (location != null)
                     {
-                        GStruct446<GClass3132> gstruct = InteractionsHandlerClass.Move(weapon, location, inventoryControllerClass, true);
+                        var gstruct = InteractionsHandlerClass.Move(weapon, location, inventoryControllerClass, true);
                         if (gstruct.Succeeded)
                         {
                             wasTransferred = true;
@@ -224,8 +224,7 @@ namespace friendlyPMC.Actions
 
         private void ClearLoot()
         {
-            _lootItem = AccessTools.Field(typeof(BotItemTaker), "_itemToTake").GetValue(botOwner_0.ItemTaker) as LootItem;
-            if (_lootItem != null) botOwner_0.ItemTaker.method_7(_lootItem);
+            if (_lootItem != null) botOwner_0.ItemTaker.method_7(botOwner_0.ItemTaker._itemToTake);
 
             InteractableObjects.RemoveTaker(botOwner_0);
             InteractableObjects.ClearCurLootItem();

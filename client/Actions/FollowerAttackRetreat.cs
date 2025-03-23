@@ -9,15 +9,14 @@ namespace friendlyPMC.Actions
 {
     internal class FollowerAttackRetreat : FollowerAttackMove
     {
-        protected float float_1 = 0f;
         public FollowerAttackRetreat(BotOwner bot) : base(bot)
         {
             _autoCover = false;
         }
 
-        public override void Update()
+        public override void UpdateNodeByBrain(GClass26 data)
         {
-            base.Update();
+            base.UpdateNodeByBrain(data);
         }
     }
 }

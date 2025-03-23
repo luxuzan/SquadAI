@@ -1,14 +1,9 @@
 ﻿using EFT;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using UnityEngine;
 
 namespace friendlyPMC.Actions
 {
-    internal class FollowerGoToPointTactical : GClass217
+    internal class FollowerGoToPointTactical : GClass232
     {
         public FollowerGoToPointTactical(BotOwner bot) : base(bot)
         {
@@ -24,14 +19,14 @@ namespace friendlyPMC.Actions
 
                 if (Utils.Covers.IsPointBetween(corner, botPos, dest))
                 {
-                    gclass471_0.SetVectorToLook(corner - botOwner_0.Position);
+                    gclass486_0.SetVectorToLook(corner - botOwner_0.Position);
                 }
                 else
                 {
-                    gclass471_0.SetVectorToLook(dest - botPos);
+                    gclass486_0.SetVectorToLook(dest - botPos);
                 }
             }
-            gclass471_0.Update();
+            gclass486_0.Update();
         }
     }
 }

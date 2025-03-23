@@ -11,7 +11,7 @@ namespace friendlyPMC.Actions
     /**
      * Follower action to move from cover to cover around the boss
      */
-    public class FollowerCoverToCover : GClass180
+    public class FollowerCoverToCover : GClass193<GClass26>
     {
         private Vector3? _coverTarget;
         private Vector3? coverPosition;
@@ -38,7 +38,7 @@ namespace friendlyPMC.Actions
             (botOwner_0.Brain.Agent as FollowerAIAgent<BotLogicDecision>).OnUpdate += OnAgentUpdate;
             (botOwner_0.Brain.Agent as FollowerAIAgent<BotLogicDecision>).OnDispose += OnAgentDispose;
         }
-        protected void OnAgentUpdate(AICoreActionResultStruct<BotLogicDecision> decision)
+        protected void OnAgentUpdate(AICoreActionResultStruct<BotLogicDecision, GClass26> decision)
         {
             if (
                 decision.Action != (BotLogicDecision)CustomBotDecisions.CoverToCover
@@ -56,7 +56,7 @@ namespace friendlyPMC.Actions
             (botOwner_0.Brain.Agent as FollowerAIAgent<BotLogicDecision>).OnDispose -= OnAgentDispose;
         }
 
-        public override void Update()
+        public override void UpdateNodeByBrain(GClass26 data)
         {
             botOwner_0.DoorOpener.Update();
 
