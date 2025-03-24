@@ -1,3 +1,6 @@
+import fs from "fs";
+import path from "path";
+
 export function isFunction(value: any): boolean {
 	return typeof value === "function";
 }
@@ -65,4 +68,37 @@ export function objectForEach<T extends { [key: string]: any }, K extends keyof 
 			}
 		}
 	}
+}
+
+export function loadRecursive(folderPath, exclude = []) {
+	const result = {};
+
+	function traverseDirectory(currentPath) {
+		const entries = fs.readdirSync(currentPath, { withFileTypes: true });
+
+		for (const entry of entries) {
+			const fullPath = path.join(currentPath, entry.name);
+			const relativePath = path.relative(folderPath, fullPath);
+
+			if (exclude.some(excluded => relativePath.startsWith(excluded))) {
+				continue;
+			}
+
+			if (entry.isDirectory()) {
+				traverseDirectory(fullPath);
+			} else if (entry.isFile() && entry.name.endsWith(".json")) {
+				try {
+					const fileContent = fs.readFileSync(fullPath, "utf-8");
+					const parsedJson = JSON.parse(fileContent);
+					const fileName = path.basename(entry.name, ".json");
+					result[fileName] = parsedJson;
+				} catch (error) {
+					console.error(`Error reading JSON file ${fullPath}:`, error);
+				}
+			}
+		}
+	}
+
+	traverseDirectory(folderPath);
+	return result;
 }

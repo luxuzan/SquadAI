@@ -2,15 +2,17 @@
 using friendlyPMC.Components;
 using UnityEngine;
 
+using StandardBrain = GClass26;
+
 namespace friendlyPMC.Actions
 {
     /**
      * Overwrite the holdPosition action for the follower to make him look to the direction of the enemy if he has one.
      */
-    public class FollowerHoldPosition : GClass256
+    public class FollowerHoldPosition : GClass271
     {
         private float timer = 0f;
-        public FollowerHoldPosition (BotOwner bot) : base(bot) 
+        public FollowerHoldPosition(BotOwner bot) : base(bot)
         {
         }
 

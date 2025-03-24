@@ -112,7 +112,6 @@ namespace friendlyPMC
 
     [BepInPlugin("xyz.pit.friendlypmc", "friendlyPMC", "4.2.0")]
     [BepInDependency("xyz.drakia.bigbrain")]
-    [BepInDependency("com.Arys.UnityToolkit")]
     public class friendlyPMC : BaseUnityPlugin
     {
         public static bool awaken;

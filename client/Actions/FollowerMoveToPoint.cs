@@ -8,19 +8,19 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
-using Comfort.Common;
+using StandardBrain = GClass26;
 
 namespace friendlyPMC.Actions
 {
-    public class FollowerMoveToPoint : GClass196
+    public class FollowerMoveToPoint : GClass232
     {
         private bool _shouldSprint = true;
 
-        private float float_0 = 0f;
+        private float float_14 = 0f;
 
-        private bool bool_0 = false;
-        private bool bool_1 = false;
-        private bool bool_2 = false;
+        private bool bool_4 = false;
+        private bool bool_5 = false;
+        private bool bool_6 = false;
 
         private bool ischecking = false;
         private float checkTime = 0f;
@@ -38,13 +38,13 @@ namespace friendlyPMC.Actions
             (botOwner_0.Brain.Agent as FollowerAIAgent<BotLogicDecision>).OnUpdate += OnAgentUpdate;
             (botOwner_0.Brain.Agent as FollowerAIAgent<BotLogicDecision>).OnDispose += OnAgentDispose;
         }
-        private void OnAgentUpdate(AICoreActionResultStruct<BotLogicDecision> decision)
+        private void OnAgentUpdate(AICoreActionResultStruct<BotLogicDecision, StandardBrain> decision)
         {
             if (decision.Action != (BotLogicDecision)CustomBotDecisions.MoveToPoint || (decision.Reason != "req:comeHere" && decision.Reason != "req:goCheck"))
             {
-                bool_0 = false;
-                bool_1 = false;
-                bool_2 = false;
+                bool_4 = false;
+                bool_5 = false;
+                bool_6 = false;
                 ischecking = false;
             }
         }
@@ -53,9 +53,9 @@ namespace friendlyPMC.Actions
         {
             _init = false;
 
-            bool_0 = false;
-            bool_1 = false;
-            bool_2 = false;
+            bool_4 = false;
+            bool_5 = false;
+            bool_6 = false;
 
             ischecking = false;
 
@@ -63,7 +63,7 @@ namespace friendlyPMC.Actions
             (botOwner_0.Brain.Agent as FollowerAIAgent<BotLogicDecision>).OnDispose -= OnAgentDispose;
         }
 
-        public override void Update()
+        public override void UpdateNodeByBrain(StandardBrain data)
         {
             if (!_init)
             {
@@ -79,9 +79,9 @@ namespace friendlyPMC.Actions
                 botOwner_0.BotRequestController.CurRequest.Complete();
                 botOwner_0.BotRequestController.CurRequest = null;
                 checkTime = 0f;
-                bool_0 = false;
-                bool_1 = false;
-                bool_2 = false;
+                bool_4 = false;
+                bool_5 = false;
+                bool_6 = false;
                 ischecking = false;
                 return;
             }
@@ -96,16 +96,16 @@ namespace friendlyPMC.Actions
                         r.Complete();
                         botOwner_0.BotRequestController.CurRequest = null;
                         checkTime = 0f;
-                        bool_0 = false;
-                        bool_1 = false;
-                        bool_2 = false;
+                        bool_4 = false;
+                        bool_5 = false;
+                        bool_6 = false;
                         ischecking = false;
                     }
                 }
                 return;
             }
 
-            if (bool_2)
+            if (bool_6)
             {
                 BotRequest r = botOwner_0.BotRequestController.CurRequest;
                 if (r != null)
@@ -120,14 +120,14 @@ namespace friendlyPMC.Actions
             if (botOwner_0.BotRequestController.CurRequest == null) return;
 
 
-            if (botOwner_0.Brain.Agent.LastReason == "req:goCheck" && !bool_0)
+            if (botOwner_0.Brain.Agent.LastReason == "req:goCheck" && !bool_4)
             {
                 FollowerGoCheck req = botOwner_0.BotRequestController.CurRequest as FollowerGoCheck;
 
-                if (req.HasPoint) bool_0 = true;
+                if (req.HasPoint) bool_4 = true;
                 else req.Complete();
             }
-            else if (botOwner_0.Brain.Agent.LastReason == "req:comeHere" && !bool_1)
+            else if (botOwner_0.Brain.Agent.LastReason == "req:comeHere" && !bool_5)
             {
                 IPlayer requester = botOwner_0.BotRequestController.CurRequest.Requester;
 
@@ -145,7 +145,7 @@ namespace friendlyPMC.Actions
 
                 if (botOwner_0.GoToPoint(point, true, 0.5f) == NavMeshPathStatus.PathComplete)
                 {
-                    bool_1 = true;
+                    bool_5 = true;
                 }
                 else
                 {
@@ -157,11 +157,11 @@ namespace friendlyPMC.Actions
 
             if (botOwner_0.Mover.IsComeTo(0.5f, false))
             {
-                ischecking = bool_0;
+                ischecking = bool_4;
 
-                bool_0 = false;
-                bool_1 = false;
-                bool_2 = true;
+                bool_4 = false;
+                bool_5 = false;
+                bool_6 = true;
 
                 if (ischecking)
                 {
@@ -182,13 +182,13 @@ namespace friendlyPMC.Actions
                 return;
 
             }
-            else if (float_0 < Time.time && (bool_0 || bool_1))
+            else if (float_14 < Time.time && (bool_4 || bool_5))
             {
-                if (bool_0) _shouldSprint = false;
+                if (bool_4) _shouldSprint = false;
                 else if (_point.HasValue)
                     _shouldSprint = Utils.Utils.GetNavDistance(botOwner_0.GetPlayer.Transform.position, _point.Value) > 15f;
 
-                float_0 = Time.time + 2f;
+                float_14 = Time.time + 2f;
 
                 var brain = botOwner_0.Brain.BaseBrain as FollowerBrain;
                 bool wasHit = false;

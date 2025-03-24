@@ -52,7 +52,7 @@ namespace friendlyPMC.Actions
 
             if (_lootItem == null)
             {
-                _lootItem = AccessTools.Field(typeof(BotItemTaker), "_itemToTake").GetValue(botOwner_0.ItemTaker) as LootItem;
+                _lootItem = botOwner_0.ItemTaker._itemToTake;
             }
 
 

@@ -2,17 +2,13 @@ import { DependencyContainer, inject, Lifecycle } from "tsyringe";
 import fs from "fs";
 import { DatabaseServer } from "@spt/servers/DatabaseServer";
 
-import { BotDifficultyHelper } from "@spt/helpers/BotDifficultyHelper";
 import { BotController } from "@spt/controllers/BotController";
 
 import { IBotConfig } from "@spt/models/spt/config/IBotConfig";
-import { IPmcConfig } from "@spt/models/spt/config/IPmcConfig";
 
 import { ILogger } from "@spt/models/spt/utils/ILogger";
 
 import { IBotType, IDifficultyCategories } from "@spt/models/eft/common/tables/IBotType";
-
-import { LogTextColor } from "@spt/models/spt/logging/LogTextColor";
 
 import { ImageRouter } from "@spt/routers/ImageRouter";
 
@@ -24,7 +20,7 @@ import path from "path";
 import { RouteAction } from "@spt/di/Router";
 import { HttpResponseUtil } from "@spt/utils/HttpResponseUtil";
 
-import { IUserDialogInfo } from "@spt/models/eft/profile/ISptProfile";
+import { IUserDialogInfo } from "@spt/models/eft/profile/IUserDialogInfo";
 
 import { DialogueController } from "@spt/controllers/DialogueController";
 
@@ -79,7 +75,7 @@ import { IGetOtherProfileRequest } from "@spt/models/eft/profile/IGetOtherProfil
 import { GameCallbacks } from "@spt/callbacks/GameCallbacks";
 import { IEmptyRequestData } from "@spt/models/eft/common/IEmptyRequestData";
 
-import { objectCopy, objectForEach } from "./Utils";
+import { loadRecursive, objectCopy, objectForEach } from "./Utils";
 import { IGetRaidConfigurationRequestData } from "@spt/models/eft/match/IGetRaidConfigurationRequestData";
 import { IAdditionalHostilitySettings } from "@spt/models/eft/common/ILocationBase";
 import { HashUtil } from "@spt/utils/HashUtil";
@@ -89,6 +85,7 @@ import { IMatchGroupPlayerRemoveRequest } from "@spt/models/eft/match/IMatchGrou
 import { IDeleteFriendRequest } from "@spt/models/eft/dialog/IDeleteFriendRequest";
 import { GameController } from "@spt/controllers/GameController";
 import { IAcceptFriendRequestData, IDeclineFriendRequestData } from "@spt/models/eft/dialog/IAcceptFriendRequestData";
+import { IGetOtherProfileResponse } from "@spt/models/eft/profile/IGetOtherProfileResponse";
 
 class friendlyPMC {
 	config = {
@@ -278,23 +275,6 @@ class friendlyPMC {
 			},
 			{ frequency: "Always" }
 		);
-
-		const PMCBOT: IPmcConfig = configServer.getConfig(ConfigTypes.PMC);
-
-		const PMCBOTVALUES = {
-			isUsec: PMCBOT.isUsec,
-			convertIntoPmcChance: {},
-		};
-
-		for (let k in PMCBOT.convertIntoPmcChance) {
-			PMCBOTVALUES.convertIntoPmcChance[k] = {};
-			for (let j in PMCBOT.convertIntoPmcChance[k]) {
-				PMCBOTVALUES.convertIntoPmcChance[k][j] = {
-					min: PMCBOT.convertIntoPmcChance[k][j].min,
-					max: PMCBOT.convertIntoPmcChance[k][j].max,
-				};
-			}
-		}
 
 		staticRouterModService.registerStaticRouter(
 			"friendlyPMC",
@@ -804,7 +784,7 @@ class friendlyPMC {
 		this.botsTable = tables.bots;
 
 		this.myDBFolder = `${this.preSptModLoader.getModPath(this.modFolderName)}database/`;
-		this.mydb = databaseImporter.loadRecursive(this.myDBFolder);
+		this.mydb = loadRecursive(this.myDBFolder, ["squad"]);
 		if ("squad" in this.mydb) delete this.mydb.squad;
 		this.questItemEvent.ModDB(this.mydb, this.myDBFolder);
 
@@ -909,7 +889,7 @@ class friendlyPMC {
 		else if (request.accountId == this.bigPipeBot.getChatBot().aid.toString()) return this.bigPipeBot.PlayerVisualRepresentation(sessionId);
 		else if (request.accountId == this.birdEyeBot.getChatBot().aid.toString()) return this.birdEyeBot.PlayerVisualRepresentation(sessionId);
 
-		const visualization = this.squadBot.getSquadProfileVisualization(sessionId, request.accountId);
+		const visualization = this.squadBot.getSquadProfileVisualization(sessionId, request.accountId) as IGetOtherProfileResponse;
 
 		if (visualization) return visualization;
 
