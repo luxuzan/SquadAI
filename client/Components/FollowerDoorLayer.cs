@@ -1,22 +1,21 @@
 ﻿using EFT;
 using friendlyPMC.Modules;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+
 using UnityEngine;
+
+using StandardBrain = GClass26;
 
 namespace friendlyPMC.Components
 {
     /**
      * Better handler for door opening for our followers to prevent them from getting stuck.
      */
-    internal class FollowerDoorLayer : GClass120
+    internal class FollowerDoorLayer : GClass129
     {
 
         private float doorOpenTimer;
-        public FollowerDoorLayer(BotOwner bot, int priority) : base(bot, priority) { 
+        public FollowerDoorLayer(BotOwner bot, int priority) : base(bot, priority)
+        {
         }
 
         public override bool ShallUseNow()
@@ -35,17 +34,17 @@ namespace friendlyPMC.Components
             return "FBPDoorOpen";
         }
 
-        public override AICoreActionResultStruct<BotLogicDecision> GetDecision()
+        public override AICoreActionResultStruct<BotLogicDecision, StandardBrain> GetDecision()
         {
 
             if (!InteractableObjects.IsOpener(botOwner_0))
             {
                 InteractableObjects.RemoveTaker(botOwner_0);
-                return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.followerPatrol, "door.Error");
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.followerPatrol, "door.Error");
             }
 
             doorOpenTimer = Time.time + 7f;
-            return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.doorOpen, "door.Open");
+            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.doorOpen, "door.Open");
         }
 
         public override AICoreActionEndStruct EndDoorOpenRequest()

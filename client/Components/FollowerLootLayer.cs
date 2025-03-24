@@ -1,12 +1,14 @@
 ﻿using EFT;
 using friendlyPMC.Modules;
 
+using StandardBrain = GClass26;
+
 namespace friendlyPMC.Components
 {
     /**
      * Looting layer for the followers.
      */
-    internal class FollowerLootLayer : GClass120
+    internal class FollowerLootLayer : GClass129
     {
 
         public FollowerLootLayer(BotOwner bot, int priority) : base(bot, priority)
@@ -60,27 +62,28 @@ namespace friendlyPMC.Components
             return aICoreActionEndStruct;
         }
 
-        public override AICoreActionResultStruct<BotLogicDecision> GetDecision()
+        public override AICoreActionResultStruct<BotLogicDecision, StandardBrain> GetDecision()
         {
 
             if (!InteractableObjects.IsTaker(botOwner_0))
             {
                 InteractableObjects.RemoveTaker(botOwner_0);
-                return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.followerPatrol, "loot.Error");
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.followerPatrol, "loot.Error");
             }
             try
             {
                 botOwner_0.ItemTaker.RefreshClosestItems();
                 if (botOwner_0.ItemTaker.HaveItemToTake())
                 {
-                    return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.botTakeItem, "takeItem");
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.botTakeItem, "takeItem");
                 }
-            } catch
+            }
+            catch
             {
             }
 
             InteractableObjects.RemoveTaker(botOwner_0);
-            return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.followerPatrol, "loot.Error");
+            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.followerPatrol, "loot.Error");
         }
 
     }

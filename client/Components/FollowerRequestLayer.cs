@@ -1,17 +1,17 @@
 ﻿using EFT;
-using friendlyPMC.Components.Tactics;
-using friendlyPMC.Modules;
 using friendlyPMC.Utils;
 using System;
-using System.Collections.Generic;
+
 using UnityEngine;
+
+using StandardBrain = GClass26;
 
 namespace friendlyPMC.Components
 {
     /**
      * Generic FightReqNull extended class for the follower
      */
-    internal class FollowerRequestLayer : GClass72
+    internal class FollowerRequestLayer : GClass81
     {
         float coverTimer = 0f;
         float suppressTime = 0f;
@@ -23,8 +23,8 @@ namespace friendlyPMC.Components
         {
         }
 
-        AICoreActionResultStruct<BotLogicDecision>? regroupDecision = null;
-        AICoreActionResultStruct<BotLogicDecision>? hideDecision = null;
+        AICoreActionResultStruct<BotLogicDecision, StandardBrain>? regroupDecision = null;
+        AICoreActionResultStruct<BotLogicDecision, StandardBrain>? hideDecision = null;
 
         public override string Name()
         {
@@ -68,13 +68,13 @@ namespace friendlyPMC.Components
             return botOwner_0.BotFollower.HaveBoss;
         }
 
-        public override AICoreActionResultStruct<BotLogicDecision> GetDecision()
+        public override AICoreActionResultStruct<BotLogicDecision, StandardBrain> GetDecision()
         {
             BotRequest request = botOwner_0.BotRequestController.CurRequest;
 
             if (request == null)
             {
-                return new AICoreActionResultStruct<BotLogicDecision>(HasBoss() ? BotLogicDecision.followerPatrol : HoldOrCover(botOwner_0), "req:Error");
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(HasBoss() ? BotLogicDecision.followerPatrol : HoldOrCover(botOwner_0), "req:Error");
             }
 
             switch (request.BotRequestType)
@@ -83,7 +83,7 @@ namespace friendlyPMC.Components
                 case BotRequestType.followMe:
                     regroupDecision = null;
                     hideDecision = null;
-                    return new AICoreActionResultStruct<BotLogicDecision>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:comeHere");
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:comeHere");
 
                 case (BotRequestType)CustomBotRequestType.Regroup:
                     hideDecision = null;
@@ -114,9 +114,9 @@ namespace friendlyPMC.Components
                     if (heal_time + 30f < Time.time && (botOwner_0.Medecine.FirstAid.Have2Do || botOwner_0.Medecine.SurgicalKit.HaveWork))
                     {
                         heal_time = Time.time;
-                        return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.heal, "heal");
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.heal, "heal");
                     }
-                    return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.holdPosition, "req:holdPos");
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.holdPosition, "req:holdPos");
 
                 // spread out requests
                 case BotRequestType.getInCover:
@@ -140,7 +140,7 @@ namespace friendlyPMC.Components
 
                         }, 4000);
 
-                        hideDecision = new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "req:runHide");
+                        hideDecision = new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "req:runHide");
                         return hideDecision.Value;
 
                     }
@@ -148,22 +148,22 @@ namespace friendlyPMC.Components
                     {
                         request.Complete();
 
-                        return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.holdPosition, "req:cantHide");
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.holdPosition, "req:cantHide");
                     }
                 // "over there" request
                 case BotRequestType.goToPoint:
                     regroupDecision = null;
                     hideDecision = null;
-                    return new AICoreActionResultStruct<BotLogicDecision>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:goCheck");
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:goCheck");
             }
 
 
             botOwner_0.BotTalk.TrySay(EPhraseTrigger.Negative, false);
             request.Complete();
-            return new AICoreActionResultStruct<BotLogicDecision>(HasBoss() ? BotLogicDecision.followerPatrol : HoldOrCover(botOwner_0), "req:Unhandled");
+            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(HasBoss() ? BotLogicDecision.followerPatrol : HoldOrCover(botOwner_0), "req:Unhandled");
         }
 
-        public override AICoreActionEndStruct ShallEndCurrentDecision(AICoreActionResultStruct<BotLogicDecision> curDecision)
+        public override AICoreActionEndStruct ShallEndCurrentDecision(AICoreActionResultStruct<BotLogicDecision, StandardBrain> curDecision)
         {
             AICoreActionEndStruct result;
 
