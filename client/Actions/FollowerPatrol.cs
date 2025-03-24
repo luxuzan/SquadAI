@@ -7,12 +7,14 @@ using UnityEngine;
 using friendlyPMC.Modules;
 using friendlyPMC.Components;
 
+using StandardBrain = GClass26;
+
 namespace friendlyPMC.Actions
 {
     /**
      * A modified version of the FollowerPatrol class to ensure our followers stay around the player boss
      */
-    public class FollowerPatrol : BaseNodeAbstractClass
+    public class FollowerPatrol : GClass193<StandardBrain>
     {
 
         protected Player player_0;
@@ -79,7 +81,7 @@ namespace friendlyPMC.Actions
 
             init = true;
         }
-        private void OnAgentUpdate(AICoreActionResultStruct<BotLogicDecision> decision)
+        private void OnAgentUpdate(AICoreActionResultStruct<BotLogicDecision, StandardBrain> decision)
         {
             if (
                 botOwner_0.Memory.HaveEnemy
@@ -115,7 +117,7 @@ namespace friendlyPMC.Actions
             init = false;
         }
 
-        public override void Update()
+        public override void UpdateNodeByBrain(StandardBrain data)
         {
 
             FollowerBrain brain = botOwner_0.Brain.BaseBrain as FollowerBrain;

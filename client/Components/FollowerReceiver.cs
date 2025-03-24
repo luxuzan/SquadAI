@@ -10,7 +10,6 @@ using UnityEngine;
 using System.Collections.Generic;
 using HarmonyLib;
 using EFT.InventoryLogic;
-using EFT.AnimatedInteractionsSubsystem.Models;
 
 namespace friendlyPMC.Components
 {
@@ -152,7 +151,7 @@ namespace friendlyPMC.Components
 
             if (all)
             {
-                var _listOfRequests = AccessTools.Field(typeof(BotGroupRequestController), "_listOfRequests").GetValue(botOwner_0.BotsGroup.RequestsController) as List<BotRequest>;
+                var _listOfRequests = botOwner_0.BotsGroup.RequestsController._listOfRequests;
                 _listOfRequests.FindAll(request =>
                 {
                     bool good = false;
@@ -466,7 +465,7 @@ namespace friendlyPMC.Components
             }
 
             // on Attention reset bot request and enemy state
-            if (info.phrase == EPhraseTrigger.Attention)
+            if (info.phrase == EPhraseTrigger.Look)
             {
                 StopCurrRequest(botOwner_0, playerRequester, true);
 
@@ -550,8 +549,8 @@ namespace friendlyPMC.Components
                     GClass454 selector = botOwner_0.WeaponManager.Selector as GClass454;
                     if (
                         selector != null &&
-                        selector.SecondPrimaryWeapon as Weapon != null &&
-                        (selector.SecondPrimaryWeapon as Weapon).IsGrenadeLauncher &&
+                        selector.SecondPrimaryWeaponItem as Weapon != null &&
+                        (selector.SecondPrimaryWeaponItem as Weapon).IsGrenadeLauncher &&
                         (botOwner_0.Brain.BaseBrain as FollowerBrain)?.defaultTactic == "Guard"
                     )
                     {

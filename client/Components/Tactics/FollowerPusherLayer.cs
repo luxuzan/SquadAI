@@ -2,14 +2,14 @@
 using System;
 using friendlyPMC.Modules;
 using UnityEngine;
-
+using StandardBrain = GClass26;
 namespace friendlyPMC.Components.Tactics
 {
     /** 
      * This class is not meant to be used directly as a brain layer, but within one 
      * Enemy Push layer based on Boar follower fight logic
      * **/
-    public class FollowerPusherLayer : GClass48
+    public class FollowerPusherLayer : GClass55
     {
         private FollowerCommonLayer commonLayer;
 
@@ -53,13 +53,13 @@ namespace friendlyPMC.Components.Tactics
             commonLayer.OrdersChanged();
         }
 
-        public override void DecisionChanged(AICoreActionResultStruct<BotLogicDecision>? prevDecision, AICoreActionResultStruct<BotLogicDecision> nextDecision)
+        public override void DecisionChanged(AICoreActionResultStruct<BotLogicDecision, StandardBrain>? prevDecision, AICoreActionResultStruct<BotLogicDecision, StandardBrain> nextDecision)
         {
             commonLayer.DecisionChanged(prevDecision, nextDecision);
             base.DecisionChanged(prevDecision, nextDecision);
         }
 
-        public AICoreActionResultStruct<BotLogicDecision> EngageEnemy(bool pushOrdered = false)
+        public AICoreActionResultStruct<BotLogicDecision, StandardBrain> EngageEnemy(bool pushOrdered = false)
         {
 
             Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
@@ -99,7 +99,7 @@ namespace friendlyPMC.Components.Tactics
                     if (!enemyVisible || pushOrdered)
                     {
                         botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Attack);
-                        return new AICoreActionResultStruct<BotLogicDecision>(pushDecision, "pushEnemy");
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(pushDecision, "pushEnemy");
                     }
                     else
                     {
@@ -110,14 +110,14 @@ namespace friendlyPMC.Components.Tactics
 
                             if (distanceToEnemy >= Utils.Enemy.EnemyDistance.Mid)
                             {
-                                return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "getInCloseFast");
+                                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "getInCloseFast");
                             }
-                            return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.attackMoving, "getInCloseSlow");
+                            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.attackMoving, "getInCloseSlow");
                         }
                         else if (distanceToEnemy <= Utils.Enemy.EnemyDistance.VeryClose)
                         {
                             botOwner_0.GoToSomePointData.SetPoint(enemyPos);
-                            return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.goToPointTactical, "getInCloseSlow");
+                            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.goToPointTactical, "getInCloseSlow");
                         }
                     }
                 }
@@ -134,7 +134,7 @@ namespace friendlyPMC.Components.Tactics
                             if (enemiesAtLocation < 3 || (botOwner_0.Memory.CurCustomCoverPoint != null && botOwner_0.Memory.CurCustomCoverPoint.CanIShootToEnemy))
                             {
                                 if (botOwner_0.Memory.CurCustomCoverPoint != null && botOwner_0.Memory.CurCustomCoverPoint.CanIShootToEnemy)
-                                    return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.shootFromCover, "shootFromCover");
+                                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.shootFromCover, "shootFromCover");
 
                                 else
                                 {
@@ -142,13 +142,13 @@ namespace friendlyPMC.Components.Tactics
                                     // --- if enemy is very close, go to him
                                     if (distanceToEnemy <= Utils.Enemy.EnemyDistance.VeryClose)
                                     {
-                                        return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.goToEnemy, "pushEnemy");
+                                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.goToEnemy, "pushEnemy");
                                     }
                                     // --- else find better spot
                                     GetApproachablePoint(distanceToEnemy >= Utils.Enemy.EnemyDistance.Mid);
                                     if (customNavigationPoint_0 != null)
                                     {
-                                        return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.attackMoving, "getInCloseSlow");
+                                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.attackMoving, "getInCloseSlow");
                                     }
                                 }
                             }
@@ -161,7 +161,7 @@ namespace friendlyPMC.Components.Tactics
                                     botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Ambush);
                                     float timer = Utils.Utils.Random(2f, 5f);
                                     holdTimer = Time.time + timer + Utils.Utils.Random(2f, 3f);
-                                    return new AICoreActionResultStruct<BotLogicDecision>(HoldFor(timer), "wait4it");
+                                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(HoldFor(timer), "wait4it");
                                 }
                                 else
                                 {
@@ -169,7 +169,7 @@ namespace friendlyPMC.Components.Tactics
                                     if (customNavigationPoint_0 != null)
                                     {
                                         botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Protect);
-                                        return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.goToCoverPointTactical, "relocate");
+                                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.goToCoverPointTactical, "relocate");
                                     }
                                 }
                             }
@@ -183,7 +183,7 @@ namespace friendlyPMC.Components.Tactics
                             if (customNavigationPoint_0 != null)
                             {
                                 botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Ambush);
-                                return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "findCover");
+                                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "findCover");
                             }
                         }
                     }
@@ -193,7 +193,7 @@ namespace friendlyPMC.Components.Tactics
                         GetApproachablePoint(true);
                         if (customNavigationPoint_0 != null)
                         {
-                            return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "getInCloseFast");
+                            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "getInCloseFast");
                         }
                         else
                         {
@@ -203,7 +203,7 @@ namespace friendlyPMC.Components.Tactics
                                 botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Ambush);
                                 float timer = Utils.Utils.Random(2f, 5f);
                                 holdTimer = Time.time + timer + Utils.Utils.Random(2f, 3f);
-                                return new AICoreActionResultStruct<BotLogicDecision>(HoldFor(timer), "wait4it");
+                                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(HoldFor(timer), "wait4it");
                             }
                         }
                     }
@@ -213,13 +213,13 @@ namespace friendlyPMC.Components.Tactics
                 {
                     if (distanceToEnemy <= Utils.Enemy.EnemyDistance.VeryClose)
                     {
-                        return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.goToEnemy, "pushEnemy");
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.goToEnemy, "pushEnemy");
                     }
 
                     GetApproachablePoint(distanceToEnemy > Utils.Enemy.EnemyDistance.Mid);
                     if (customNavigationPoint_0 != null)
                     {
-                        return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "getInCloseFast");
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "getInCloseFast");
                     }
 
                     return EnemySearch();
@@ -239,7 +239,7 @@ namespace friendlyPMC.Components.Tactics
                         if (customNavigationPoint_0 != null)
                         {
                             botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Attack);
-                            return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.attackMoving, "getInCloseSlow");
+                            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.attackMoving, "getInCloseSlow");
                         }
                         else
                         {
@@ -250,7 +250,7 @@ namespace friendlyPMC.Components.Tactics
                                 botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Ambush);
                                 float timer = Utils.Utils.Random(2f, 5f);
                                 holdTimer = Time.time + timer + Utils.Utils.Random(2f, 3f);
-                                return new AICoreActionResultStruct<BotLogicDecision>(HoldFor(timer), "wait4it");
+                                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(HoldFor(timer), "wait4it");
                             }
                         }
                     }
@@ -262,7 +262,7 @@ namespace friendlyPMC.Components.Tactics
                         if (customNavigationPoint_0 != null)
                         {
                             botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Attack);
-                            return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "getInCloseFast");
+                            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "getInCloseFast");
                         }
                         else
                         {
@@ -272,7 +272,7 @@ namespace friendlyPMC.Components.Tactics
                                 botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Ambush);
                                 float timer = Utils.Utils.Random(2f, 5f);
                                 holdTimer = Time.time + timer + Utils.Utils.Random(2f, 3f);
-                                return new AICoreActionResultStruct<BotLogicDecision>(HoldFor(timer), "wait4it");
+                                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(HoldFor(timer), "wait4it");
                             }
                             else
                                 return EnemySearch();
@@ -285,13 +285,13 @@ namespace friendlyPMC.Components.Tactics
                     // -- find a cover point closer to the enemy's last known position
                     GetApproachablePoint(distanceToEnemy > Utils.Enemy.EnemyDistance.Mid);
 
-                    AICoreActionResultStruct<BotLogicDecision>? previousDecision = commonLayer.CurrentDecision;
+                    AICoreActionResultStruct<BotLogicDecision, StandardBrain>? previousDecision = commonLayer.CurrentDecision;
 
                     if (customNavigationPoint_0 != null && previousDecision?.Reason != "getInCloseFast" && previousDecision?.Reason != "waitAbit")
                     {
 
                         botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Attack);
-                        return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "getInCloseFast");
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "getInCloseFast");
                     }
                     else
                     {
@@ -308,7 +308,7 @@ namespace friendlyPMC.Components.Tactics
                 botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Ambush);
                 float timer = Utils.Utils.Random(2f, 5f);
                 holdTimer = Time.time + timer + Utils.Utils.Random(2f, 3f);
-                return new AICoreActionResultStruct<BotLogicDecision>(HoldFor(timer), "waitAbit");
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(HoldFor(timer), "waitAbit");
             }
             else
             {
@@ -317,18 +317,18 @@ namespace friendlyPMC.Components.Tactics
                     //botOwner_0.Steering.LookToPoint(botOwner_0.Memory.GoalEnemy.GetCenterPart());
                     var result = commonLayer.DogFight(out customNavigationPoint_0);
                     if (result.HasValue) return result.Value;
-                    return new AICoreActionResultStruct<BotLogicDecision>((BotLogicDecision)CustomBotDecisions.DogFight, "cdg");
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.DogFight, "cdg");
                 }
                 else
                 {
-                    AICoreActionResultStruct<BotLogicDecision>? previousDecision = commonLayer.CurrentDecision;
+                    AICoreActionResultStruct<BotLogicDecision, StandardBrain>? previousDecision = commonLayer.CurrentDecision;
 
                     if (Utils.Enemy.Distance(botOwner_0) > Utils.Enemy.EnemyDistance.Mid && previousDecision?.Reason != "getInCloseFast" && previousDecision?.Reason != "waitAbit")
                     {
                         GetClosestCoverPointBetween(botPosition, enemyPos);
                         if (customNavigationPoint_0 != null)
                         {
-                            return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "getInCloseFast");
+                            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "getInCloseFast");
                         }
                     }
                 }
@@ -338,11 +338,11 @@ namespace friendlyPMC.Components.Tactics
             return EnemySearch();
         }
 
-        public AICoreActionResultStruct<BotLogicDecision> EnemySearch(string reason = null)
+        public AICoreActionResultStruct<BotLogicDecision, StandardBrain> EnemySearch(string reason = null)
         {
 
             botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Attack);
-            return new AICoreActionResultStruct<BotLogicDecision>((BotLogicDecision)CustomBotDecisions.EnemySearch, reason != null ? reason : "enemy.Search");
+            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.EnemySearch, reason != null ? reason : "enemy.Search");
         }
 
         public override AICoreActionEndStruct EndRunToEnemy()
@@ -391,7 +391,7 @@ namespace friendlyPMC.Components.Tactics
                 AIBossPlayerLogic gclass363_0 = commonLayer.HasBoss() ? commonLayer.GetBoss().GetBossLogic() : null;
 
                 string text;
-                if (botOwner_0.Memory.HaveEnemy && botOwner_0.Memory.GoalEnemy.Person.HealthController.IsAlive && base.method_5(out text))
+                if (botOwner_0.Memory.HaveEnemy && botOwner_0.Memory.GoalEnemy.Person.HealthController.IsAlive && base.method_6(out text))
                 {
                     return new AICoreActionEndStruct("cst", true);
                 }
@@ -409,7 +409,7 @@ namespace friendlyPMC.Components.Tactics
                 {
                     this.botOwner_0.Memory.Spotted(false, null, null);
                     this.botOwner_0.Memory.BotCurrentCoverInfo.SetCover(this.customNavigationPoint_0, true);
-                    GClass405 gclass = gclass363_0;
+                    var gclass = gclass363_0;
                     if (gclass != null)
                     {
                         gclass.StartMoveToAttackPoint(botOwner_0.Id);
@@ -420,7 +420,7 @@ namespace friendlyPMC.Components.Tactics
 
                 if (commonLayer.ShallGoNearBoss()) return new AICoreActionEndStruct("goNearBoss", true);
 
-                if (base.method_6())
+                if (base.method_7())
                 {
                     return new AICoreActionEndStruct("EndHol", true);
                 }

@@ -6,12 +6,14 @@ using friendlyPMC.Modules;
 using System;
 using UnityEngine;
 
+using StandardBrain = GClass26;
+
 namespace friendlyPMC.Components.FollowerBossFollower
 {
     /**
      * Overwrite of BirdEye's fight layer
      */
-    public class BirdEyeFightLayer : GClass63
+    public class BirdEyeFightLayer : GClass73
     {
         private FollowerSniperLayer followerSniperLayer;
         private FollowerCommonLayer followerCommonLayer;
@@ -73,7 +75,7 @@ namespace friendlyPMC.Components.FollowerBossFollower
             return "BirdEyeFight";
         }
 
-        public override AICoreActionResultStruct<BotLogicDecision> GetDecision()
+        public override AICoreActionResultStruct<BotLogicDecision, StandardBrain> GetDecision()
         {
             try
             {
@@ -85,16 +87,16 @@ namespace friendlyPMC.Components.FollowerBossFollower
                 EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
 
                 // is in dogfight?
-                AICoreActionResultStruct<BotLogicDecision>? aicoreActionResultStruct = followerCommonLayer.DogFight(out customNavigationPoint_0);
+                AICoreActionResultStruct<BotLogicDecision, StandardBrain>? aicoreActionResultStruct = followerCommonLayer.DogFight(out customNavigationPoint_0);
                 if (aicoreActionResultStruct.HasValue)
                 {
-                    return (AICoreActionResultStruct<BotLogicDecision>)aicoreActionResultStruct;
+                    return (AICoreActionResultStruct<BotLogicDecision, StandardBrain>)aicoreActionResultStruct;
                 }
                 // needs healing?
                 aicoreActionResultStruct = followerCommonLayer.NeedHeal(out customNavigationPoint_0);
                 if (aicoreActionResultStruct != null)
                 {
-                    return (AICoreActionResultStruct<BotLogicDecision>)aicoreActionResultStruct;
+                    return (AICoreActionResultStruct<BotLogicDecision, StandardBrain>)aicoreActionResultStruct;
                 }
 
                 // player needs help or has call for a regroup
@@ -108,7 +110,7 @@ namespace friendlyPMC.Components.FollowerBossFollower
                     {
                         aicoreActionResultStruct = followerCommonLayer.GetCloserToBoss(out customNavigationPoint_0);
                         if (aicoreActionResultStruct != null)
-                            return (AICoreActionResultStruct<BotLogicDecision>)aicoreActionResultStruct;
+                            return (AICoreActionResultStruct<BotLogicDecision, StandardBrain>)aicoreActionResultStruct;
                     }
                     else
                     {
@@ -119,12 +121,12 @@ namespace friendlyPMC.Components.FollowerBossFollower
 
                 // come here request during fights
                 if (request != null && request.BotRequestType == BotRequestType.followMe)
-                    return new AICoreActionResultStruct<BotLogicDecision>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:comeHere");
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:comeHere");
 
                 // go there request during fights
                 if (request != null && request.BotRequestType == BotRequestType.goToPoint)
                 {
-                    return new AICoreActionResultStruct<BotLogicDecision>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:goCheck");
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:goCheck");
                 }
 
                 // do not pursue a marksman
@@ -133,14 +135,14 @@ namespace friendlyPMC.Components.FollowerBossFollower
                     return followerCommonLayer.MarksManFight(out customNavigationPoint_0);
                 }
 
-                AICoreActionResultStruct<BotLogicDecision> decision;
+                AICoreActionResultStruct<BotLogicDecision, StandardBrain> decision;
 
                 // default to hold tactic if enemy is too close
                 Utils.Enemy.EnemyDistance enemyDistance = Utils.Enemy.Distance(botOwner_0);
 
                 if (enemyDistance <= Utils.Enemy.EnemyDistance.VeryClose)
                 {
-                    decision = new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.dogFight, "getReady");
+                    decision = new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.dogFight, "getReady");
                 }
                 else if (enemyDistance <= Utils.Enemy.EnemyDistance.Close)
                 {
@@ -169,11 +171,11 @@ namespace friendlyPMC.Components.FollowerBossFollower
             {
                 Modules.Logger.LogInfo("BirdEye Decision Error: " + ex.Message);
                 Modules.Logger.LogInfo("Trace: " + ex.StackTrace);
-                return new AICoreActionResultStruct<BotLogicDecision>(HoldFor(Utils.Utils.Random(1f, 2f)), "decision.Error");
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(HoldFor(Utils.Utils.Random(1f, 2f)), "decision.Error");
             }
         }
 
-        public override AICoreActionEndStruct ShallEndCurrentDecision(AICoreActionResultStruct<BotLogicDecision> curDecision)
+        public override AICoreActionEndStruct ShallEndCurrentDecision(AICoreActionResultStruct<BotLogicDecision, StandardBrain> curDecision)
         {
             AICoreActionEndStruct? common = followerCommonLayer.ShallEndCurrentDecisionAllies(curDecision);
 
@@ -190,7 +192,7 @@ namespace friendlyPMC.Components.FollowerBossFollower
             return base.ShallEndCurrentDecision(curDecision);
         }
 
-        public override void DecisionChanged(AICoreActionResultStruct<BotLogicDecision>? prevDecision, AICoreActionResultStruct<BotLogicDecision> nextDecision)
+        public override void DecisionChanged(AICoreActionResultStruct<BotLogicDecision, StandardBrain>? prevDecision, AICoreActionResultStruct<BotLogicDecision, StandardBrain> nextDecision)
         {
             followerSniperLayer.DecisionChanged(prevDecision, nextDecision);
         }

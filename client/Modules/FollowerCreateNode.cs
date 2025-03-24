@@ -5,13 +5,15 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 
+using Action = GClass168;
+
 namespace friendlyPMC.Modules
 {
     // replication of GClass507
     public class FollowerCreateNode
     {
 
-        public static GClass156 CreateNode(BotLogicDecision type, BotOwner bot)
+        public static Action CreateNode(BotLogicDecision type, BotOwner bot)
         {
             if (type == BotLogicDecision.doorOpen)
                 return new FollowerOpenDoor(bot);
@@ -73,15 +75,15 @@ namespace friendlyPMC.Modules
                 return new FollowerGuardCover(bot);
 
             if (type == (BotLogicDecision)CustomBotDecisions.EnemySearch)
-                return new GClass213(bot);
+                return new GClass228(bot);
 
-            return GClass507.CreateNode(type, bot);
+            return GClass522.CreateNode(type, bot);
         }
 
-        public static Dictionary<BotLogicDecision, GClass156> ActionsList(BotOwner bot)
+        public static Dictionary<BotLogicDecision, Action> ActionsList(BotOwner bot)
         {
 
-            Dictionary<BotLogicDecision, GClass156> dictionary = new Dictionary<BotLogicDecision, GClass156>();
+            Dictionary<BotLogicDecision, Action> dictionary = new Dictionary<BotLogicDecision, Action>();
 
             smethod_0(dictionary, BotLogicDecision.holdPosition, bot);
             smethod_0(dictionary, BotLogicDecision.goToCoverPoint, bot);
@@ -160,9 +162,9 @@ namespace friendlyPMC.Modules
             return dictionary;
         }
 
-        public static void smethod_0(Dictionary<BotLogicDecision, GClass156> dictionary, BotLogicDecision botLogicDecision, BotOwner bot)
+        public static void smethod_0(Dictionary<BotLogicDecision, Action> dictionary, BotLogicDecision botLogicDecision, BotOwner bot)
         {
-            GClass156 decision = CreateNode(botLogicDecision, bot);
+            Action decision = CreateNode(botLogicDecision, bot);
 
             dictionary.Add(botLogicDecision, decision);
         }

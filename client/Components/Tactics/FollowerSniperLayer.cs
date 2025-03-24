@@ -3,13 +3,15 @@ using EFT.InventoryLogic;
 using System;
 using UnityEngine;
 
+using StandardBrain = GClass26;
+
 namespace friendlyPMC.Components.Tactics
 {
     /** 
      * This class is not meant to be used directly as a brain layer, but within one 
      * Sniper fight layer based on BirdEye's fight logic
      * **/
-    internal class FollowerSniperLayer : GClass63
+    internal class FollowerSniperLayer : GClass73
     {
 
         protected float coverTimer = 0f;
@@ -49,7 +51,7 @@ namespace friendlyPMC.Components.Tactics
             commonLayer.OrdersChanged();
         }
 
-        public override void DecisionChanged(AICoreActionResultStruct<BotLogicDecision>? prevDecision, AICoreActionResultStruct<BotLogicDecision> nextDecision)
+        public override void DecisionChanged(AICoreActionResultStruct<BotLogicDecision, StandardBrain>? prevDecision, AICoreActionResultStruct<BotLogicDecision, StandardBrain> nextDecision)
         {
             commonLayer.DecisionChanged(prevDecision, nextDecision);
             base.DecisionChanged(prevDecision, nextDecision);
@@ -71,7 +73,7 @@ namespace friendlyPMC.Components.Tactics
             return "FBSniper";
         }
 
-        public override AICoreActionResultStruct<BotLogicDecision> GetDecision()
+        public override AICoreActionResultStruct<BotLogicDecision, StandardBrain> GetDecision()
         {
 
             if (!botOwner_0.Memory.HaveEnemy)
@@ -96,10 +98,10 @@ namespace friendlyPMC.Components.Tactics
                     {
                         if (!commonLayer.SprintDistance(customNavigationPoint_0.Position, 25f))
                         {
-                            return new AICoreActionResultStruct<BotLogicDecision>((BotLogicDecision)CustomBotDecisions.attackRetreat, "relocate");
+                            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.attackRetreat, "relocate");
                         }
                         coverTimer = Time.time + Utils.Utils.Random(3f, 5f);
-                        return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "relocateFast");
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "relocateFast");
                     }
                     // - found nothing, fallback
                     if (holdTimer < Time.time)
@@ -110,7 +112,7 @@ namespace friendlyPMC.Components.Tactics
                     }
 
                     // - alternative fallback
-                    return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.dogFight, "dgf");
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.dogFight, "dgf");
 
                 }
                 // enemy visible and in cover
@@ -118,7 +120,7 @@ namespace friendlyPMC.Components.Tactics
                 {
                     // - try to shot enemy
                     if (botOwner_0.Memory.CurCustomCoverPoint != null && botOwner_0.Memory.CurCustomCoverPoint.CanIShootToEnemy)
-                        return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.shootFromCover, "shootFromCover");
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.shootFromCover, "shootFromCover");
                     // - else find better spot
                     else
                     {
@@ -126,7 +128,7 @@ namespace friendlyPMC.Components.Tactics
                         if (customNavigationPoint_0 != null && coverTimer < Time.time)
                         {
                             coverTimer = Time.time + Utils.Utils.Random(3f, 5f);
-                            return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.goToCoverPointTactical, "relocate");
+                            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.goToCoverPointTactical, "relocate");
                         }
                     }
 
@@ -139,7 +141,7 @@ namespace friendlyPMC.Components.Tactics
                     }
 
                     // - fallback #2
-                    return new AICoreActionResultStruct<BotLogicDecision>((BotLogicDecision)CustomBotDecisions.SniperSearch, "sniper.Search");
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.SniperSearch, "sniper.Search");
                 }
             }
             // enemy not visible
@@ -150,7 +152,7 @@ namespace friendlyPMC.Components.Tactics
 
                 if (customNavigationPoint_0 != null && coverTimer < Time.time)
                 {
-                    return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.goToCoverPointTactical, "reposition");
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.goToCoverPointTactical, "reposition");
                 }
                 // -- fallback #1, just wait
                 if (holdTimer < Time.time)
@@ -161,14 +163,14 @@ namespace friendlyPMC.Components.Tactics
                 }
 
                 // - fallback #2, search for a sniping spot
-                return new AICoreActionResultStruct<BotLogicDecision>((BotLogicDecision)CustomBotDecisions.SniperSearch, "sniper.Search");
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.SniperSearch, "sniper.Search");
             }
         }
 
         /**
          * Have Sniper switch to secondary weapon (if avaialable) if he is getting into close combat
          **/
-        public void CheckCanSwitchToSecondary(AICoreActionResultStruct<BotLogicDecision> decision, Utils.Enemy.EnemyDistance enemyDistance)
+        public void CheckCanSwitchToSecondary(AICoreActionResultStruct<BotLogicDecision, StandardBrain> decision, Utils.Enemy.EnemyDistance enemyDistance)
         {
             EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
             bool enemyClose = enemyDistance == Utils.Enemy.EnemyDistance.Close;

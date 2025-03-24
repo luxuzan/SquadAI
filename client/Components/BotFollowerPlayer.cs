@@ -24,7 +24,7 @@ namespace friendlyPMC.Components
         protected BotOwner _bot;
         protected pitAIBossPlayer _player;
 
-        protected GClass580 settingModif;
+        protected GClass595 settingModif;
 
         protected bool _IsSquadMate = false;
 
@@ -50,7 +50,7 @@ namespace friendlyPMC.Components
 
             _IsSquadMate = isSquad;
 
-            settingModif = new GClass580(0.8f, 0.8f, 1f, 0.9f, 1f, 1f, 1f, 1f, 1f);
+            settingModif = new GClass595(0.8f, 0.8f, 1f, 0.9f, 1f, 1f, 1f, 1f, 1f);
 
             NpcMessage.AddNpc(bot, isSquad);
 
@@ -275,11 +275,12 @@ namespace friendlyPMC.Components
             {
                 // ensure bot sees the player's group as his group
                 var botsGroupField = AccessTools.Field(typeof(BotMemoryClass), "botsGroup_0");
-                var _groupRequestController = AccessTools.Field(typeof(BotRequestController), "_groupRequestController");
-                (_groupRequestController.GetValue(_bot.BotRequestController) as BotGroupRequestController).OnAddRequest -= _bot.BotRequestController.method_0;
+                var _groupRequestController = _bot.BotRequestController._groupRequestController;
 
-                botsGroupField.SetValue(_bot.Memory, _bot.BotsGroup);
-                _groupRequestController.SetValue(_bot.BotRequestController, null);
+                _groupRequestController.OnAddRequest -= _bot.BotRequestController.method_0;
+
+                _bot.Memory.botsGroup_0 = _bot.BotsGroup;
+                _bot.BotRequestController._groupRequestController = null;
             }
 
             // ensure the Goons sees the new member as ally and vice versa
@@ -290,7 +291,7 @@ namespace friendlyPMC.Components
                 _bot.Settings.GetEnemyBotTypes().RemoveAll(x => _rougeTypes.Contains(x));
                 _bot.Settings.GetFriendlyBotTypes().AddRange(_rougeTypes);
 
-                var _bots = AccessTools.Field(typeof(BotSpawner), "_bots").GetValue(_bot.BotsController.BotSpawner) as BotsClass;
+                var _bots = _bot.BotsController.BotSpawner._bots;
 
                 foreach (var item in _bots.BotOwners)
                 {
@@ -344,7 +345,7 @@ namespace friendlyPMC.Components
         protected virtual void SetFollowerSettings(BotOwner bot)
         {
             // increase bot's power
-            BotDifficultySettingsClass settings = Singleton<GClass585>.Instance.GetSettings(BotDifficulty.hard, _botRole);
+            BotDifficultySettingsClass settings = Singleton<GClass600>.Instance.GetSettings(BotDifficulty.hard, _botRole);
 
             // - hardcode some settings to make the bot more efficient
             settings.FileSettings.Move.REACH_DIST = 1.5f;
@@ -541,7 +542,7 @@ namespace friendlyPMC.Components
             AccessTools.Field(typeof(LookSensor), "VISIBLE_ANGLE_LIGHT").SetValue(bot.LookSensor, Mathf.Cos(settings.FileSettings.Look.VISIBLE_ANG_LIGHT * 0.017453292f));
             AccessTools.Field(typeof(LookSensor), "VISIBLE_ANGLE_NIGHTVISION").SetValue(bot.LookSensor, Mathf.Cos(settings.FileSettings.Look.VISIBLE_ANG_NIGHTVISION * 0.017453292f));
 
-            _bot.LookSensor.UpdateLook();
+            _bot.LookSensor.UpdateLook(1f);
 
         }
 
@@ -561,7 +562,7 @@ namespace friendlyPMC.Components
         {
             string name = bot.name + " " + _botRole.ToString();
 
-            return new FollowerAIAgent<BotLogicDecision>(bot.BotsController.AICoreController, bot.Brain.BaseBrain, FollowerCreateNode.ActionsList(bot), bot.gameObject, name, new Func<BotLogicDecision, GClass156>((BotLogicDecision decision) =>
+            return new FollowerAIAgent<BotLogicDecision>(bot.BotsController.AICoreController, bot.Brain.BaseBrain, FollowerCreateNode.ActionsList(bot), bot.gameObject, name, new Func<BotLogicDecision, GClass168>((BotLogicDecision decision) =>
             {
                 return FollowerCreateNode.CreateNode(decision, bot);
             }));
@@ -666,13 +667,10 @@ namespace friendlyPMC.Components
 
                 _bot.BotsGroup = group;
 
-                var botsGroupField = AccessTools.Field(typeof(BotMemoryClass), "botsGroup_0");
-                var _groupRequestController = AccessTools.Field(typeof(BotRequestController), "_groupRequestController");
-                (_groupRequestController.GetValue(_bot.BotRequestController) as BotGroupRequestController).OnAddRequest -= _bot.BotRequestController.method_0;
-                _groupRequestController.SetValue(_bot.BotRequestController, null);
+                _bot.BotRequestController._groupRequestController.OnAddRequest -= _bot.BotRequestController.method_0;
 
-                botsGroupField.SetValue(_bot.Memory, group);
-                _groupRequestController.SetValue(_bot.BotRequestController, group.RequestsController);
+                _bot.Memory.botsGroup_0 = group;
+                _bot.BotRequestController._groupRequestController = null;
 
                 _bot.GetPlayer.Profile.Info.GroupId = _grouId;
                 _bot.GetPlayer.Profile.Info.TeamId = _teamId;

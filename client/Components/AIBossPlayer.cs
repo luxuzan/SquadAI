@@ -237,7 +237,7 @@ namespace friendlyPMC.Components
             //bot.BotFollower.BossFindAction();
         }
     }
-    public class AIBossPlayerLogic : GClass405
+    public class AIBossPlayerLogic : GClass420
     {
         private Player _player;
         private pitAIBossPlayer _aiplayer;
@@ -264,7 +264,7 @@ namespace friendlyPMC.Components
                     if (_aiplayer.bossGroup != null && _aiplayer.AddEnemy(arg1.Player.AIData.BotOwner))
                     {
                         _aiplayer.bossGroup.AddEnemy(arg1.Player.iPlayer, EBotEnemyCause.addPlayerToBoss);
-                        _aiplayer.bossGroup.ReportAboutEnemy(arg1.Player.iPlayer, EEnemyPartVisibleType.sence);
+                        _aiplayer.bossGroup.ReportAboutEnemy(arg1.Player.iPlayer, EEnemyPartVisibleType.Sence);
                     }
                 }
                 catch (Exception e)
