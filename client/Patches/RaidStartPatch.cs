@@ -238,7 +238,7 @@ namespace friendlyPMC.Patches
         [PatchPostfix]
         private static void PatchPostfix(MatchmakerPlayerControllerClass __instance, GClass1341 player)
         {
-            if(__instance.CurrentPlayer != player) MainMenuControllerPatch.GroupPlayers.Add(player);
+            if(__instance.CurrentPlayer != player && !MainMenuControllerPatch.GroupPlayers.Contains(player)) MainMenuControllerPatch.GroupPlayers.Add(player);
         }
     }
 

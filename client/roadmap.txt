@@ -26,8 +26,9 @@
 - x - check FollowerAttackMove error
 - x - check FollowerPatrol.method_1 error (teleportation issue)
 - x - changing equipment does not properly update the bot
-- - see how we can use some of the new brain features with our followers
 - - fix sound not playing for ping commands
+- - see why bot says nothing on spawn
+- - see if we can make opposite faction attack followers also (seems there is bug in 0.16)
 
 --- === 4.3.0 === ---:
 - upgrade the mod for SPT 4
@@ -58,6 +59,7 @@ changed how Goon's health is set to allow BackEnd to control base value of each 
 followers equipped with a shotgun as a secondary weapon can now switch to it for close combat scenarios
 killing any member of the Goon will turn all Rogues hostile for the duration of the raid
 "Default" equipment will no longer change when starting a raid. Instead, if staticdefault is not turned of for the bot, the equipment will change everytime you re-select "Default" from the equipement dropdown.
+the 0.16 feature regarding underbarrel grenade launchers is also available to the followers, most noticeable during supression fire
 
 Known Issues:
 Sometimes bots will not pick up an item even though they have space in their inventory. Pick up the item and drop it and try to see if the bot will take it then.

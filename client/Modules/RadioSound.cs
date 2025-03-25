@@ -44,12 +44,14 @@ namespace friendlyPMC.Modules
                     }
 
                     radioSounnd = DownloadHandlerAudioClip.GetContent(req);
+                    Modules.Logger.LogInfo("Length of radio sound: " + radioSounnd.length);
                     yield break;
                 }
             }
             else
             {
                 Logger.LogError($"Audio file not found: {filePath}");
+                yield break;
             }
         }
 
@@ -84,6 +86,7 @@ namespace friendlyPMC.Modules
             {
                 try
                 {
+                    audioSourceRadio.enabled = true;
                     audioSourceRadio.panStereo = 0.0f;
                     float level = (friendlyPMC.statusSound.Value / 100f) * 0.5f;
                     audioSourceRadio.volume = level;
@@ -107,6 +110,7 @@ namespace friendlyPMC.Modules
             {
                 try
                 {
+                    audioSourceLocation.enabled = true;
                     audioSourceLocation.panStereo = stereoPan;
                     audioSourceLocation.volume = (friendlyPMC.statusSound.Value / 100f) * 0.2f;
                     audioSourceLocation.PlayOneShot(locationPing);

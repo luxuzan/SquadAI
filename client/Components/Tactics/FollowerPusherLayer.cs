@@ -90,7 +90,7 @@ namespace friendlyPMC.Components.Tactics
                     else pushDecision = BotLogicDecision.runToEnemy;
 
                     // - check if the current enemy is the closest and do a slow approach if not
-                    if (!Utils.Enemy.IsClosestEnemy(botOwner_0))
+                    if (!Utils.Enemy.IsClosestEnemy(botOwner_0) && distanceToEnemy <= Utils.Enemy.EnemyDistance.Mid)
                     {
                         pushDecision = BotLogicDecision.goToEnemy;
                     }

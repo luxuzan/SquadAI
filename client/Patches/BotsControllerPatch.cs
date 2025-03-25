@@ -712,14 +712,6 @@ namespace friendlyPMC.Patches
                             // make bot boss a follower
                             BossPlayers.AddFollower(me, player, false, botRole);
                             me.BotTalk.SetSilence(0f);
-
-                            Utils.Utils.SetTimeout(() =>
-                            {
-                                if (player.Followers.Count > 0)
-                                {
-                                    player.Followers.Random().BotTalk.TrySay(EPhraseTrigger.Ready, true);
-                                }
-                            }, 1000);
                         }
                         catch (Exception ex)
                         {
@@ -769,6 +761,16 @@ namespace friendlyPMC.Patches
                 token.Cancel();
                 bossAlly.StopSpawn();
             }
+
+
+
+            Utils.Utils.SetTimeout(() =>
+            {
+                if (player.Followers.Count > 0)
+                {
+                    player.Followers.Random().BotTalk.Say(EPhraseTrigger.Ready, true);
+                }
+            }, 1000);
 
         }
 
@@ -933,8 +935,7 @@ namespace friendlyPMC.Patches
 
                             Utils.Utils.SetTimeout(() =>
                             {
-                                Modules.Logger.LogInfo("Follower " + me.Profile.Nickname + " is ready");
-                                me.BotTalk.TrySay(EPhraseTrigger.Ready, true);
+                                me.BotTalk.Say(EPhraseTrigger.Ready, true);
                             }, 2000);
 
                         }
