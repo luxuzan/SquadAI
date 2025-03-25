@@ -236,7 +236,6 @@ namespace friendlyPMC.Patches
             RaidSettings raidSettings_0 = __instance.raidSettings_0;
             raidSettings_0.RaidMode = ERaidMode.Local;
 
-            Modules.Logger.LogInfo("MainMenuControllerPatch::method_49");
         }
     }
 

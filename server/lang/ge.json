@@ -194,8 +194,8 @@
 		"staticdefault": {
 			"description": "Speichere die aktuelle Ausrüstung des Bots als Standard anstelle einer neuen Generierung bei jedem Raid",
 			"error": "{0} hat seine Ausrüstung nicht auf {1} eingestellt",
-			"success_on": "Die Standardausrüstung von {0} wird nun bei jedem Raid generiert",
-			"success_off": "Die Standardausrüstung von {0} wird nicht mehr bei jedem Raid generiert"
+			"success_off": "Die Standardausrüstung von {0} wird nun bei jedem Raid generiert",
+			"success_on": "Die Standardausrüstung von {0} wird nicht mehr bei jedem Raid generiert"
 		},
 		"equip": {
 			"description": "Rüste ein Truppmitglied mit einer bestimmten Ausrüstung aus",

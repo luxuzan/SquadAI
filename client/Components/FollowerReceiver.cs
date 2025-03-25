@@ -217,8 +217,6 @@ namespace friendlyPMC.Components
 
             bool isAllyCommunicating = IsAllyRequester(data.Player);
 
-
-
             bool isAssisting = (botOwner_0.Brain.BaseBrain as FollowerBrain).currentTactic == "Assist";
 
             float gestusDistance = (botOwner_0.GetPlayer.Transform.position - data.Player.Transform.position).magnitude;

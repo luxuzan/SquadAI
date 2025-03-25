@@ -25,6 +25,8 @@ namespace friendlyPMC.Modules
 
             soundFilePath = Path.Combine(dllPath, "friendlyPMC", "locationPing.wav");
             StartCoroutine(LoadLocationAudioClip(soundFilePath));
+
+
         }
 
         private IEnumerator LoadRadioAudioClip(string filePath)
@@ -72,6 +74,7 @@ namespace friendlyPMC.Modules
             else
             {
                 Logger.LogError($"Audio file not found: {filePath}");
+                yield break;
             }
         }
 
@@ -79,10 +82,22 @@ namespace friendlyPMC.Modules
         {
             if (radioSounnd != null)
             {
-                audioSourceRadio.panStereo = 0.0f;
-                float level = (friendlyPMC.statusSound.Value / 100f) * 0.5f;
-                audioSourceRadio.volume = level;
-                audioSourceRadio.PlayOneShot(radioSounnd);
+                try
+                {
+                    audioSourceRadio.panStereo = 0.0f;
+                    float level = (friendlyPMC.statusSound.Value / 100f) * 0.5f;
+                    audioSourceRadio.volume = level;
+                    audioSourceRadio.PlayOneShot(radioSounnd);
+                    Modules.Logger.LogInfo("Playing radio sound as volume " + level);
+                }
+                catch (System.Exception e)
+                {
+                    Logger.LogError(e);
+                }
+            }
+            else
+            {
+                Logger.LogError("Radio sound not loaded");
             }
         }
 
@@ -90,9 +105,20 @@ namespace friendlyPMC.Modules
         {
             if (locationPing != null)
             {
-                audioSourceLocation.panStereo = stereoPan;
-                audioSourceLocation.volume = (friendlyPMC.statusSound.Value / 100f) * 0.2f;
-                audioSourceLocation.PlayOneShot(locationPing);
+                try
+                {
+                    audioSourceLocation.panStereo = stereoPan;
+                    audioSourceLocation.volume = (friendlyPMC.statusSound.Value / 100f) * 0.2f;
+                    audioSourceLocation.PlayOneShot(locationPing);
+                }
+                catch (System.Exception e)
+                {
+                    Logger.LogError(e);
+                }
+            }
+            else
+            {
+                Logger.LogError("Location sound not loaded");
             }
         }
     }
