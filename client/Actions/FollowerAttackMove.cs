@@ -27,7 +27,7 @@ namespace friendlyPMC.Actions
         {
             if (!_autoCover)
             {
-                AccessTools.Field(typeof(GClass185), "float_0").SetValue(this, Time.time);
+                float_0 = Time.time;
                 GClass198.Class115 @class = new GClass198.Class115();
                 @class.gclass198_0 = this;
                 botOwner_0.SetTargetMoveSpeed(1f);

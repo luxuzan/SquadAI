@@ -272,11 +272,9 @@ namespace friendlyPMC.Patches
                     return result;
                 }).ContinueWith(r =>
                 {
-                    if (!r.IsCompleted) return;
-
                     var result = r.Result;
 
-                    FieldInfo equipmentField = typeof(GClass1917).GetField("Equipment", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+                    FieldInfo equipmentField = typeof(LastPlayerStateClass).GetField("Equipment", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
                     if (result.Failed)
                     {
                         Modules.Logger.LogError(result.Error);
@@ -300,7 +298,6 @@ namespace friendlyPMC.Patches
                                 playerModelView.Close();
                             }
                         }
-
                         window.method_3(profile.PlayerVisualRepresentation, controller.InventoryController);
                     }
 

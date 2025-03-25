@@ -231,6 +231,10 @@ namespace friendlyPMC
             // raid patches to help with questing, having bots as being friends and part of the same group, and sending config changes to the server
             new RaidStartPatch().Enable();
             new MainMenuControllerPatch().Enable();
+            new MatchmakerPlayerControllerClassAddMemberPatch().Enable();
+            new MatchmakerPlayerControllerClassRemoveMemberPatch().Enable();
+            new MatchmakerPlayerControllerClassDisbandGroupPatch().Enable();
+            new MatchmakerPlayerControllerClassLeavePatch().Enable();
             // quests related patches
             new GClass1999KillPatch().Enable();
             new PlayerKilledPatch().Enable();
@@ -351,7 +355,7 @@ namespace friendlyPMC
                 {
                     if (follower != null && follower.GetBot().HealthController.IsAlive && !follower.GetBot().DoorOpener.Interacting)
                     {
-                        follower.GetBot().GetPlayer.Teleport(position);
+                        follower.GetBot().GetPlayer.Teleport(position + new Vector3(Random.Range(-1.5f, 1.5f), 0, Random.Range(-1.5f, 1.5f)));
                     }
                 }
             }

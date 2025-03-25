@@ -1345,8 +1345,10 @@ export class SquadChatBot implements IDialogueChatBot {
 						const sessionDir = `${squadDir}/${sessionId}`;
 						if (lstatSync(sessionDir).isDirectory()) {
 							const equipments: { [key: string]: IItem[] } = {};
-							readdirSync(sessionDir).forEach(file => {
+							const files = readdirSync(sessionDir);
+							files.forEach(file => {
 								const filePath = `${sessionDir}/${file}`;
+
 								if (!file.includes("-equipment.json")) {
 									const profile: SquadChatBot["_squadProfiles"]["session"][0] = JSON.parse(readFileSync(filePath, "utf-8"));
 									this._AddProfile(sessionId, profile);
@@ -1355,7 +1357,12 @@ export class SquadChatBot implements IDialogueChatBot {
 										profile.Inventory.items = equipments[profile.aid];
 										profile.Inventory.equipment = equipments[profile.aid][0]._id;
 									}
-								} else {
+								}
+							});
+
+							files.forEach(file => {
+								const filePath = `${sessionDir}/${file}`;
+								if (file.includes("-equipment.json")) {
 									try {
 										const equipment = JSON.parse(readFileSync(filePath, "utf-8"));
 										const aid = file.split("-")[0];

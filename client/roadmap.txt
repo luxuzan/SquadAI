@@ -21,13 +21,13 @@
 - upgrade to SPT 3.11
 - x - upgrade code to the new classes
 - x - can't see dropdown customizations (items path may have changed)
-- - need to find alternative to TarkovAplication patch
-- - - Hook into Gclass3636:method_39 and method_34 to update our GroupPlayers
+- x - need to find alternative to TarkovAplication patch
+- x - - Hook into Gclass3636:method_39 and method_34 to update our GroupPlayers
+- x - check FollowerAttackMove error
+- x - check FollowerPatrol.method_1 error (teleportation issue)
+- x - changing equipment does not properly update the bot
 - - see how we can use some of the new brain features with our followers
 - - fix sound not playing for ping commands
-- - check FollowerAttackMove error
-- - check FollowerPatrol.method_1 error
-- - changing equipment does not properly update the bot
 
 --- === 4.3.0 === ---:
 - upgrade the mod for SPT 4
