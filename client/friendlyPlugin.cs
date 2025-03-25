@@ -18,6 +18,7 @@ using SPT.Common.Http;
 
 using SPT.Common.Utils;
 using EFT.InventoryLogic;
+using BepInEx.Logging;
 
 namespace friendlyPMC
 {
@@ -158,6 +159,8 @@ namespace friendlyPMC
 
         private static Dictionary<ConfigDefinition, string> savedConfigValues;
 
+        public static ManualLogSource Log => Instance.Logger;
+
         private void Awake()
         {
 
@@ -168,6 +171,7 @@ namespace friendlyPMC
                 new Modules.Logger();
             }
 
+            Log.LogInfo("friendlyPMC loading...");
 
             var harmony = new Harmony("xyz.pit.friendlypmc");
 
@@ -227,7 +231,6 @@ namespace friendlyPMC
             // raid patches to help with questing, having bots as being friends and part of the same group, and sending config changes to the server
             new RaidStartPatch().Enable();
             new MainMenuControllerPatch().Enable();
-            //new TarkovApplicationPatch().Enable();
             // quests related patches
             new GClass1999KillPatch().Enable();
             new PlayerKilledPatch().Enable();
@@ -255,6 +258,9 @@ namespace friendlyPMC
             // transit paches
             new TransitPointPatch().Enable();
             new MatchmakerTimeHasComeShowPatch().Enable();
+
+
+            Log.LogInfo("friendlyPMC loading complete");
         }
 
 

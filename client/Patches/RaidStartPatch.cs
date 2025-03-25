@@ -13,6 +13,7 @@ using System.Reflection;
 using SPT.Common.Utils;
 
 using playerGroup = GClass3868<GClass1341>;
+using EFT.UI;
 
 namespace friendlyPMC.Patches
 {
@@ -190,7 +191,7 @@ namespace friendlyPMC.Patches
         }
     }
     /**
-     * Ensure the game does not see player having a group which would switch the game mode to Online
+     * Ensure the game does not see player having a group which would switch the game mode to Online - position #1
      */
     internal class MainMenuControllerPatch : ModulePatch
     {
@@ -234,34 +235,11 @@ namespace friendlyPMC.Patches
 
             RaidSettings raidSettings_0 = __instance.raidSettings_0;
             raidSettings_0.RaidMode = ERaidMode.Local;
-        }
 
-        [PatchPostfix]
-        private static void PatchPostfix(MainMenuControllerClass __instance)
-        {
-            MatchmakerPlayerControllerClass matchmakerPlayerControllerClass = __instance.matchmakerPlayerControllerClass; ;
-
-            foreach (var item in GroupPlayers)
-            {
-                matchmakerPlayerControllerClass.GroupPlayers.Add(item);
-            }
+            Modules.Logger.LogInfo("MainMenuControllerPatch::method_49");
         }
     }
-    /**
-     * Ensure the game is set to Local mode even when player is part of a group
-     */
-    /* internal class TarkovApplicationPatch : ModulePatch
-    {
-        protected override MethodBase GetTargetMethod()
-        {
-            return AccessTools.Method(typeof(TarkovApplication), "method_35");
-        }
-        [PatchPrefix]
-        private static void PatchPrefix(TarkovApplication __instance)
-        {
-            __instance.CurrentRaidSettings.RaidMode = ERaidMode.Local;
-        }
-    } */
+
     /** Ensure raid loading screen reflects the correct number of players **/
     internal class MatchmakerTimeHasComeShowPatch : ModulePatch
     {
@@ -277,6 +255,11 @@ namespace friendlyPMC.Patches
         [PatchPrefix]
         private static void PatchPrefix(MatchmakerTimeHasCome __instance, ISession session, RaidSettings raidSettings, MatchmakerPlayerControllerClass matchmaker)
         {
+            foreach (var item in MainMenuControllerPatch.GroupPlayers)
+            {
+                matchmaker.GroupPlayers.Add(item);
+            }
+
             if (MainMenuControllerPatch.TransitPlayers.Count > 0)
             {
                 foreach (var item in MainMenuControllerPatch.TransitPlayers)

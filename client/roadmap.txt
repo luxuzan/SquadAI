@@ -19,6 +19,9 @@
 - - add some ammo packs
 
 - upgrade to SPT 3.11
+- x - upgrade code to the new classes
+- - can't see dropdown customizations (items path may have changed)
+- - need to find alternative to TarkovAplication patch
 - - see how we can use some of the new brain features with our followers
 
 --- === 4.3.0 === ---:
@@ -49,7 +52,7 @@ improved close combat behavior of followers
 changed how Goon's health is set to allow BackEnd to control base value of each body part before applying modifiers
 followers equipped with a shotgun as a secondary weapon can now switch to it for close combat scenarios
 killing any member of the Goon will turn all Rogues hostile for the duration of the raid
-giving a follower a weapon will now put it in the weapon slots instead of the backpack. This is present opportunity to give them a primary weapon that they can use. See Gameplay for instructions and limitations.
+"Default" equipment will no longer change when starting a raid. Instead, if staticdefault is not turned of for the bot, the equipment will change everytime you re-select "Default" from the equipement dropdown.
 
 Known Issues:
 Sometimes bots will not pick up an item even though they have space in their inventory. Pick up the item and drop it and try to see if the bot will take it then.

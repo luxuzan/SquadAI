@@ -105,138 +105,137 @@ namespace friendlyPMC.Patches
         [PatchPostfix]
         private static void PatchPostfix(OtherPlayerProfileScreen __instance, OtherProfileController controller)
         {
+
             var fieldInfo = AccessTools.Field(typeof(OtherPlayerProfileScreen), "_playerModelWithStatsWindow");
-            if (fieldInfo != null)
+            if (fieldInfo == null) return;
+
+            var playerModelWithStatsWindow = (InventoryPlayerModelWithStatsWindow)fieldInfo.GetValue(__instance);
+            if (playerModelWithStatsWindow == null) return;
+
+            playerModelWithStatsWindow.OnCustomizationChanged += PlayerModelWithStatsWindow_OnCustomizationChanged;
+
+            Transform parent = GameObject.Find("Menu UI/UI/InventoryOtherPlayerProfile/PlayerModelWithStats").transform;
+            Transform clothingPanel = parent?.Find("ClothingPanel");
+
+            if (clothingPanel != null) clothingPanel.gameObject.SetActive(false);
+
+            if (PatchConstants.BackEndSession.Profile != null && PatchConstants.BackEndSession.Profile.AccountId == controller.Profile.AccountId)
             {
-                var playerModelWithStatsWindow = (InventoryPlayerModelWithStatsWindow)fieldInfo.GetValue(__instance);
+                return;
+            }
 
-                if (playerModelWithStatsWindow != null)
+            if (controller.Profile.Info.MemberCategory != EMemberCategory.Group)
+            {
+                return;
+            }
+
+
+            bool isFriend = false;
+            foreach (var friend in PatchConstants.BackEndSession.SocialNetwork.FriendsList)
+            {
+                if (friend.AccountId == controller.Profile.AccountId)
                 {
-                    playerModelWithStatsWindow.OnCustomizationChanged += PlayerModelWithStatsWindow_OnCustomizationChanged;
+                    isFriend = true;
+                    break;
+                }
+            }
 
-                    Transform parent = GameObject.Find("Menu UI/UI/InventoryOtherPlayerProfile/LeftSide").transform;
-                    Transform clothingPanel = parent?.Find("ClothingPanel");
+            if (!isFriend) return;
 
-                    clothingPanel.gameObject.SetActive(false);
+            if (clothingPanel != null)
+            {   // show the clothing dropdowns for the bot
+                clothingPanel.gameObject.SetActive(true);
+                InventoryClothingSelectionPanel inventoryClothingSelectionPanel = clothingPanel.GetComponent<InventoryClothingSelectionPanel>();
+                if (inventoryClothingSelectionPanel != null)
+                {
 
-                    if (PatchConstants.BackEndSession.Profile != null && PatchConstants.BackEndSession.Profile.AccountId == controller.Profile.AccountId)
+                    viewedProfile = controller.Profile;
+                }
+
+
+                var UIInfo = AccessTools.Field(typeof(OtherPlayerProfileScreen), "UI");
+                if (UIInfo != null)
+                {
+                    var UI = UIInfo.GetValue(__instance) as AddViewListClass;
+                    if (UI != null)
                     {
-                        return;
-                    }
+                        // duplicate the clothing panel so we can add the tactic and equipment dropdowns
+                        var clone = GameObject.Instantiate(clothingPanel, parent, true);
+                        clone.name = clothingPanel.name + "_Clone";
+                        clone.transform.localPosition += new Vector3(1, 0, 0);
 
-                    if (controller.Profile.Info.MemberCategory != EMemberCategory.Group)
+                        InventoryClothingSelectionPanel panel = clone.GetComponent<InventoryClothingSelectionPanel>();
+                        UI.AddDisposable(panel);
+                        equipSelector = clone;
+
+                        string dllPath = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
+
+                        string letIconFile = Path.Combine(dllPath, "friendlyPMC", "brain.png");
+                        string rightIconFile = Path.Combine(dllPath, "friendlyPMC", "gear.png");
+
+                        ReplaceIcon(clone, "Upper/Icon", letIconFile);
+                        ReplaceIcon(clone, "Lower/Icon", rightIconFile);
+
+                        // duplicate again for voice and head options
+                        var clone2 = GameObject.Instantiate(clothingPanel, parent, true);
+                        clone2.name = clothingPanel.name + "_Clone2";
+                        clone2.transform.localPosition += new Vector3(2, 0, 0);
+
+                        InventoryClothingSelectionPanel panel2 = clone2.GetComponent<InventoryClothingSelectionPanel>();
+                        UI.AddDisposable(panel2);
+                        charsSelector = clone2;
+
+                        letIconFile = Path.Combine(dllPath, "friendlyPMC", "voice.png");
+                        rightIconFile = Path.Combine(dllPath, "friendlyPMC", "head.png");
+
+                        ReplaceIcon(clone2, "Upper/Icon", letIconFile);
+                        ReplaceIcon(clone2, "Lower/Icon", rightIconFile);
+
+
+                    }
+                }
+                // populate available clothing options
+                if (inventoryClothingSelectionPanel != null)
+                {
+                    DisplayClothingOptions(controller.Profile.PlayerVisualRepresentation, playerModelWithStatsWindow, controller.InventoryController, inventoryClothingSelectionPanel);
+                }
+
+                // populate available tactics, equipment, voice and head options
+                if (equipSelector != null || charsSelector != null)
+                {
+                    EquipIds.Clear();
+                    try
                     {
-                        return;
-                    }
+                        string detailsBE = RequestHandler.GetJson("/client/game/bot/followerdetails");
+                        List<BotDetails> BEDetails = Json.Deserialize<List<BotDetails>>(detailsBE);
 
-                    bool isFriend = false;
-                    foreach (var friend in PatchConstants.BackEndSession.SocialNetwork.FriendsList)
+                        BotDetails currentDetails = BEDetails.FirstOrDefault(x => x.Aid == controller.Profile.AccountId);
+
+                        var converterClass = typeof(AbstractGame).Assembly.GetTypes()
+                            .First(t => t.GetField("Converters", BindingFlags.Static | BindingFlags.Public) != null);
+
+                        var _defaultJsonConverters = Traverse.Create(converterClass).Field<JsonConverter[]>("Converters").Value;
+
+                        string charsBE = RequestHandler.PostJson("/client/game/bot/followercustoms", new
+                        {
+                            Aid = controller.Profile.AccountId
+
+                        }.ToJson(_defaultJsonConverters));
+
+                        BotCharacteristics BEChars = Json.Deserialize<BotCharacteristics>(charsBE);
+
+
+                        if (equipSelector != null)
+                            DisplayEquipmentOptions(controller, equipSelector.GetComponent<InventoryClothingSelectionPanel>(), playerModelWithStatsWindow, BEChars, currentDetails);
+
+                        if (charsSelector != null)
+                        {
+                            DisplayCharacteristicsOptions(controller, charsSelector.GetComponent<InventoryClothingSelectionPanel>(), playerModelWithStatsWindow, BEChars, currentDetails);
+                        }
+                    }
+                    catch (Exception e)
                     {
-                        if (friend.AccountId == controller.Profile.AccountId)
-                        {
-                            isFriend = true;
-                            break;
-                        }
-                    }
-
-                    if (!isFriend) return;
-
-                    if (clothingPanel != null)
-                    {   // show the clothing dropdowns for the bot
-                        clothingPanel.gameObject.SetActive(true);
-                        InventoryClothingSelectionPanel inventoryClothingSelectionPanel = clothingPanel.GetComponent<InventoryClothingSelectionPanel>();
-                        if (inventoryClothingSelectionPanel != null)
-                        {
-
-                            viewedProfile = controller.Profile;
-                        }
-
-
-                        var UIInfo = AccessTools.Field(typeof(OtherPlayerProfileScreen), "UI");
-                        if (UIInfo != null)
-                        {
-                            var UI = UIInfo.GetValue(__instance) as AddViewListClass;
-                            if (UI != null)
-                            {
-                                // duplicate the clothing panel so we can add the tactic and equipment dropdowns
-                                var clone = GameObject.Instantiate(clothingPanel, parent, true);
-                                clone.name = clothingPanel.name + "_Clone";
-                                clone.transform.localPosition += new Vector3(1, 0, 0);
-
-                                InventoryClothingSelectionPanel panel = clone.GetComponent<InventoryClothingSelectionPanel>();
-                                UI.AddDisposable(panel);
-                                equipSelector = clone;
-
-                                string dllPath = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
-
-                                string letIconFile = Path.Combine(dllPath, "friendlyPMC", "brain.png");
-                                string rightIconFile = Path.Combine(dllPath, "friendlyPMC", "gear.png");
-
-                                ReplaceIcon(clone, "Upper/Icon", letIconFile);
-                                ReplaceIcon(clone, "Lower/Icon", rightIconFile);
-
-                                // duplicate again for voice and head options
-                                var clone2 = GameObject.Instantiate(clothingPanel, parent, true);
-                                clone2.name = clothingPanel.name + "_Clone2";
-                                clone2.transform.localPosition += new Vector3(2, 0, 0);
-
-                                InventoryClothingSelectionPanel panel2 = clone2.GetComponent<InventoryClothingSelectionPanel>();
-                                UI.AddDisposable(panel2);
-                                charsSelector = clone2;
-
-                                letIconFile = Path.Combine(dllPath, "friendlyPMC", "voice.png");
-                                rightIconFile = Path.Combine(dllPath, "friendlyPMC", "head.png");
-
-                                ReplaceIcon(clone2, "Upper/Icon", letIconFile);
-                                ReplaceIcon(clone2, "Lower/Icon", rightIconFile);
-
-
-                            }
-                        }
-                        // populate available clothing options
-                        if (inventoryClothingSelectionPanel != null)
-                        {
-                            DisplayClothingOptions(controller.Profile.PlayerVisualRepresentation, playerModelWithStatsWindow, controller.InventoryController, inventoryClothingSelectionPanel);
-                        }
-
-                        // populate available tactics, equipment, voice and head options
-                        if (equipSelector != null || charsSelector != null)
-                        {
-                            EquipIds.Clear();
-                            try
-                            {
-                                string detailsBE = RequestHandler.GetJson("/client/game/bot/followerdetails");
-                                List<BotDetails> BEDetails = Json.Deserialize<List<BotDetails>>(detailsBE);
-
-                                BotDetails currentDetails = BEDetails.FirstOrDefault(x => x.Aid == controller.Profile.AccountId);
-
-                                var converterClass = typeof(AbstractGame).Assembly.GetTypes()
-                                    .First(t => t.GetField("Converters", BindingFlags.Static | BindingFlags.Public) != null);
-
-                                var _defaultJsonConverters = Traverse.Create(converterClass).Field<JsonConverter[]>("Converters").Value;
-
-                                string charsBE = RequestHandler.PostJson("/client/game/bot/followercustoms", new
-                                {
-                                    Aid = controller.Profile.AccountId
-
-                                }.ToJson(_defaultJsonConverters));
-
-                                BotCharacteristics BEChars = Json.Deserialize<BotCharacteristics>(charsBE);
-
-
-                                if (equipSelector != null)
-                                    DisplayEquipmentOptions(controller, equipSelector.GetComponent<InventoryClothingSelectionPanel>(), playerModelWithStatsWindow, BEChars, currentDetails);
-
-                                if (charsSelector != null)
-                                {
-                                    DisplayCharacteristicsOptions(controller, charsSelector.GetComponent<InventoryClothingSelectionPanel>(), playerModelWithStatsWindow, BEChars, currentDetails);
-                                }
-                            }
-                            catch (Exception e)
-                            {
-                                Modules.Logger.LogError(e);
-                            }
-                        }
+                        Modules.Logger.LogError(e);
                     }
                 }
             }
@@ -259,6 +258,59 @@ namespace friendlyPMC.Patches
                 suit = new String[] { viewedProfile.Customization[EBodyModelPart.Body], viewedProfile.Customization[EBodyModelPart.Feet] }
 
             }.ToJson(_defaultJsonConverters));
+        }
+
+        private static void RefershPlayerVisualization(OtherProfileController controller, InventoryPlayerModelWithStatsWindow window)
+        {
+
+            ViewProfile profile = controller.Profile;
+            try
+            {
+                Task.Run(async () =>
+                {
+                    Result<ResultProfile> result = await PatchConstants.BackEndSession.GetOtherPlayerProfile(viewedProfile.AccountId);
+                    return result;
+                }).ContinueWith(r =>
+                {
+                    if (!r.IsCompleted) return;
+
+                    var result = r.Result;
+
+                    FieldInfo equipmentField = typeof(GClass1917).GetField("Equipment", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+                    if (result.Failed)
+                    {
+                        Modules.Logger.LogError(result.Error);
+                        return;
+                    }
+
+                    profile.PlayerVisualRepresentation.Customization[EBodyModelPart.Head] = result.Value.Customization[EBodyModelPart.Head];
+
+                    equipmentField?.SetValue(profile.PlayerVisualRepresentation, result.Value.Equipment.ToEquipment());
+
+                    FieldInfo playerModelInfo = AccessTools.Field(typeof(InventoryPlayerModelWithStatsWindow), "_playerModelView");
+
+                    if (playerModelInfo != null)
+                    {
+                        var playerModelView = playerModelInfo.GetValue(window) as PlayerModelView;
+
+                        if (playerModelView != null)
+                        {
+                            if (playerModelView.gameObject.activeSelf)
+                            {
+                                playerModelView.Close();
+                            }
+                        }
+
+                        window.method_3(profile.PlayerVisualRepresentation, controller.InventoryController);
+                    }
+
+                }, TaskScheduler.FromCurrentSynchronizationContext()).HandleExceptions();
+
+            }
+            catch (Exception ex)
+            {
+                Modules.Logger.LogError(ex);
+            }
         }
 
         /*
@@ -403,7 +455,7 @@ namespace friendlyPMC.Patches
                     }
                     try
                     {
-                        RequestHandler.PutJson("/client/game/bot/followertactic", new
+                        RequestHandler.PostJson("/client/game/bot/followertactic", new
                         {
                             aid = viewedProfile.AccountId,
                             tactic
@@ -416,45 +468,14 @@ namespace friendlyPMC.Patches
                 }
                 else
                 {
-                    try
+
+                    RequestHandler.PostJson("/client/game/bot/followerequip", new
                     {
-                        RequestHandler.PutJson("/client/game/bot/followerequip", new
-                        {
-                            aid = viewedProfile.AccountId,
-                            equipment = suit.NameLocalizationKey
-                        }.ToJson(_defaultJsonConverters));
+                        aid = viewedProfile.AccountId,
+                        equipment = suit.NameLocalizationKey
+                    }.ToJson(_defaultJsonConverters));
 
-                        Task.Run(async () =>
-                        {
-                            Result<ResultProfile> result = await PatchConstants.BackEndSession.GetOtherPlayerProfile(viewedProfile.AccountId);
-                            FieldInfo equipmentField = typeof(GClass1917).GetField("Equipment", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
-                            if (result.Failed)
-                            {
-                                Modules.Logger.LogError(result.Error);
-                                return;
-                            }
-
-                            equipmentField?.SetValue(profile.PlayerVisualRepresentation, result.Value.Equipment.ToEquipment());
-
-                            FieldInfo playerModelInfo = AccessTools.Field(typeof(InventoryPlayerModelWithStatsWindow), "_playerModelView");
-                            if (playerModelInfo != null)
-                            {
-                                var playerModelView = playerModelInfo.GetValue(window) as PlayerModelView;
-                                if (playerModelView != null)
-                                {
-                                    if (playerModelView.gameObject.activeSelf)
-                                    {
-                                        playerModelView.Close();
-                                    }
-                                }
-                                window.method_3(profile.PlayerVisualRepresentation, controller.InventoryController);
-                            }
-                        }).HandleExceptions();
-                    }
-                    catch (Exception ex)
-                    {
-                        Modules.Logger.LogError(ex);
-                    }
+                    RefershPlayerVisualization(controller, window);
                 }
             }));
         }
@@ -552,42 +573,17 @@ namespace friendlyPMC.Patches
 
                 var _defaultJsonConverters = Traverse.Create(converterClass).Field<JsonConverter[]>("Converters").Value;
 
-                RequestHandler.PutJson("/client/game/bot/followerchars", new
+                RequestHandler.PostJson("/client/game/bot/followerchars", new
                 {
                     Aid = viewedProfile.AccountId,
-                    Type = dropDownItem.Type,
-                    Id = dropDownItem.Id
+                    dropDownItem.Type,
+                    dropDownItem.Id
 
                 }.ToJson(_defaultJsonConverters));
 
                 if (dropDownItem.Type == "Head")
                 {
-                    Task.Run(async () =>
-                    {
-                        Result<ResultProfile> result = await PatchConstants.BackEndSession.GetOtherPlayerProfile(viewedProfile.AccountId);
-                        FieldInfo equipmentField = typeof(GClass1917).GetField("Equipment", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
-                        if (result.Failed)
-                        {
-                            Modules.Logger.LogError(result.Error);
-                            return;
-                        }
-
-                        profile.PlayerVisualRepresentation.Customization[EBodyModelPart.Head] = result.Value.Customization[EBodyModelPart.Head];
-
-                        FieldInfo playerModelInfo = AccessTools.Field(typeof(InventoryPlayerModelWithStatsWindow), "_playerModelView");
-                        if (playerModelInfo != null)
-                        {
-                            var playerModelView = playerModelInfo.GetValue(window) as PlayerModelView;
-                            if (playerModelView != null)
-                            {
-                                if (playerModelView.gameObject.activeSelf)
-                                {
-                                    playerModelView.Close();
-                                }
-                            }
-                            window.method_3(profile.PlayerVisualRepresentation, controller.InventoryController);
-                        }
-                    }).HandleExceptions();
+                    RefershPlayerVisualization(controller, window);
                 }
                 else
                 {

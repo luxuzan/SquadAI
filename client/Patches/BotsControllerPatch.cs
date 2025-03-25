@@ -242,7 +242,7 @@ namespace friendlyPMC.Patches
 
             var botPresets = AccessTools.Field(typeof(BotCreator), "ginterface21_0").GetValue(botCreator) as BotsPresets;
             var profileEndpoint = AccessTools.Field(typeof(BotsPresets), "iSession").GetValue(botPresets) as ProfileEndPoint;
-            var gclass1200_0 = AccessTools.Field(typeof(ProfileEndPoint), "gclass1303_0").GetValue(profileEndpoint) as ProfileEndPointHelper;
+            var gclass1200_0 = AccessTools.Field(typeof(ProfileEndPoint), "gclass1321_0").GetValue(profileEndpoint) as ProfileEndPointHelper;
 
 
             List<WaveInfoClass> limit = GClass368.OptimizeBotWaves(data.PrepareToLoadBackend(1).ToList(), out var list3); ;
@@ -1172,7 +1172,7 @@ namespace friendlyPMC.Patches
                 {
                     BotsControllerPatch.alliesCreationTask.Clear();
                     BotsControllerPatch.pmcCreationTask.Clear();
-                }).HandleExceptions();
+                }, TaskScheduler.FromCurrentSynchronizationContext()).HandleExceptions();
 
             }
             else if (Utils.Utils.FlagGet("spawnKnight") || Utils.Utils.FlagGet("spawnBigPipe") || Utils.Utils.FlagGet("spawnBirdEye"))
@@ -1181,46 +1181,43 @@ namespace friendlyPMC.Patches
 
                 BotsControllerPatch.Controller.BotSpawner.SetBlockedRoles(new string[] { "bossKnight", "followerBirdEye", "followerBigPipe" });
 
-                Task.Run(async () =>
+                BotsControllerPatch.alliesCreationTask.Clear();
+                BotsControllerPatch.pmcCreationTask.Clear();
+
+                List<Task> bossSpawners = new List<Task>();
+
+                BotsControllerPatch.spawnedPlayers.ForEach(playerBoss =>
                 {
+                    if (scavPlayers.Contains(playerBoss.realPlayer.ProfileId)) return;
 
-                    BotsControllerPatch.alliesCreationTask.Clear();
-                    BotsControllerPatch.pmcCreationTask.Clear();
-
-                    List<Task> bossSpawners = new List<Task>();
-
-                    BotsControllerPatch.spawnedPlayers.ForEach(playerBoss =>
+                    try
                     {
-                        if (scavPlayers.Contains(playerBoss.realPlayer.ProfileId)) return;
-
-                        try
+                        WildSpawnType type = WildSpawnType.bossKnight;
+                        if (!Utils.Utils.FlagGet("spawnKnight"))
                         {
-                            WildSpawnType type = WildSpawnType.bossKnight;
-                            if (!Utils.Utils.FlagGet("spawnKnight"))
+                            if (Utils.Utils.FlagGet("spawnBigPipe"))
                             {
-                                if (Utils.Utils.FlagGet("spawnBigPipe"))
-                                {
-                                    type = WildSpawnType.followerBigPipe;
-                                }
-                                else if (Utils.Utils.FlagGet("spawnBirdEye"))
-                                {
-                                    type = WildSpawnType.followerBirdEye;
-                                }
+                                type = WildSpawnType.followerBigPipe;
                             }
-
-                            bossSpawners.Add(BotsControllerPatch.Instance.SpawnBossFollower(playerBoss, type));
+                            else if (Utils.Utils.FlagGet("spawnBirdEye"))
+                            {
+                                type = WildSpawnType.followerBirdEye;
+                            }
                         }
-                        catch (Exception e)
-                        {
-                            Modules.Logger.LogError("Failed to spawn Boss Ally");
-                            Modules.Logger.LogError(e);
-                        }
-                    });
 
-                    await Task.WhenAll(bossSpawners);
+                        bossSpawners.Add(BotsControllerPatch.Instance.SpawnBossFollower(playerBoss, type));
+                    }
+                    catch (Exception e)
+                    {
+                        Modules.Logger.LogError("Failed to spawn Boss Ally");
+                        Modules.Logger.LogError(e);
+                    }
+                });
+
+                Task.WhenAll(bossSpawners).ContinueWith(t =>
+                {
                     BotsControllerPatch.bossCreationTask.Clear();
-
-                }).HandleExceptions();
+                }, TaskScheduler.FromCurrentSynchronizationContext()).HandleExceptions();
             }
         }
 
@@ -1231,7 +1228,7 @@ namespace friendlyPMC.Patches
     {
         protected override MethodBase GetTargetMethod()
         {
-            return AccessTools.Method(typeof(BotsController), "Stop");
+            return AccessTools.Method(typeof(BotsController), "StopGettingInfo");
 
         }
         [PatchPrefix]

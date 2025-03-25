@@ -437,10 +437,6 @@ class friendlyPMC {
 						const member = raidSquad.find(m => m.aid.toString() == info.MemberId);
 						if (!member) return httpResponseUtil.emptyResponse();
 						BotCustomize(member);
-						if (member.Info.Equipment == "Default" && !member.Info.EquipmentFreeze) {
-							this.squadBot.setDefaultEquipment(member, sessionID);
-							this.squadBot.saveBotProfile(member, sessionID);
-						}
 						return httpResponseUtil.getBody([member]);
 					}
 
