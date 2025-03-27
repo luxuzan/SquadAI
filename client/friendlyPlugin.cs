@@ -171,8 +171,6 @@ namespace friendlyPMC
                 new Modules.Logger();
             }
 
-            Log.LogInfo("friendlyPMC loading...");
-
             var harmony = new Harmony("xyz.pit.friendlypmc");
 
             // bot patches to help with various scenarios while being a follower of the player
@@ -262,9 +260,6 @@ namespace friendlyPMC
             // transit paches
             new TransitPointPatch().Enable();
             new MatchmakerTimeHasComeShowPatch().Enable();
-
-
-            Log.LogInfo("friendlyPMC loading complete");
         }
 
 
@@ -355,6 +350,7 @@ namespace friendlyPMC
                 {
                     if (follower != null && follower.GetBot().HealthController.IsAlive && !follower.GetBot().DoorOpener.Interacting)
                     {
+                        follower.GetBot().Mover.Stop();
                         follower.GetBot().GetPlayer.Teleport(position + new Vector3(Random.Range(-1.5f, 1.5f), 0, Random.Range(-1.5f, 1.5f)));
                     }
                 }

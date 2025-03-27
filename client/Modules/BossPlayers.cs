@@ -53,14 +53,14 @@ namespace friendlyPMC.Modules
         }
 
 
-        private pitAIBossPlayer AddBossPlayer(Player player)
+        private pitAIBossPlayer AddBossPlayer(Player player, BotsController botsController)
         {
             if (_bosses.ContainsKey(player.ProfileId)) return _bosses[player.ProfileId];
 
 
             WildSpawnType roleType = player.Profile.Info.Settings.Role;
             player.Profile.Info.Settings.Role = WildSpawnType.bossKnight; // temp switch to boss role
-            pitAIBossPlayer playerBoss = new pitAIBossPlayer(player);
+            pitAIBossPlayer playerBoss = new pitAIBossPlayer(player, botsController);
             player.Profile.Info.Settings.Role = roleType; // revert role back to original
 
             GClass598.Core.MAX_BASE_REQUESTS_PER_PLAYER = 999;
@@ -558,9 +558,9 @@ namespace friendlyPMC.Modules
             Instance.RemoveBotFollower(bot, player);
         }
 
-        public static pitAIBossPlayer AddPlayerAsBoss(Player player)
+        public static pitAIBossPlayer AddPlayerAsBoss(Player player, BotsController botsController)
         {
-            return Instance.AddBossPlayer(player);
+            return Instance.AddBossPlayer(player, botsController);
         }
 
         public static void RemovePlayerBoss(string profileId)

@@ -131,15 +131,33 @@ namespace friendlyPMC.Patches
                 bt.Settings.FileSettings.Mind.USE_ADD_TO_ENEMY_VALIDATION = true;
                 bt.Settings.FileSettings.Mind.VALID_REASONS_TO_ADD_ENEMY = new EBotEnemyCause[] { };
 
+                bt.Settings.FileSettings.Mind.DEFAULT_SAVAGE_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
+
                 if (!sameSideFriendly)
                 {
-                    bt.Settings.FileSettings.Mind.DEFAULT_SAVAGE_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
                     bt.Settings.FileSettings.Mind.DEFAULT_BEAR_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
                     bt.Settings.FileSettings.Mind.DEFAULT_USEC_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
+                    var enemyTypes = bt.Settings.GetEnemyBotTypes();
+                    if (!enemyTypes.Contains(WildSpawnType.pmcBEAR)) enemyTypes.Add(WildSpawnType.pmcBEAR);
+                    if (!enemyTypes.Contains(WildSpawnType.pmcUSEC)) enemyTypes.Add(WildSpawnType.pmcUSEC);
                 }
-                else if (side != EPlayerSide.Savage)
+                else
                 {
-                    bt.Settings.FileSettings.Mind.DEFAULT_SAVAGE_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
+                    bt.Settings.FileSettings.Mind.DEFAULT_BEAR_BEHAVIOUR = bt.Side == EPlayerSide.Bear ? EWarnBehaviour.AlwaysFriends : EWarnBehaviour.AlwaysEnemies;
+                    bt.Settings.FileSettings.Mind.DEFAULT_USEC_BEHAVIOUR = bt.Side == EPlayerSide.Usec ? EWarnBehaviour.AlwaysFriends : EWarnBehaviour.AlwaysEnemies;
+
+                    var enemyTypes = bt.Settings.GetEnemyBotTypes();
+
+                    if (bt.Side == EPlayerSide.Bear)
+                    {
+                        if (enemyTypes.Contains(WildSpawnType.pmcBEAR)) enemyTypes.Remove(WildSpawnType.pmcBEAR);
+                        if (!enemyTypes.Contains(WildSpawnType.pmcUSEC)) enemyTypes.Add(WildSpawnType.pmcUSEC);
+                    }
+                    else
+                    {
+                        if (enemyTypes.Contains(WildSpawnType.pmcUSEC)) enemyTypes.Remove(WildSpawnType.pmcUSEC);
+                        if (!enemyTypes.Contains(WildSpawnType.pmcBEAR)) enemyTypes.Add(WildSpawnType.pmcBEAR);
+                    }
                 }
 
 
@@ -197,14 +215,9 @@ namespace friendlyPMC.Patches
         {
             isFriends = true;
 
-            if (friendlyPMC.badGuy.Value || Utils.Utils.FlagGet("isBadGuy"))
+            if (Utils.Utils.FlagGet("isBadGuy"))
             {
                 isFriends = false;
-                return;
-            }
-
-            if (friendlyPMC.friendlyPMCFLAG.Value)
-            {
                 return;
             }
         }
@@ -768,7 +781,7 @@ namespace friendlyPMC.Patches
             {
                 if (player.Followers.Count > 0)
                 {
-                    player.Followers.Random().BotTalk.Say(EPhraseTrigger.Ready, true);
+                    player.Followers.Random().BotTalk.TrySay(EPhraseTrigger.Ready);
                 }
             }, 1000);
 
@@ -930,12 +943,12 @@ namespace friendlyPMC.Patches
                             Modules.Logger.LogInfo("Tactic is " + tactic);
 
                             BossPlayers.AddFollower(me, player, true, botType, tactic);
-                            
+
                             me.BotTalk.SetSilence(0f);
 
                             Utils.Utils.SetTimeout(() =>
                             {
-                                me.BotTalk.Say(EPhraseTrigger.Ready, true);
+                                me.BotTalk.TrySay(EPhraseTrigger.Ready);
                             }, 2000);
 
                         }
@@ -1026,7 +1039,7 @@ namespace friendlyPMC.Patches
                 }
 
 
-                pitAIBossPlayer playerBoss = BossPlayers.AddPlayerAsBoss(player);
+                pitAIBossPlayer playerBoss = BossPlayers.AddPlayerAsBoss(player, __instance);
 
                 spawnedPlayers.Add(playerBoss);
 

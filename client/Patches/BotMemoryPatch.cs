@@ -45,7 +45,7 @@ namespace friendlyPMC.Patches
                 var brain = botOwner_0.Brain.BaseBrain as FollowerBrain;
                 if (brain == null) return;
 
-                botOwner_0.BotTalk.TrySay(EPhraseTrigger.FriendlyFire, true);
+                botOwner_0.BotTalk.TrySay(EPhraseTrigger.FriendlyFire, false);
             }
             catch (System.Exception e)
             {

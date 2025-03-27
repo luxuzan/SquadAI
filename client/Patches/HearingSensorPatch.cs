@@ -172,7 +172,7 @@ namespace friendlyPMC.Patches
                         if (!reportEnemy)
                         {
                             bot.BotsGroup.ReportAboutEnemy(__instance, EEnemyPartVisibleType.NotVisible);
-                            bot.BotTalk.TrySay(EPhraseTrigger.NoisePhrase, true);
+                            bot.BotTalk.TrySay(EPhraseTrigger.NoisePhrase);
                         }
                         reportEnemy = true;
                     }

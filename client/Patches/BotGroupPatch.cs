@@ -102,7 +102,7 @@ namespace friendlyPMC.Patches
 
             bool isInitialCause = (cause == EBotEnemyCause.initial || cause == EBotEnemyCause.AddNewMember || cause == EBotEnemyCause.warn || cause == EBotEnemyCause.addBotNoGroup);
 
-            bool badGuy = friendlyPMC.badGuy.Value || Utils.Utils.FlagGet("isBadGuy");
+            bool badGuy = Utils.Utils.FlagGet("isBadGuy");
 
             // prevent Rogues from adding the player and his followers as enemies if they are friends with the Goons
             WildSpawnType groupRole = __instance.InitialBotType;
@@ -156,7 +156,7 @@ namespace friendlyPMC.Patches
 
             // if friendly PMC side is on, prevent groups from adding same side players as enemies
             if (
-                friendlyPMC.friendlyPMCFLAG.Value && isInitialCause &&
+                Utils.Utils.FlagGet("friendlyPMC") && isInitialCause &&
                 person.Profile.Info.Side == __instance.Side
             )
             {
@@ -294,7 +294,7 @@ namespace friendlyPMC.Patches
             }
         }
     }
-    
+
 
     /**
      * Patch to make friendly bots who just turned on the player to be marked as an enemy by the player's followers
@@ -325,7 +325,7 @@ namespace friendlyPMC.Patches
         }
     }
 
-    // this is used only in case of squad spawnt
+    // this is used only in case of squad spawn
     internal class BotsGroupPlayer : BotsGroup
     {
         public BotsGroupPlayer(BotZone zone, IBotGame botGame, BotOwner initialBot, List<BotOwner> enemies, DeadBodiesController deadBodiesController, List<Player> allPlayers, pitAIBossPlayer player) : base(zone, botGame, initialBot, enemies, deadBodiesController, allPlayers, false)
@@ -350,6 +350,19 @@ namespace friendlyPMC.Patches
             initialBot.Settings.GetFriendlyBotTypes().AddRange(Utils.Props.friendlyBotTypes);
 
             initialBot.Settings.GetEnemyBotTypes().RemoveAll(x => Utils.Props.friendlyBotTypes.Contains(x));
+
+            if (Utils.Utils.FlagGet("isBadGuy"))
+            {
+                initialBot.Settings.FileSettings.Mind.DEFAULT_USEC_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
+                initialBot.Settings.FileSettings.Mind.DEFAULT_BEAR_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
+
+                if (Side == EPlayerSide.Bear) initialBot.Settings.GetEnemyBotTypes().Add(WildSpawnType.pmcBEAR);
+                else if (Side == EPlayerSide.Usec) initialBot.Settings.GetEnemyBotTypes().Add(WildSpawnType.pmcUSEC);
+
+                initialBot.Settings.GetWarnBotTypes().Remove(WildSpawnType.pmcBEAR);
+                initialBot.Settings.GetWarnBotTypes().Remove(WildSpawnType.pmcUSEC);
+
+            }
         }
     }
 }

@@ -274,7 +274,6 @@ namespace friendlyPMC.Components
             if (isPickedUp)
             {
                 // ensure bot sees the player's group as his group
-                var botsGroupField = AccessTools.Field(typeof(BotMemoryClass), "botsGroup_0");
                 var _groupRequestController = _bot.BotRequestController._groupRequestController;
 
                 _groupRequestController.OnAddRequest -= _bot.BotRequestController.method_0;
@@ -357,11 +356,21 @@ namespace friendlyPMC.Components
             settings.FileSettings.Mind.TIME_TO_FORGOR_ABOUT_ENEMY_SEC = friendlyPMC.enemyRemember.Value;
             settings.FileSettings.Mind.TIME_TO_FIND_ENEMY = 5f;
             settings.FileSettings.Mind.ATTACK_IMMEDIATLY_CHANCE_0_100 = 0f;
+
             settings.FileSettings.Mind.CAN_TALK = true;
+            settings.FileSettings.Mind.TALK_WITH_QUERY = true;
+            bot.BotTalk._canSay = true;
+
+            if (!bot.BotTalk._priority.Any(x => x.Key == EPhraseTrigger.Ready))
+                bot.BotTalk._priority.Add(EPhraseTrigger.Ready, 140f);
+            if (!bot.BotTalk._priority.Any(x => x.Key == EPhraseTrigger.Going))
+                bot.BotTalk._priority.Add(EPhraseTrigger.Going, 141f);
+            if (!bot.BotTalk._priority.Any(x => x.Key == EPhraseTrigger.DontKnow))
+                bot.BotTalk._priority.Add(EPhraseTrigger.DontKnow, 142f);
+
             settings.FileSettings.Mind.CAN_STAND_BY = false;
             settings.FileSettings.Mind.CAN_TAKE_ANY_ITEM = true;
             settings.FileSettings.Mind.CAN_TAKE_ITEMS = true;
-            settings.FileSettings.Mind.TALK_WITH_QUERY = true;
             settings.FileSettings.Mind.CAN_THROW_REQUESTS = true;
             settings.FileSettings.Mind.CAN_DROP_ITEMS = true;
             settings.FileSettings.Mind.CAN_USE_MEDS = true;

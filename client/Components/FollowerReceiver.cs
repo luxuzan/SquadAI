@@ -418,7 +418,6 @@ namespace friendlyPMC.Components
                 EPhraseTrigger.Silence,
                 EPhraseTrigger.Fire,
                 EPhraseTrigger.GetBack,
-                EPhraseTrigger.CoverMe
             };
             List<EPhraseTrigger> bossBusyIgnore = new List<EPhraseTrigger>
             {
@@ -519,7 +518,7 @@ namespace friendlyPMC.Components
                     {
                         if (notBusy && isClose)
                         {
-                            botOwner_0.BotTalk.TrySay(EPhraseTrigger.Negative, true);
+                            botOwner_0.BotTalk.TrySay(EPhraseTrigger.Negative, false);
                             botOwner_0.Gesture.TryGestus(EInteraction.NoGesture, false);
                         }
                         return;
@@ -584,7 +583,7 @@ namespace friendlyPMC.Components
 
                     if (botOwner_0.Memory.HaveEnemy && playerRequester.AIData.AskRequests.TryAdd(gclass, botOwner_0.BotsGroup.RequestsController))
                     {
-                        botOwner_0.BotTalk.TrySay(EPhraseTrigger.Covering, true);
+                        botOwner_0.BotTalk.TrySay(EPhraseTrigger.Covering, false);
                     }
 
                     return;
@@ -662,7 +661,7 @@ namespace friendlyPMC.Components
 
                 if (isClose)
                 {
-                    botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, true);
+                    botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, false);
                     botOwner_0.Gesture.TryGestus(EInteraction.NoGesture, true);
                 }
                 return;
@@ -751,7 +750,7 @@ namespace friendlyPMC.Components
                     {
                         gclass.AddPossibleExecutors(botOwner_0);
 
-                        if (isClose) botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, true);
+                        if (isClose) botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, false);
                     }
                 }
                 return;
@@ -781,7 +780,7 @@ namespace friendlyPMC.Components
                     gclass.AddPossibleExecutors(botOwner_0);
                     if (playerRequester.AIData.AskRequests.TryAdd(gclass, botOwner_0.BotsGroup.RequestsController))
                     {
-                        if (isClose) botOwner_0.BotTalk.TrySay(EPhraseTrigger.MumblePhrase, true);
+                        if (isClose) botOwner_0.BotTalk.TrySay(EPhraseTrigger.Going, false);
                     }
                 }
                 // else move somewhere in front of the player
@@ -812,7 +811,7 @@ namespace friendlyPMC.Components
 
                 if (isClose)
                 {
-                    botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, true);
+                    botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, false);
                     botOwner_0.Gesture.TryGestus(EInteraction.OkGesture, true);
                 }
                 return;
@@ -836,14 +835,14 @@ namespace friendlyPMC.Components
                     if (isClose)
                     {
                         botOwner_0.Gesture.TryGestus(EInteraction.OkGesture, true);
-                        botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, true);
+                        botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, false);
                     }
                 }
                 else
                 {
                     if (isClose)
                     {
-                        botOwner_0.BotTalk.TrySay(EPhraseTrigger.Negative, true);
+                        botOwner_0.BotTalk.TrySay(EPhraseTrigger.Negative, false);
                         botOwner_0.Gesture.TryGestus(EInteraction.NoGesture, true);
                     }
                 }
@@ -860,7 +859,7 @@ namespace friendlyPMC.Components
 
                 if (isClose && notBusy)
                 {
-                    botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, true);
+                    botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, false);
                 }
                 return;
             }
@@ -896,7 +895,7 @@ namespace friendlyPMC.Components
                         // -- cannot open locked doors
                         if (door.DoorState == EDoorState.Locked)
                         {
-                            botOwner_0.BotTalk.TrySay(EPhraseTrigger.Negative, true);
+                            botOwner_0.BotTalk.TrySay(EPhraseTrigger.Negative, false);
                             botOwner_0.Gesture.TryGestus(EInteraction.NoGesture, false);
                             return;
                         }
@@ -908,11 +907,11 @@ namespace friendlyPMC.Components
 
                         if (playerRequester.AIData.AskRequests.TryAdd(gclass, botOwner_0.BotsGroup.RequestsController))
                         {
-                            botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, true);
+                            botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, false);
                         }
                         else
                         {
-                            botOwner_0.BotTalk.TrySay(EPhraseTrigger.Negative, true);
+                            botOwner_0.BotTalk.TrySay(EPhraseTrigger.Negative, false);
                             botOwner_0.Gesture.TryGestus(EInteraction.NoGesture, false);
                             InteractableObjects.RemoveOpener(botOwner_0);
                         }
@@ -978,7 +977,7 @@ namespace friendlyPMC.Components
 
                             if (playerRequester.AIData.AskRequests.TryAdd(gclass, botOwner_0.BotsGroup.RequestsController))
                             {
-                                if (isClose) botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, true);
+                                if (isClose) botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, false);
                                 if (fromWait)
                                 {
                                     FollowerHold holdRequest = new FollowerHold(playerRequester);
@@ -991,7 +990,7 @@ namespace friendlyPMC.Components
                             {
                                 if (isClose)
                                 {
-                                    botOwner_0.BotTalk.TrySay(EPhraseTrigger.Negative, true);
+                                    botOwner_0.BotTalk.TrySay(EPhraseTrigger.Negative, false);
                                     botOwner_0.Gesture.TryGestus(EInteraction.NoGesture, true);
                                 }
                                 InteractableObjects.RemoveTaker(botOwner_0);
@@ -1024,7 +1023,7 @@ namespace friendlyPMC.Components
                 }
                 else
                 {
-                    if (notBusy) botOwner_0.BotTalk.TrySay(EPhraseTrigger.GoodWork, true);
+                    if (notBusy) botOwner_0.BotTalk.TrySay(EPhraseTrigger.GoodWork, false);
                     return;
                 }
 
@@ -1037,7 +1036,7 @@ namespace friendlyPMC.Components
                 {
                     if (isClose && notBusy)
                     {
-                        botOwner_0.BotTalk.TrySay(EPhraseTrigger.GoodWork, true);
+                        botOwner_0.BotTalk.TrySay(EPhraseTrigger.GoodWork, false);
                     }
                 }
                 return;
@@ -1053,7 +1052,7 @@ namespace friendlyPMC.Components
 
                 StopCurrRequest(botOwner_0, playerRequester, true);
 
-                if (isClose) botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, true);
+                if (isClose) botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, false);
 
             }
 

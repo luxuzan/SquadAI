@@ -1,10 +1,12 @@
 ﻿using Comfort.Common;
 using EFT;
 using friendlyPMC.Modules;
+using friendlyPMC.Patches;
 using friendlyPMC.Utils;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
 
@@ -15,6 +17,8 @@ namespace friendlyPMC.Components
         private AIBossPlayerLogic aBossLogic;
 
         private BotsGroup _group = null;
+
+        private BotsController _botsController;
 
         public BotsGroup bossGroup
         {
@@ -34,16 +38,19 @@ namespace friendlyPMC.Components
 
         private List<BotOwner> bossEnemies = new List<BotOwner>();
 
-        public pitAIBossPlayer(Player player) : base(player)
+        public pitAIBossPlayer(Player player, BotsController botsController) : base(player)
         {
             realPlayer = player;
 
             aBossLogic = new AIBossPlayerLogic(player, this);
+            _botsController = botsController;
 
             player.HealthController.DiedEvent += OnDead;
 
             Singleton<BotEventHandler>.Instance.OnPhraseSay += PhraseSaid;
             Singleton<BotEventHandler>.Instance.OnGestusShow += GestusShown;
+
+            _botsController.Bots.OnBotAdd += OnBotAdd;
 
         }
 
@@ -56,6 +63,62 @@ namespace friendlyPMC.Components
         public new void OfferBot(BotOwner bot)
         {
             Modules.Logger.LogInfo("pitAIBossPlayer OfferBot called");
+        }
+
+        /**
+         * This it to help fix 0.16 bug where followers are not attacking same side players despite badguy flag being set
+         */
+        public void OnBotAdd(BotOwner bot)
+        {
+            if (BossPlayers.IsFollower(bot)) return;
+            if (realPlayer.Side == EPlayerSide.Savage) return;
+
+            List<WildSpawnType> _rougeTypes = Utils.Props.BossFollowersType.ToList();
+            _rougeTypes.Add(WildSpawnType.exUsec);
+
+            if (Utils.Utils.FlagGet("isBadGuy") && (!_rougeTypes.Contains(bot.Profile.Info.Settings.Role) || !BotGroupAddEnemyPatch.PlayerHasKnightQuest(realPlayer.Profile)))
+            {
+                if (bossGroup != null)
+                {
+                    AddEnemyToGroup(bot);
+                }
+            }
+        }
+
+        public void AddEnemyToGroup(BotOwner bot)
+        {
+            if (!bossGroup.AddEnemy(bot, EBotEnemyCause.initCauseEnemy))
+            {
+                bool isInEnemyList = false;
+                bool isInNeutralList = false;
+
+                if (bossGroup.Enemies.TryGetValue(bot, out var enemy))
+                {
+                    isInEnemyList = true;
+                }
+
+                if (bossGroup.Neutrals.TryGetValue(bot, out var neutral))
+                {
+                    isInNeutralList = true;
+                }
+
+                if (isInEnemyList) return;
+
+                var botSettingsClass = new BotSettingsClass(bot.GetPlayer, bossGroup, EBotEnemyCause.initCauseEnemy);
+
+                bossGroup.Enemies.Add(bot, botSettingsClass);
+                if (isInNeutralList)
+                {
+                    bossGroup.Neutrals.Remove(bot);
+                }
+
+                for (int i = 0; i < bossGroup.MembersCount; i++)
+                {
+                    var member = bossGroup.Member(i);
+
+                    member.Memory.AddEnemy(bot, botSettingsClass, false);
+                }
+            }
         }
 
         private void OnDead(EDamageType _damageType)
@@ -211,6 +274,9 @@ namespace friendlyPMC.Components
             realPlayer.HealthController.DiedEvent -= OnDead;
 
             Singleton<BotEventHandler>.Instance.OnPhraseSay -= PhraseSaid;
+            Singleton<BotEventHandler>.Instance.OnGestusShow -= GestusShown;
+
+            _botsController.Bots.OnBotAdd -= OnBotAdd;
 
             if (bossGroup != null)
             {
@@ -259,12 +325,13 @@ namespace friendlyPMC.Components
             )
             {
                 _lastTimeHit = Time.time;
+                BotOwner enemyBot = arg1.Player.AIData.BotOwner;
                 try
                 {
-                    if (_aiplayer.bossGroup != null && _aiplayer.AddEnemy(arg1.Player.AIData.BotOwner))
+                    if (_aiplayer.bossGroup != null && _aiplayer.AddEnemy(enemyBot))
                     {
-                        _aiplayer.bossGroup.AddEnemy(arg1.Player.iPlayer, EBotEnemyCause.addPlayerToBoss);
-                        _aiplayer.bossGroup.ReportAboutEnemy(arg1.Player.iPlayer, EEnemyPartVisibleType.Sence);
+                        _aiplayer.bossGroup.AddEnemy(enemyBot, EBotEnemyCause.addPlayerToBoss);
+                        _aiplayer.bossGroup.ReportAboutEnemy(enemyBot, EEnemyPartVisibleType.Sence);
                     }
                 }
                 catch (Exception e)

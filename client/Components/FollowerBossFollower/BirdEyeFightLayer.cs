@@ -114,7 +114,7 @@ namespace friendlyPMC.Components.FollowerBossFollower
                     }
                     else
                     {
-                        botOwner_0.BotTalk.TrySay(EPhraseTrigger.DontKnow, true);
+                        botOwner_0.BotTalk.TrySay(EPhraseTrigger.DontKnow, false);
                         request.Complete();
                     }
                 }
