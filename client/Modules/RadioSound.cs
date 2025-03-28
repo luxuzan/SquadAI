@@ -2,81 +2,57 @@ using UnityEngine;
 using System.IO;
 using System.Collections;
 using UnityEngine.Networking;
+using Comfort.Common;
+using EFT.UI;
+using System.Threading.Tasks;
+using System;
 
 namespace friendlyPMC.Modules
 {
     internal class RadioSound : MonoBehaviour
     {
-        private AudioSource audioSourceRadio;
-        private AudioSource audioSourceLocation;
         private AudioClip radioSounnd;
 
         private AudioClip locationPing;
 
-        public void Enable()
+        public async void Enable()
         {
-            audioSourceRadio = gameObject.AddComponent<AudioSource>();
-            audioSourceLocation = gameObject.AddComponent<AudioSource>();
-
             string dllPath = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
 
             string soundFilePath = Path.Combine(dllPath, "friendlyPMC", "RadioChat.wav");
-            StartCoroutine(LoadRadioAudioClip(soundFilePath));
+
+            radioSounnd = await LoadAudioClip("file://" + soundFilePath);
 
             soundFilePath = Path.Combine(dllPath, "friendlyPMC", "locationPing.wav");
-            StartCoroutine(LoadLocationAudioClip(soundFilePath));
-
+            locationPing = await LoadAudioClip("file://" + soundFilePath);
 
         }
 
-        private IEnumerator LoadRadioAudioClip(string filePath)
+
+        public static async Task<AudioClip> LoadAudioClip(string uri)
         {
-            if (File.Exists(filePath))
+            using (UnityWebRequest req = UnityWebRequestMultimedia.GetAudioClip(uri, AudioType.UNKNOWN))
             {
-                using (UnityWebRequest req = UnityWebRequestMultimedia.GetAudioClip("file:///" + filePath, AudioType.WAV))
+                var asyncOperation = req.SendWebRequest();
+
+                while (!asyncOperation.isDone) await Task.Yield();
+
+                if (!req.isNetworkError && !req.isHttpError)
                 {
-                    yield return req.SendWebRequest();
+                    var result = DownloadHandlerAudioClip.GetContent(req);
+                    if(result.name == null || result.name == "") result.name = Path.GetFileName(uri);
 
-                    if (req.isNetworkError || req.isHttpError)
-                    {
-                        Logger.LogError($"Failed to load audio file: {req.error}"); ;
-                        yield break;
-                    }
+                    result.LoadAudioData();
 
-                    radioSounnd = DownloadHandlerAudioClip.GetContent(req);
-                    Modules.Logger.LogInfo("Length of radio sound: " + radioSounnd.length);
-                    yield break;
+                    Logger.LogInfo($"Sound loaded: {result.name}, Samples: {result.samples}, Frequency: {result.frequency}");
+
+                    return result;
                 }
-            }
-            else
-            {
-                Logger.LogError($"Audio file not found: {filePath}");
-                yield break;
-            }
-        }
-
-        private IEnumerator LoadLocationAudioClip(string filePath)
-        {
-            if (File.Exists(filePath))
-            {
-                using (UnityWebRequest req = UnityWebRequestMultimedia.GetAudioClip("file:///" + filePath, AudioType.WAV))
+                else
                 {
-                    yield return req.SendWebRequest();
-
-                    if (req.isNetworkError || req.isHttpError)
-                    {
-                        Logger.LogError($"Failed to load audio file: {req.error}"); ;
-                        yield break;
-                    }
-
-                    locationPing = DownloadHandlerAudioClip.GetContent(req);
-                    yield break;
+                    Logger.LogError($"Failed to load audio file: {req.error}");
+                    return null;
                 }
-            }
-            else
-            {
-                Logger.LogError($"Audio file not found: {filePath}");
-                yield break;
             }
         }
 
@@ -86,43 +62,39 @@ namespace friendlyPMC.Modules
             {
                 try
                 {
-                    audioSourceRadio.enabled = true;
-                    audioSourceRadio.panStereo = 0.0f;
-                    float level = (friendlyPMC.statusSound.Value / 100f) * 0.5f;
-                    audioSourceRadio.volume = level;
-                    audioSourceRadio.PlayOneShot(radioSounnd);
-                    Modules.Logger.LogInfo("Playing radio sound as volume " + level);
+                    if (Singleton<GUISounds>.Instantiated)
+                    {
+                        float level = (friendlyPMC.statusSound.Value / 100f) * 0.5f;
+                        BetterAudio masterSound = Singleton<BetterAudio>.Instance;
+                        Singleton<GUISounds>.Instance.PlaySound(radioSounnd, true, false, level);
+                        Modules.Logger.LogInfo($"Playing radio sound");
+                    }
                 }
                 catch (System.Exception e)
                 {
                     Logger.LogError(e);
                 }
             }
-            else
-            {
-                Logger.LogError("Radio sound not loaded");
-            }
         }
 
-        public void PlayLocationSound(float stereoPan)
+        public void PlayLocationSound(Vector3 pos)
         {
             if (locationPing != null)
             {
                 try
                 {
-                    audioSourceLocation.enabled = true;
-                    audioSourceLocation.panStereo = stereoPan;
-                    audioSourceLocation.volume = (friendlyPMC.statusSound.Value / 100f) * 0.2f;
-                    audioSourceLocation.PlayOneShot(locationPing);
+                    if (Singleton<BetterAudio>.Instantiated)
+                    {
+                        float level = (friendlyPMC.statusSound.Value / 100f) * 0.8f;
+                        BetterAudio masterSound = Singleton<BetterAudio>.Instance;
+                        masterSound.PlayAtPoint(pos, locationPing, BetterAudio.AudioSourceGroupType.Environment, 1, 1f, EOcclusionTest.None, null, true, true);
+                        Modules.Logger.LogInfo($"Playing location sound");
+                    }
                 }
                 catch (System.Exception e)
                 {
                     Logger.LogError(e);
                 }
-            }
-            else
-            {
-                Logger.LogError("Location sound not loaded");
             }
         }
     }
