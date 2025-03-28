@@ -671,8 +671,6 @@ namespace friendlyPMC.Components
             {
                 (botOwner_0.Brain.BaseBrain as FollowerBrain).BossOrdersChanged();
 
-                Player alivePlayerByProfileID = Singleton<GameWorld>.Instance.GetAlivePlayerByProfileID(requester.ProfileId);
-
                 StopCurrRequest(botOwner_0, playerRequester, true);
 
                 FollowerRegroup gclass = new FollowerRegroup(requester);
@@ -768,15 +766,13 @@ namespace friendlyPMC.Components
             // on Go Forward move closer to enemy
             if (info.phrase == EPhraseTrigger.GoForward && (botLookedAt == null || botLookedAt.ProfileId == botOwner_0.ProfileId))
             {
-                Player alivePlayerByProfileID = Singleton<GameWorld>.Instance.GetAlivePlayerByProfileID(requester.ProfileId);
-
                 StopCurrRequest(botOwner_0, playerRequester, true);
 
                 (botOwner_0.Brain.BaseBrain as FollowerBrain).BossOrdersChanged();
                 // if has enemy, on "go forward" move in closer to the enemy
                 if (botOwner_0.Memory.HaveEnemy)
                 {
-                    FollowerRushEnemy gclass = new FollowerRushEnemy(botOwner_0, alivePlayerByProfileID);
+                    FollowerRushEnemy gclass = new FollowerRushEnemy(botOwner_0, playerRequester);
                     gclass.AddPossibleExecutors(botOwner_0);
                     if (playerRequester.AIData.AskRequests.TryAdd(gclass, botOwner_0.BotsGroup.RequestsController))
                     {
@@ -786,7 +782,7 @@ namespace friendlyPMC.Components
                 // else move somewhere in front of the player
                 else
                 {
-                    FollowerGoCheck gclass = new FollowerGoCheck(alivePlayerByProfileID);
+                    FollowerGoCheck gclass = new FollowerGoCheck(playerRequester);
                     gclass.AddPossibleExecutors(botOwner_0);
 
                     if (playerRequester.AIData.AskRequests.TryAdd(gclass, botOwner_0.BotsGroup.RequestsController))
@@ -966,8 +962,6 @@ namespace friendlyPMC.Components
                     {
                         if (InteractableObjects.SetTaker(botOwner_0))
                         {
-                            Player alivePlayerByProfileID = Singleton<GameWorld>.Instance.GetAlivePlayerByProfileID(requester.ProfileId);
-
                             bool fromWait = botOwner_0.BotRequestController.CurRequest != null && botOwner_0.BotRequestController.CurRequest.BotRequestType == BotRequestType.wait;
 
                             StopCurrRequest(botOwner_0, playerRequester);
@@ -977,6 +971,7 @@ namespace friendlyPMC.Components
 
                             if (playerRequester.AIData.AskRequests.TryAdd(gclass, botOwner_0.BotsGroup.RequestsController))
                             {
+                                Modules.Logger.LogInfo("Loot request added");
                                 if (isClose) botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, false);
                                 if (fromWait)
                                 {
@@ -1012,9 +1007,6 @@ namespace friendlyPMC.Components
 
             if (info.phrase == EPhraseTrigger.ExitLocated)
             {
-
-                Player alivePlayerByProfileID = Singleton<GameWorld>.Instance.GetAlivePlayerByProfileID(requester.ProfileId);
-
                 float proximity = (botOwner_0.GetPlayer.Transform.position - requester.Transform.position).magnitude;
 
                 if (proximity > 15f)
@@ -1058,34 +1050,27 @@ namespace friendlyPMC.Components
 
             if (info.phrase == EPhraseTrigger.InTheFront)
             {
-                Player voicer = Singleton<GameWorld>.Instance.GetAlivePlayerByProfileID(requester.ProfileId);
 
                 FollowerBrain brain = botOwner_0.Brain.BaseBrain as FollowerBrain;
-                if (brain != null) brain.FakeShot(voicer.MainParts[BodyPartType.head].Position + voicer.LookDirection * 20f);
+                if (brain != null) brain.FakeShot(playerRequester.MainParts[BodyPartType.head].Position + playerRequester.LookDirection * 20f);
                 return;
             }
             if (info.phrase == EPhraseTrigger.OnSix && (botLookedAt == null || botLookedAt.ProfileId == botOwner_0.ProfileId))
             {
-                Player voicer = Singleton<GameWorld>.Instance.GetAlivePlayerByProfileID(requester.ProfileId);
-
                 FollowerBrain brain = botOwner_0.Brain.BaseBrain as FollowerBrain;
-                if (brain != null) brain.FakeShot(voicer.MainParts[BodyPartType.head].Position - voicer.LookDirection * 20f);
+                if (brain != null) brain.FakeShot(playerRequester.MainParts[BodyPartType.head].Position - playerRequester.LookDirection * 20f);
                 return;
             }
             if (info.phrase == EPhraseTrigger.LeftFlank && (botLookedAt == null || botLookedAt.ProfileId == botOwner_0.ProfileId))
             {
-                Player voicer = Singleton<GameWorld>.Instance.GetAlivePlayerByProfileID(requester.ProfileId);
-
                 FollowerBrain brain = botOwner_0.Brain.BaseBrain as FollowerBrain;
-                if (brain != null) brain.FakeShot(voicer.MainParts[BodyPartType.head].Position + Quaternion.Euler(0, -90, 0) * voicer.LookDirection * 20f);
+                if (brain != null) brain.FakeShot(playerRequester.MainParts[BodyPartType.head].Position + Quaternion.Euler(0, -90, 0) * playerRequester.LookDirection * 20f);
                 return;
             }
             if (info.phrase == EPhraseTrigger.RightFlank && (botLookedAt == null || botLookedAt.ProfileId == botOwner_0.ProfileId))
             {
-                Player voicer = Singleton<GameWorld>.Instance.GetAlivePlayerByProfileID(requester.ProfileId);
-
                 FollowerBrain brain = botOwner_0.Brain.BaseBrain as FollowerBrain;
-                if (brain != null) brain.FakeShot(voicer.MainParts[BodyPartType.head].Position + Quaternion.Euler(0, 90, 0) * voicer.LookDirection * 20f);
+                if (brain != null) brain.FakeShot(playerRequester.MainParts[BodyPartType.head].Position + Quaternion.Euler(0, 90, 0) * playerRequester.LookDirection * 20f);
                 return;
             }
 

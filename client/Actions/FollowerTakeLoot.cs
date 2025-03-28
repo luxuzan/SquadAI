@@ -99,13 +99,11 @@ namespace friendlyPMC.Actions
 
             await Task.Delay(2000);
 
-            if (botOwner_0.IsDead || botOwner_0.BotState != EBotState.Active || InteractableObjects.Instance == null || !InteractableObjects.IsTaker(botOwner_0))
+            if (botOwner_0.IsDead || InteractableObjects.Instance == null || !InteractableObjects.IsTaker(botOwner_0))
             {
                 ClearLoot();
                 return;
             }
-
-
 
             try
             {
@@ -118,13 +116,6 @@ namespace friendlyPMC.Actions
                     EquipmentSlot.TacticalVest,
                     EquipmentSlot.ArmorVest,
                     EquipmentSlot.Pockets
-                };
-                // order for special items, like grenades
-                List<EquipmentSlot> equipSlots = new List<EquipmentSlot> {
-                    EquipmentSlot.Pockets,
-                    EquipmentSlot.TacticalVest,
-                    EquipmentSlot.ArmorVest,
-                    EquipmentSlot.Backpack,
                 };
                 List<Type> equipTypes = new List<Type>
                 {
@@ -154,12 +145,15 @@ namespace friendlyPMC.Actions
                 }
 
                 // - if the item is a weapon, check if it can be equipped
-                if (!wasTransferred && item is Weapon weapon)
+                if (!wasTransferred && item is Weapon weapon && item.GetItemComponent<KnifeComponent>() == null)
                 {
-                    bool noPistol = equipment.GetSlot(EquipmentSlot.Holster).ContainedItem == null;
-                    bool noFirstPrimary = equipment.GetSlot(EquipmentSlot.FirstPrimaryWeapon).ContainedItem == null;
-                    bool noSecondPrimary = equipment.GetSlot(EquipmentSlot.SecondPrimaryWeapon).ContainedItem == null;
-                    ItemAddress location = inventoryControllerClass.FindSlotToPickUp(weapon);
+                    ItemAddress location =null;
+
+                    if (
+                        (item is PistolItemClass && equipment.GetSlot(EquipmentSlot.Holster).ContainedItem == null) ||
+                        (item is PistolItemClass == false && equipment.GetSlot(EquipmentSlot.SecondPrimaryWeapon).ContainedItem == null)
+                    )
+                        location = inventoryControllerClass.FindSlotToPickUp(weapon);
 
                     if (location != null)
                     {
@@ -182,7 +176,6 @@ namespace friendlyPMC.Actions
                             }
                         }
                     }
-
                 }
 
                 if (!wasTransferred) foreach (EquipmentSlot slot in possibleSlots)
@@ -203,7 +196,7 @@ namespace friendlyPMC.Actions
 
                 if (!wasTransferred)
                 {
-                    botOwner_0.BotTalk.TrySay(EPhraseTrigger.DontKnow, true);
+                    botOwner_0.BotTalk.TrySay(EPhraseTrigger.Negative, false);
                 }
 
                 if (wasTransferred && _follower.IsSquadMate)

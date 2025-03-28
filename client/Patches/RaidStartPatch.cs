@@ -188,6 +188,9 @@ namespace friendlyPMC.Patches
             Utils.SpawnHelper.ScavSquadKarma = config.ScavSquadKarma;
             Utils.SpawnHelper.Pickups = config.Pickups;
             Utils.SpawnHelper.Restrictions = config.Restrictions;
+
+            if (friendlyPMC.badGuy.Value) Utils.Utils.FlagSet("isBadGuy", true);
+            if (friendlyPMC.friendlyPMCFLAG.Value) Utils.Utils.FlagSet("friendlyPMC", true);
         }
     }
     /**
@@ -238,7 +241,7 @@ namespace friendlyPMC.Patches
         [PatchPostfix]
         private static void PatchPostfix(MatchmakerPlayerControllerClass __instance, GClass1341 player)
         {
-            if(__instance.CurrentPlayer != player && !MainMenuControllerPatch.GroupPlayers.Contains(player)) MainMenuControllerPatch.GroupPlayers.Add(player);
+            if (__instance.CurrentPlayer != player && !MainMenuControllerPatch.GroupPlayers.Contains(player)) MainMenuControllerPatch.GroupPlayers.Add(player);
         }
     }
 

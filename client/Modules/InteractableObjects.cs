@@ -322,8 +322,6 @@ namespace friendlyPMC.Modules
             {
                 try
                 {
-                    bot.ItemTaker._thrownItems.Add(Instance._lootItem);
-
                     Collider collider = Instance._lootItem.GetComponentInChildren<Collider>();
 
                     Vector3 center = collider.bounds.center;
@@ -334,6 +332,9 @@ namespace friendlyPMC.Modules
                     {
                         return false;
                     }
+
+                    bot.ItemTaker._thrownItems.Add(Instance._lootItem);
+                    bot.ItemTaker._itemToTake = Instance._lootItem;
 
                     Instance._lootPosition = navMeshHit.position;
 
@@ -522,7 +523,7 @@ namespace friendlyPMC.Modules
                         {
                             isenemy = true;
                             // - ensure we do not pick up a friendly PMC as an enemy
-                            if (friendlyPMC.friendlyPMCFLAG.Value && !friendlyPMC.badGuy.Value && !Utils.Utils.FlagGet("isBadGuy") && enemy.Side == player.Side)
+                            if (Utils.Utils.FlagGet("friendlyPMC") && !Utils.Utils.FlagGet("isBadGuy") && enemy.Side == player.Side)
                             {
                                 isenemy = false;
                             }

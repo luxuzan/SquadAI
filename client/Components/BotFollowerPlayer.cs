@@ -376,6 +376,9 @@ namespace friendlyPMC.Components
             settings.FileSettings.Mind.CAN_USE_MEDS = true;
             settings.FileSettings.Mind.MEDS_ONLY_SAFE_CONTAINER = false;
             settings.FileSettings.Mind.SURGE_KIT_ONLY_SAFE_CONTAINER = false;
+            settings.FileSettings.Mind.GROUP_ANY_PHRASE_DELAY = 2f;
+            settings.FileSettings.Mind.GROUP_EXACTLY_PHRASE_DELAY = 1f;
+            settings.FileSettings.Mind.GROUP_EXACTLY_PHRASE_DELAY_MAX = 1f;
 
             if (_player.realPlayer.Side != EPlayerSide.Savage)
             {

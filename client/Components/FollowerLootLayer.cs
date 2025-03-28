@@ -70,20 +70,8 @@ namespace friendlyPMC.Components
                 InteractableObjects.RemoveTaker(botOwner_0);
                 return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.followerPatrol, "loot.Error");
             }
-            try
-            {
-                botOwner_0.ItemTaker.RefreshClosestItems();
-                if (botOwner_0.ItemTaker.HaveItemToTake())
-                {
-                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.botTakeItem, "takeItem");
-                }
-            }
-            catch
-            {
-            }
 
-            InteractableObjects.RemoveTaker(botOwner_0);
-            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.followerPatrol, "loot.Error");
+            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.botTakeItem, "takeItem");
         }
 
     }
