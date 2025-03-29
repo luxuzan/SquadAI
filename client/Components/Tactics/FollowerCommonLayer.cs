@@ -334,7 +334,7 @@ namespace friendlyPMC.Components.Tactics
             ordersChanged = false;
         }
 
-        public bool IsEnemyLowThreat(bool ignoreEquip = false, float maximumEnemies = 1)
+        public bool IsEnemyLowThreat(bool ignoreEquip = false, float maximumEnemies = 2)
         {
             if (!ignoreEquip && dangerTimer > Time.time) return dangerResult;
             else if (ignoreEquip && dangerIgnoreEquipTimer > Time.time) return dangerIgnoreEquipResult;
@@ -872,7 +872,7 @@ namespace friendlyPMC.Components.Tactics
             navpoint = null;
 
             if (coverType == "close")
-                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.CoverToCover, "coverBoss");
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.CoverToCover, "coverToCover");
             else
                 return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(HoldFor(Utils.Utils.Random(2f, 5f)), "wait4it");
         }

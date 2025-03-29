@@ -34,6 +34,60 @@ namespace friendlyPMC.Components
                 Modules.Logger.LogError(ex);
             }
         }
+
+        private void TestUpdate()
+        {
+
+            Stopwatch stopwatch = Stopwatch.StartNew();
+
+            this.method_10();
+            if(stopwatch.ElapsedMilliseconds > 50)
+            {
+                Modules.Logger.LogInfo($"AIAgent Update took {stopwatch.ElapsedMilliseconds}ms for method_10");
+                stopwatch.Restart();
+            }
+            AICoreActionResultStruct<T, GClass26>? aicoreActionResultStruct = this.aICoreStrategyAbstractClass.Update(this.aICoreActionResultStruct);
+            if (stopwatch.ElapsedMilliseconds > 50 && aicoreActionResultStruct.HasValue)
+            {
+                Modules.Logger.LogInfo($"AIAgent Update took {stopwatch.ElapsedMilliseconds}ms for {aicoreActionResultStruct.Value.Reason}");
+                stopwatch.Restart();
+            }
+
+            if (aicoreActionResultStruct != null)
+            {
+                T action = aicoreActionResultStruct.Value.Action;
+                GClass168 gclass;
+                if (this.dictionary_0.TryGetValue(action, out gclass))
+                {
+                    gclass.UpdateNodeByMain(this.aICoreActionResultStruct.Data);
+
+                    if (stopwatch.ElapsedMilliseconds > 50)
+                    {
+                        Modules.Logger.LogInfo($"AIAgent Update took {stopwatch.ElapsedMilliseconds}ms for {gclass.GetType()}");
+                        stopwatch.Restart();
+                    }
+                }
+                else
+                {
+                    GClass168 gclass2 = this.func_0.Invoke(action);
+                    if (gclass2 != null)
+                    {
+                        this.dictionary_0.Add(action, gclass2);
+                        gclass2.UpdateNodeByMain(this.aICoreActionResultStruct.Data);
+                    }
+
+                    if (stopwatch.ElapsedMilliseconds > 50)
+                    {
+                        Modules.Logger.LogInfo($"AIAgent Update took {stopwatch.ElapsedMilliseconds}ms for {gclass2.GetType()}");
+                        stopwatch.Restart();
+                    }
+                }
+                this.aICoreActionResultStruct = aicoreActionResultStruct.Value;
+            }
+
+            stopwatch.Stop();
+        }
+
         public new void Dispose()
         {
             base.Dispose();

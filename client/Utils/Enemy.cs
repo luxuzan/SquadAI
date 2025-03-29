@@ -108,7 +108,7 @@ namespace friendlyPMC.Utils
 
         }
 
-        public static float GetEnemiesAtLocation(BotOwner bot, EnemyInfo enemy, Vector3 position, float radius = 22f)
+        public static float GetEnemiesAtLocation(BotOwner bot, EnemyInfo enemy, Vector3 position, float radius = 17f)
         {
             try
             {

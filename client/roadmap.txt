@@ -26,9 +26,13 @@
 - x - check FollowerAttackMove error
 - x - check FollowerPatrol.method_1 error (teleportation issue)
 - x - changing equipment does not properly update the bot
+- x - see why bot says nothing on spawn
+- x - see if we can make opposite faction attack followers also (seems there is bug in 0.16)
+- x - followers do not see same side as enenmy when badGuy is turned on
+- x - fix follower not picking second weapon in backpack
 - - fix sound not playing for ping commands
-- - see why bot says nothing on spawn
-- - see if we can make opposite faction attack followers also (seems there is bug in 0.16)
+- - investigate sturrering 
+- deal with situation where player makes the Goons his enemy and then he picks up a follower (Goons must not be killed)
 
 --- === 4.3.0 === ---:
 - upgrade the mod for SPT 4
@@ -58,7 +62,7 @@ improved close combat behavior of followers
 changed how Goon's health is set to allow BackEnd to control base value of each body part before applying modifiers
 followers equipped with a shotgun as a secondary weapon can now switch to it for close combat scenarios
 killing any member of the Goon will turn all Rogues hostile for the duration of the raid
-"Default" equipment will no longer change when starting a raid. Instead, if staticdefault is not turned of for the bot, the equipment will change everytime you re-select "Default" from the equipement dropdown.
+"Default" equipment will no longer change when starting a raid. Instead, if staticdefault is not turned on for the bot, the equipment will change everytime you re-select "Default" from the equipement dropdown.
 the 0.16 feature regarding underbarrel grenade launchers is also available to the followers, most noticeable during supression fire
 
 Known Issues:

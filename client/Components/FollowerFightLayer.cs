@@ -245,9 +245,9 @@ namespace friendlyPMC.Components
             return holder;
         }
 
-        public AICoreActionResultStruct<BotLogicDecision, StandardBrain> EngageEnemy(bool pushOrdered = false)
+        public AICoreActionResultStruct<BotLogicDecision, StandardBrain> EngageEnemy(bool pushOrdered = false, bool isEnemyLowThreat = false)
         {
-            AICoreActionResultStruct<BotLogicDecision, StandardBrain> engage = pusherLayer.EngageEnemy(pushOrdered);
+            AICoreActionResultStruct<BotLogicDecision, StandardBrain> engage = pusherLayer.EngageEnemy(pushOrdered, isEnemyLowThreat);
             customNavigationPoint_0 = pusherLayer.NavigationPoint;
 
             return engage;
@@ -273,9 +273,11 @@ namespace friendlyPMC.Components
 
             Utils.Enemy.EnemyDistance enemyDistance = Enemy.Distance(botOwner_0);
 
+            bool isEnemyLowThreat = commonLayer.IsEnemyLowThreat();
+
             if (allyTactic)
             {
-                if (botOwner_0.Memory.AttackImmediately && commonLayer.IsEnemyLowThreat())
+                if (botOwner_0.Memory.AttackImmediately && isEnemyLowThreat)
                 {
                     if (enemyDistance <= Enemy.EnemyDistance.Mid)
                         return EngageEnemy();
@@ -283,7 +285,7 @@ namespace friendlyPMC.Components
                         return pusherLayer.EnemySearch();
                 }
 
-                if (enemyDistance > Enemy.EnemyDistance.Mid || !commonLayer.IsEnemyLowThreat()) return sniperLayer.GetDecision();
+                if (enemyDistance > Enemy.EnemyDistance.Mid || !isEnemyLowThreat) return sniperLayer.GetDecision();
 
                 return pusherLayer.EnemySearch();
             }
@@ -293,8 +295,8 @@ namespace friendlyPMC.Components
                 if (!ordersAreHold && !ordersAreAttack && holdTactic)
                 {
 
-                    if (botOwner_0.Memory.AttackImmediately && commonLayer.IsEnemyLowThreat() && enemyDistance <= Utils.Enemy.EnemyDistance.Close)
-                        return EngageEnemy();
+                    if (botOwner_0.Memory.AttackImmediately && isEnemyLowThreat && enemyDistance <= Utils.Enemy.EnemyDistance.Close)
+                        return EngageEnemy(false,isEnemyLowThreat);
 
                 }
 
@@ -304,14 +306,20 @@ namespace friendlyPMC.Components
 
             if (botOwner_0.Memory.AttackImmediately && enemyDistance <= Enemy.EnemyDistance.Mid)
             {
-                return EngageEnemy();
+                return EngageEnemy(false, isEnemyLowThreat);
             }
             else
             {
                 if (enemyDistance >= Enemy.EnemyDistance.Mid || !botOwner_0.Memory.AttackImmediately)
+                {
                     return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.GuardToCover, "coverBoss");
-                else
-                    return pusherLayer.EnemySearch();
+                }
+                else if (!isEnemyLowThreat)
+                {
+                    return sniperLayer.GetDecision();
+                }
+
+                return pusherLayer.EnemySearch();
             }
         }
 
@@ -532,15 +540,7 @@ namespace friendlyPMC.Components
                 // - sniper tries to find shooting spot
                 if (sniperTactic || holdTactic)
                 {
-                    GetClosestAttackCoverPoint(botPosition);
-                    if (customNavigationPoint_0 != null)
-                    {
-                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "relocateFast");
-                    }
-                    else
-                    {
-                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.CoverToCover, "coverBoss");
-                    }
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.CoverToCover, "coverToCover");
                 }
 
                 // - try and get back to the boss

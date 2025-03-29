@@ -59,7 +59,7 @@ namespace friendlyPMC.Components.Tactics
             base.DecisionChanged(prevDecision, nextDecision);
         }
 
-        public AICoreActionResultStruct<BotLogicDecision, StandardBrain> EngageEnemy(bool pushOrdered = false)
+        public AICoreActionResultStruct<BotLogicDecision, StandardBrain> EngageEnemy(bool pushOrdered = false,bool enemyLowTreat = false)
         {
 
             Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
@@ -71,7 +71,7 @@ namespace friendlyPMC.Components.Tactics
             Utils.Enemy.EnemyDistance distanceToEnemy = Utils.Enemy.Distance(botOwner_0);
             float enemiesAtLocation = 0;
             if (botOwner_0.Memory.GoalEnemy.ProfileId != null)
-                enemiesAtLocation = Utils.Enemy.GetEnemiesAtLocation(botOwner_0, botOwner_0.Memory.GoalEnemy, enemyPos);
+                enemiesAtLocation = enemyLowTreat ? 1 : Utils.Enemy.GetEnemiesAtLocation(botOwner_0, botOwner_0.Memory.GoalEnemy, enemyPos);
 
             // PUSH CASE
             if (botOwner_0.Memory.AttackImmediately || pushOrdered)
@@ -99,26 +99,36 @@ namespace friendlyPMC.Components.Tactics
                     if (!enemyVisible || pushOrdered)
                     {
                         botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Attack);
-                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(pushDecision, "pushEnemy");
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(enemyVisible ? BotLogicDecision.goToEnemy : pushDecision, "pushEnemy");
                     }
                     else
                     {
-                        GetApproachablePoint(distanceToEnemy >= Utils.Enemy.EnemyDistance.Mid);
-                        if (customNavigationPoint_0 != null)
+                        if (distanceToEnemy >= Utils.Enemy.EnemyDistance.Mid)
                         {
-                            botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Attack);
-
-                            if (distanceToEnemy >= Utils.Enemy.EnemyDistance.Mid)
+                            GetApproachablePoint(true);
+                            if (customNavigationPoint_0 != null) return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "getInCloseFast");
+                            else if (distanceToEnemy == Utils.Enemy.EnemyDistance.Mid)
                             {
-                                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "getInCloseFast");
+                                if (enemyVisible)
+                                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.attackMoving, "getInCloseSlow");
+                                else
+                                {
+                                    botOwner_0.GoToSomePointData.SetPoint(enemyPos);
+                                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.goToPointTactical, "getInCloseSlow");
+                                }
                             }
-                            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.attackMoving, "getInCloseSlow");
                         }
                         else if (distanceToEnemy <= Utils.Enemy.EnemyDistance.VeryClose)
                         {
-                            botOwner_0.GoToSomePointData.SetPoint(enemyPos);
-                            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.goToPointTactical, "getInCloseSlow");
+                            if (enemyVisible)
+                                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.dogFight, "cdg");
+                            else
+                            {
+                                botOwner_0.GoToSomePointData.SetPoint(enemyPos);
+                                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.goToPointTactical, "getInCloseSlow");
+                            }
                         }
+
                     }
                 }
 
@@ -130,66 +140,62 @@ namespace friendlyPMC.Components.Tactics
                         // -- in cover
                         if (inCover)
                         {
-                            // --- try to shot enemy
-                            if (enemiesAtLocation < 3 || (botOwner_0.Memory.CurCustomCoverPoint != null && botOwner_0.Memory.CurCustomCoverPoint.CanIShootToEnemy))
+                            // --- shoot from cover if possible
+                            if (botOwner_0.Memory.CurCustomCoverPoint != null && botOwner_0.Memory.CurCustomCoverPoint.CanIShootToEnemy)
+                                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.shootFromCover, "shootFromCover");
+                            // --- too close, prepare to fight
+                            else if (distanceToEnemy <= Utils.Enemy.EnemyDistance.VeryClose)
                             {
-                                if (botOwner_0.Memory.CurCustomCoverPoint != null && botOwner_0.Memory.CurCustomCoverPoint.CanIShootToEnemy)
-                                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.shootFromCover, "shootFromCover");
-
-                                else
-                                {
-                                    botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Attack);
-                                    // --- if enemy is very close, go to him
-                                    if (distanceToEnemy <= Utils.Enemy.EnemyDistance.VeryClose)
-                                    {
-                                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.goToEnemy, "pushEnemy");
-                                    }
-                                    // --- else find better spot
-                                    GetApproachablePoint(distanceToEnemy >= Utils.Enemy.EnemyDistance.Mid);
-                                    if (customNavigationPoint_0 != null)
-                                    {
-                                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.attackMoving, "getInCloseSlow");
-                                    }
-                                }
+                                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.DogFight, "cdg");
                             }
-                            // --- too many enemies, find better spot or hold out
                             else
                             {
-                                if (holdTimer < Time.time)
+                                // --- else try and find better spot
+                                botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Attack);
+                                GetApproachablePoint(distanceToEnemy == Utils.Enemy.EnemyDistance.Mid);
+                                if (customNavigationPoint_0 != null)
                                 {
-
-                                    botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Ambush);
-                                    float timer = Utils.Utils.Random(2f, 5f);
-                                    holdTimer = Time.time + timer + Utils.Utils.Random(2f, 3f);
-                                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(HoldFor(timer), "wait4it");
+                                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.attackMoving, "getInCloseSlow");
                                 }
+                                // --- no cover point found, hold position temporarily
                                 else
                                 {
-                                    GetApproachablePoint();
-                                    if (customNavigationPoint_0 != null)
-                                    {
-                                        botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Protect);
-                                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.goToCoverPointTactical, "relocate");
-                                    }
+                                    botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Ambush);
+                                    float timer = Utils.Utils.Random(2f, 5f);
+                                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(HoldFor(timer), "waitAbit");
                                 }
                             }
-
 
                         }
                         // -- not in cover
                         else
                         {
-                            GetApproachablePoint();
+                            // --- find a cover point closer to the enemy
+                            GetClosestAttackCoverPoint(botPosition, 60f);
                             if (customNavigationPoint_0 != null)
                             {
                                 botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Ambush);
-                                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "findCover");
+                                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "runForCover");
+                            }
+                            else
+                            {
+                                botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Protect);
+                                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.attackMoving, "relocate");
                             }
                         }
                     }
                     // -- enemy is distant but visible
                     else
                     {
+                        if (inCover)
+                        {
+                            // --- shoot from cover if possible
+                            if (botOwner_0.Memory.CurCustomCoverPoint != null && botOwner_0.Memory.CurCustomCoverPoint.CanIShootToEnemy)
+                                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.shootFromCover, "shootFromCover");
+                        }
+
+                        botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Attack);
+
                         GetApproachablePoint(true);
                         if (customNavigationPoint_0 != null)
                         {
@@ -197,14 +203,7 @@ namespace friendlyPMC.Components.Tactics
                         }
                         else
                         {
-                            // No cover point found, hold position temporarily
-                            if (holdTimer < Time.time)
-                            {
-                                botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Ambush);
-                                float timer = Utils.Utils.Random(2f, 5f);
-                                holdTimer = Time.time + timer + Utils.Utils.Random(2f, 3f);
-                                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(HoldFor(timer), "wait4it");
-                            }
+                            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.attackMoving, "getInCloseSlow");
                         }
                     }
                 }
@@ -224,115 +223,59 @@ namespace friendlyPMC.Components.Tactics
 
                     return EnemySearch();
                 }
-                // play the intimidation game 
+
             }
+            // play the intimidation game 
             else
             {
-                // - enemy is visible
-                if (enemyVisible)
+                // - shoot from cover if possible
+                if (inCover)
                 {
-                    // -- if the bot is in cover
-                    if (inCover)
-                    {
-                        // --- find an approachable point towards the enemy
-                        GetApproachablePoint(distanceToEnemy > Utils.Enemy.EnemyDistance.Mid);
-                        if (customNavigationPoint_0 != null)
-                        {
-                            botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Attack);
-                            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.attackMoving, "getInCloseSlow");
-                        }
-                        else
-                        {
-                            // --- no approachable point found, hold position temporarily
-                            if (holdTimer < Time.time)
-                            {
-
-                                botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Ambush);
-                                float timer = Utils.Utils.Random(2f, 5f);
-                                holdTimer = Time.time + timer + Utils.Utils.Random(2f, 3f);
-                                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(HoldFor(timer), "wait4it");
-                            }
-                        }
-                    }
-                    // -- if the bot is not in cover
-                    else
-                    {
-                        // --- find a cover point closer to the enemy
-                        GetClosestCoverPoint((botPosition + enemyPos) / 2f, 120f);
-                        if (customNavigationPoint_0 != null)
-                        {
-                            botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Attack);
-                            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "getInCloseFast");
-                        }
-                        else
-                        {
-                            // --- no cover point found, hold position temporarily
-                            if (holdTimer < Time.time)
-                            {
-                                botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Ambush);
-                                float timer = Utils.Utils.Random(2f, 5f);
-                                holdTimer = Time.time + timer + Utils.Utils.Random(2f, 3f);
-                                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(HoldFor(timer), "wait4it");
-                            }
-                            else
-                                return EnemySearch();
-                        }
-                    }
+                    if (botOwner_0.Memory.CurCustomCoverPoint != null && botOwner_0.Memory.CurCustomCoverPoint.CanIShootToEnemy)
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.shootFromCover, "shootFromCover");
                 }
-                // - if the enemy is not visible
-                else if (Time.time - lastEnemySeenTime < Utils.Utils.Random(2f, 5f))
+                // - enemy too close, just fight
+                if (distanceToEnemy <= Utils.Enemy.EnemyDistance.VeryClose)
                 {
-                    // -- find a cover point closer to the enemy's last known position
-                    GetApproachablePoint(distanceToEnemy > Utils.Enemy.EnemyDistance.Mid);
-
-                    AICoreActionResultStruct<BotLogicDecision, StandardBrain>? previousDecision = commonLayer.CurrentDecision;
-
-                    if (customNavigationPoint_0 != null && previousDecision?.Reason != "getInCloseFast" && previousDecision?.Reason != "waitAbit")
-                    {
-
-                        botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Attack);
-                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "getInCloseFast");
-                    }
-                    else
-                    {
-                        // -- no cover point found, approach the enemy
-                        return EnemySearch();
-                    }
-                }
-            }
-
-            // --  fallback If no conditions are met
-            if (holdTimer < Time.time)
-            {
-
-                botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Ambush);
-                float timer = Utils.Utils.Random(2f, 5f);
-                holdTimer = Time.time + timer + Utils.Utils.Random(2f, 3f);
-                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(HoldFor(timer), "waitAbit");
-            }
-            else
-            {
-                if (enemyVisible)
-                {
-                    //botOwner_0.Steering.LookToPoint(botOwner_0.Memory.GoalEnemy.GetCenterPart());
-                    var result = commonLayer.DogFight(out customNavigationPoint_0);
-                    if (result.HasValue) return result.Value;
                     return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.DogFight, "cdg");
                 }
                 else
                 {
-                    AICoreActionResultStruct<BotLogicDecision, StandardBrain>? previousDecision = commonLayer.CurrentDecision;
-
-                    if (Utils.Enemy.Distance(botOwner_0) > Utils.Enemy.EnemyDistance.Mid && previousDecision?.Reason != "getInCloseFast" && previousDecision?.Reason != "waitAbit")
+                    Vector3 centerPosition = distanceToEnemy >= Utils.Enemy.EnemyDistance.Mid ? (botPosition + enemyPos) / 2f : botPosition;
+                    float radius = distanceToEnemy >= Utils.Enemy.EnemyDistance.Mid ? Utils.Props.coverSearchRadius : Utils.Props.searchRadius;
+                    if (!enemyVisible)
                     {
-                        GetClosestCoverPointBetween(botPosition, enemyPos);
+                        // - stay a bit
+                        if (Time.time - lastEnemySeenTime < Utils.Utils.Random(2f, 3f))
+                        {
+                            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(HoldFor(Utils.Utils.Random(2f, 4f)), "waitAbit");
+                        }
+                        // - enemy not visible, find a shooting spot
+                        GetClosestAttackCoverPoint(centerPosition, radius);
                         if (customNavigationPoint_0 != null)
                         {
-                            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "getInCloseFast");
+                            botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Attack);
+                            if (distanceToEnemy >= Utils.Enemy.EnemyDistance.Mid)
+                                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "getInCloseFast");
+                            else
+                                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.attackMoving, "getInCloseSlow");
+                        }
+                    }
+                    else
+                    {
+                        // - enemy is visible 
+                        if (distanceToEnemy > Utils.Enemy.EnemyDistance.Mid) GetClosestAttackCoverPoint(centerPosition, radius);
+                        else GetClosestCoverPoint(centerPosition, radius);
+                        if (customNavigationPoint_0 != null)
+                        {
+                            botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Protect);
+                            if (distanceToEnemy >= Utils.Enemy.EnemyDistance.Mid)
+                                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "getInCloseFast");
+                            else
+                                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.attackMoving, "getInCloseSlow");
                         }
                     }
                 }
-
             }
 
             return EnemySearch();
