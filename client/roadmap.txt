@@ -30,8 +30,8 @@
 - x - see if we can make opposite faction attack followers also (seems there is bug in 0.16)
 - x - followers do not see same side as enenmy when badGuy is turned on
 - x - fix follower not picking second weapon in backpack
-- - fix sound not playing for ping commands
-- - investigate sturrering 
+- - fix sound not playing for ping commands (not fixable at the moment)
+- x - investigate sturrering 
 - deal with situation where player makes the Goons his enemy and then he picks up a follower (Goons must not be killed)
 
 --- === 4.3.0 === ---:

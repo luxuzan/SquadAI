@@ -13,40 +13,17 @@ namespace friendlyPMC.Modules
     internal class RadioSound : MonoBehaviour
     {
 
-        private AudioSource audioSourceRadio;
-        private AudioSource audioSourceLocation;
 
-        public void Enable()
+        private AudioClip radioClip;
+        private AudioClip locationClip;
+
+        public async void Enable()
         {
 
-            GetSound().ContinueWith((task) =>
-            {
-                if (task.IsCompleted)
-                {
-                    if (task.Result != null)
-                    {
-                        if (task.Result.Count > 0)
-                        {
-                            audioSourceRadio = gameObject.GetOrAddComponent<AudioSource>();
-                            audioSourceRadio.clip = task.Result[0];
-                            audioSourceRadio.loop = false;
-                            audioSourceRadio.playOnAwake = false;
-                            audioSourceRadio.spatialBlend = 1f;
-                            audioSourceRadio.mute = false;
-                        }
-                        if (task.Result.Count > 1)
-                        {
-                            audioSourceLocation = gameObject.GetOrAddComponent<AudioSource>();
-                            audioSourceLocation.clip = task.Result[1];
-                            audioSourceLocation.loop = false;
-                            audioSourceLocation.playOnAwake = false;
-                            audioSourceLocation.spatialBlend = 1f;
-                            audioSourceLocation.mute = false;
-                        }
-                    }
-                }
-            }, TaskScheduler.FromCurrentSynchronizationContext()).HandleExceptions();
-
+            List<AudioClip> sounds = await GetSound();
+            radioClip = sounds[0];
+            Modules.Logger.LogInfo("At load - radioClip details " + radioClip.length + " and sample " + radioClip.samples);
+            locationClip = sounds[1];
         }
 
         private async Task<List<AudioClip>> GetSound()
@@ -54,11 +31,11 @@ namespace friendlyPMC.Modules
             List<AudioClip> audioClips = new List<AudioClip>();
             string dllPath = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
 
-            string soundFilePath = Path.Combine(dllPath, "friendlyPMC", "RadioChat.wav");
-
+            string soundFilePath = Path.Combine(dllPath, "radiochat.ogg");
+            
             audioClips.Add(await LoadAudioClip("file://" + soundFilePath));
 
-            soundFilePath = Path.Combine(dllPath, "friendlyPMC", "locationPing.wav");
+            soundFilePath = Path.Combine(dllPath, "locationping.ogg");
             audioClips.Add(await LoadAudioClip("file://" + soundFilePath));
 
             return audioClips;
@@ -68,7 +45,7 @@ namespace friendlyPMC.Modules
         public static async Task<AudioClip> LoadAudioClip(string uri)
         {
 
-            using (UnityWebRequest req = UnityWebRequestMultimedia.GetAudioClip(uri, AudioType.WAV))
+            using (UnityWebRequest req = UnityWebRequestMultimedia.GetAudioClip(uri, AudioType.OGGVORBIS))
             {
                 var asyncOperation = req.SendWebRequest();
 
@@ -77,13 +54,9 @@ namespace friendlyPMC.Modules
                 if (!req.isNetworkError && !req.isHttpError)
                 {
                     var result = DownloadHandlerAudioClip.GetContent(req);
-                    if (result.name == null || result.name == "") result.name = Path.GetFileName(uri);
 
                     result.LoadAudioData();
                     while (result.loadState != AudioDataLoadState.Loaded) await Task.Yield();
-
-                    Logger.LogInfo($"Sound loaded: {result.name}, Samples: {result.samples}, Frequency: {result.frequency}");
-
                     return result;
                 }
                 else
@@ -98,11 +71,11 @@ namespace friendlyPMC.Modules
         {
             try
             {
-                if (audioSourceRadio != null)
-                {
-                    audioSourceRadio.volume = (friendlyPMC.statusSound.Value / 100f) * 0.5f;
-                    audioSourceRadio.Play();
-                }
+                float level = (friendlyPMC.statusSound.Value / 100f) * 0.5f;
+
+                Modules.Logger.LogInfo("At play radioClip details " + radioClip.length + " and sample " + radioClip.samples);
+                Singleton<GUISounds>.Instance.PlaySound(radioClip);
+                Modules.Logger.LogInfo($"Playing radio sound");
             }
             catch (System.Exception e)
             {
@@ -112,7 +85,7 @@ namespace friendlyPMC.Modules
 
         public void PlayLocationSound(Vector3 pos)
         {
-            if (audioSourceLocation != null)
+            /*if (audioSourceLocation != null)
             {
                 try
                 {
@@ -128,7 +101,7 @@ namespace friendlyPMC.Modules
                 {
                     Logger.LogError(e);
                 }
-            }
+            }*/
         }
     }
 

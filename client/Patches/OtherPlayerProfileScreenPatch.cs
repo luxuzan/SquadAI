@@ -170,8 +170,8 @@ namespace friendlyPMC.Patches
 
                         string dllPath = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
 
-                        string letIconFile = Path.Combine(dllPath, "friendlyPMC", "brain.png");
-                        string rightIconFile = Path.Combine(dllPath, "friendlyPMC", "gear.png");
+                        string letIconFile = Path.Combine(dllPath, "brain.png");
+                        string rightIconFile = Path.Combine(dllPath, "gear.png");
 
                         ReplaceIcon(clone, "Upper/Icon", letIconFile);
                         ReplaceIcon(clone, "Lower/Icon", rightIconFile);
@@ -185,8 +185,8 @@ namespace friendlyPMC.Patches
                         UI.AddDisposable(panel2);
                         charsSelector = clone2;
 
-                        letIconFile = Path.Combine(dllPath, "friendlyPMC", "voice.png");
-                        rightIconFile = Path.Combine(dllPath, "friendlyPMC", "head.png");
+                        letIconFile = Path.Combine(dllPath, "voice.png");
+                        rightIconFile = Path.Combine(dllPath, "head.png");
 
                         ReplaceIcon(clone2, "Upper/Icon", letIconFile);
                         ReplaceIcon(clone2, "Lower/Icon", rightIconFile);

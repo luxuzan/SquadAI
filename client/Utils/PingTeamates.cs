@@ -61,7 +61,7 @@ namespace friendlyPMC.Utils
 
             lasttime = Time.time + friendlyPMC.pingTime.Value;
 
-            //locationPing = false;
+            locationPing = false;
 
             List<BotFollowerPlayer> followers = BossPlayers.GetFollowersByBoss(player.realPlayer.ProfileId);
 
@@ -93,7 +93,7 @@ namespace friendlyPMC.Utils
                 }
             }*/
 
-            //if (radioSound != null && !locationPing) radioSound.PlayRadioSound();
+            if (radioSound != null && !locationPing) radioSound.PlayRadioSound();
 
         }
 
@@ -101,6 +101,8 @@ namespace friendlyPMC.Utils
         {
             botMap.Clear();
             Destroy(this);
+            Destroy(radioSound);
+            radioSound = null;
         }
 
         public void Update()
@@ -467,16 +469,13 @@ namespace friendlyPMC.Utils
 
         public static void Enable()
         {
-            if (Singleton<IBotGame>.Instantiated)
+            if (Singleton<AbstractGame>.Instantiated)
             {
                 var gameWorld = Singleton<GameWorld>.Instance;
 
                 Instance = gameWorld.GetOrAddComponent<PingTeamates>();
-
-                GameObject soundObject = new GameObject("RadioSoundPingTeamates");
-                radioSound = soundObject.AddComponent<RadioSound>();
+                radioSound = gameWorld.GetOrAddComponent<RadioSound>();
                 radioSound.Enable();
-                soundObject.SetActive(true);
             }
         }
         private float CalculateStereoPane(Vector3 markerPosition)
@@ -503,7 +502,6 @@ namespace friendlyPMC.Utils
         public static void Disable()
         {
             Instance.Dispose();
-            
         }
 
     }
