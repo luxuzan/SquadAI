@@ -171,6 +171,13 @@ namespace friendlyPMC.Patches
                 return false;
             }
 
+            // prevent BTR from being added as an enemy to the player's followers (bug in 0.16 it seems)
+            if (__instance.InitialBotType == WildSpawnType.shooterBTR && BossPlayers.GetFollowers().Find(x => x.GetBot().ProfileId == person.ProfileId) != null)
+            {
+                __result = false;
+                return false;
+            }
+
             // from this point if this is not the player boss group, allow adding enemies
             if (!isAPlayerGroup) return true;
 

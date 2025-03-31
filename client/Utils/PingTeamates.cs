@@ -79,7 +79,7 @@ namespace friendlyPMC.Utils
                 }
             }
 
-            /*foreach (BotData bt in botMap)
+            foreach (BotData bt in botMap)
             {
                 if (bt.Data.Memory.HaveEnemy)
                 {
@@ -87,11 +87,12 @@ namespace friendlyPMC.Utils
                     {
                         locationPing = true;
                         Vector3 position = GetLimitedPosition(player.Position, bt.Data.Memory.GoalEnemy.CurrPosition, 50f);
-                        radioSound.PlayLocationSound(position);
+                        float pan = CalculateStereoPane(position);
+                        radioSound.PlayLocationSound(pan);
                     }
                     break;
                 }
-            }*/
+            }
 
             if (radioSound != null && !locationPing) radioSound.PlayRadioSound();
 

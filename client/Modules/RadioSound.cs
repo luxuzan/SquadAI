@@ -22,7 +22,6 @@ namespace friendlyPMC.Modules
 
             List<AudioClip> sounds = await GetSound();
             radioClip = sounds[0];
-            Modules.Logger.LogInfo("At load - radioClip details " + radioClip.length + " and sample " + radioClip.samples);
             locationClip = sounds[1];
         }
 
@@ -67,15 +66,25 @@ namespace friendlyPMC.Modules
             }
         }
 
-        public void PlayRadioSound()
+        public async void PlayRadioSound()
         {
             try
             {
-                float level = (friendlyPMC.statusSound.Value / 100f) * 0.5f;
+                if (radioClip == null) return;
 
-                Modules.Logger.LogInfo("At play radioClip details " + radioClip.length + " and sample " + radioClip.samples);
-                Singleton<GUISounds>.Instance.PlaySound(radioClip);
-                Modules.Logger.LogInfo($"Playing radio sound");
+                float level = (friendlyPMC.statusSound.Value / 100f) * 0.5f;
+                // try to fetch the sound again if it's not loaded
+                if (radioClip.length == 0)
+                {
+                    string dllPath = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
+
+                    string soundFilePath = Path.Combine(dllPath, "radiochat.ogg");
+
+                    radioClip = await LoadAudioClip("file://" + soundFilePath);
+
+                }
+
+                Singleton<GUISounds>.Instance.PlaySound(radioClip, false, true, level);
             }
             catch (System.Exception e)
             {
@@ -83,25 +92,26 @@ namespace friendlyPMC.Modules
             }
         }
 
-        public void PlayLocationSound(Vector3 pos)
+        public async void PlayLocationSound(float pan)
         {
-            /*if (audioSourceLocation != null)
+            if (locationClip == null) return;
+            try
             {
-                try
+                float level = (friendlyPMC.statusSound.Value / 100f) * 0.6f;
+                // try to fetch the sound again if it's not loaded
+                if (locationClip.length == 0)
                 {
-                    if (Singleton<BetterAudio>.Instantiated)
-                    {
-                        float level = (friendlyPMC.statusSound.Value / 100f) * 0.8f;
-                        BetterAudio masterSound = Singleton<BetterAudio>.Instance;
-                        masterSound.PlayAtPoint(pos, audioSourceLocation.clip, BetterAudio.AudioSourceGroupType.Environment, 1, 1f, EOcclusionTest.None, null, true, true);
-                        Modules.Logger.LogInfo($"Playing location sound");
-                    }
+                    string dllPath = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
+                    string soundFilePath = Path.Combine(dllPath, "locationping.ogg");
+                    locationClip = await LoadAudioClip("file://" + soundFilePath);
+                    Modules.Logger.LogInfo("location sound reloaded");
                 }
-                catch (System.Exception e)
-                {
-                    Logger.LogError(e);
-                }
-            }*/
+                Singleton<BetterAudio>.Instance.PlayNonspatial(locationClip, BetterAudio.AudioSourceGroupType.Nonspatial, pan, level);
+            }
+            catch (System.Exception e)
+            {
+                Logger.LogError(e);
+            }
         }
     }
 
