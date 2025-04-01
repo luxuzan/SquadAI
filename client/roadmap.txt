@@ -1,38 +1,7 @@
--- === 4.2.0 === ---:
-- x fix followers going way off in some cases during combat
-- x fix look direction of followers as they approach the enemy
-- x fix case where followers are not adding as enemy a friendly bot that the player attacked
-- x investigate and fix why sometimes followers do not go for push when ordered
-- x fix BigPipe's grenade launcher spawning outside the quest
-- x try to reduce the time the bot takes to start shooting after he sees the enemy
-- x change how Goon's health is set to allow BackEnd to control base value of each body part before applying modifiers
-- x add a small passive health regeneration to followers
-
-- x fix case where the Goons, as followers, would not attack the same side bots as the player unless they where attacked first
-- x - see if we can make followers move around when doing dogfighting
-- x - switch pushlayer to use assaultApproach when approaching the enemy
-
-- x - make follower put weapons he pickups in weapon slots instead of backpack ( he can't actually use them)
-
+-- === 4.2.1 === ---:
 - add more trade items to Knight
-- x - added a "breacher" shotgun
 - - add some ammo packs
-
-- upgrade to SPT 3.11
-- x - upgrade code to the new classes
-- x - can't see dropdown customizations (items path may have changed)
-- x - need to find alternative to TarkovAplication patch
-- x - - Hook into Gclass3636:method_39 and method_34 to update our GroupPlayers
-- x - check FollowerAttackMove error
-- x - check FollowerPatrol.method_1 error (teleportation issue)
-- x - changing equipment does not properly update the bot
-- x - see why bot says nothing on spawn
-- x - see if we can make opposite faction attack followers also (seems there is bug in 0.16)
-- x - followers do not see same side as enenmy when badGuy is turned on
-- x - fix follower not picking second weapon in backpack
-- - fix sound not playing for ping commands (not fixable at the moment)
-- x - investigate sturrering 
-- deal with situation where player makes the Goons his enemy and then he picks up a follower (Goons must not be killed)
+- bug fixes
 
 --- === 4.3.0 === ---:
 - upgrade the mod for SPT 4
@@ -51,25 +20,8 @@
 
 
 ==================================================================================
-RELEASE NOTES (4.2.0):
-upgraded to SPT 3.11
-fixed case where followers would start going way off during combat (Support and Default tactics)
-fixed case where followers would turn and look behind while moving towards the enemy
-fixed case where player shoots a friendly then marks him as enemy (through 'contact' command) but followers do not attack
-fixed case where the Goons, as followers, would not attack the same side bots as the player unless they where attacked first
-improvements on the reactions of the followers
-improved close combat behavior of followers
-changed how Goon's health is set to allow BackEnd to control base value of each body part before applying modifiers
-followers equipped with a shotgun as a secondary weapon can now switch to it for close combat scenarios
-killing any member of the Goon will turn all Rogues hostile for the duration of the raid
-"Default" equipment will no longer change when starting a raid. Instead, if staticdefault is not turned on for the bot, the equipment will change everytime you re-select "Default" from the equipement dropdown.
-the 0.16 feature regarding underbarrel grenade launchers is also available to the followers, most noticeable during supression fire
+RELEASE NOTES (4.2.1):
 
-Known Issues:
-Sometimes bots will not pick up an item even though they have space in their inventory. Pick up the item and drop it and try to see if the bot will take it then.
-3.0.1 "MOAR" conflicts with "Bad Guy" flag
-Under Guide:
-If you update an equipment build, you need to re-assign it to a follower for the changes to take effect.
 ==================================================================================
 
 OPTIONAL:
