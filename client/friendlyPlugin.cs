@@ -11,15 +11,6 @@ using HarmonyLib;
 using System.Collections.Generic;
 using UnityEngine;
 
-
-using System.Threading.Tasks;
-using System.Linq;
-using System;
-using EFT.Builds;
-using BepInEx.Bootstrap;
-using System.Threading;
-using Cysharp.Threading.Tasks;
-
 using friendlyPMC.Utils;
 using friendlyPMC.Components;
 
@@ -27,6 +18,7 @@ using SPT.Common.Http;
 
 using SPT.Common.Utils;
 using EFT.InventoryLogic;
+using BepInEx.Logging;
 
 namespace friendlyPMC
 {
@@ -49,6 +41,8 @@ namespace friendlyPMC
         GuardToCover = 105,
         FollowBoss = 106,
         attackRetreat = 107,
+
+        DogFight = 108,
     }
 
     public enum CustomPhrases
@@ -117,9 +111,8 @@ namespace friendlyPMC
         public string[] friendlyEscaped { get; set; }
     }
 
-    [BepInPlugin("xyz.pit.friendlypmc", "friendlyPMC", "4.1.0")]
+    [BepInPlugin("xyz.pit.friendlypmc", "friendlyPMC", "4.2.0")]
     [BepInDependency("xyz.drakia.bigbrain")]
-    [BepInDependency("com.Arys.UnityToolkit")]
     public class friendlyPMC : BaseUnityPlugin
     {
         public static bool awaken;
@@ -166,10 +159,7 @@ namespace friendlyPMC
 
         private static Dictionary<ConfigDefinition, string> savedConfigValues;
 
-        private List<CancellationTokenSource> refreshTokens = new List<CancellationTokenSource>();
-
-
-        private List<string> _EquipmentPresets = new List<string>();
+        public static ManualLogSource Log => Instance.Logger;
 
         private void Awake()
         {
@@ -181,13 +171,15 @@ namespace friendlyPMC
                 new Modules.Logger();
             }
 
-
             var harmony = new Harmony("xyz.pit.friendlypmc");
 
             // bot patches to help with various scenarios while being a follower of the player
             new BotGroupAddEnemyPatch().Enable();
-            //new BotMemoryDamagePatch().Enable();
+            new BotsGroupCheckAddPatch().Enable();
+            //new BotsGroupIsPlayerEnemyPatch().Enable();
             new BotGroupUsecEnemyPatch().Enable();
+
+            new BotMemoryDamagePatch().Enable();
             new ExUsecBrainHitPatch().Enable();
 
             new BotOwnerIsFolowerPatch().Enable();
@@ -237,7 +229,10 @@ namespace friendlyPMC
             // raid patches to help with questing, having bots as being friends and part of the same group, and sending config changes to the server
             new RaidStartPatch().Enable();
             new MainMenuControllerPatch().Enable();
-            new TarkovApplicationPatch().Enable();
+            new MatchmakerPlayerControllerClassAddMemberPatch().Enable();
+            new MatchmakerPlayerControllerClassRemoveMemberPatch().Enable();
+            new MatchmakerPlayerControllerClassDisbandGroupPatch().Enable();
+            new MatchmakerPlayerControllerClassLeavePatch().Enable();
             // quests related patches
             new GClass1999KillPatch().Enable();
             new PlayerKilledPatch().Enable();
@@ -355,7 +350,8 @@ namespace friendlyPMC
                 {
                     if (follower != null && follower.GetBot().HealthController.IsAlive && !follower.GetBot().DoorOpener.Interacting)
                     {
-                        follower.GetBot().GetPlayer.Teleport(position);
+                        follower.GetBot().Mover.Stop();
+                        follower.GetBot().GetPlayer.Teleport(position + new Vector3(Random.Range(-1.5f, 1.5f), 0, Random.Range(-1.5f, 1.5f)));
                     }
                 }
             }
@@ -388,24 +384,24 @@ namespace friendlyPMC
                 foreach (var follower in followers)
                 {
                     var bot = follower.GetBot();
+                    var player = bot.GetPlayer;
+
                     if (follower != null && bot.HealthController.IsAlive)
                     {
+                        foreach (var part in GClass2862.RealBodyParts)
+                        {
+                            if (player.ActiveHealthController.IsBodyPartBroken(part)) player.ActiveHealthController.RemoveNegativeEffects(part);
+                            if (player.ActiveHealthController.IsBodyPartDestroyed(part)) player.ActiveHealthController.RestoreBodyPart(part, 0);
+                        }
 
                         bot.AIData.Player.ActiveHealthController.RestoreFullHealth();
-
-                        foreach (EBodyPart part in Enum.GetValues(typeof(EBodyPart)))
-                        {
-                            if(bot.AIData.Player.ActiveHealthController.Dictionary_0.ContainsKey(part))
-                                bot.AIData.Player.ActiveHealthController.RestoreBodyPart(part, 0);
-                        }
 
                         (bot.Brain.BaseBrain as FollowerBrain).HandsReset();
                         bot.WeaponManager.Selector.TakePrevWeapon();
 
-                        GClass441 selector = bot.WeaponManager.Selector as GClass441;
-                        if (selector != null && (selector.SecondPrimaryWeapon as Weapon) != null && (selector.SecondPrimaryWeapon as Weapon).IsGrenadeLauncher)
+                        if (bot.WeaponManager.Selector.LastEquipmentSlot != EquipmentSlot.FirstPrimaryWeapon)
                         {
-                            selector.TryChangeToMain();
+                            bot.WeaponManager.Selector.TryChangeToMain();
                         }
                     }
                 }

@@ -4,7 +4,6 @@ using friendlyPMC.Modules;
 
 using UnityEngine;
 
-using Cysharp.Threading.Tasks;
 using System;
 
 using EFT.InventoryLogic;
@@ -12,16 +11,16 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using HarmonyLib;
 using EFT.Interactive;
-using Comfort.Common;
-using friendlyPMC.Requests;
-using Diz.LanguageExtensions;
+using System.Linq;
+
+using StandardBrain = GClass26;
 
 namespace friendlyPMC.Actions
 {
     /**
      * Action for a bot follower to take loot given by the player
      */
-    public class FollowerTakeLoot : BaseNodeAbstractClass
+    public class FollowerTakeLoot : GClass170<StandardBrain>
     {
         private BotFollowerPlayer _follower;
 
@@ -35,7 +34,7 @@ namespace friendlyPMC.Actions
         {
         }
 
-        public override void Update()
+        public override void UpdateNodeByBrain(StandardBrain data)
         {
             botOwner_0.DoorOpener.Update();
 
@@ -53,7 +52,7 @@ namespace friendlyPMC.Actions
 
             if (_lootItem == null)
             {
-                _lootItem = AccessTools.Field(typeof(BotItemTaker), "_itemToTake").GetValue(botOwner_0.ItemTaker) as LootItem;
+                _lootItem = botOwner_0.ItemTaker._itemToTake;
             }
 
 
@@ -68,7 +67,9 @@ namespace friendlyPMC.Actions
                 if (botOwner_0.GoToSomePointData.IsCome() && !bool_1)
                 {
                     bool_1 = true;
-                    PickupLoot().Forget();
+
+                    PickupLoot().HandleExceptions();
+
                     return;
                 }
 
@@ -83,7 +84,7 @@ namespace friendlyPMC.Actions
         }
 
 
-        private async UniTask PickupLoot()
+        private async Task PickupLoot()
         {
             Item item = _lootItem.Item;
 
@@ -98,7 +99,7 @@ namespace friendlyPMC.Actions
 
             await Task.Delay(2000);
 
-            if (botOwner_0.IsDead || botOwner_0.BotState != EBotState.Active || InteractableObjects.Instance == null || !InteractableObjects.IsTaker(botOwner_0))
+            if (botOwner_0.IsDead || InteractableObjects.Instance == null || !InteractableObjects.IsTaker(botOwner_0))
             {
                 ClearLoot();
                 return;
@@ -107,6 +108,8 @@ namespace friendlyPMC.Actions
             try
             {
                 InventoryController inventoryControllerClass = botOwner_0.GetPlayer.InventoryController;
+                InventoryEquipment equipment = inventoryControllerClass.Inventory.Equipment;
+
                 // order for general loot
                 List<EquipmentSlot> possibleSlots = new List<EquipmentSlot> {
                     EquipmentSlot.Backpack,
@@ -114,51 +117,86 @@ namespace friendlyPMC.Actions
                     EquipmentSlot.ArmorVest,
                     EquipmentSlot.Pockets
                 };
-                // order for special items, like grenades
-                List<EquipmentSlot> equipSlots = new List<EquipmentSlot> {
-                    EquipmentSlot.Pockets,
-                    EquipmentSlot.TacticalVest,
-                    EquipmentSlot.ArmorVest,
-                    EquipmentSlot.Backpack,
-                };
-
-                List<object> equipTypes = new List<object>
+                List<Type> equipTypes = new List<Type>
                 {
                     typeof(ThrowWeapItemClass),
-                    typeof(MedicalItemClass)
+                    typeof(MedicalItemClass),
+                    typeof(MagazineItemClass)
                 };
-
-                foreach (var item1 in equipTypes)
-                {
-                    Type type = (Type)item1;
-
-                    if (type.IsInstanceOfType(item))
-                    {
-                        possibleSlots = equipSlots;
-                        break;
-                    }
-                }
-
                 // find an available grid in the equipment slots to which the key can be transferred
                 bool wasTransferred = false;
-                foreach (EquipmentSlot slot in possibleSlots)
+
+                // - for special items, like grenades or mags, see if they can be equipped in the tactical vest
+                bool isSpecial = equipTypes.Any(t => item.GetType() == t);
+                if (isSpecial)
                 {
-                    if(botOwner_0.ItemTaker.method_10(slot, _lootItem))
+                    var gStruct01 = InteractionsHandlerClass.QuickFindAppropriatePlace(_lootItem.Item, inventoryControllerClass, equipment.ToEnumerable<InventoryEquipment>(), InteractionsHandlerClass.EMoveItemOrder.PrioritizeTargetsOrder, true);
+                    if (gStruct01.Succeeded)
                     {
+                        botOwner_0.ItemTaker.method_1(botOwner_0.GetPlayer, gStruct01.Value, _lootItem.ItemOwner.RootItem, _lootItem.LastOwner);
                         wasTransferred = true;
-                        break;
+
+
+                        if (item is MagazineItemClass mag)
+                        {
+                            inventoryControllerClass.StrictCheckMagazine(mag, false, 0, false, true);
+                        }
                     }
                 }
-                
+
+                // - if the item is a weapon, check if it can be equipped
+                if (!wasTransferred && item is Weapon weapon && item.GetItemComponent<KnifeComponent>() == null)
+                {
+                    ItemAddress location =null;
+
+                    if (
+                        (item is PistolItemClass && equipment.GetSlot(EquipmentSlot.Holster).ContainedItem == null) ||
+                        (item is PistolItemClass == false && equipment.GetSlot(EquipmentSlot.SecondPrimaryWeapon).ContainedItem == null)
+                    )
+                        location = inventoryControllerClass.FindSlotToPickUp(weapon);
+
+                    if (location != null)
+                    {
+                        var gstruct = InteractionsHandlerClass.Move(weapon, location, inventoryControllerClass, true);
+                        if (gstruct.Succeeded)
+                        {
+                            wasTransferred = true;
+
+                            await inventoryControllerClass.TryRunNetworkTransaction(gstruct, null);
+
+                            try
+                            {
+                                botOwner_0.WeaponManager.UpdateWeaponsList();
+
+                                await Task.Delay(1800);
+                            }
+                            catch (Exception e)
+                            {
+                                Modules.Logger.LogError(e);
+                            }
+                        }
+                    }
+                }
+
+                if (!wasTransferred) foreach (EquipmentSlot slot in possibleSlots)
+                    {
+
+                        if (botOwner_0.ItemTaker.method_10(slot, _lootItem))
+                        {
+                            wasTransferred = true;
+                            break;
+                        }
+                    }
+
                 if (botOwner_0.IsDead || botOwner_0.BotState != EBotState.Active)
                 {
                     ClearLoot();
                     return;
                 }
 
-                if(!wasTransferred)
+                if (!wasTransferred)
                 {
-                    botOwner_0.BotTalk.TrySay(EPhraseTrigger.DontKnow, true);
+                    botOwner_0.BotTalk.TrySay(EPhraseTrigger.Negative, false);
                 }
 
                 if (wasTransferred && _follower.IsSquadMate)
@@ -179,9 +217,11 @@ namespace friendlyPMC.Actions
 
         private void ClearLoot()
         {
-            AccessTools.Field(typeof(BotItemTaker), "_itemToTake").SetValue(botOwner_0.ItemTaker, null);
+            if (_lootItem != null) botOwner_0.ItemTaker.method_7(botOwner_0.ItemTaker._itemToTake);
+
             InteractableObjects.RemoveTaker(botOwner_0);
             InteractableObjects.ClearCurLootItem();
+
             BotRequest currRequest = botOwner_0.BotRequestController.CurRequest;
             if (currRequest != null && currRequest.BotRequestType == (BotRequestType)CustomBotRequestType.TakeLoot)
             {

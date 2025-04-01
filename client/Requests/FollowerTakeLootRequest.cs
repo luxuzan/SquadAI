@@ -37,11 +37,5 @@ namespace friendlyPMC.Requests
                 return EBotRequestMode.Fight;
             }
         }
-
-        public new void AddPossibleExecutors(BotOwner bot)
-        {
-            InteractableObjects.SetTaker(bot);
-            base.AddPossibleExecutors(bot);
-        }
     }
 }

@@ -192,8 +192,8 @@
 		"staticdefault": {
 			"description": "Salvează echipamentul actual al botului ca fiind cel implicit, în loc să genereze unul nou la fiecare raid",
 			"error": "{0} nu are echipamentul setat la {1}",
-			"success_on": "Echipamentul implicit al lui {0} va fi generat acum la fiecare raid",
-			"success_off": "Echipamentul implicit al lui {0} nu va mai fi generat la fiecare raid"
+			"success_off": "Echipamentul implicit al lui {0} va fi generat acum la fiecare raid",
+			"success_on": "Echipamentul implicit al lui {0} nu va mai fi generat la fiecare raid"
 		},
 		"equip": {
 			"description": "Echipează un membru al echipei cu un set specific de echipamente",

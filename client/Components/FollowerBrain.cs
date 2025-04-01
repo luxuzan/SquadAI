@@ -3,12 +3,17 @@ using EFT;
 using EFT.InventoryLogic;
 using friendlyPMC.Actions;
 using friendlyPMC.Modules;
-
+using HarmonyLib;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
+using static EFT.Player;
 
 using HandEvent = GEventArgs1;
+
+using LauncherSelector = GClass454;
+using WeaponSelector = GClass455;
 
 namespace friendlyPMC.Components
 {
@@ -223,10 +228,10 @@ namespace friendlyPMC.Components
             method_0(3, layer6, true);
 
             // - grenade and BTR
-            GClass36 layer = new FollowerAvoidDanger(_owner, 130);
+            FollowerAvoidDanger layer = new FollowerAvoidDanger(_owner, 130);
             method_0(4, layer, true);
             // - weapon malfunction
-            GClass105 layer3 = new GClass105(_owner, 88);
+            GClass115 layer3 = new GClass115(_owner, 88);
             method_0(5, layer3, true);
             // - stay at position in prone mode
             //GClass123 layer8 = new GClass123(_owner, 10, false, CoverLevel.Lay);
@@ -244,9 +249,9 @@ namespace friendlyPMC.Components
             return "FLBPlayer";
         }
 
-        public override GClass635 EventsPriority()
+        public override GClass649 EventsPriority()
         {
-            return new GClass635(1, 75, 45, 76);
+            return new GClass649(1, 75, 45, 76);
         }
 
         protected virtual void OnDead(EDamageType damageType)
@@ -552,8 +557,6 @@ namespace friendlyPMC.Components
             {
                 Modules.Logger.LogError(ex);
             }
-
-
         }
 
         public virtual void SetBossTactic(string tactic)
@@ -619,26 +622,151 @@ namespace friendlyPMC.Components
 
         private void SetGrenadierSelector()
         {
-            _owner.WeaponManager.Selector.Dispose();
-            _owner.WeaponManager.Selector = new GClass441(_owner);
+            try
+            {
+                // do not change the selector if the bot does not have a grenade launcher as a secondary weapon
+                if (
+                !_owner.WeaponManager.Selector.CanChangeToSecondWeapons ||
+                _owner.WeaponManager.Selector.SecondPrimaryWeaponItem == null ||
+                !(_owner.WeaponManager.Selector.SecondPrimaryWeaponItem as Weapon).IsGrenadeLauncher
+            )
+                {
+                    return;
+                }
 
-            GClass441 selector = _owner.WeaponManager.Selector as GClass441;
+                _owner.WeaponManager.Selector.Dispose();
+                _owner.WeaponManager.Selector = new LauncherSelector(_owner);
 
-            selector.OnActiveEquipmentSlotChanged = (Action<EquipmentSlot>)Delegate.Combine(selector.OnActiveEquipmentSlotChanged, new Action<EquipmentSlot>(_owner.WeaponManager.method_0));
+                LauncherSelector selector = _owner.WeaponManager.Selector as LauncherSelector;
 
-            selector.UpdateWeaponsList();
-            selector.TakeMainWeapon();
+                selector.OnActiveEquipmentSlotChanged = (Action<EquipmentSlot>)Delegate.Combine(selector.OnActiveEquipmentSlotChanged, new Action<EquipmentSlot>(_owner.WeaponManager.method_0));
 
-            selector.Activate();
+                selector.UpdateWeaponsList();
+                selector.TakeMainWeapon();
+
+                selector.Activate();
+            }
+            catch (Exception ex)
+            {
+                Modules.Logger.LogError("SetGrenadierSelector Error: ");
+                Modules.Logger.LogError(ex);
+            }
         }
 
+        public void ReactivateWeaponSelector()
+        {
+            _owner.WeaponManager.Selector.Dispose();
+
+            if (
+                _owner.WeaponManager.Selector.CanChangeToSecondWeapons &&
+                _owner.WeaponManager.Selector.SecondPrimaryWeaponItem != null &&
+                (_owner.WeaponManager.Selector.SecondPrimaryWeaponItem as Weapon).IsGrenadeLauncher
+            )
+            {
+                _owner.WeaponManager.Selector = new LauncherSelector(_owner);
+            }
+            else
+                _owner.WeaponManager.Selector = new WeaponSelector(_owner);
+
+            _owner.WeaponManager.Selector.OnActiveEquipmentSlotChanged = (Action<EquipmentSlot>)Delegate.Combine(_owner.WeaponManager.Selector.OnActiveEquipmentSlotChanged, new Action<EquipmentSlot>(_owner.WeaponManager.method_0));
+
+            _owner.WeaponManager.Selector.UpdateWeaponsList();
+            _owner.WeaponManager.Selector.TakeMainWeapon();
+
+            _owner.WeaponManager.Selector.Activate();
+
+        }
+
+
+        public void AddExtraAmmoForWeapon(Weapon weapon = null)
+        {
+
+            InventoryController inventory = GetInventoryController();
+            SearchableItemItemClass secureContainer;
+
+            try
+            {
+                secureContainer = (SearchableItemItemClass)inventory.Inventory.Equipment.GetSlot(EquipmentSlot.SecuredContainer).ContainedItem;
+            }
+            catch
+            {
+                Modules.Logger.LogError("Cannot access secure container of bot, extra ammo will not be added");
+                return;
+            }
+
+            if (secureContainer == null)
+            {
+                Modules.Logger.LogError("Bot has no secure container, cannot add extra ammo");
+                return;
+            }
+
+            StashGridClass stashGridClass = secureContainer.Grids.FirstOrDefault();
+
+            if (stashGridClass == null)
+            {
+                return;
+            }
+
+            if (weapon == null) weapon = _owner.AIData.Player.HandsController.Item as Weapon;
+
+            Item ammoToAdd =
+                    weapon.GetCurrentMagazine()?.FirstRealAmmo()
+                    ?? Singleton<ItemFactoryClass>.Instance.CreateItem(
+                        MongoID.Generate(),
+                        weapon.CurrentAmmoTemplate._id,
+                        null
+                    );
+
+            if (ammoToAdd == null)
+            {
+                Modules.Logger.LogError("Bot has no weapon to add ammo");
+                return;
+            }
+
+            int ammoAdded = 0;
+
+            for (int i = 0; i < 10; i++)
+            {
+                Item ammo = ammoToAdd.CloneItem();
+                ammo.StackObjectsCount = ammo.StackMaxSize;
+
+                var location = stashGridClass.FindFreeSpace(ammo);
+
+                if (location != null)
+                {
+                    var result = stashGridClass.AddItemWithoutRestrictions(ammo, location);
+
+                    if (result.Succeeded)
+                    {
+                        ammoAdded += ammo.StackObjectsCount;
+                    }
+                    else
+                    {
+                        Modules.Logger.LogError("Failed to add ammo to bot's secure container");
+                        break;
+                    }
+                }
+                else
+                {
+                    Modules.Logger.LogInfo("No more space in secure container for ammo");
+                    break;
+                }
+            }
+
+        }
+
+        private InventoryController GetInventoryController()
+        {
+            return _owner.GetPlayer.InventoryController;
+        }
+
+        // Credit to Lacyway's "Hands are Not Busy" mod https://github.com/Lacyway/HandsAreNotBusy/blob/main/HANB_Component.cs
         public void HandsReset()
         {
             Player player = Singleton<GameWorld>.Instance.GetAlivePlayerByProfileID(_owner.ProfileId);
             InventoryController inventoryController = player.InventoryController;
             if (inventoryController == null)
             {
-                _busyTimer = 0f;
                 return;
             }
             int length = inventoryController.List_0.Count;
@@ -650,6 +778,50 @@ namespace friendlyPMC.Components
                 {
                     inventoryController.RemoveActiveEvent(queuedEvent);
                 }
+            }
+
+            AbstractHandsController handsController = player.HandsController;
+
+            if (handsController is FirearmController currentFirearmController)
+            {
+                player.MovementContext.OnStateChanged -= currentFirearmController.method_17;
+                player.Physical.OnSprintStateChangedEvent -= currentFirearmController.method_16;
+                currentFirearmController.RemoveBallisticCalculator();
+            }
+
+            try
+            {
+                player.SpawnController(player.method_156());
+            }
+            catch
+            {
+            }
+
+            if (player.LastEquippedWeaponOrKnifeItem != null)
+            {
+                InteractionsHandlerClass.Discard(player.LastEquippedWeaponOrKnifeItem, inventoryController, true);
+
+                player.ProcessStatus = EProcessStatus.None;
+                player.TrySetLastEquippedWeapon();
+            }
+            else
+            {
+                player.ProcessStatus = EProcessStatus.None;
+                player.SetFirstAvailableItem(PlayerOwner.Class1667.class1667_0.method_0);
+            }
+
+            player.SetInventoryOpened(false);
+            handsController?.Destroy();
+
+            if (handsController != null)
+            {
+                GameObject.Destroy(handsController);
+            }
+
+
+            if (player.HandsController is FirearmController firearmController && firearmController.Weapon != null)
+            {
+                Traverse.Create(player.ProceduralWeaponAnimation).Field("_firearmAnimationData").SetValue(firearmController);
             }
         }
     }

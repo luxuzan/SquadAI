@@ -6,7 +6,7 @@ namespace friendlyPMC.Actions
     /**
      * Overwrite of goToPoint decision to include sprinting
      */
-    public class FollowerGoToPoint : GClass196
+    public class FollowerGoToPoint : GClass212
     {
         private bool _shouldSprint = true;
 
@@ -18,9 +18,9 @@ namespace friendlyPMC.Actions
                 _shouldSprint = !Utils.Utils.IsWithinDistance(point, botOwner_0.GetPlayer.Transform.position, 15f);
         }
 
-        public override void Update()
+        public override void UpdateNodeByBrain(GClass30 data)
         {
-            base.method_0(true);
+            base.UpdateNodeByBrain(data);
             botOwner_0.GoToSomePointData.UpdateToGo(_shouldSprint);
         }
     }

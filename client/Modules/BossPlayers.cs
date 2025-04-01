@@ -53,22 +53,22 @@ namespace friendlyPMC.Modules
         }
 
 
-        private pitAIBossPlayer AddBossPlayer(Player player)
+        private pitAIBossPlayer AddBossPlayer(Player player, BotsController botsController)
         {
             if (_bosses.ContainsKey(player.ProfileId)) return _bosses[player.ProfileId];
 
 
             WildSpawnType roleType = player.Profile.Info.Settings.Role;
             player.Profile.Info.Settings.Role = WildSpawnType.bossKnight; // temp switch to boss role
-            pitAIBossPlayer playerBoss = new pitAIBossPlayer(player);
+            pitAIBossPlayer playerBoss = new pitAIBossPlayer(player, botsController);
             player.Profile.Info.Settings.Role = roleType; // revert role back to original
 
-            GClass583.Core.MAX_BASE_REQUESTS_PER_PLAYER = 999;
-            GClass583.Core.MAX_COME_WITH_ME_REQUESTS_PER_PLAYER = 999;
-            GClass583.Core.MAX_HOLD_REQUESTS_PER_PLAYER = 999;
-            GClass583.Core.MAX_GO_TO_REQUESTS_PER_PLAYER = 999;
-            GClass583.Core.MAX_WAIT_REQUESTS_PER_PLAYER = 999;
-            GClass583.Core.MAX_GET_IN_COVER_REQUESTS_PER_PLAYER = 999;
+            GClass598.Core.MAX_BASE_REQUESTS_PER_PLAYER = 999;
+            GClass598.Core.MAX_COME_WITH_ME_REQUESTS_PER_PLAYER = 999;
+            GClass598.Core.MAX_HOLD_REQUESTS_PER_PLAYER = 999;
+            GClass598.Core.MAX_GO_TO_REQUESTS_PER_PLAYER = 999;
+            GClass598.Core.MAX_WAIT_REQUESTS_PER_PLAYER = 999;
+            GClass598.Core.MAX_GET_IN_COVER_REQUESTS_PER_PLAYER = 999;
 
             if (!playerBoss.IAmBoos)
             {
@@ -240,16 +240,16 @@ namespace friendlyPMC.Modules
         private static double GetLevelFactor(int playerLevel, int botLevel)
         {
             const double minValue = 0.2;
-            const double maxValue = 0.5;
-            const int threshold = 5; // Point where the decrease starts
+            const double maxValue = 1;
+            const int threshold = 7; // Point where the decrease starts
 
-            if (botLevel <= playerLevel - 5)
+            if (botLevel <= playerLevel - threshold)
                 return maxValue;
-            if (botLevel >= playerLevel + 5)
+            if (botLevel >= playerLevel + threshold)
                 return minValue;
 
             // Linear interpolation 
-            double factor = maxValue - ((botLevel - (playerLevel + threshold)) / 5.0) * (maxValue - minValue);
+            double factor = maxValue - ((botLevel - (playerLevel + threshold)) / threshold) * (maxValue - minValue);
 
             return Math.Max(minValue, Math.Min(maxValue, factor)); // Ensure it's within range
         }
@@ -488,13 +488,13 @@ namespace friendlyPMC.Modules
         public static bool IsFollower(BotOwner bot, AIBossPlayer boss = null)
         {
             if (Instance == null || bot == null) return false;
-            return Instance.IsBotFollower(bot, boss) || Instance._shallBeFollower.Contains(bot.name);
+            return Instance.IsBotFollower(bot, boss) || Instance._shallBeFollower.Contains(bot.AccountId);
         }
 
         public static bool WillBeFollower(BotOwner bot)
         {
             if (Instance == null || bot == null) return false;
-            return Instance._shallBeFollower.Contains(bot.name);
+            return Instance._shallBeFollower.Contains(bot.AccountId);
         }
 
         public static void AddGroupToBoss(pitAIBossPlayer player, BotsGroup group)
@@ -558,9 +558,9 @@ namespace friendlyPMC.Modules
             Instance.RemoveBotFollower(bot, player);
         }
 
-        public static pitAIBossPlayer AddPlayerAsBoss(Player player)
+        public static pitAIBossPlayer AddPlayerAsBoss(Player player, BotsController botsController)
         {
-            return Instance.AddBossPlayer(player);
+            return Instance.AddBossPlayer(player, botsController);
         }
 
         public static void RemovePlayerBoss(string profileId)
@@ -575,7 +575,7 @@ namespace friendlyPMC.Modules
 
         public static void ShallBeFollower(BotOwner bot)
         {
-            if (!Instance._shallBeFollower.Contains(bot.name)) Instance._shallBeFollower.Add(bot.name);
+            if (!Instance._shallBeFollower.Contains(bot.AccountId)) Instance._shallBeFollower.Add(bot.AccountId);
         }
     }
 }

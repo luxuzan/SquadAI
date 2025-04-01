@@ -10,13 +10,16 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.AI;
 
+using StandardBrain = GClass26;
+using Selector = GClass454;
+
 namespace friendlyPMC.Components.Tactics
 {
     /** 
      * This class is not meant to be used directly as a brain layer, but within one
      * Ovewrite of "Kill Logic" layer that is able to use grenader launcher as support
      * **/
-    public class FollowerGuard : GClass52
+    public class FollowerGuard : GClass59
     {
         protected float coverTimer = 0f;
         protected float holdTimer = 0f;
@@ -27,13 +30,13 @@ namespace friendlyPMC.Components.Tactics
 
         private FollowerCommonLayer commonLayer;
 
-        private float float_2 = 0f;
+        private float float_6 = 0f;
         private float float_10 = 0f;
 
         private float float_11 = 0f;
         private readonly List<Vector3> list_1 = new List<Vector3>();
 
-        private readonly GClass441 gclass396_0 = null;
+        private readonly Selector gclass396_0 = null;
 
         public CustomNavigationPoint NavigationPoint
         {
@@ -56,7 +59,7 @@ namespace friendlyPMC.Components.Tactics
             }
             else commonLayer = new FollowerCommonLayer(bot, priority);
 
-            gclass396_0 = botOwner_0.WeaponManager.Selector as GClass441;
+            gclass396_0 = botOwner_0.WeaponManager.Selector as Selector;
         }
 
         public override string Name()
@@ -107,7 +110,7 @@ namespace friendlyPMC.Components.Tactics
             }
         }
 
-        public override void DecisionChanged(AICoreActionResultStruct<BotLogicDecision>? prevDecision, AICoreActionResultStruct<BotLogicDecision> nextDecision)
+        public override void DecisionChanged(AICoreActionResultStruct<BotLogicDecision, StandardBrain>? prevDecision, AICoreActionResultStruct<BotLogicDecision, StandardBrain> nextDecision)
         {
             commonLayer.DecisionChanged(prevDecision, nextDecision);
             base.DecisionChanged(prevDecision, nextDecision);
@@ -116,17 +119,17 @@ namespace friendlyPMC.Components.Tactics
         public bool HasGrenadeLauncher()
         {
             if (!botOwner_0.WeaponManager.Selector.CanChangeToSecondWeapons) return false;
-            GClass441 selector = botOwner_0.WeaponManager.Selector as GClass441;
+            Selector selector = botOwner_0.WeaponManager.Selector as Selector;
 
-            if (selector != null && (selector.SecondPrimaryWeapon as Weapon) != null && (selector.SecondPrimaryWeapon as Weapon).IsGrenadeLauncher)
+            if (selector != null && (selector.SecondPrimaryWeaponItem as Weapon) != null && (selector.SecondPrimaryWeaponItem as Weapon).IsGrenadeLauncher)
             {
                 return true;
             }
 
             return false;
         }
-        // simplified version of method_29 for GClass52
-        public AICoreActionResultStruct<BotLogicDecision>? SuppressFire(bool grenadePriority)
+        // simplified version of method_30 for GClass52
+        public AICoreActionResultStruct<BotLogicDecision, StandardBrain>? SuppressFire(bool grenadePriority)
         {
             ThrowWeapType? throwWeapType = null;
             EnemyInfo enemyInfo = this.botOwner_0.Memory.GoalEnemy;
@@ -135,14 +138,14 @@ namespace friendlyPMC.Components.Tactics
                 if (throwWeapType != null && this.botOwner_0.WeaponManager.Grenades.HaveGrenadeOfType(throwWeapType.Value) && this.botOwner_0.SuppressGrenade.Init(enemyInfo, throwWeapType, null, AIGreandeAng.ang45))
                 {
                     this.HoldFor(this.botOwner_0.Settings.FileSettings.Boss.KILLA_AFTER_GRENADE_SUPPRESS_DELAY);
-                    return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.suppressGrenade, "SupGrenade");
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.suppressGrenade, "SupGrenade");
                 }
                 throwWeapType = new ThrowWeapType?(ThrowWeapType.frag_grenade);
                 if (this.botOwner_0.WeaponManager.Grenades.HaveGrenadeOfType(throwWeapType.Value))
                 {
                     if (this.botOwner_0.SuppressGrenade.Init(enemyInfo, throwWeapType, null, AIGreandeAng.ang45))
                     {
-                        return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.suppressGrenade, "SupGrenade2");
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.suppressGrenade, "SupGrenade2");
                     }
                 }
                 else
@@ -150,7 +153,7 @@ namespace friendlyPMC.Components.Tactics
                     throwWeapType = new ThrowWeapType?(ThrowWeapType.stun_grenade);
                     if (this.botOwner_0.WeaponManager.Grenades.HaveGrenadeOfType(throwWeapType.Value) && this.botOwner_0.SuppressGrenade.Init(enemyInfo, throwWeapType, null, AIGreandeAng.ang45))
                     {
-                        return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.suppressGrenade, "SupGrenade3");
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.suppressGrenade, "SupGrenade3");
                     }
                 }
             }
@@ -159,25 +162,25 @@ namespace friendlyPMC.Components.Tactics
             {
                 this.botOwner_0.SuppressShoot.Init(enemyInfo, null);
                 botOwner_0.Steering.LookToPoint(enemyInfo.GetCenterPart());
-                return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.suppressFire, "SupFire");
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.suppressFire, "SupFire");
             }
             CustomNavigationPoint customNavigationPoint;
-            if (!this.method_28(shootPointClass, this.botOwner_0.Settings.FileSettings.Boss.KILLA_DIST_TO_GO_TO_SUPPRESS, out customNavigationPoint) && customNavigationPoint != null)
+            if (!this.method_29(shootPointClass, this.botOwner_0.Settings.FileSettings.Boss.KILLA_DIST_TO_GO_TO_SUPPRESS, out customNavigationPoint) && customNavigationPoint != null)
             {
                 this.botOwner_0.SuppressShoot.Init(enemyInfo, customNavigationPoint);
                 botOwner_0.Steering.LookToPoint(enemyInfo.GetCenterPart());
-                return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.suppressFire, "SupFire2");
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.suppressFire, "SupFire2");
             }
 
             return null;
         }
 
-        public AICoreActionResultStruct<BotLogicDecision>? GetSuppressDecision()
+        public AICoreActionResultStruct<BotLogicDecision, StandardBrain>? GetSuppressDecision()
         {
 
-            if (float_2 < Time.time) return null;
+            if (float_6 < Time.time) return null;
 
-            float_2 = Time.time + GClass824.Random(3f, 5f);
+            float_6 = Time.time + Utils.Utils.Random(3f, 5f);
 
             Vector3 playerPos = commonLayer.HasBoss() ? commonLayer.GetBoss().Player().Transform.position : botOwner_0.GetPlayer.Position;
 
@@ -213,7 +216,7 @@ namespace friendlyPMC.Components.Tactics
                     }
                     float_10 = Time.time + 60f;
                     list_1.Clear();
-                    return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.suppressFire, "grSuppress");
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.suppressFire, "grSuppress");
                 }
             }
 
@@ -223,7 +226,7 @@ namespace friendlyPMC.Components.Tactics
             {
                 if (botOwner_0.SmokeGrenade.ShallShoot())
                 {
-                    return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.shootToSmoke, "StM");
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.shootToSmoke, "StM");
                 }
                 if (botOwner_0.SmokeGrenade.IsInSmoke)
                 {
@@ -231,33 +234,35 @@ namespace friendlyPMC.Components.Tactics
                     if (customNavigationPoint_0 != null)
                     {
                         botOwner_0.Memory.SetCoverPoints(customNavigationPoint_0);
-                        return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "IsInSmoke");
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "IsInSmoke");
                     }
                 }
             }
 
             if (!botOwner_0.Memory.GoalEnemy.IsSuppressed() && goalEnemy.ShallISuppress())
             {
-                bool useGrenade = botOwner_0.Settings.FileSettings.Core.CanGrenade && GClass824.Random(0f, 2f) > 1f && Utils.Enemy.Distance(botOwner_0) == Utils.Enemy.EnemyDistance.Close;
+                bool useGrenade = botOwner_0.Settings.FileSettings.Core.CanGrenade && Utils.Utils.Random(0f, 2f) > 1f && Utils.Enemy.Distance(botOwner_0) == Utils.Enemy.EnemyDistance.Close;
 
                 if ((playerPos - goalEnemy.CurrPosition).sqrMagnitude < 12f * 12f)
                 {
                     useGrenade = false;
                 }
 
-                AICoreActionResultStruct<BotLogicDecision>? suppress = SuppressFire(useGrenade);
+                AICoreActionResultStruct<BotLogicDecision, StandardBrain>? suppress = SuppressFire(useGrenade);
                 if (suppress.HasValue) return suppress.Value;
-                return new AICoreActionResultStruct<BotLogicDecision>(SuppressFallback(), "No Sup");
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(SuppressFallback(), "No Sup");
             }
 
             return null;
         }
 
-        public override AICoreActionResultStruct<BotLogicDecision> GetDecision()
+        public override AICoreActionResultStruct<BotLogicDecision, StandardBrain> GetDecision()
         {
             Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
-            bool enemyVisible = botOwner_0.Memory.GoalEnemy.IsVisible;
-            Vector3 enemyPos = botOwner_0.Memory.GoalEnemy.CurrPosition;
+            EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
+            bool enemyVisible = goalEnemy.IsVisible;
+            Vector3 enemyPos = goalEnemy.CurrPosition;
+            float enemyDistance = goalEnemy.Distance;
 
             if (enemyVisible)
             {
@@ -271,20 +276,20 @@ namespace friendlyPMC.Components.Tactics
                     {
                         if (!commonLayer.SprintDistance(customNavigationPoint_0.Position, 25f))
                         {
-                            return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.goToCoverPointTactical, "relocate");
+                            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.goToCoverPointTactical, "relocate");
                         }
-                        return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "relocateFast");
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "relocateFast");
                     }
 
                     // - fallback
-                    return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.dogFight, "dgf");
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.dogFight, "dgf");
 
                 }
                 else
                 {
                     // - try to shot enemy
                     if (botOwner_0.Memory.CurCustomCoverPoint != null && botOwner_0.Memory.CurCustomCoverPoint.CanIShootToEnemy)
-                        return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.shootFromCover, "shootFromCover");
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.shootFromCover, "shootFromCover");
                     // - else find better spot
                     else
                     {
@@ -296,7 +301,19 @@ namespace friendlyPMC.Components.Tactics
                             getClose = true;
                             botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Attack);
                         }
-                        return new AICoreActionResultStruct<BotLogicDecision>(getClose ? BotLogicDecision.attackMoving : BotLogicDecision.goToCoverPointTactical, getClose ? "getInCloseSlow" : "relocate");
+
+                        if (getClose)
+                        {
+                            botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Attack);
+                            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.goToEnemy, "pushEnemy");
+                        }
+                        else
+                        {
+                            GetClosestAttackCoverPoint(botOwner_0.Position, 30f);
+                        }
+
+                        if (customNavigationPoint_0 != null)
+                            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(getClose ? BotLogicDecision.attackMoving : BotLogicDecision.goToCoverPointTactical, getClose ? "getInCloseSlow" : "relocate");
                     }
                 }
             }
@@ -304,7 +321,7 @@ namespace friendlyPMC.Components.Tactics
             else
             {
                 // - see if we can do a supress
-                AICoreActionResultStruct<BotLogicDecision>? supportDecision = null;
+                AICoreActionResultStruct<BotLogicDecision, StandardBrain>? supportDecision = null;
 
                 try
                 {
@@ -322,37 +339,37 @@ namespace friendlyPMC.Components.Tactics
                 if (
                     Enemy.Distance(botOwner_0) <= Enemy.EnemyDistance.Close && Enemy.GetEnemiesAtLocation(botOwner_0, botOwner_0.Memory.GoalEnemy, enemyPos) < 4)
                 {
-                    GetClosestAttackCoverPoint(enemyPos, Props.coverSearchRadius);
+                    GetApproachablePoint(true);
                     if (customNavigationPoint_0 != null)
                     {
-                        return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.goToCoverPointTactical, "getInCloseSlow");
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.attackMoving, "getInCloseSlow");
                     }
 
                     if (PusherLayer != null) return PusherLayer.EngageEnemy(true);
                     else
                     {
                         botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Attack);
-                        return new AICoreActionResultStruct<BotLogicDecision>(BaseLogicLayerSimpleAbstractClass.TryMoveToEnemy(this.botOwner_0, BotLogicDecision.goToEnemy), "pushEnemy");
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.goToEnemy, "pushEnemy");
                     }
                 }
                 else if (Enemy.Distance(botOwner_0) == Enemy.EnemyDistance.Mid)
                 {
-                    return new AICoreActionResultStruct<BotLogicDecision>((BotLogicDecision)CustomBotDecisions.GuardToCover, "coverBoss");
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.GuardToCover, "coverBoss");
                 }
                 else if (!(botOwner_0.Memory.AttackImmediately && Enemy.GetEnemiesAtLocation(botOwner_0, botOwner_0.Memory.GoalEnemy, enemyPos) < 3))
                 {
-                    return new AICoreActionResultStruct<BotLogicDecision>((BotLogicDecision)CustomBotDecisions.GuardToCover, "coverBoss");
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.GuardToCover, "coverBoss");
                 }
 
                 // - look for a shooting spot
-                GetApproachablePoint();
+                GetApproachablePoint(enemyDistance > Utils.Props.searchRadius);
                 if (customNavigationPoint_0 == null)
                     GetClosestAttackCoverPoint(commonLayer.GetBoss().realPlayer.Transform.position, 50f);
 
                 if (customNavigationPoint_0 != null && coverTimer < Time.time)
                 {
-                    coverTimer = Time.time + GClass824.Random(3f, 5f);
-                    return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "relocateFast");
+                    coverTimer = Time.time + Utils.Utils.Random(3f, 5f);
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "relocateFast");
                 }
 
                 if (commonLayer.ShallGoNearBoss())
@@ -364,23 +381,23 @@ namespace friendlyPMC.Components.Tactics
                         if (!commonLayer.SprintDistance(customNavigationPoint_0.Position))
                         {
                             botOwner_0.GoToSomePointData.SetPoint(customNavigationPoint_0.Position);
-                            return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.goToPoint, "regroupToBoss");
+                            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.goToPoint, "regroupToBoss");
                         }
                         else
-                            return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "regroupToBossFast");
+                            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "regroupToBossFast");
                     }
                 }
-
-                return new AICoreActionResultStruct<BotLogicDecision>((BotLogicDecision)CustomBotDecisions.GuardToCover, "coverBoss");
             }
+            // - fallback
+            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.GuardToCover, "coverBoss");
         }
 
-        public AICoreActionResultStruct<BotLogicDecision> GrenadierDecision()
+        public AICoreActionResultStruct<BotLogicDecision, StandardBrain> GrenadierDecision()
         {
-            return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.suppressFire, "suppressFireLauncher");
+            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.suppressFire, "suppressFireLauncher");
         }
 
-        public AICoreActionResultStruct<BotLogicDecision>? CanDoGrenadierSuppressRequest(Ray rayDirection)
+        public AICoreActionResultStruct<BotLogicDecision, StandardBrain>? CanDoGrenadierSuppressRequest(Ray rayDirection)
         {
             if (!HasGrenadeLauncher()) return null;
 
@@ -484,71 +501,90 @@ namespace friendlyPMC.Components.Tactics
         /**
          * Action to switch to shotgun when closing in on the enemy
          */
-        public void AutoToShotgun(AICoreActionResultStruct<BotLogicDecision> decision)
+        public void AutoToShotgun(AICoreActionResultStruct<BotLogicDecision, StandardBrain> decision)
         {
-            if (!botOwner_0.WeaponManager.Selector.CanChangeToSecondWeapons) return;
-            if (botOwner_0.WeaponManager.Selector.SecondPrimaryWeapon is ShotgunItemClass == false) return;
-
-            List<string> decisions = new List<string> {
-                "relocateFast",
-                "getInCloseSlow",
-                "getInCloseFast",
-                "pushEnemy"
-
-            };
-
-            List<string> closeDecisions = new List<string> {
-                "enemy.Search",
-                "wait4it",
-                "waitAbit",
-                "coverBoss",
-                "getInCloseSlow",
-            };
-
-            List<string> ignoreDecisions = new List<string> {
-                "runToHeal",
-                "healInCover",
-                "usingStims",
-                "moveToHeal"
-            };
-
-            Utils.Enemy.EnemyDistance enemyDistant = Utils.Enemy.Distance(botOwner_0);
-            bool isclose = enemyDistant <= Utils.Enemy.EnemyDistance.Close;
-            if (isclose && botOwner_0.Memory.GoalEnemy.PersonalLastSeenTime <= 1f) isclose = false;
-
-            if (ignoreDecisions.Contains(decision.Reason)) return;
-
-            EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
-
-            if (goalEnemy == null) return;
-
-            if (botOwner_0.Memory.GoalEnemy.HaveSeen && Time.time - botOwner_0.Memory.GoalEnemy.PersonalLastSeenTime > 1.2f && (float_11 < Time.time || isclose))
+            try
             {
-                float_11 = Time.time + GClass824.Random(3f, 5f);
-                // switch back to primary weapon if we are not in a close combat situation
-                if (
-                    (!isclose && !decisions.Contains(decision.Reason)) ||
-                    (isclose && !closeDecisions.Contains(decision.Reason))
-                )
-                {
-                    if (botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EquipmentSlot.FirstPrimaryWeapon) return;
+                bool canDo = botOwner_0.WeaponManager.Selector.CanChangeToSecondWeapons;
 
-                    Weapon primaryWeapon = botOwner_0.GetPlayer.InventoryController.Inventory.Equipment.GetSlot(EquipmentSlot.FirstPrimaryWeapon).ContainedItem as Weapon;
-                    if (primaryWeapon != null && primaryWeapon.GetCurrentMagazine() != null && primaryWeapon.GetCurrentMagazine().Cartridges.Count > 0)
+                if (!canDo) return;
+
+                canDo = botOwner_0.WeaponManager.Selector.SecondPrimaryWeaponItem != null;
+
+                if (!canDo) return;
+
+                canDo = botOwner_0.WeaponManager.Selector.SecondPrimaryWeaponItem is ShotgunItemClass;
+
+                if (!canDo) return;
+
+
+
+                EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
+
+                if (goalEnemy == null) return;
+
+                List<string> decisions = new List<string> {
+                    "relocateFast",
+                    "getInCloseSlow",
+                    "getInCloseFast",
+                    "pushEnemy"
+
+                };
+
+                List<string> closeDecisions = new List<string> {
+                    "enemy.Search",
+                    "wait4it",
+                    "waitAbit",
+                    "coverBoss",
+                    "getInCloseSlow",
+                };
+
+                List<string> ignoreDecisions = new List<string> {
+                    "runToHeal",
+                    "healInCover",
+                    "usingStims",
+                    "moveToHeal"
+                };
+
+                Utils.Enemy.EnemyDistance enemyDistant = Utils.Enemy.Distance(botOwner_0);
+                bool isclose = enemyDistant <= Utils.Enemy.EnemyDistance.VeryClose;
+                if (isclose && goalEnemy.PersonalLastSeenTime <= 1f) isclose = false;
+
+                if (ignoreDecisions.Contains(decision.Reason)) return;
+
+                if (goalEnemy.HaveSeen && Time.time - goalEnemy.PersonalLastSeenTime > 1.5f && (float_11 < Time.time || isclose))
+                {
+                    float_11 = Time.time + Utils.Utils.Random(3f, 5f);
+                    // switch back to primary weapon if we are not in a close combat situation
+                    if (
+                        (!isclose && !decisions.Contains(decision.Reason)) ||
+                        (isclose && !closeDecisions.Contains(decision.Reason))
+                    )
                     {
-                        botOwner_0.WeaponManager.Selector.TryChangeToMain();
+                        if (botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EquipmentSlot.FirstPrimaryWeapon) return;
+
+                        Weapon primaryWeapon = botOwner_0.GetPlayer.InventoryController.Inventory.Equipment.GetSlot(EquipmentSlot.FirstPrimaryWeapon).ContainedItem as Weapon;
+                        if (primaryWeapon != null && primaryWeapon.GetCurrentMagazine() != null && primaryWeapon.GetCurrentMagazine().Cartridges.Count > 0)
+                        {
+                            botOwner_0.WeaponManager.Selector.TryChangeToMain();
+                        }
+
+                        return;
                     }
+                    // switch to shotgun if we are in close combat situation or closing in on the enemy
+                    if (botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EquipmentSlot.SecondPrimaryWeapon) return;
 
-                    return;
+                    Weapon SecondaryWeapon = botOwner_0.GetPlayer.InventoryController.Inventory.Equipment.GetSlot(EquipmentSlot.SecondPrimaryWeapon).ContainedItem as Weapon;
+                    if (SecondaryWeapon != null && SecondaryWeapon.GetCurrentMagazine() != null && SecondaryWeapon.GetCurrentMagazine().Cartridges.Count >= 4)
+                    {
+                        botOwner_0.WeaponManager.Selector.TryChangeWeapon(true);
+                    }
                 }
-                // switch to shotgun if we are in close combat situation or closing in on the enemy
-                if (botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EquipmentSlot.SecondPrimaryWeapon) return;
-
-                Weapon SecondaryWeapon = botOwner_0.GetPlayer.InventoryController.Inventory.Equipment.GetSlot(EquipmentSlot.SecondPrimaryWeapon).ContainedItem as Weapon;
-                if (SecondaryWeapon != null && SecondaryWeapon.GetCurrentMagazine() != null && SecondaryWeapon.GetCurrentMagazine().Cartridges.Count > 0)
-                {
-                    botOwner_0.WeaponManager.Selector.TryChangeWeapon(true);
-                }
+            }
+            catch (Exception ex)
+            {
+                Modules.Logger.LogError("AutoToShotgun Error: ");
+                Modules.Logger.LogError(ex);
             }
         }
 
@@ -616,9 +652,15 @@ namespace friendlyPMC.Components.Tactics
             customNavigationPoint_0 = commonLayer.GetClosestCoverPoint(centerPosition, searchRadius);
         }
 
-        public virtual void GetApproachablePoint()
+        public virtual void GetApproachablePoint(bool inbetween = false)
         {
-            customNavigationPoint_0 = commonLayer.GetApproachableCover();
+            customNavigationPoint_0 = commonLayer.GetApproachableCover(inbetween);
+        }
+
+        public void GetAssaultPoint()
+        {
+            customNavigationPoint_0 = Utils.Covers.FindPointForAssault(botOwner_0);
+            botOwner_0.Memory.SetCoverPoints(customNavigationPoint_0);
         }
     }
 }

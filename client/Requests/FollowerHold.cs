@@ -11,7 +11,7 @@ namespace friendlyPMC.Requests
         private List<BotRequest> botRequests = null;
         public FollowerHold(Player requester) : base(requester, BotRequestType.wait)
         {
-            
+
         }
 
         public override EBotRequestMode RequestMode
@@ -33,18 +33,18 @@ namespace friendlyPMC.Requests
 
         public override bool CanStartExecute(BotOwner executor)
         {
-            if(botRequests == null)
+            if (botRequests == null)
             {
                 botRequests = AccessTools.Field(typeof(BotGroupRequestController), "_listOfRequests").GetValue(executor.BotsGroup.RequestsController) as List<BotRequest>;
             }
 
             if (botRequests != null)
             {
-                var req = botRequests.Find(request => (request is FollowerGoCheck));
-                if(req != null)
+                var req = botRequests.Find(request => request is FollowerGoCheck);
+                if (req != null)
                 {
-                    var reqExecutor = AccessTools.Field(typeof(BotRequest), "Executor").GetValue(req) as BotOwner;
-                    if(reqExecutor == executor)
+                    var reqExecutor = req.Executor;
+                    if (reqExecutor == executor)
                     {
                         return false;
                     }

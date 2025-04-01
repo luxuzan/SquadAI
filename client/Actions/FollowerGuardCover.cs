@@ -87,7 +87,7 @@ namespace friendlyPMC.Actions
                             {
                                 return true;
                             }
-                            else if (GClass369.CanIHide(point.Position, point.WallDirection, new Vector3[] { enemySpot }, mdist * mdist, true))
+                            else if (Utils.Utils.CanHide(point.Position, point.WallDirection, new Vector3[] { enemySpot }, mdist * mdist, true))
                             {
                                 return true;
                             }

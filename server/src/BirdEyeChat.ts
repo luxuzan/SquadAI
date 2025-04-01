@@ -3,7 +3,7 @@ import { IWsGroupMatchInviteAccept, KnightChatBot } from "./KnightChat";
 import { NotificationEventType } from "@spt/models/enums/NotificationEventType";
 import { MessageType } from "@spt/models/enums/MessageType";
 import { ISendMessageDetails } from "@spt/models/spt/dialog/ISendMessageDetails";
-import { IUserDialogInfo } from "@spt/models/eft/profile/ISptProfile";
+import { IUserDialogInfo } from "@spt/models/eft/profile/IUserDialogInfo";
 import { MemberCategory } from "@spt/models/enums/MemberCategory";
 
 @injectable()

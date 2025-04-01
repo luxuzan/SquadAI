@@ -2,15 +2,17 @@
 using friendlyPMC.Components;
 using UnityEngine;
 
+using StandardBrain = GClass26;
+
 namespace friendlyPMC.Actions
 {
     /**
      * Overwrite the holdPosition action for the follower to make him look to the direction of the enemy if he has one.
      */
-    public class FollowerHoldPosition : GClass256
+    public class FollowerHoldPosition : GClass271
     {
         private float timer = 0f;
-        public FollowerHoldPosition (BotOwner bot) : base(bot) 
+        public FollowerHoldPosition(BotOwner bot) : base(bot)
         {
         }
 
@@ -25,7 +27,7 @@ namespace friendlyPMC.Actions
 
             if (!botOwner_0.Memory.HaveEnemy && timer < Time.time && (brain == null || (!brain.UnderFire && !brain.WasHit)))
             {
-                timer = Time.time + GClass824.Random(3f, 6f);
+                timer = Time.time + Utils.Utils.Random(3f, 6f);
                 botOwner_0.LookData.SetLookPointByHearing(null);
             }
         }

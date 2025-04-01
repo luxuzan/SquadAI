@@ -4,14 +4,16 @@ using friendlyPMC.Components;
 using System;
 using UnityEngine;
 
+using StandardBrain = GClass26;
+
 namespace friendlyPMC.Actions
 {
     /**
      * Enhancement of the suppression fire action for a follower
      */
-    public class FollowerSuppressionFire : GClass259
+    public class FollowerSuppressionFire : GClass274
     {
-        private readonly GClass167 gclass145_0;
+        private readonly GClass180 gclass145_0;
 
         private bool _init = false;
         private bool grSupport = false;
@@ -23,7 +25,7 @@ namespace friendlyPMC.Actions
         private bool bool_1 = false;
         public FollowerSuppressionFire(BotOwner bot) : base(bot)
         {
-            gclass145_0 = new GClass167(bot);
+            gclass145_0 = new GClass180(bot);
         }
 
         protected virtual void Init()
@@ -33,7 +35,7 @@ namespace friendlyPMC.Actions
 
             _init = true;
         }
-        protected void OnAgentUpdate(AICoreActionResultStruct<BotLogicDecision> decision)
+        protected void OnAgentUpdate(AICoreActionResultStruct<BotLogicDecision, StandardBrain> decision)
         {
             if (
                 decision.Action != BotLogicDecision.suppressFire && decision.Reason != "suppressFireLauncher"
@@ -57,28 +59,28 @@ namespace friendlyPMC.Actions
             bool_1 = false;
         }
 
-        public override void Update()
+        public override void UpdateNodeByBrain(GClass27 data)
         {
             if (!_init) Init();
 
             if (grSupport && !botOwner_0.WeaponManager.Selector.IsWeaponReady) return;
 
-            var selector = botOwner_0.WeaponManager.Selector;
+            BotWeaponSelector selector = botOwner_0.WeaponManager.Selector;
 
             if (bool_1)
             {
-                gclass145_0.Update();
+                gclass145_0.UpdateNodeByBrain(data);
                 return;
             }
 
             // our system that handles doing supression fire
             if (grAllowed)
             {
-                if (selector.SecondPrimaryWeapon as Weapon == null || !(selector.SecondPrimaryWeapon as Weapon).IsGrenadeLauncher)
+                if (selector.SecondPrimaryWeaponItem as Weapon == null || !(selector.SecondPrimaryWeaponItem as Weapon).IsGrenadeLauncher)
                 {
                     // - no grenade launcher, switch to game's system
                     grAllowed = false;
-                    base.Update();
+                    base.UpdateNodeByBrain(data);
                     return;
                 }
 
@@ -91,7 +93,7 @@ namespace friendlyPMC.Actions
                     {
                         botOwner_0.StopMove();
                         if (grTarget.HasValue) botOwner_0.Steering.LookToPoint(grTarget.Value);
-                        gclass145_0.Update();
+                        gclass145_0.UpdateNodeByBrain(data);
                         bool_1 = true;
                     }
                     else
@@ -173,7 +175,7 @@ namespace friendlyPMC.Actions
             }
             // game's system suppression 
             grAllowed = false;
-            base.Update();
+            base.UpdateNodeByBrain(data);
         }
     }
 }

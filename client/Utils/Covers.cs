@@ -38,7 +38,7 @@ namespace friendlyPMC.Utils
         public static CustomNavigationPoint GetClosestCoverPoint(BotOwner botOwner, Vector3 centerPosition, float searchRadius, Func<CustomNavigationPoint, bool> extraChecks = null)
         {
             pitAIBossPlayer boss = botOwner.BotFollower.HaveBoss ? botOwner.BotFollower.BossToFollow as pitAIBossPlayer : null;
-            
+
             searchRadius = Math.Min(searchRadius, STATIC_DISTANCE);
 
             List<CustomNavigationPoint> areaCovers = botOwner.Covers.GetClosePoints(centerPosition, searchRadius);
@@ -312,6 +312,8 @@ namespace friendlyPMC.Utils
             float angleStep = 360f / numSteps;
             float scanDistance = maxRadius;
 
+            float _weaponShootDistMaxSqr = botOwner.LookSensor.MaxShootDist * botOwner.LookSensor.MaxShootDist;
+
             // evaluate positions around the bot in a circular pattern
             for (int i = 0; i < numSteps; i++)
             {
@@ -333,7 +335,13 @@ namespace friendlyPMC.Utils
                 bool canShoot = false;
                 foreach (var target in shootTarget)
                 {
-                    ShootPointClass shootPoint = new ShootPointClass(target, 0.8f);
+                    ShootPointClass shootPoint = new ShootPointClass(target, 1f);
+
+                    if ((navMeshHit.position - shootPoint.Point).sqrMagnitude >= _weaponShootDistMaxSqr)
+                    {
+                        break;
+                    }
+
                     if (Utils.CanShootToTarget(shootPoint, navMeshHit.position + botWeaponOffset, Mask, false) ||
                         Utils.CanShootToTarget(shootPoint, navMeshHit.position + botWeaponOffset * 0.5f, Mask, false))
                     {
@@ -346,6 +354,28 @@ namespace friendlyPMC.Utils
             }
 
             return null;
+        }
+
+        public static CustomNavigationPoint FindPointForAssault(BotOwner botOwner)
+        {
+            
+            ShootPointClass shootPointClass = botOwner.CurrentEnemyTargetPosition(true);
+            CoverShootType coverShootType = CoverShootType.shoot;
+            if (shootPointClass == null)
+            {
+                coverShootType = CoverShootType.hide;
+            }
+            PointsArrayType pointsArrayType = PointsArrayType.both;
+            float num = 1600f;
+            int num2 = 20;
+            CoverSearchData coverSearchData = new CoverSearchData((botOwner.Position + botOwner.Memory.GoalEnemy.CurrPosition) * 0.5f, botOwner.CoverSearchInfo, coverShootType, num, 0f, CoverSearchType.distToToCenter, shootPointClass, null, new Vector3?(botOwner.Position), ECheckSHootHide.shootAndHide, new CoverSearchDefenceDataClass(0f), PointsArrayType.covers, false, null, new int?(num2), "Default");
+            coverSearchData.UseSelfFindPoint = false;
+            coverSearchData.ArrayType = pointsArrayType;
+            coverSearchData.UseLineCastToCover = true;
+            CustomNavigationPoint coverPointMain = botOwner.BotsGroup.CoverPointMaster.GetCoverPointMain(coverSearchData, false);
+            botOwner.Memory.BotCurrentCoverInfo.SetCover(coverPointMain, true);
+            
+            return coverPointMain;
         }
     }
 }

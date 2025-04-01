@@ -17,20 +17,18 @@ namespace friendlyPMC.Actions
 
             if (bot.BotState == EBotState.Active && !bot.IsDead)
             {
-                // if boss did not see anyone, look in the direction he was looking
-                if (closest == null)
+                //look in the direction he was looking
+                Vector3 bossPosition = bot.BotFollower.BossToFollow.Player().Transform.position;
+                Vector3 bossLookDirection = bot.BotFollower.BossToFollow.Player().LookDirection;
+
+                FollowerBrain brain = bot.Brain.BaseBrain as FollowerBrain;
+                if (brain != null && bot.BotFollower.HaveBoss && !bot.Memory.HaveEnemy)
                 {
-                    FollowerBrain brain = bot.Brain.BaseBrain as FollowerBrain;
-                    if (brain != null && bot.BotFollower.HaveBoss)
-                    {
-                        Vector3 bossPosition = bot.BotFollower.BossToFollow.Player().Transform.position;
-                        Vector3 bossLookDirection = bot.BotFollower.BossToFollow.Player().LookDirection;
-                        
-                        brain.FakeShot(bossPosition + bossLookDirection.normalized * 50f);
-                    }
+                    brain.FakeShot(bossPosition + bossLookDirection.normalized * 50f);
                 }
-                // else make the closest reported enemy an active enemy
-                else
+
+                // make the closest reported enemy an active enemy
+                if (closest != null)
                 {
                     Modules.Logger.LogInfo("Player has seen " + closest.Profile.Nickname);
                     try

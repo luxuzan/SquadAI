@@ -7,12 +7,14 @@ using UnityEngine;
 using friendlyPMC.Modules;
 using friendlyPMC.Components;
 
+using StandardBrain = GClass26;
+
 namespace friendlyPMC.Actions
 {
     /**
      * A modified version of the FollowerPatrol class to ensure our followers stay around the player boss
      */
-    public class FollowerPatrol : BaseNodeAbstractClass
+    public class FollowerPatrol : GClass193<StandardBrain>
     {
 
         protected Player player_0;
@@ -79,7 +81,7 @@ namespace friendlyPMC.Actions
 
             init = true;
         }
-        private void OnAgentUpdate(AICoreActionResultStruct<BotLogicDecision> decision)
+        private void OnAgentUpdate(AICoreActionResultStruct<BotLogicDecision, StandardBrain> decision)
         {
             if (
                 botOwner_0.Memory.HaveEnemy
@@ -115,7 +117,7 @@ namespace friendlyPMC.Actions
             init = false;
         }
 
-        public override void Update()
+        public override void UpdateNodeByBrain(StandardBrain data)
         {
 
             FollowerBrain brain = botOwner_0.Brain.BaseBrain as FollowerBrain;
@@ -168,7 +170,7 @@ namespace friendlyPMC.Actions
             if (float_3 < Time.time)
             {
 
-                float_3 = Time.time + GClass824.Random(1f, 2f);
+                float_3 = Time.time + Utils.Utils.Random(1f, 2f);
 
                 Vector3 leaderPosition = player_0.Transform.position;
                 FollowerBrain brain = botOwner_0.Brain.BaseBrain as FollowerBrain;
@@ -263,8 +265,8 @@ namespace friendlyPMC.Actions
                         nocover = true;
                         float minR = Mathf.Min(1f, reachDist * 0.19f);
                         float maxR = Mathf.Min(5f, reachDist * 0.65f);
-                        float num2 = (float)GClass824.RandomSing() * GClass824.Random(minR, maxR);
-                        float num3 = (float)GClass824.RandomSing() * GClass824.Random(minR, maxR);
+                        float num2 = (float)Utils.Utils.RandomSing() * Utils.Utils.Random(minR, maxR);
+                        float num3 = (float)Utils.Utils.RandomSing() * Utils.Utils.Random(minR, maxR);
                         float x = num2 + leaderPosition.x;
                         float z = num3 + leaderPosition.z;
 
@@ -413,7 +415,7 @@ namespace friendlyPMC.Actions
                 {
                     botOwner_0.StopMove();
                     if (!wasHit) botOwner_0.LookData.SetLookPointByHearing(null);
-                    float_6 = Time.time + GClass824.Random(6f, 10f);
+                    float_6 = Time.time + Utils.Utils.Random(6f, 10f);
                 }
                 else if (!wasHit) botOwner_0.Steering.LookToMovingDirection();
 

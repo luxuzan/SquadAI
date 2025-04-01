@@ -2,97 +2,112 @@ using UnityEngine;
 using System.IO;
 using System.Collections;
 using UnityEngine.Networking;
+using Comfort.Common;
+using EFT.UI;
+using System.Threading.Tasks;
+using System;
+using System.Collections.Generic;
 
 namespace friendlyPMC.Modules
 {
     internal class RadioSound : MonoBehaviour
     {
-        private AudioSource audioSourceRadio;
-        private AudioSource audioSourceLocation;
-        private AudioClip radioSounnd;
 
-        private AudioClip locationPing;
 
-        public void Enable()
+        private AudioClip radioClip;
+        private AudioClip locationClip;
+
+        public async void Enable()
         {
-            audioSourceRadio = gameObject.AddComponent<AudioSource>();
-            audioSourceLocation = gameObject.AddComponent<AudioSource>();
 
+            List<AudioClip> sounds = await GetSound();
+            radioClip = sounds[0];
+            locationClip = sounds[1];
+        }
+
+        private async Task<List<AudioClip>> GetSound()
+        {
+            List<AudioClip> audioClips = new List<AudioClip>();
             string dllPath = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
 
-            string soundFilePath = Path.Combine(dllPath, "friendlyPMC", "RadioChat.wav");
-            StartCoroutine(LoadRadioAudioClip(soundFilePath));
+            string soundFilePath = Path.Combine(dllPath, "radiochat.ogg");
+            
+            audioClips.Add(await LoadAudioClip("file://" + soundFilePath));
 
-            soundFilePath = Path.Combine(dllPath, "friendlyPMC", "locationPing.wav");
-            StartCoroutine(LoadLocationAudioClip(soundFilePath));
+            soundFilePath = Path.Combine(dllPath, "locationping.ogg");
+            audioClips.Add(await LoadAudioClip("file://" + soundFilePath));
+
+            return audioClips;
         }
 
-        private IEnumerator LoadRadioAudioClip(string filePath)
+
+        public static async Task<AudioClip> LoadAudioClip(string uri)
         {
-            if (File.Exists(filePath))
+
+            using (UnityWebRequest req = UnityWebRequestMultimedia.GetAudioClip(uri, AudioType.OGGVORBIS))
             {
-                using (UnityWebRequest req = UnityWebRequestMultimedia.GetAudioClip("file:///" + filePath, AudioType.WAV))
+                var asyncOperation = req.SendWebRequest();
+
+                while (!asyncOperation.isDone) await Task.Yield();
+
+                if (!req.isNetworkError && !req.isHttpError)
                 {
-                    yield return req.SendWebRequest();
+                    var result = DownloadHandlerAudioClip.GetContent(req);
 
-                    if (req.isNetworkError || req.isHttpError)
-                    {
-                        Logger.LogError($"Failed to load audio file: {req.error}"); ;
-                        yield break;
-                    }
-
-                    radioSounnd = DownloadHandlerAudioClip.GetContent(req);
-                    yield break;
+                    result.LoadAudioData();
+                    while (result.loadState != AudioDataLoadState.Loaded) await Task.Yield();
+                    return result;
+                }
+                else
+                {
+                    Logger.LogError($"Failed to load audio file: {req.error}");
+                    return null;
                 }
             }
-            else
-            {
-                Logger.LogError($"Audio file not found: {filePath}");
-            }
         }
 
-        private IEnumerator LoadLocationAudioClip(string filePath)
+        public async void PlayRadioSound()
         {
-            if (File.Exists(filePath))
+            try
             {
-                using (UnityWebRequest req = UnityWebRequestMultimedia.GetAudioClip("file:///" + filePath, AudioType.WAV))
-                {
-                    yield return req.SendWebRequest();
+                if (radioClip == null) return;
 
-                    if (req.isNetworkError || req.isHttpError)
-                    {
-                        Logger.LogError($"Failed to load audio file: {req.error}"); ;
-                        yield break;
-                    }
-
-                    locationPing = DownloadHandlerAudioClip.GetContent(req);
-                    yield break;
-                }
-            }
-            else
-            {
-                Logger.LogError($"Audio file not found: {filePath}");
-            }
-        }
-
-        public void PlayRadioSound()
-        {
-            if (radioSounnd != null)
-            {
-                audioSourceRadio.panStereo = 0.0f;
                 float level = (friendlyPMC.statusSound.Value / 100f) * 0.5f;
-                audioSourceRadio.volume = level;
-                audioSourceRadio.PlayOneShot(radioSounnd);
+                // try to fetch the sound again if it's not loaded
+                if (radioClip.length == 0)
+                {
+                    string dllPath = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
+                    string soundFilePath = Path.Combine(dllPath, "radiochat.ogg");
+                    radioClip = await LoadAudioClip("file://" + soundFilePath);
+                }
+
+                Singleton<GUISounds>.Instance.PlaySound(radioClip, false, true, level);
             }
+            catch (System.Exception e)
+            {
+                Logger.LogError(e);
+            }   
         }
 
-        public void PlayLocationSound(float stereoPan)
+        public async void PlayLocationSound(float pan)
         {
-            if (locationPing != null)
+            if (locationClip == null) return;
+            try
             {
-                audioSourceLocation.panStereo = stereoPan;
-                audioSourceLocation.volume = (friendlyPMC.statusSound.Value / 100f) * 0.2f;
-                audioSourceLocation.PlayOneShot(locationPing);
+                float level = (friendlyPMC.statusSound.Value / 100f) * 0.6f;
+                // try to fetch the sound again if it's not loaded
+                if (locationClip.length == 0)
+                {
+                    string dllPath = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
+                    string soundFilePath = Path.Combine(dllPath, "locationping.ogg");
+                    locationClip = await LoadAudioClip("file://" + soundFilePath);
+                }
+
+                Singleton<BetterAudio>.Instance.PlayNonspatial(locationClip, BetterAudio.AudioSourceGroupType.Nonspatial, pan, level);
+            }
+            catch (System.Exception e)
+            {
+                Logger.LogError(e);
             }
         }
     }

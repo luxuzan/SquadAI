@@ -1,27 +1,27 @@
 ﻿using EFT;
-using HarmonyLib;
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
+
+using StandardBrain = GClass26;
 
 namespace friendlyPMC.Actions
 {
     /**
      * A combination of the attackMoving and goToEnemy to use our cover system for "goToEnemy" decision
      */
-    public class FollowerGoToEnemy : GClass185
+    public class FollowerGoToEnemy : GClass198
     {
         private bool shouldSprint = false;
 
-        private float float_0 = 0f;
-        private float float_1 = 0f;
+        private float float_3 = 0f;
+        private float float_4 = 0f;
 
         public FollowerGoToEnemy(BotOwner bot) : base(bot)
         {
         }
 
-        public override void Update()
+        public override void UpdateNodeByBrain(StandardBrain data)
         {
             EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
 
@@ -35,12 +35,12 @@ namespace friendlyPMC.Actions
                 flag = true;
                 botOwner_0.Steering.LookToPoint(goalEnemy.GetCenterPart());
                 botOwner_0.StopMove();
-                gclass158_0.Update();
+                gclass171_0.UpdateNodeByBrain(data as GClass27);
                 return;
             }
             else if (!goalEnemy.IsVisible && Time.time - goalEnemy.GroupInfo.EnemyLastSeenTimeSense >= 5f)
             {
-                botOwner_0.LookData.SetLookPointByHearing(null);
+                AimingAndShoot(data);
             }
             else
             {
@@ -58,7 +58,7 @@ namespace friendlyPMC.Actions
                 }
                 if (flag2 && goalEnemy.IsVisible && goalEnemy.CanShoot)
                 {
-                    AimAndMove();
+                    AimAndMove(data);
                     return;
                 }
                 if (flag2)
@@ -70,7 +70,7 @@ namespace friendlyPMC.Actions
                 }
                 else if (!shouldSprint)
                 {
-                    AimAndMove();
+                    AimAndMove(data);
                 }
             }
             else
@@ -86,16 +86,16 @@ namespace friendlyPMC.Actions
 
         public void NotMovingCheck()
         {
-            if (float_0 > Time.time)
+            if (float_3 > Time.time)
             {
                 return;
             }
-            float_0 = Time.time + 3f;
+            float_3 = Time.time + 3f;
             Vector3 currPosition = botOwner_0.Memory.GoalEnemy.CurrPosition;
             TryMoveToEnemy(currPosition);
         }
 
-        public void AimAndMove()
+        public void AimAndMove(StandardBrain data)
         {
 
             bool flag;
@@ -111,9 +111,9 @@ namespace friendlyPMC.Actions
             }
 
 
-            if (float_1 < Time.time)
+            if (float_4 < Time.time)
             {
-                float_1 = Time.time + 2f;
+                float_4 = Time.time + 2f;
                 var shootPointClass = botOwner_0.CurrentEnemyTargetPosition(true);
                 var point = Utils.Covers.GetClosestCoverPoint(botOwner_0, centerPos, 50f, cover =>
                 {
@@ -137,9 +137,29 @@ namespace friendlyPMC.Actions
 
             botOwner_0.BotAttackManager.UpdateNextTick();
 
-            AimingAndShoot();
+            AimingAndShoot(data);
         }
 
+        public override void AimingAndShoot(StandardBrain data)
+        {
+            EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
+            if (goalEnemy != null && goalEnemy.CanShoot && goalEnemy.IsVisible)
+            {
+                gclass171_0.UpdateNodeByBrain(data as GClass27);
+                return;
+            }
+            Vector3 botPos = botOwner_0.GetPlayer.Transform.position;
+            Vector3 corner = botOwner_0.Mover.CurrentCornerPoint;
+
+            if (Utils.Covers.IsPointBetween(corner, botPos, goalEnemy.CurrPosition))
+            {
+                botOwner_0.Steering.LookToPoint(corner - botOwner_0.Position + Vector3.up * 0.5f);
+            }
+            else
+            {
+                botOwner_0.Steering.LookToPoint(goalEnemy.GetCenterPart());
+            }
+        }
         // replication of MoveToEnemyData.TryToMoveToEnemy, but adapted to use our cover system
         public bool TryMoveToEnemy(Vector3 targetPoint)
         {

@@ -24,7 +24,7 @@ namespace friendlyPMC.Components
         protected BotOwner _bot;
         protected pitAIBossPlayer _player;
 
-        protected GClass580 settingModif;
+        protected GClass595 settingModif;
 
         protected bool _IsSquadMate = false;
 
@@ -50,7 +50,7 @@ namespace friendlyPMC.Components
 
             _IsSquadMate = isSquad;
 
-            settingModif = new GClass580(1.2f, 1.2f, 1f, 1.1f, 1f, 1f, 1.2f, 1f, 1f);
+            settingModif = new GClass595(0.8f, 0.8f, 1f, 0.9f, 1f, 1f, 1f, 1f, 1f);
 
             NpcMessage.AddNpc(bot, isSquad);
 
@@ -115,23 +115,6 @@ namespace friendlyPMC.Components
                     Modules.Logger.LogInfo("Looting brain not found");
                 }
             }
-            // remove questing brain, if present
-            /*if (QuestingPatch.isQuestingInstalled())
-            {
-                Type questingBrain = Type.GetType("SPTQuestingBots.BotLogic.Objective.BotObjectiveManager, SPTQuestingBots");
-                if (questingBrain != null)
-                {
-                    if (_bot.GetPlayer.gameObject.TryGetComponent(questingBrain, out Component component))
-                    {
-                        Modules.Logger.LogInfo("Questing brain found, removing it");
-                        UnityEngine.Object.Destroy(component);
-                    }
-                }
-                else
-                {
-                    Modules.Logger.LogInfo("Questing brain not found");
-                }
-            }*/
 
             // reset bot animation stances
             _bot.GetPlayer.MovementContext.SetPatrol(false);
@@ -291,12 +274,12 @@ namespace friendlyPMC.Components
             if (isPickedUp)
             {
                 // ensure bot sees the player's group as his group
-                var botsGroupField = AccessTools.Field(typeof(BotMemoryClass), "botsGroup_0");
-                var _groupRequestController = AccessTools.Field(typeof(BotRequestController), "_groupRequestController");
-                (_groupRequestController.GetValue(_bot.BotRequestController) as BotGroupRequestController).OnAddRequest -= _bot.BotRequestController.method_0;
+                var _groupRequestController = _bot.BotRequestController._groupRequestController;
 
-                botsGroupField.SetValue(_bot.Memory, _bot.BotsGroup);
-                _groupRequestController.SetValue(_bot.BotRequestController, null);
+                _groupRequestController.OnAddRequest -= _bot.BotRequestController.method_0;
+
+                _bot.Memory.botsGroup_0 = _bot.BotsGroup;
+                _bot.BotRequestController._groupRequestController = null;
             }
 
             // ensure the Goons sees the new member as ally and vice versa
@@ -307,7 +290,7 @@ namespace friendlyPMC.Components
                 _bot.Settings.GetEnemyBotTypes().RemoveAll(x => _rougeTypes.Contains(x));
                 _bot.Settings.GetFriendlyBotTypes().AddRange(_rougeTypes);
 
-                var _bots = AccessTools.Field(typeof(BotSpawner), "_bots").GetValue(_bot.BotsController.BotSpawner) as BotsClass;
+                var _bots = _bot.BotsController.BotSpawner._bots;
 
                 foreach (var item in _bots.BotOwners)
                 {
@@ -361,7 +344,7 @@ namespace friendlyPMC.Components
         protected virtual void SetFollowerSettings(BotOwner bot)
         {
             // increase bot's power
-            BotDifficultySettingsClass settings = Singleton<GClass585>.Instance.GetSettings(BotDifficulty.hard, _botRole);
+            BotDifficultySettingsClass settings = Singleton<GClass600>.Instance.GetSettings(BotDifficulty.hard, _botRole);
 
             // - hardcode some settings to make the bot more efficient
             settings.FileSettings.Move.REACH_DIST = 1.5f;
@@ -371,18 +354,31 @@ namespace friendlyPMC.Components
 
             settings.FileSettings.Mind.DIST_TO_STOP_RUN_ENEMY = 15f;
             settings.FileSettings.Mind.TIME_TO_FORGOR_ABOUT_ENEMY_SEC = friendlyPMC.enemyRemember.Value;
-            settings.FileSettings.Mind.TIME_TO_FIND_ENEMY = 6f;
+            settings.FileSettings.Mind.TIME_TO_FIND_ENEMY = 5f;
             settings.FileSettings.Mind.ATTACK_IMMEDIATLY_CHANCE_0_100 = 0f;
+
             settings.FileSettings.Mind.CAN_TALK = true;
+            settings.FileSettings.Mind.TALK_WITH_QUERY = true;
+            bot.BotTalk._canSay = true;
+
+            if (!bot.BotTalk._priority.Any(x => x.Key == EPhraseTrigger.Ready))
+                bot.BotTalk._priority.Add(EPhraseTrigger.Ready, 140f);
+            if (!bot.BotTalk._priority.Any(x => x.Key == EPhraseTrigger.Going))
+                bot.BotTalk._priority.Add(EPhraseTrigger.Going, 141f);
+            if (!bot.BotTalk._priority.Any(x => x.Key == EPhraseTrigger.DontKnow))
+                bot.BotTalk._priority.Add(EPhraseTrigger.DontKnow, 142f);
+
             settings.FileSettings.Mind.CAN_STAND_BY = false;
             settings.FileSettings.Mind.CAN_TAKE_ANY_ITEM = true;
             settings.FileSettings.Mind.CAN_TAKE_ITEMS = true;
-            settings.FileSettings.Mind.TALK_WITH_QUERY = true;
             settings.FileSettings.Mind.CAN_THROW_REQUESTS = true;
             settings.FileSettings.Mind.CAN_DROP_ITEMS = true;
             settings.FileSettings.Mind.CAN_USE_MEDS = true;
             settings.FileSettings.Mind.MEDS_ONLY_SAFE_CONTAINER = false;
             settings.FileSettings.Mind.SURGE_KIT_ONLY_SAFE_CONTAINER = false;
+            settings.FileSettings.Mind.GROUP_ANY_PHRASE_DELAY = 2f;
+            settings.FileSettings.Mind.GROUP_EXACTLY_PHRASE_DELAY = 1f;
+            settings.FileSettings.Mind.GROUP_EXACTLY_PHRASE_DELAY_MAX = 1f;
 
             if (_player.realPlayer.Side != EPlayerSide.Savage)
             {
@@ -410,19 +406,38 @@ namespace friendlyPMC.Components
             settings.FileSettings.Mind.FRIEND_DEAD_AGR_LOW = -0.000001f;
             settings.FileSettings.Mind.REVENGE_FOR_SAVAGE_PLAYERS = false;
 
+            // follower can turn enemy to anyone and cares only for the boss
+            settings.GetWarnBotTypes().Clear();
+            settings.FileSettings.Mind.WARN_BOT_TYPES = new WildSpawnType[] { };
+            settings.FileSettings.Mind.REVENGE_BOT_TYPES = new WildSpawnType[] { };
+            List<WildSpawnType> friendList = settings.GetFriendlyBotTypes();
+            friendList.AddRange(Utils.Props.friendlyBotTypes);
+            settings.FileSettings.Mind.FRIENDLY_BOT_TYPES = Utils.Props.friendlyBotTypes.ToArray();
+
             // opposing sides are always enemies
             if (playerSide == EPlayerSide.Bear)
-            {
                 settings.FileSettings.Mind.DEFAULT_USEC_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
-            }
+
             else if (playerSide == EPlayerSide.Usec)
-            {
                 settings.FileSettings.Mind.DEFAULT_BEAR_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
-            }
 
             if (playerSide != EPlayerSide.Savage)
             {
                 settings.FileSettings.Mind.DEFAULT_SAVAGE_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
+                // - bad guy is hostile to everyone    
+                if (Utils.Utils.FlagGet("isBadGuy"))
+                {
+                    settings.FileSettings.Mind.DEFAULT_USEC_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
+                    settings.FileSettings.Mind.DEFAULT_BEAR_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
+
+                    List<WildSpawnType> enemyList = settings.GetEnemyBotTypes();
+
+                    if (!enemyList.Contains(WildSpawnType.pmcUSEC))
+                        enemyList.Add(WildSpawnType.pmcUSEC);
+
+                    if (!enemyList.Contains(WildSpawnType.pmcBEAR))
+                        enemyList.Add(WildSpawnType.pmcBEAR);
+                }
             }
             else
             {
@@ -430,11 +445,12 @@ namespace friendlyPMC.Components
                 settings.FileSettings.Mind.DEFAULT_BEAR_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
             }
 
-
-            // follower can turn enemy to anyone and cares the boss
-            settings.FileSettings.Mind.WARN_BOT_TYPES = new WildSpawnType[] { };
-            settings.FileSettings.Mind.REVENGE_BOT_TYPES = new WildSpawnType[] { };
-            settings.FileSettings.Mind.FRIENDLY_BOT_TYPES = Utils.Props.friendlyBotTypes.ToArray();
+            settings.FileSettings.Mind.BULLET_FEEL_CLOSE_SDIST = 2f * 2f;
+            settings.FileSettings.Mind.CHANCE_FUCK_YOU_ON_CONTACT_100 = 0;
+            settings.FileSettings.Mind.DIST_TO_ENEMY_SPOTTED_ON_HIT = 20;
+            settings.FileSettings.Mind.DOG_FIGHT_IN = 3f;
+            settings.FileSettings.Mind.DOG_FIGHT_OUT = 6f;
+            settings.FileSettings.Mind.SHOOT_INSTEAD_DOG_FIGHT = 1f;
 
             settings.FileSettings.Patrol.PICKUP_ITEMS_TO_BACKPACK_OR_CONTAINER = true;
             settings.FileSettings.Patrol.CHANCE_TO_PLAY_VOICE_WHEN_CLOSE = 50;
@@ -452,7 +468,6 @@ namespace friendlyPMC.Components
 
             settings.FileSettings.Core.CanGrenade = friendlyPMC.botGrenades.Value;
             settings.FileSettings.Core.CanRun = true;
-            settings.FileSettings.Core.AccuratySpeed = 0.25f;
 
             settings.FileSettings.Cover.CHECK_CLOSEST_FRIEND = true;
             settings.FileSettings.Cover.DOG_FIGHT_AFTER_LEAVE = 1;
@@ -465,19 +480,21 @@ namespace friendlyPMC.Components
             settings.FileSettings.Cover.SPOTTED_GRENADE_RADIUS = 24f;
             settings.FileSettings.Cover.SPOTTED_GRENADE_TIME = 7;
 
-            settings.FileSettings.Aiming.COEF_IF_MOVE = 1f;
-            settings.FileSettings.Aiming.MAX_AIM_TIME = 1.5f;
+            // - faster aiming sett
+            settings.FileSettings.Aiming.COEF_IF_MOVE = 0.7f;
+            settings.FileSettings.Aiming.BOTTOM_COEF = 0.03f;
+            settings.FileSettings.Aiming.COEF_FROM_COVER = 0.2f;
+            settings.FileSettings.Aiming.PANIC_COEF = 1f;
+
             settings.FileSettings.Aiming.SHPERE_FRIENDY_FIRE_SIZE = 0.5f;
             settings.FileSettings.Aiming.AIMING_TYPE = 6; // the head is a priority
-            settings.FileSettings.Aiming.ANY_PART_SHOOT_TIME = 0.3f; // what is this, what does it do?
+            settings.FileSettings.Aiming.ANY_PART_SHOOT_TIME = 0.3f;
             settings.FileSettings.Aiming.ANYTIME_LIGHT_WHEN_AIM_100 = 70;
-            settings.FileSettings.Aiming.BAD_SHOOTS_MAX = 3;
+            settings.FileSettings.Aiming.BAD_SHOOTS_MAX = 2;
             settings.FileSettings.Aiming.BAD_SHOOTS_MIN = 1;
-            settings.FileSettings.Aiming.MAX_AIMING_UPGRADE_BY_TIME = 0.20f;
 
 
             settings.FileSettings.Look.CAN_USE_LIGHT = true;
-            //settings.FileSettings.Look.FULL_SECTOR_VIEW = true; // seems this makes them aware of everything around them
             settings.FileSettings.Look.NIGHT_VISION_ON = 100.0f;
             settings.FileSettings.Look.NIGHT_VISION_OFF = 110.0f;
             settings.FileSettings.Look.NIGHT_VISION_DIST = 160.0f;
@@ -496,11 +513,19 @@ namespace friendlyPMC.Components
             settings.FileSettings.Look.NO_GREEN_DIST = 4.0f;
             settings.FileSettings.Look.NO_GRASS_DIST = 5.0f;
 
+            settings.FileSettings.Look.CHECK_HEAD_ANY_DIST = true;
+            settings.FileSettings.Look.MIDDLE_DIST_CAN_SHOOT_HEAD = true;
+
             settings.FileSettings.Hearing.DISPERSION_COEF = 1.6f;
             settings.FileSettings.Hearing.CLOSE_DIST = 7f;
             settings.FileSettings.Hearing.FAR_DIST = 35f;
 
             settings.FileSettings.Cover.SIT_DOWN_WHEN_HOLDING = true;
+
+            settings.FileSettings.Shoot.WAIT_NEXT_SINGLE_SHOT = 0.2f;
+            settings.FileSettings.Shoot.WAIT_NEXT_SINGLE_SHOT_LONG_MAX = 3f;
+            settings.FileSettings.Shoot.WAIT_NEXT_SINGLE_SHOT_LONG_MIN = 0.4f;
+            settings.FileSettings.Shoot.NEXT_SINGLE_SHOT_PAUSE = 4f;
 
             settings.FileSettings.Boss.EFFECT_REGENERATION_PER_MIN = 40f;
 
@@ -529,92 +554,15 @@ namespace friendlyPMC.Components
             AccessTools.Field(typeof(LookSensor), "VISIBLE_ANGLE_LIGHT").SetValue(bot.LookSensor, Mathf.Cos(settings.FileSettings.Look.VISIBLE_ANG_LIGHT * 0.017453292f));
             AccessTools.Field(typeof(LookSensor), "VISIBLE_ANGLE_NIGHTVISION").SetValue(bot.LookSensor, Mathf.Cos(settings.FileSettings.Look.VISIBLE_ANG_NIGHTVISION * 0.017453292f));
 
-            _bot.LookSensor.UpdateLook();
+            _bot.LookSensor.UpdateLook(1f);
 
         }
 
         protected void AddExtraAmmo()
         {
 
-            InventoryController inventory = GetInventoryController();
-            SearchableItemItemClass secureContainer;
+            (_bot.Brain.BaseBrain as FollowerBrain).AddExtraAmmoForWeapon();
 
-            try
-            {
-                secureContainer = (SearchableItemItemClass)inventory.Inventory.Equipment.GetSlot(EquipmentSlot.SecuredContainer).ContainedItem;
-            }
-            catch
-            {
-                Modules.Logger.LogError("Cannot access secure container of bot, extra ammo will not be added");
-                return;
-            }
-
-            if (secureContainer == null)
-            {
-                Modules.Logger.LogError("Bot has no secure container, cannot add extra ammo");
-                return;
-            }
-
-
-
-            StashGridClass stashGridClass = secureContainer.Grids.FirstOrDefault();
-
-            if (stashGridClass == null)
-            {
-                return;
-            }
-
-            Weapon weapon = _bot.AIData.Player.HandsController.Item as Weapon;
-
-            Item ammoToAdd =
-                    weapon.GetCurrentMagazine()?.FirstRealAmmo()
-                    ?? Singleton<ItemFactoryClass>.Instance.CreateItem(
-                        MongoID.Generate(),
-                        weapon.CurrentAmmoTemplate._id,
-                        null
-                    );
-
-            if (ammoToAdd == null)
-            {
-                Modules.Logger.LogError("Bot has no weapon to add ammo");
-                return;
-            }
-
-            int ammoAdded = 0;
-
-            for (int i = 0; i < 10; i++)
-            {
-                Item ammo = ammoToAdd.CloneItem();
-                ammo.StackObjectsCount = ammo.StackMaxSize;
-
-                var location = stashGridClass.FindFreeSpace(ammo);
-
-                if (location != null)
-                {
-                    var result = stashGridClass.AddItemWithoutRestrictions(ammo, location);
-
-                    if (result.Succeeded)
-                    {
-                        ammoAdded += ammo.StackObjectsCount;
-                    }
-                    else
-                    {
-                        Modules.Logger.LogError("Failed to add ammo to bot's secure container");
-                        break;
-                    }
-                }
-                else
-                {
-                    Modules.Logger.LogInfo("No more space in secure container for ammo");
-                    break;
-                }
-            }
-
-        }
-
-        public InventoryController GetInventoryController()
-        {
-            return _bot.GetPlayer.InventoryController;
         }
 
         public virtual FollowerBrain GetFollowerBrain(BotOwner bot, pitAIBossPlayer boss)
@@ -626,7 +574,7 @@ namespace friendlyPMC.Components
         {
             string name = bot.name + " " + _botRole.ToString();
 
-            return new FollowerAIAgent<BotLogicDecision>(bot.BotsController.AICoreController, bot.Brain.BaseBrain, FollowerCreateNode.ActionsList(bot), bot.gameObject, name, new Func<BotLogicDecision, GClass156>((BotLogicDecision decision) =>
+            return new FollowerAIAgent<BotLogicDecision>(bot.BotsController.AICoreController, bot.Brain.BaseBrain, FollowerCreateNode.ActionsList(bot), bot.gameObject, name, new Func<BotLogicDecision, GClass168>((BotLogicDecision decision) =>
             {
                 return FollowerCreateNode.CreateNode(decision, bot);
             }));
@@ -731,13 +679,10 @@ namespace friendlyPMC.Components
 
                 _bot.BotsGroup = group;
 
-                var botsGroupField = AccessTools.Field(typeof(BotMemoryClass), "botsGroup_0");
-                var _groupRequestController = AccessTools.Field(typeof(BotRequestController), "_groupRequestController");
-                (_groupRequestController.GetValue(_bot.BotRequestController) as BotGroupRequestController).OnAddRequest -= _bot.BotRequestController.method_0;
-                _groupRequestController.SetValue(_bot.BotRequestController, null);
+                _bot.BotRequestController._groupRequestController.OnAddRequest -= _bot.BotRequestController.method_0;
 
-                botsGroupField.SetValue(_bot.Memory, group);
-                _groupRequestController.SetValue(_bot.BotRequestController, group.RequestsController);
+                _bot.Memory.botsGroup_0 = group;
+                _bot.BotRequestController._groupRequestController = null;
 
                 _bot.GetPlayer.Profile.Info.GroupId = _grouId;
                 _bot.GetPlayer.Profile.Info.TeamId = _teamId;

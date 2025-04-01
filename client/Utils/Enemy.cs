@@ -59,7 +59,7 @@ namespace friendlyPMC.Utils
 
             float distance = Vector3.Distance(position, enemyPosition);
 
-            if (distance < 12f) return ProxyDistance.VeryClose;
+            if (distance < 17f) return ProxyDistance.VeryClose;
 
             if (distance <= 30f)
             {
@@ -87,7 +87,7 @@ namespace friendlyPMC.Utils
 
             float distance = bot.Memory.GoalEnemy.Distance;//Utils.GetNavDistance(botPosition, enemyPosition);
 
-            if (distance < 15f) return EnemyDistance.VeryClose;
+            if (distance < 18f) return EnemyDistance.VeryClose;
 
             if (distance < 31f)
             {
@@ -108,7 +108,7 @@ namespace friendlyPMC.Utils
 
         }
 
-        public static float GetEnemiesAtLocation(BotOwner bot, EnemyInfo enemy, Vector3 position, float radius = 22f)
+        public static float GetEnemiesAtLocation(BotOwner bot, EnemyInfo enemy, Vector3 position, float radius = 17f)
         {
             try
             {

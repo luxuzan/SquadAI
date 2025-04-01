@@ -10,6 +10,7 @@ using System.Reflection;
 using friendlyPMC.Components;
 using System.Linq;
 using static EFT.SpeedTree.TreeWind;
+using Comfort.Common;
 
 
 namespace friendlyPMC.Patches
@@ -22,10 +23,10 @@ namespace friendlyPMC.Patches
             return AccessTools.Method(typeof(BotOwner), "IsFollower");
 
         }
-        
+
         [PatchPrefix]
         private static bool PatchPrefix(BotOwner __instance, ref bool __result)
-        {   
+        {
 
             if (BossPlayers.IsFollower(__instance))
             {
@@ -44,7 +45,7 @@ namespace friendlyPMC.Patches
         {
             return AccessTools.Method(typeof(BotOwner), "UpdateManual");
         }
-       
+
         [PatchPostfix]
         private static void PatchPostfix(BotOwner __instance)
         {
@@ -74,17 +75,18 @@ namespace friendlyPMC.Patches
     }
     internal class BotOwnerActivatePatch : ModulePatch
     {
-        
         private static List<Action<BotOwner>> onActivate = new List<Action<BotOwner>>
         {
            new Action<BotOwner>((BotOwner bot) =>
            {
-               if(Utils.Props.BossFollowersType.LogList().AddItem(WildSpawnType.exUsec).Contains(bot.Profile.Info.Settings.Role))
+               bool isRogue = Utils.Props.BossFollowersType.LogList().AddItem(WildSpawnType.exUsec).Contains(bot.Profile.Info.Settings.Role);
+
+               if(isRogue)
                {
                    bot.Settings.FileSettings.Boss.SHALL_WARN = false;
                    bot.Settings.FileSettings.Patrol.MAX_YDIST_TO_START_WARN_REQUEST_TO_REQUESTER = 0f;
-               } 
-               else if(friendlyPMC.friendlyPMCFLAG.Value && (bot.Side == EPlayerSide.Bear || bot.Side == EPlayerSide.Usec))
+               }
+               else if(Utils.Utils.FlagGet("friendlyPMC") && (bot.Side == EPlayerSide.Bear || bot.Side == EPlayerSide.Usec))
                {
                      bot.Settings.FileSettings.Boss.SHALL_WARN = false;
                      bot.Settings.FileSettings.Patrol.MAX_YDIST_TO_START_WARN_REQUEST_TO_REQUESTER = 0f;
@@ -93,19 +95,62 @@ namespace friendlyPMC.Patches
                if(Utils.Props.BossFollowersType.Contains(bot.Profile.Info.Settings.Role))
                {
                    bot.Settings.FileSettings.Mind.DEFAULT_USEC_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
+                   bot.Settings.FileSettings.Mind.DEFAULT_BEAR_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
                }
-           })   
+                // fix 0.16 bug where bots are not attacking player followers
+                BossPlayers.GetFollowers().ForEach(follower=>{
+                    var fl = follower.GetBot();
+
+                    if(fl != null && !fl.IsDead && (fl.Side != bot.Side || Utils.Utils.FlagGet("isBadGuy")))
+                    {
+                        // - skip rogues from this if BossPlayer is friendly with them
+                        pitAIBossPlayer bossPlayer = follower.GetBoss();
+                        if(fl.Side != bot.Side && isRogue && bossPlayer != null && BotGroupAddEnemyPatch.PlayerHasKnightQuest(bossPlayer.realPlayer.Profile))
+                        {
+                            return;
+                        }
+
+                        if(!bot.BotsGroup.AddEnemy(fl,EBotEnemyCause.initial))
+                        {
+
+                            bool isInEnemyList = false;
+                            bool isInNeutralList = false;
+
+                            if(bot.BotsGroup.Enemies.TryGetValue(fl,out var enemy))
+                            {
+                                isInEnemyList = true;
+                            }
+
+                            if(bot.BotsGroup.Neutrals.TryGetValue(fl, out var neutral))
+                            {
+                                isInNeutralList = true;
+                            }
+
+                            if(isInEnemyList) return;
+
+                            var botSettingsClass = new BotSettingsClass(fl.GetPlayer, bot.BotsGroup, EBotEnemyCause.initCauseEnemy);
+
+                            bot.BotsGroup.Enemies.Add(fl,botSettingsClass);
+                            if(isInNeutralList)
+                            {
+                                bot.BotsGroup.Neutrals.Remove(fl);
+                            }
+                            bot.Memory.AddEnemy(fl, botSettingsClass, false);
+                        }
+                    }
+                });
+            })
         };
         protected override MethodBase GetTargetMethod()
         {
             return AccessTools.Method(typeof(BotOwner), "method_10");
 
         }
-        
+
         [PatchPostfix]
         private static void PatchPostfix(BotOwner __instance)
         {
-            
+
             if (BossPlayers.IsFollower(__instance)) return;
 
             try
@@ -119,13 +164,13 @@ namespace friendlyPMC.Patches
         }
 
         public static void AddOnActivate(Action<BotOwner> action)
-        { 
-            if(!onActivate.Contains(action)) onActivate.Add(action);
+        {
+            if (!onActivate.Contains(action)) onActivate.Add(action);
         }
 
         public static void RemoveOnActivate(Action<BotOwner> action)
         {
-            if(onActivate.Contains(action))onActivate.Remove(action);
+            if (onActivate.Contains(action)) onActivate.Remove(action);
         }
     }
 }

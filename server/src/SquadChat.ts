@@ -7,10 +7,8 @@ import { inject, injectable } from "tsyringe";
 
 import { NotificationEventType } from "@spt/models/enums/NotificationEventType";
 
-import { IWsNotificationEvent } from "@spt/models/eft/ws/IWsNotificationEvent";
-import { IGroupCharacter } from "@spt/models/eft/match/IGroupCharacter";
-
-import { IEquipmentBuild, ISptProfile, IUserDialogDetails, IUserDialogInfo } from "@spt/models/eft/profile/ISptProfile";
+import { IEquipmentBuild } from "@spt/models/eft/profile/ISptProfile";
+import { IUserDialogDetails, IUserDialogInfo } from "@spt/models/eft/profile/IUserDialogInfo";
 import { MessageType } from "@spt/models/enums/MessageType";
 import { HashUtil } from "@spt/utils/HashUtil";
 import { ProfileHelper } from "@spt/helpers/ProfileHelper";
@@ -120,7 +118,7 @@ export class SquadChatBot implements IDialogueChatBot {
                     return;
                 }
 
-				this._generateMember(sessionId, nickname);
+				this._generateMember(sessionId, nickname).catch(e=>this.logUtil.error(e.message));
                 setTimeout(() => {
                     this._sendMessage(sessionId, this._StringFormat(this._commandsLang.add.success, nickname));
                 },800);
@@ -569,6 +567,20 @@ export class SquadChatBot implements IDialogueChatBot {
 				MemberCategory: MemberCategory.EMISSARY,
 				SelectedMemberCategory: MemberCategory.EMISSARY,
 				Nickname: "SquadManager",
+				Side: "Usec",
+			},
+		};
+	}
+
+	getDeliveryBot(): IUserDialogInfo {
+		return {
+			_id: "67d3a28a3d6f4f7dbd09ed13",
+			aid: 1113680,
+			Info: {
+				Level: 1,
+				MemberCategory: MemberCategory.EMISSARY,
+				SelectedMemberCategory: MemberCategory.EMISSARY,
+				Nickname: "SquadDelivery",
 				Side: "Usec",
 			},
 		};
@@ -1049,7 +1061,7 @@ export class SquadChatBot implements IDialogueChatBot {
 		return false;
 	}
 
-	private _generateMember(sessionId: string, nickname?: string) {
+	private async _generateMember(sessionId: string, nickname?: string) {
 		const pmcProfile = this.profileHelper.getPmcProfile(sessionId);
 
 		if (nickname) {
@@ -1062,7 +1074,7 @@ export class SquadChatBot implements IDialogueChatBot {
 			}
 		}
 
-		const result = this.botGenerator.prepareAndGenerateBot(sessionId, {
+		const result = await this.botGenerator.prepareAndGenerateBot(sessionId, {
 			isPmc: true,
 			side: pmcProfile.Info.Side,
 			role: pmcProfile.Info.Side == "Usec" ? "pmcUSEC" : "pmcBEAR",
@@ -1233,11 +1245,9 @@ export class SquadChatBot implements IDialogueChatBot {
 		return info;
 	}
 
-	private _GenerateVisualizations(profile: IBotBase, sessionID?: string) {
-		let pmcProfile: IPmcData;
-		if (this.profileHelper.getPmcProfile(sessionID)) {
-			pmcProfile = this.profileHelper.getPmcProfile(sessionID);
-		}
+	private _GenerateVisualizations(profile: IBotBase, sessionID?: string): IGetOtherProfileResponse {
+		let pmcProfile: IPmcData = this.profileHelper.getPmcProfile(sessionID);
+
 		return {
 			id: profile._id,
 			aid: profile.aid,
@@ -1255,6 +1265,7 @@ export class SquadChatBot implements IDialogueChatBot {
 				body: profile.Customization.Body,
 				feet: profile.Customization.Feet,
 				hands: profile.Customization.Hands,
+				dogtag: profile.Customization.DogTag,
 			},
 			skills: profile.Skills,
 			equipment: {
@@ -1276,6 +1287,10 @@ export class SquadChatBot implements IDialogueChatBot {
 					overAllCounters: pmcProfile ? pmcProfile.Stats.Eft.OverallCounters : profile.Stats.Eft.OverallCounters,
 				},
 			},
+			hideout: profile.Hideout,
+			customizationStash: profile.Inventory.hideoutCustomizationStashId,
+			hideoutAreaStashes: profile.Inventory.hideoutAreaStashes,
+			items: [],
 		};
 	}
 
@@ -1330,8 +1345,10 @@ export class SquadChatBot implements IDialogueChatBot {
 						const sessionDir = `${squadDir}/${sessionId}`;
 						if (lstatSync(sessionDir).isDirectory()) {
 							const equipments: { [key: string]: IItem[] } = {};
-							readdirSync(sessionDir).forEach(file => {
+							const files = readdirSync(sessionDir);
+							files.forEach(file => {
 								const filePath = `${sessionDir}/${file}`;
+
 								if (!file.includes("-equipment.json")) {
 									const profile: SquadChatBot["_squadProfiles"]["session"][0] = JSON.parse(readFileSync(filePath, "utf-8"));
 									this._AddProfile(sessionId, profile);
@@ -1340,7 +1357,12 @@ export class SquadChatBot implements IDialogueChatBot {
 										profile.Inventory.items = equipments[profile.aid];
 										profile.Inventory.equipment = equipments[profile.aid][0]._id;
 									}
-								} else {
+								}
+							});
+
+							files.forEach(file => {
+								const filePath = `${sessionDir}/${file}`;
+								if (file.includes("-equipment.json")) {
 									try {
 										const equipment = JSON.parse(readFileSync(filePath, "utf-8"));
 										const aid = file.split("-")[0];

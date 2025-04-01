@@ -1,12 +1,14 @@
 ﻿using EFT;
 using friendlyPMC.Modules;
 
+using StandardBrain = GClass26;
+
 namespace friendlyPMC.Components
 {
     /**
      * Looting layer for the followers.
      */
-    internal class FollowerLootLayer : GClass120
+    internal class FollowerLootLayer : GClass129
     {
 
         public FollowerLootLayer(BotOwner bot, int priority) : base(bot, priority)
@@ -22,7 +24,7 @@ namespace friendlyPMC.Components
 
             if (brain != null && brain.UnderFire)
             {
-                if(isTaker) InteractableObjects.RemoveTaker(botOwner_0);
+                if (isTaker) InteractableObjects.RemoveTaker(botOwner_0);
                 return false;
             }
 
@@ -32,7 +34,7 @@ namespace friendlyPMC.Components
                 return false;
             }
 
-            if(botOwner_0.Memory.HaveEnemy)
+            if (botOwner_0.Memory.HaveEnemy)
             {
                 if (isTaker) InteractableObjects.RemoveTaker(botOwner_0);
                 return false;
@@ -49,7 +51,7 @@ namespace friendlyPMC.Components
         {
             if (!InteractableObjects.IsTaker(botOwner_0))
                 return new AICoreActionEndStruct("item.None", true);
-            
+
             return aICoreActionEndStruct;
         }
         public override AICoreActionEndStruct EndFollowerPatrolItem()
@@ -60,17 +62,16 @@ namespace friendlyPMC.Components
             return aICoreActionEndStruct;
         }
 
-        public override AICoreActionResultStruct<BotLogicDecision> GetDecision()
+        public override AICoreActionResultStruct<BotLogicDecision, StandardBrain> GetDecision()
         {
-            
+
             if (!InteractableObjects.IsTaker(botOwner_0))
             {
                 InteractableObjects.RemoveTaker(botOwner_0);
-                return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.followerPatrol, "loot.Error");
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.followerPatrol, "loot.Error");
             }
-            
 
-            return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.botTakeItem, "takeItem");
+            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.botTakeItem, "takeItem");
         }
 
     }

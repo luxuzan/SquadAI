@@ -4,12 +4,14 @@ using UnityEngine;
 using EFT.InventoryLogic;
 using friendlyPMC.Components.Tactics;
 
+using StandardBrain = GClass26;
+
 namespace friendlyPMC.Components.BossFollower
 {
     /**
      * Ovewrite the fight layer for Knight to user our cover system and stay around the player boss
      */
-    internal class KnightFightLayer : GClass67
+    internal class KnightFightLayer : GClass77
     {
 
         protected float coverTimer = 0f;
@@ -19,18 +21,18 @@ namespace friendlyPMC.Components.BossFollower
         protected readonly float fightRange = 50f;
         protected readonly float fightLongRange = 100f;
 
-        protected bool bool_14;
+        protected bool bool_15;
 
-        protected bool bool_8;
+        protected bool bool_16;
 
-        protected bool bool_10;
+        protected bool bool_17;
 
-        protected float float_43 = 0f;
-        protected float float_52 = 0f;
-        protected float float_29 = 0f;
-        protected float float_32 = 0f;
+        protected float float_63 = 0f;
+        protected float float_62 = 0f;
+        protected float float_69 = 0f;
+        protected float float_72 = 0f;
 
-        protected int int_16 = 0;
+        protected int int_17 = 0;
 
         protected FollowerCommonLayer commonLayer;
         protected FollowerPusherLayer pusherLayer;
@@ -54,9 +56,9 @@ namespace friendlyPMC.Components.BossFollower
 
             if (botOwner_0.WeaponManager.Grenades != null) botOwner_0.WeaponManager.Grenades.OnGrenadeThrowStart -= OnThrowGrenade;
 
-            if (gclass413_0 == null)
+            if (gclass428_0 == null)
             {
-                gclass413_0 = new GClass413(botOwner_0, botOwner_0.Boss);
+                gclass428_0 = new GClass428(botOwner_0, botOwner_0.Boss);
             }
         }
 
@@ -94,9 +96,9 @@ namespace friendlyPMC.Components.BossFollower
                 return false;
             }
 
-            if (!bool_14)
+            if (!bool_15)
             {
-                bool_14 = true;
+                bool_15 = true;
                 botOwner_0.Brain.BaseBrain.OnLayerChangedTo += OnLayerChanged;
             }
 
@@ -105,13 +107,13 @@ namespace friendlyPMC.Components.BossFollower
 
         public new void OnLayerChanged(AICoreLayerClass<BotLogicDecision> layer)
         {
-            this.int_16 = 0;
+            this.int_17 = 0;
             if (layer == this)
             {
-                this.float_43 = Time.time;
+                this.float_63 = Time.time;
                 return;
             }
-            this.float_43 = -1000f;
+            this.float_63 = -1000f;
         }
         protected bool HasBoss()
         {
@@ -128,36 +130,36 @@ namespace friendlyPMC.Components.BossFollower
             pusherLayer.OrdersChanged();
         }
 
-        public override void DecisionChanged(AICoreActionResultStruct<BotLogicDecision>? prevDecision, AICoreActionResultStruct<BotLogicDecision> nextDecision)
+        public override void DecisionChanged(AICoreActionResultStruct<BotLogicDecision, StandardBrain>? prevDecision, AICoreActionResultStruct<BotLogicDecision, StandardBrain> nextDecision)
         {
             pusherLayer.DecisionChanged(prevDecision, nextDecision);
 
             base.DecisionChanged(prevDecision, nextDecision);
         }
 
-        public override AICoreActionResultStruct<BotLogicDecision> GetDecision()
+        public override AICoreActionResultStruct<BotLogicDecision, StandardBrain> GetDecision()
         {
             // is in dogfight?
-            AICoreActionResultStruct<BotLogicDecision>? aicoreActionResultStruct = commonLayer.DogFight(out customNavigationPoint_0);
-            if (aicoreActionResultStruct != null) return (AICoreActionResultStruct<BotLogicDecision>)aicoreActionResultStruct;
+            AICoreActionResultStruct<BotLogicDecision, StandardBrain>? aicoreActionResultStruct = commonLayer.DogFight(out customNavigationPoint_0);
+            if (aicoreActionResultStruct != null) return (AICoreActionResultStruct<BotLogicDecision, StandardBrain>)aicoreActionResultStruct;
 
             // needs healing?
             aicoreActionResultStruct = commonLayer.NeedHeal(out customNavigationPoint_0);
-            if (aicoreActionResultStruct != null) return (AICoreActionResultStruct<BotLogicDecision>)aicoreActionResultStruct;
+            if (aicoreActionResultStruct != null) return (AICoreActionResultStruct<BotLogicDecision, StandardBrain>)aicoreActionResultStruct;
 
             // player requests?
-            AICoreActionResultStruct<BotLogicDecision>? preFightDecision = KnightPreFight();
-            if (preFightDecision != null) return (AICoreActionResultStruct<BotLogicDecision>)preFightDecision;
+            AICoreActionResultStruct<BotLogicDecision, StandardBrain>? preFightDecision = KnightPreFight();
+            if (preFightDecision != null) return (AICoreActionResultStruct<BotLogicDecision, StandardBrain>)preFightDecision;
 
             if (commonLayer.ReachedCover)
             {
-                return commonLayer.HoldPositionFor(GClass824.Random(2f, 3f));
+                return commonLayer.HoldPositionFor(Utils.Utils.Random(2f, 3f));
             }
 
             // do not go after distant enemies
             if (Utils.Enemy.Distance(botOwner_0) >= Utils.Enemy.EnemyDistance.Distant)
             {
-                return new AICoreActionResultStruct<BotLogicDecision>((BotLogicDecision)CustomBotDecisions.CoverToCover, "coverBoss");
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.CoverToCover, "coverBoss");
             }
 
             try
@@ -168,11 +170,11 @@ namespace friendlyPMC.Components.BossFollower
             {
                 Modules.Logger.LogInfo("KnightFight Error: " + ex.Message);
                 Modules.Logger.LogInfo("Trace: " + ex.StackTrace);
-                return new AICoreActionResultStruct<BotLogicDecision>(HoldFor(GClass824.Random(1f, 2f)), "decision.Error");
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(HoldFor(Utils.Utils.Random(1f, 2f)), "decision.Error");
             }
         }
 
-        public AICoreActionResultStruct<BotLogicDecision> KnightAssault()
+        public AICoreActionResultStruct<BotLogicDecision, StandardBrain> KnightAssault()
         {
             bool enemyVisible = botOwner_0.Memory.GoalEnemy.IsVisible;
             Utils.Enemy.EnemyDistance distanceToEnemy = Utils.Enemy.Distance(botOwner_0);
@@ -184,7 +186,7 @@ namespace friendlyPMC.Components.BossFollower
                 if (distanceToEnemy <= Utils.Enemy.EnemyDistance.Mid && commonLayer.IsEnemyLowThreat(false, 2))
                 {
                     // Rush towards the enemy
-                    return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToEnemy, "assaultRush");
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToEnemy, "assaultRush");
                 }
                 else
                 {
@@ -194,12 +196,12 @@ namespace friendlyPMC.Components.BossFollower
                     {
                         // Move towards the cover point while suppressing the enemy
                         botOwner_0.Steering.LookToPoint(botOwner_0.Memory.GoalEnemy.GetCenterPart());
-                        return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.attackMovingWithSuppress, "assaultApproach");
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.attackMovingWithSuppress, "assaultApproach");
                     }
                     else if (commonLayer.IsEnemyLowThreat(false, 2))
                     {
                         // No cover point found, move towards the enemy while suppressing
-                        return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToEnemy, "assaultRush");
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToEnemy, "assaultRush");
                     }
                 }
             }
@@ -212,12 +214,12 @@ namespace friendlyPMC.Components.BossFollower
                 {
                     // Move towards the cover point while suppressing
                     botOwner_0.Steering.LookToPoint(botOwner_0.Memory.GoalEnemy.GetCenterPart());
-                    return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.attackMovingWithSuppress, "assaultApproach");
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.attackMovingWithSuppress, "assaultApproach");
                 }
                 else if (commonLayer.IsEnemyLowThreat(false, 2))
                 {
                     // No cover point found, move towards the enemy's last known position while suppressing
-                    return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToEnemy, "assaultRush");
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToEnemy, "assaultRush");
                 }
 
 
@@ -226,7 +228,7 @@ namespace friendlyPMC.Components.BossFollower
             return pusherLayer.EngageEnemy();
         }
 
-        public AICoreActionResultStruct<BotLogicDecision>? KnightPreFight()
+        public AICoreActionResultStruct<BotLogicDecision, StandardBrain>? KnightPreFight()
         {
 
             BotRequest request = botOwner_0.BotRequestController.CurRequest;
@@ -248,25 +250,25 @@ namespace friendlyPMC.Components.BossFollower
                 }
                 else
                 {
-                    botOwner_0.BotTalk.TrySay(EPhraseTrigger.DontKnow, true);
+                    botOwner_0.BotTalk.TrySay(EPhraseTrigger.DontKnow, false);
                     request.Complete();
                 }
             }
 
             // come here request during fights
             if (request != null && request.BotRequestType == BotRequestType.followMe)
-                return new AICoreActionResultStruct<BotLogicDecision>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:comeHere");
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:comeHere");
 
             // go there request during fights
             if (request != null && request.BotRequestType == BotRequestType.goToPoint)
             {
-                return new AICoreActionResultStruct<BotLogicDecision>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:goCheck");
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:goCheck");
             }
 
             // player requested a suppression fire
             if (request != null && request.BotRequestType == BotRequestType.suppressionFire)
             {
-                AICoreActionResultStruct<BotLogicDecision>? suppress = guardLayer.SuppressFire(false);
+                AICoreActionResultStruct<BotLogicDecision, StandardBrain>? suppress = guardLayer.SuppressFire(false);
                 if (suppress.HasValue) return suppress.Value;
             }
 
@@ -279,7 +281,7 @@ namespace friendlyPMC.Components.BossFollower
             // player suggested to do a push
             if (request != null && request.BotRequestType == BotRequestType.attackClose)
             {
-                AICoreActionResultStruct<BotLogicDecision> forcePush = pusherLayer.EngageEnemy(true);
+                AICoreActionResultStruct<BotLogicDecision, StandardBrain> forcePush = pusherLayer.EngageEnemy(true);
                 customNavigationPoint_0 = pusherLayer.NavigationPoint;
                 return forcePush;
             }
@@ -288,9 +290,9 @@ namespace friendlyPMC.Components.BossFollower
         }
 
         /** Adaptation of original GetDecision from GClass65 */
-        public AICoreActionResultStruct<BotLogicDecision>? KnightBaseDecision()
+        public AICoreActionResultStruct<BotLogicDecision, StandardBrain>? KnightBaseDecision()
         {
-            if (method_23() && botOwner_0.Brain.LastDecision != null)
+            if (method_24() && botOwner_0.Brain.LastDecision != null)
             {
                 BotLogicDecision? lastDecision = botOwner_0.Brain.LastDecision;
                 if (!(lastDecision.GetValueOrDefault() == (BotLogicDecision)CustomBotDecisions.attackRetreat & lastDecision != null))
@@ -302,14 +304,14 @@ namespace friendlyPMC.Components.BossFollower
 
                     GetClosestAttackCoverPoint((botOwner_0.Position + botOwner_0.Memory.GoalEnemy.EnemyLastPosition) / 2f);
                     if (customNavigationPoint_0 != null)
-                        return new AICoreActionResultStruct<BotLogicDecision>((BotLogicDecision)CustomBotDecisions.attackRetreat, "enemyNear");
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.attackRetreat, "enemyNear");
                 }
             }
 
-            bool_8 = false;
-            bool_10 = false;
+            bool_16 = false;
+            bool_17 = false;
             EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
-            if (float_43 + 10f < Time.time && botOwner_0.Memory.GoalEnemy != null && !botOwner_0.Memory.GoalEnemy.CanShoot)
+            if (float_63 + 10f < Time.time && botOwner_0.Memory.GoalEnemy != null && !botOwner_0.Memory.GoalEnemy.CanShoot)
             {
                 if (goalEnemy != null)
                 {
@@ -325,7 +327,7 @@ namespace friendlyPMC.Components.BossFollower
                 }
                 if (botOwner_0.Medecine.FirstAid.Have2Do && botOwner_0.Memory.IsInCover && botOwner_0.Memory.LastEnemyTimeSeen + 6f < Time.time)
                 {
-                    return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.heal, "HealInCover");
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.heal, "HealInCover");
                 }
 
             IL_19D:
@@ -333,20 +335,20 @@ namespace friendlyPMC.Components.BossFollower
             }
 
             int num = (botOwner_0.BotsGroup.MembersCount > 1) ? 1 : 2;
-            if (int_16 >= num)
+            if (int_17 >= num)
             {
-                int_16 = 0;
+                int_17 = 0;
                 return commonLayer.HoldPositionFor(7f, "bad covers");
             }
-            float_52 = Time.time;
+            float_62 = Time.time;
 
 
             if (method_13())
             {
-                if (method_16(true))
+                if (method_17(true))
                 {
                     GetClosestCoverPoint(botOwner_0.GetPlayer.Transform.position, fightRange);
-                    return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.runToCover, "loseTarget");
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "loseTarget");
                 }
 
                 if (botOwner_0.WeaponManager.Grenades.HaveGrenadeOfType(ThrowWeapType.smoke_grenade))
@@ -362,9 +364,9 @@ namespace friendlyPMC.Components.BossFollower
                     var brain = (botOwner_0.Brain.BaseBrain as FollowerBrain);
                     if (!brain.IsThrowingGrenade) brain.OnThrow();
 
-                    float_29 = Time.time;
-                    float_32 = Time.time;
-                    return new AICoreActionResultStruct<BotLogicDecision>(BotLogicDecision.suppressFire, "suppress1");
+                    float_69 = Time.time;
+                    float_72 = Time.time;
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.suppressFire, "suppress1");
                 }
             }
 
@@ -373,10 +375,10 @@ namespace friendlyPMC.Components.BossFollower
                 if (botOwner_0.Memory.IsInCover)
                 {
                     botOwner_0.Memory.Spotted(false, null, new float?(32f));
-                    int_16++;
+                    int_17++;
                 }
 
-                if (method_12() && botOwner_0.Memory.GoalEnemy.CanShoot && botOwner_0.Memory.GoalEnemy.IsVisible)
+                if (method_13() && botOwner_0.Memory.GoalEnemy.CanShoot && botOwner_0.Memory.GoalEnemy.IsVisible)
                 {
                     return commonLayer.DogFight(out customNavigationPoint_0);
                 }
@@ -388,24 +390,24 @@ namespace friendlyPMC.Components.BossFollower
         }
 
 
-        public AICoreActionResultStruct<BotLogicDecision> KnightFight()
+        public AICoreActionResultStruct<BotLogicDecision, StandardBrain> KnightFight()
         {
-            AICoreActionResultStruct<BotLogicDecision>? baseDecision = KnightBaseDecision();
+            AICoreActionResultStruct<BotLogicDecision, StandardBrain>? baseDecision = KnightBaseDecision();
 
             if (baseDecision.HasValue) return baseDecision.Value;
 
-            bool useGrenade = botOwner_0.Settings.FileSettings.Core.CanGrenade && GClass824.Random(0f, 2f) > 1f && Utils.Enemy.Distance(botOwner_0) == Utils.Enemy.EnemyDistance.Close;
+            bool useGrenade = botOwner_0.Settings.FileSettings.Core.CanGrenade && Utils.Utils.Random(0f, 2f) > 1f && Utils.Enemy.Distance(botOwner_0) == Utils.Enemy.EnemyDistance.Close;
 
-            AICoreActionResultStruct<BotLogicDecision>? suppress = guardLayer.SuppressFire(useGrenade);
+            AICoreActionResultStruct<BotLogicDecision, StandardBrain>? suppress = guardLayer.SuppressFire(useGrenade);
             if (suppress.HasValue) return suppress.Value;
 
-            AICoreActionResultStruct<BotLogicDecision> push = pusherLayer.EngageEnemy();
+            AICoreActionResultStruct<BotLogicDecision, StandardBrain> push = pusherLayer.EngageEnemy();
             customNavigationPoint_0 = pusherLayer.NavigationPoint;
 
             return push;
         }
 
-        public override AICoreActionEndStruct ShallEndCurrentDecision(AICoreActionResultStruct<BotLogicDecision> curDecision)
+        public override AICoreActionEndStruct ShallEndCurrentDecision(AICoreActionResultStruct<BotLogicDecision, StandardBrain> curDecision)
         {
             AICoreActionEndStruct? common = commonLayer.ShallEndCurrentDecisionAllies(curDecision);
 

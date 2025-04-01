@@ -10,7 +10,6 @@ using UnityEngine;
 using System.Collections.Generic;
 using HarmonyLib;
 using EFT.InventoryLogic;
-using EFT.AnimatedInteractionsSubsystem.Models;
 
 namespace friendlyPMC.Components
 {
@@ -152,7 +151,7 @@ namespace friendlyPMC.Components
 
             if (all)
             {
-                var _listOfRequests = AccessTools.Field(typeof(BotGroupRequestController), "_listOfRequests").GetValue(botOwner_0.BotsGroup.RequestsController) as List<BotRequest>;
+                var _listOfRequests = botOwner_0.BotsGroup.RequestsController._listOfRequests;
                 _listOfRequests.FindAll(request =>
                 {
                     bool good = false;
@@ -209,7 +208,7 @@ namespace friendlyPMC.Components
             return IsBossRequester(requester) || (requester != null && botOwner_0.BotsGroup.IsAlly(requester));
         }
 
-        public virtual void GestusShown(GClass501 data)
+        public virtual void GestusShown(GClass516 data)
         {
 
             EInteraction gesture = data.Gesture;
@@ -217,8 +216,6 @@ namespace friendlyPMC.Components
             bool isBossCommunicating = IsBossRequester(data.Player);
 
             bool isAllyCommunicating = IsAllyRequester(data.Player);
-
-
 
             bool isAssisting = (botOwner_0.Brain.BaseBrain as FollowerBrain).currentTactic == "Assist";
 
@@ -396,7 +393,7 @@ namespace friendlyPMC.Components
             base.method_6(data);
         }
 
-        public virtual void PhraseSaid(BotEventHandler.GClass659 info)
+        public virtual void PhraseSaid(BotEventHandler.GClass670 info)
         {
             IPlayer requester = info.PlayerRequester;
             Player playerRequester = Singleton<GameWorld>.Instance.GetAlivePlayerByProfileID(requester.ProfileId);
@@ -421,7 +418,6 @@ namespace friendlyPMC.Components
                 EPhraseTrigger.Silence,
                 EPhraseTrigger.Fire,
                 EPhraseTrigger.GetBack,
-                EPhraseTrigger.CoverMe
             };
             List<EPhraseTrigger> bossBusyIgnore = new List<EPhraseTrigger>
             {
@@ -466,7 +462,7 @@ namespace friendlyPMC.Components
             }
 
             // on Attention reset bot request and enemy state
-            if (info.phrase == EPhraseTrigger.Attention)
+            if (info.phrase == EPhraseTrigger.Look)
             {
                 StopCurrRequest(botOwner_0, playerRequester, true);
 
@@ -522,7 +518,7 @@ namespace friendlyPMC.Components
                     {
                         if (notBusy && isClose)
                         {
-                            botOwner_0.BotTalk.TrySay(EPhraseTrigger.Negative, true);
+                            botOwner_0.BotTalk.TrySay(EPhraseTrigger.Negative, false);
                             botOwner_0.Gesture.TryGestus(EInteraction.NoGesture, false);
                         }
                         return;
@@ -547,11 +543,11 @@ namespace friendlyPMC.Components
                 {
                     bool isGrenadier = false;
 
-                    GClass441 selector = botOwner_0.WeaponManager.Selector as GClass441;
+                    GClass454 selector = botOwner_0.WeaponManager.Selector as GClass454;
                     if (
                         selector != null &&
-                        selector.SecondPrimaryWeapon as Weapon != null &&
-                        (selector.SecondPrimaryWeapon as Weapon).IsGrenadeLauncher &&
+                        selector.SecondPrimaryWeaponItem as Weapon != null &&
+                        (selector.SecondPrimaryWeaponItem as Weapon).IsGrenadeLauncher &&
                         (botOwner_0.Brain.BaseBrain as FollowerBrain)?.defaultTactic == "Guard"
                     )
                     {
@@ -587,7 +583,7 @@ namespace friendlyPMC.Components
 
                     if (botOwner_0.Memory.HaveEnemy && playerRequester.AIData.AskRequests.TryAdd(gclass, botOwner_0.BotsGroup.RequestsController))
                     {
-                        botOwner_0.BotTalk.TrySay(EPhraseTrigger.Covering, true);
+                        botOwner_0.BotTalk.TrySay(EPhraseTrigger.Covering, false);
                     }
 
                     return;
@@ -665,7 +661,7 @@ namespace friendlyPMC.Components
 
                 if (isClose)
                 {
-                    botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, true);
+                    botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, false);
                     botOwner_0.Gesture.TryGestus(EInteraction.NoGesture, true);
                 }
                 return;
@@ -674,8 +670,6 @@ namespace friendlyPMC.Components
             if (info.phrase == EPhraseTrigger.Regroup)
             {
                 (botOwner_0.Brain.BaseBrain as FollowerBrain).BossOrdersChanged();
-
-                Player alivePlayerByProfileID = Singleton<GameWorld>.Instance.GetAlivePlayerByProfileID(requester.ProfileId);
 
                 StopCurrRequest(botOwner_0, playerRequester, true);
 
@@ -754,7 +748,7 @@ namespace friendlyPMC.Components
                     {
                         gclass.AddPossibleExecutors(botOwner_0);
 
-                        if (isClose) botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, true);
+                        if (isClose) botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, false);
                     }
                 }
                 return;
@@ -772,25 +766,23 @@ namespace friendlyPMC.Components
             // on Go Forward move closer to enemy
             if (info.phrase == EPhraseTrigger.GoForward && (botLookedAt == null || botLookedAt.ProfileId == botOwner_0.ProfileId))
             {
-                Player alivePlayerByProfileID = Singleton<GameWorld>.Instance.GetAlivePlayerByProfileID(requester.ProfileId);
-
                 StopCurrRequest(botOwner_0, playerRequester, true);
 
                 (botOwner_0.Brain.BaseBrain as FollowerBrain).BossOrdersChanged();
                 // if has enemy, on "go forward" move in closer to the enemy
                 if (botOwner_0.Memory.HaveEnemy)
                 {
-                    FollowerRushEnemy gclass = new FollowerRushEnemy(botOwner_0, alivePlayerByProfileID);
+                    FollowerRushEnemy gclass = new FollowerRushEnemy(botOwner_0, playerRequester);
                     gclass.AddPossibleExecutors(botOwner_0);
                     if (playerRequester.AIData.AskRequests.TryAdd(gclass, botOwner_0.BotsGroup.RequestsController))
                     {
-                        if (isClose) botOwner_0.BotTalk.TrySay(EPhraseTrigger.MumblePhrase, true);
+                        if (isClose) botOwner_0.BotTalk.TrySay(EPhraseTrigger.Going, false);
                     }
                 }
                 // else move somewhere in front of the player
                 else
                 {
-                    FollowerGoCheck gclass = new FollowerGoCheck(alivePlayerByProfileID);
+                    FollowerGoCheck gclass = new FollowerGoCheck(playerRequester);
                     gclass.AddPossibleExecutors(botOwner_0);
 
                     if (playerRequester.AIData.AskRequests.TryAdd(gclass, botOwner_0.BotsGroup.RequestsController))
@@ -815,7 +807,7 @@ namespace friendlyPMC.Components
 
                 if (isClose)
                 {
-                    botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, true);
+                    botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, false);
                     botOwner_0.Gesture.TryGestus(EInteraction.OkGesture, true);
                 }
                 return;
@@ -839,14 +831,14 @@ namespace friendlyPMC.Components
                     if (isClose)
                     {
                         botOwner_0.Gesture.TryGestus(EInteraction.OkGesture, true);
-                        botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, true);
+                        botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, false);
                     }
                 }
                 else
                 {
                     if (isClose)
                     {
-                        botOwner_0.BotTalk.TrySay(EPhraseTrigger.Negative, true);
+                        botOwner_0.BotTalk.TrySay(EPhraseTrigger.Negative, false);
                         botOwner_0.Gesture.TryGestus(EInteraction.NoGesture, true);
                     }
                 }
@@ -863,7 +855,7 @@ namespace friendlyPMC.Components
 
                 if (isClose && notBusy)
                 {
-                    botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, true);
+                    botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, false);
                 }
                 return;
             }
@@ -899,7 +891,7 @@ namespace friendlyPMC.Components
                         // -- cannot open locked doors
                         if (door.DoorState == EDoorState.Locked)
                         {
-                            botOwner_0.BotTalk.TrySay(EPhraseTrigger.Negative, true);
+                            botOwner_0.BotTalk.TrySay(EPhraseTrigger.Negative, false);
                             botOwner_0.Gesture.TryGestus(EInteraction.NoGesture, false);
                             return;
                         }
@@ -911,11 +903,11 @@ namespace friendlyPMC.Components
 
                         if (playerRequester.AIData.AskRequests.TryAdd(gclass, botOwner_0.BotsGroup.RequestsController))
                         {
-                            botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, true);
+                            botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, false);
                         }
                         else
                         {
-                            botOwner_0.BotTalk.TrySay(EPhraseTrigger.Negative, true);
+                            botOwner_0.BotTalk.TrySay(EPhraseTrigger.Negative, false);
                             botOwner_0.Gesture.TryGestus(EInteraction.NoGesture, false);
                             InteractableObjects.RemoveOpener(botOwner_0);
                         }
@@ -970,8 +962,6 @@ namespace friendlyPMC.Components
                     {
                         if (InteractableObjects.SetTaker(botOwner_0))
                         {
-                            Player alivePlayerByProfileID = Singleton<GameWorld>.Instance.GetAlivePlayerByProfileID(requester.ProfileId);
-
                             bool fromWait = botOwner_0.BotRequestController.CurRequest != null && botOwner_0.BotRequestController.CurRequest.BotRequestType == BotRequestType.wait;
 
                             StopCurrRequest(botOwner_0, playerRequester);
@@ -981,7 +971,8 @@ namespace friendlyPMC.Components
 
                             if (playerRequester.AIData.AskRequests.TryAdd(gclass, botOwner_0.BotsGroup.RequestsController))
                             {
-                                if (isClose) botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, true);
+                                Modules.Logger.LogInfo("Loot request added");
+                                if (isClose) botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, false);
                                 if (fromWait)
                                 {
                                     FollowerHold holdRequest = new FollowerHold(playerRequester);
@@ -994,7 +985,7 @@ namespace friendlyPMC.Components
                             {
                                 if (isClose)
                                 {
-                                    botOwner_0.BotTalk.TrySay(EPhraseTrigger.Negative, true);
+                                    botOwner_0.BotTalk.TrySay(EPhraseTrigger.Negative, false);
                                     botOwner_0.Gesture.TryGestus(EInteraction.NoGesture, true);
                                 }
                                 InteractableObjects.RemoveTaker(botOwner_0);
@@ -1016,9 +1007,6 @@ namespace friendlyPMC.Components
 
             if (info.phrase == EPhraseTrigger.ExitLocated)
             {
-
-                Player alivePlayerByProfileID = Singleton<GameWorld>.Instance.GetAlivePlayerByProfileID(requester.ProfileId);
-
                 float proximity = (botOwner_0.GetPlayer.Transform.position - requester.Transform.position).magnitude;
 
                 if (proximity > 15f)
@@ -1027,7 +1015,7 @@ namespace friendlyPMC.Components
                 }
                 else
                 {
-                    if (notBusy) botOwner_0.BotTalk.TrySay(EPhraseTrigger.GoodWork, true);
+                    if (notBusy) botOwner_0.BotTalk.TrySay(EPhraseTrigger.GoodWork, false);
                     return;
                 }
 
@@ -1040,7 +1028,7 @@ namespace friendlyPMC.Components
                 {
                     if (isClose && notBusy)
                     {
-                        botOwner_0.BotTalk.TrySay(EPhraseTrigger.GoodWork, true);
+                        botOwner_0.BotTalk.TrySay(EPhraseTrigger.GoodWork, false);
                     }
                 }
                 return;
@@ -1056,40 +1044,33 @@ namespace friendlyPMC.Components
 
                 StopCurrRequest(botOwner_0, playerRequester, true);
 
-                if (isClose) botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, true);
+                if (isClose) botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, false);
 
             }
 
             if (info.phrase == EPhraseTrigger.InTheFront)
             {
-                Player voicer = Singleton<GameWorld>.Instance.GetAlivePlayerByProfileID(requester.ProfileId);
 
                 FollowerBrain brain = botOwner_0.Brain.BaseBrain as FollowerBrain;
-                if (brain != null) brain.FakeShot(voicer.MainParts[BodyPartType.head].Position + voicer.LookDirection * 20f);
+                if (brain != null) brain.FakeShot(playerRequester.MainParts[BodyPartType.head].Position + playerRequester.LookDirection * 20f);
                 return;
             }
             if (info.phrase == EPhraseTrigger.OnSix && (botLookedAt == null || botLookedAt.ProfileId == botOwner_0.ProfileId))
             {
-                Player voicer = Singleton<GameWorld>.Instance.GetAlivePlayerByProfileID(requester.ProfileId);
-
                 FollowerBrain brain = botOwner_0.Brain.BaseBrain as FollowerBrain;
-                if (brain != null) brain.FakeShot(voicer.MainParts[BodyPartType.head].Position - voicer.LookDirection * 20f);
+                if (brain != null) brain.FakeShot(playerRequester.MainParts[BodyPartType.head].Position - playerRequester.LookDirection * 20f);
                 return;
             }
             if (info.phrase == EPhraseTrigger.LeftFlank && (botLookedAt == null || botLookedAt.ProfileId == botOwner_0.ProfileId))
             {
-                Player voicer = Singleton<GameWorld>.Instance.GetAlivePlayerByProfileID(requester.ProfileId);
-
                 FollowerBrain brain = botOwner_0.Brain.BaseBrain as FollowerBrain;
-                if (brain != null) brain.FakeShot(voicer.MainParts[BodyPartType.head].Position + Quaternion.Euler(0, -90, 0) * voicer.LookDirection * 20f);
+                if (brain != null) brain.FakeShot(playerRequester.MainParts[BodyPartType.head].Position + Quaternion.Euler(0, -90, 0) * playerRequester.LookDirection * 20f);
                 return;
             }
             if (info.phrase == EPhraseTrigger.RightFlank && (botLookedAt == null || botLookedAt.ProfileId == botOwner_0.ProfileId))
             {
-                Player voicer = Singleton<GameWorld>.Instance.GetAlivePlayerByProfileID(requester.ProfileId);
-
                 FollowerBrain brain = botOwner_0.Brain.BaseBrain as FollowerBrain;
-                if (brain != null) brain.FakeShot(voicer.MainParts[BodyPartType.head].Position + Quaternion.Euler(0, 90, 0) * voicer.LookDirection * 20f);
+                if (brain != null) brain.FakeShot(playerRequester.MainParts[BodyPartType.head].Position + Quaternion.Euler(0, 90, 0) * playerRequester.LookDirection * 20f);
                 return;
             }
 

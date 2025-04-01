@@ -9,12 +9,14 @@ using System.Linq;
 
 using UnityEngine;
 
+using StandardBrain = GClass26;
+
 namespace friendlyPMC.Actions
 {
     /**
      * Shooting position search action for a bot sniper follower
      */
-    public class FollowerSniperSearch : GClass180
+    public class FollowerSniperSearch : GClass193<StandardBrain>
     {
         private Vector3? spotPosition;
 
@@ -59,7 +61,7 @@ namespace friendlyPMC.Actions
 
             _init = true;
         }
-        protected void OnAgentUpdate(AICoreActionResultStruct<BotLogicDecision> decision)
+        protected void OnAgentUpdate(AICoreActionResultStruct<BotLogicDecision, StandardBrain> decision)
         {
             if (
                 decision.Action != Action
@@ -79,7 +81,7 @@ namespace friendlyPMC.Actions
             _init = false;
         }
 
-        public override void Update()
+        public override void UpdateNodeByBrain(StandardBrain data)
         {
             try
             {
@@ -136,7 +138,7 @@ namespace friendlyPMC.Actions
 
                 if (_lastTarget.HasValue && float_5 < Time.time)
                 {
-                    float_5 = Time.time + GClass824.Random(3f, 4f);
+                    float_5 = Time.time + Utils.Utils.Random(3f, 4f);
 
                     UpdateShootPosition();
 
@@ -218,10 +220,9 @@ namespace friendlyPMC.Actions
 
         protected virtual void SetSearchPosition()
         {
-            botOwner_0.SetPose(searchPose);
+            if (botOwner_0.Mover.TargetPose != searchPose) botOwner_0.SetPose(searchPose);
             botOwner_0.StopMove();
-            if (botOwner_0.Memory.HaveEnemy)
-                botOwner_0.Steering.LookToPoint(botOwner_0.Memory.GoalEnemy.GetCenterPart());
+            if (botOwner_0.Memory.HaveEnemy) botOwner_0.Steering.LookToPoint(botOwner_0.Memory.GoalEnemy.GetCenterPart());
         }
 
         protected virtual void UpdateShootPosition()
@@ -290,7 +291,7 @@ namespace friendlyPMC.Actions
                                 CustomNavigationPoint cover = Utils.Covers.GetClosestCoverPoint(
                                     botOwner_0,
                                     protectBoss ? bossPos : bossPos,
-                                    40f,
+                                    50f,
                                     (CustomNavigationPoint point) =>
                                     {
                                         if (!point.CanIHide(new Vector3[] { enemySpot }, 5f, true)) return false;

@@ -3,12 +3,14 @@ using System;
 using UnityEngine;
 using friendlyPMC.Components.Tactics;
 
+using StandardBrain = GClass26;
+
 namespace friendlyPMC.Components.BossFollower
 {
     /**
      * Ovewrite the avoid danger layer for the knight to use our cover system
      */
-    internal class KnightAvoidDangerLayer : GClass36
+    internal class KnightAvoidDangerLayer : GClass45
     {
         protected CustomNavigationPoint customNavigationPoint_0;
 
@@ -31,7 +33,7 @@ namespace friendlyPMC.Components.BossFollower
             commonLayer.Dispose();
         }
 
-        public override AICoreActionResultStruct<BotLogicDecision> GetDecision()
+        public override AICoreActionResultStruct<BotLogicDecision, StandardBrain> GetDecision()
         {
             float searchRadius = 70f;
             GetCoverPoint(HasBoss() ? GetBoss().Position : botOwner_0.GetPlayer.Transform.position, searchRadius);

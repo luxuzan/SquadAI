@@ -1,11 +1,6 @@
 ﻿using EFT;
 using friendlyPMC.Components;
-using System;
 using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using UnityEngine;
 
 namespace friendlyPMC.Utils
@@ -51,7 +46,7 @@ namespace friendlyPMC.Utils
         {
             while (true)
             {
-                if(botOwner.BotState != EBotState.Active || botOwner.IsDead) yield break;
+                if (botOwner.BotState != EBotState.Active || botOwner.IsDead) yield break;
                 yield return new WaitForSeconds(2f);
             }
         }

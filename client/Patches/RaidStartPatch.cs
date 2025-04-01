@@ -12,6 +12,9 @@ using System.Reflection;
 
 using SPT.Common.Utils;
 
+using playerGroup = GClass3868<GClass1341>;
+using EFT.UI;
+
 namespace friendlyPMC.Patches
 {
     internal class RaidStartPatch : ModulePatch
@@ -22,10 +25,10 @@ namespace friendlyPMC.Patches
         }
         protected override MethodBase GetTargetMethod()
         {
-            return AccessTools.Method(typeof(Class301), "SendRaidSettings");
+            return AccessTools.Method(typeof(Class303), "SendRaidSettings");
         }
         [PatchPostfix]
-        private static void PatchPostfix(Class301 __instance, RaidSettings settings)
+        private static void PatchPostfix(Class303 __instance, RaidSettings settings)
         {
             bool badGuy = friendlyPMC.badGuy.Value;
 
@@ -185,81 +188,117 @@ namespace friendlyPMC.Patches
             Utils.SpawnHelper.ScavSquadKarma = config.ScavSquadKarma;
             Utils.SpawnHelper.Pickups = config.Pickups;
             Utils.SpawnHelper.Restrictions = config.Restrictions;
+
+            if (friendlyPMC.badGuy.Value) Utils.Utils.FlagSet("isBadGuy", true);
+            if (friendlyPMC.friendlyPMCFLAG.Value) Utils.Utils.FlagSet("friendlyPMC", true);
         }
     }
     /**
-     * Ensure the game does not see player having a group which would switch the game mode to Online
+     * Ensure the game does not see player having a group which would switch the game mode to Online - position #1
      */
     internal class MainMenuControllerPatch : ModulePatch
     {
-        public static GClass3771<GClass1323> GroupPlayers { get; set; }
-        public static readonly GClass3771<GClass1323> TransitPlayers = new GClass3771<GClass1323>();
+        public static playerGroup GroupPlayers = new playerGroup();
+        public static readonly playerGroup TransitPlayers = new playerGroup();
 
         protected override MethodBase GetTargetMethod()
         {
-            return AccessTools.Method(typeof(MainMenuController), "method_46");
+            return AccessTools.Method(typeof(MainMenuControllerClass), "method_49");
         }
 
         [PatchPrefix]
-        private static void PatchPrefix(MainMenuController __instance)
+        private static void PatchPrefix(MainMenuControllerClass __instance)
         {
-            MatchmakerPlayerControllerClass matchmakerPlayerControllerClass = AccessTools.Field(typeof(MainMenuController), "matchmakerPlayerControllerClass").GetValue(__instance) as MatchmakerPlayerControllerClass;
 
-            GroupPlayers = new GClass3771<GClass1323>();
+            MatchmakerPlayerControllerClass matchmakerPlayerControllerClass = __instance.matchmakerPlayerControllerClass;
+
+            var removeGroup = new playerGroup();
 
             foreach (var item in matchmakerPlayerControllerClass.GroupPlayers)
             {
                 if (item != matchmakerPlayerControllerClass.CurrentPlayer)
-                    GroupPlayers.Add(item);
+                    removeGroup.Add(item);
             }
 
-            foreach (var item in GroupPlayers)
+            foreach (var item in removeGroup)
             {
                 matchmakerPlayerControllerClass.GroupPlayers.Remove(item);
             }
 
-            if (TransitPlayers.Count > 0)
-            {
-                foreach (var item in TransitPlayers)
-                {
-                    var player = GroupPlayers.FirstOrDefault(x => x.AccountId == item.AccountId);
-                    if (player == null) GroupPlayers.Add(item);
-                }
-            }
-
-            TransitPlayers.Clear();
-
-            RaidSettings raidSettings_0 = AccessTools.Field(typeof(MainMenuController), "raidSettings_0").GetValue(__instance) as RaidSettings;
+            RaidSettings raidSettings_0 = __instance.raidSettings_0;
             raidSettings_0.RaidMode = ERaidMode.Local;
-        }
 
-        [PatchPostfix]
-        private static void PatchPostfix(MainMenuController __instance)
-        {
-            MatchmakerPlayerControllerClass matchmakerPlayerControllerClass = AccessTools.Field(typeof(MainMenuController), "matchmakerPlayerControllerClass").GetValue(__instance) as MatchmakerPlayerControllerClass;
-
-            foreach (var item in GroupPlayers)
-            {
-                matchmakerPlayerControllerClass.GroupPlayers.Add(item);
-            }
         }
     }
-    /**
-     * Ensure the game is set to Local mode even when player is part of a group
-     */
-    internal class TarkovApplicationPatch : ModulePatch
+
+    internal class MatchmakerPlayerControllerClassAddMemberPatch : ModulePatch
     {
         protected override MethodBase GetTargetMethod()
         {
-            return AccessTools.Method(typeof(TarkovApplication), "method_35");
+            return AccessTools.Method(typeof(MatchmakerPlayerControllerClass), "method_39");
         }
-        [PatchPrefix]
-        private static void PatchPrefix(TarkovApplication __instance)
+
+        [PatchPostfix]
+        private static void PatchPostfix(MatchmakerPlayerControllerClass __instance, GClass1341 player)
         {
-            RaidSettings _raidSettings = AccessTools.Field(typeof(TarkovApplication), "_raidSettings").GetValue(__instance) as RaidSettings;
-            _raidSettings.RaidMode = ERaidMode.Local;
+            if (__instance.CurrentPlayer != player && !MainMenuControllerPatch.GroupPlayers.Contains(player)) MainMenuControllerPatch.GroupPlayers.Add(player);
         }
     }
+
+    internal class MatchmakerPlayerControllerClassRemoveMemberPatch : ModulePatch
+    {
+        protected override MethodBase GetTargetMethod()
+        {
+            return AccessTools.Method(typeof(MatchmakerPlayerControllerClass), "method_34");
+        }
+
+        [PatchPostfix]
+        private static void PatchPostfix(MatchmakerPlayerControllerClass __instance, string playerAid)
+        {
+            if (__instance.CurrentPlayer.AccountId != playerAid)
+            {
+                var player = MainMenuControllerPatch.GroupPlayers.FirstOrDefault(x => x.AccountId == playerAid);
+                if (player != null) MainMenuControllerPatch.GroupPlayers.Remove(player);
+            }
+        }
+    }
+
+    internal class MatchmakerPlayerControllerClassDisbandGroupPatch : ModulePatch
+    {
+        protected override MethodBase GetTargetMethod()
+        {
+            return AccessTools.Method(typeof(MatchmakerPlayerControllerClass), "method_21");
+        }
+
+        [PatchPrefix]
+        private static void PatchPrefix(MatchmakerPlayerControllerClass __instance, bool revertSettings = true)
+        {
+            MainMenuControllerPatch.GroupPlayers.Clear();
+        }
+    }
+
+    internal class MatchmakerPlayerControllerClassLeavePatch : ModulePatch
+    {
+        protected override MethodBase GetTargetMethod()
+        {
+            return AccessTools.Method(typeof(MatchMakerAcceptScreen), "method_25");
+        }
+
+        [PatchPrefix]
+        private static void PatchPrefix(MatchMakerAcceptScreen __instance)
+        {
+            var controlelr = AccessTools.Field(typeof(MatchMakerAcceptScreen), "MatchmakerPlayersController").GetValue(__instance) as MatchmakerPlayerControllerClass;
+
+            if (MainMenuControllerPatch.GroupPlayers.Count > 0)
+            {
+                foreach (var item in MainMenuControllerPatch.GroupPlayers)
+                {
+                    controlelr.GroupPlayers.Add(item);
+                }
+            }
+        }
+    }
+
     /** Ensure raid loading screen reflects the correct number of players **/
     internal class MatchmakerTimeHasComeShowPatch : ModulePatch
     {
@@ -275,6 +314,11 @@ namespace friendlyPMC.Patches
         [PatchPrefix]
         private static void PatchPrefix(MatchmakerTimeHasCome __instance, ISession session, RaidSettings raidSettings, MatchmakerPlayerControllerClass matchmaker)
         {
+            foreach (var item in MainMenuControllerPatch.GroupPlayers)
+            {
+                matchmaker.GroupPlayers.Add(item);
+            }
+
             if (MainMenuControllerPatch.TransitPlayers.Count > 0)
             {
                 foreach (var item in MainMenuControllerPatch.TransitPlayers)
@@ -285,6 +329,8 @@ namespace friendlyPMC.Patches
                         matchmaker.GroupPlayers.Add(item);
                     }
                 }
+
+                MainMenuControllerPatch.TransitPlayers.Clear();
             }
         }
     }

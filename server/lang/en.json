@@ -194,8 +194,8 @@
 		"staticdefault": {
 			"description": "Save bot's current equipment as being the default one instead of generating new one each raid",
 			"error": "{0} does not have his equipment set to {1}",
-			"success_on": "{0}'s default equipment will now generate with each raid",
-			"success_off": "{0}'s default equipment will no longer generate with each raid"
+			"success_off": "{0}'s default equipment will now generate with each raid",
+			"success_on": "{0}'s default equipment will no longer generate with each raid"
 		},
 		"equip": {
 			"description": "Equip a squad member with a specific equipment build",

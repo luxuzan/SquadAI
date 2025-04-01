@@ -9,8 +9,7 @@ using System.Reflection;
 namespace friendlyPMC.Patches
 {
     /**
-     * Patch to turn "Assist" followers into hostile on friendly fire
-     * @notinuse
+     * Patch to yell friendly fire from teamates
      */
     internal class BotMemoryDamagePatch : ModulePatch
     {
@@ -46,27 +45,7 @@ namespace friendlyPMC.Patches
                 var brain = botOwner_0.Brain.BaseBrain as FollowerBrain;
                 if (brain == null) return;
 
-                if (brain.currentTactic == "Assist")
-                {
-                    var boss = botOwner_0.BotFollower.BossToFollow as pitAIBossPlayer;
-                    if (boss == null) return;
-
-                    if (damageInfo.Damage <= botOwner_0.Settings.FileSettings.Aiming.MIN_DAMAGE_TO_GET_HIT_AFFETS)
-                    {
-                        botOwner_0.BotTalk.TrySay(EPhraseTrigger.FriendlyFire, true);
-                        return;
-                    }
-
-                    botOwner_0.BotTalk.TrySay(EPhraseTrigger.Rat, false);
-
-                    var follower = BossPlayers.Instance.GetFollower(botOwner_0);
-                    BossPlayers.RemoveFollower(botOwner_0, boss);
-                    follower.Dismiss(true);
-                }
-                else
-                {
-                    botOwner_0.BotTalk.TrySay(EPhraseTrigger.FriendlyFire, true);
-                }
+                botOwner_0.BotTalk.TrySay(EPhraseTrigger.FriendlyFire, false);
             }
             catch (System.Exception e)
             {

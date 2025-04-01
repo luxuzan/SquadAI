@@ -1,15 +1,12 @@
 ﻿using Comfort.Common;
-using EFT;
+
 using EFT.InventoryLogic;
 using EFT.Quests;
-using EFT.Trading;
+
 using HarmonyLib;
-using Newtonsoft.Json;
-using SPT.Common.Http;
+
 using SPT.Reflection.Patching;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+
 using System.Reflection;
 using UnityEngine;
 
@@ -26,7 +23,7 @@ namespace friendlyPMC.Patches
         }
 
         [PatchPostfix]
-        private static void PatchPostfix(SocialNetworkClass __instance, IChatInteractions session, InventoryController inventoryController, string version)
+        private static void PatchPostfix(SocialNetworkClass __instance, IChatInteractions session, InventoryController inventoryController, string matchingVersion)
         {
             socialNetworkClass = __instance;
             iChatInteractions = session;
@@ -39,7 +36,7 @@ namespace friendlyPMC.Patches
             if (socialNetworkClass != null && delay < Time.time)
             {
                 delay = Time.time + 2;
-                iChatInteractions.GetFriendsList(new Callback<GClass1010>(socialNetworkClass.method_13));
+                iChatInteractions.GetFriendsList(new Callback<GClass1023>(socialNetworkClass.method_13));
             }
         }
     }

@@ -10,6 +10,8 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 
+using ModSlotViewTP = EFT.UI.DragAndDrop.ModSlotView.GStruct437;
+
 namespace friendlyPMC.Patches
 {
     // Make all followers items unlootable
@@ -29,15 +31,16 @@ namespace friendlyPMC.Patches
             {
                 foreach (var itemId in items)
                 {
-                    if(itemId == __instance.Item.Id)
+                    if (itemId == __instance.Item.Id)
                     {
                         isBotEquiptment = true;
                         break;
                     }
                 }
             });
-            
-            if(isBotEquiptment) {
+
+            if (isBotEquiptment)
+            {
                 __result = true;
                 return false;
             }
@@ -58,19 +61,21 @@ namespace friendlyPMC.Patches
         {
             bool isBotEquiptment = false;
 
-            Modules.InteractableObjects.GetStoredEquipment().ExecuteForEach((id, items) =>
+            foreach (var stack in Modules.InteractableObjects.GetStoredEquipment())
             {
-                foreach (var itemId in items)
+                foreach (var itemId in stack.Value)
                 {
                     if (itemId == __instance.Id)
                     {
                         isBotEquiptment = true;
-                        return;
+                        break;
                     }
                 }
-            });
-            
-            if(isBotEquiptment)
+
+                if (isBotEquiptment) break;
+            }
+
+            if (isBotEquiptment)
             {
                 __result = false;
                 return false;
@@ -88,7 +93,7 @@ namespace friendlyPMC.Patches
         }
 
         [PatchPrefix]
-        public static bool PatchPrefix(ItemSpecificationPanel __instance, ref KeyValuePair<EModLockedState, ModSlotView.GStruct430> __result, Slot slot)
+        public static bool PatchPrefix(ItemSpecificationPanel __instance, ref KeyValuePair<EModLockedState, ModSlotViewTP> __result, Slot slot)
         {
             string itemName = (slot.ContainedItem != null) ? slot.ContainedItem.Name.Localized(null) : string.Empty;
             string id = (slot.ContainedItem != null) ? slot.ContainedItem.Id : null;
@@ -96,21 +101,24 @@ namespace friendlyPMC.Patches
             if (slot.Locked)
             {
                 bool isBotEquiptment = false;
-                Modules.InteractableObjects.GetStoredEquipment().ExecuteForEach((pid, items) =>
+
+                foreach (var stack in Modules.InteractableObjects.GetStoredEquipment())
                 {
-                    foreach (var itemId in items)
+                    foreach (var itemId in stack.Value)
                     {
                         if (itemId == id)
                         {
                             isBotEquiptment = true;
-                            return;
+                            break;
                         }
                     }
-                });
+
+                    if (isBotEquiptment) break;
+                }
 
                 if (!isBotEquiptment) return true;
 
-                __result = new KeyValuePair<EModLockedState, ModSlotView.GStruct430>(EModLockedState.RaidLock, new ModSlotView.GStruct430
+                __result = new KeyValuePair<EModLockedState, ModSlotViewTP>(EModLockedState.RaidLock, new ModSlotViewTP
                 {
                     Error = "<color=red>" + "Raid lock".Localized(null) + "</color>",
                     ItemName = itemName

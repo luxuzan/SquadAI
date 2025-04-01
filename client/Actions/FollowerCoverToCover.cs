@@ -6,12 +6,14 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+using StandardBrain = GClass26;
+
 namespace friendlyPMC.Actions
 {
     /**
      * Follower action to move from cover to cover around the boss
      */
-    public class FollowerCoverToCover : GClass180
+    public class FollowerCoverToCover : GClass193<StandardBrain>
     {
         private Vector3? _coverTarget;
         private Vector3? coverPosition;
@@ -38,7 +40,7 @@ namespace friendlyPMC.Actions
             (botOwner_0.Brain.Agent as FollowerAIAgent<BotLogicDecision>).OnUpdate += OnAgentUpdate;
             (botOwner_0.Brain.Agent as FollowerAIAgent<BotLogicDecision>).OnDispose += OnAgentDispose;
         }
-        protected void OnAgentUpdate(AICoreActionResultStruct<BotLogicDecision> decision)
+        protected void OnAgentUpdate(AICoreActionResultStruct<BotLogicDecision, StandardBrain> decision)
         {
             if (
                 decision.Action != (BotLogicDecision)CustomBotDecisions.CoverToCover
@@ -56,7 +58,7 @@ namespace friendlyPMC.Actions
             (botOwner_0.Brain.Agent as FollowerAIAgent<BotLogicDecision>).OnDispose -= OnAgentDispose;
         }
 
-        public override void Update()
+        public override void UpdateNodeByBrain(StandardBrain data)
         {
             botOwner_0.DoorOpener.Update();
 
@@ -127,19 +129,25 @@ namespace friendlyPMC.Actions
             {
                 _coverTarget = targetSpot;
 
-                var _members = AccessTools.Field(typeof(BotsGroup), "_members").GetValue(botOwner_0.BotsGroup) as List<BotOwner>;
-                // - go for closest cover point to the boss
-                CustomNavigationPoint cover = Covers.GetClosestCoverPoint(botOwner_0, bossPos, Props.searchRadius, (CustomNavigationPoint point) =>
-                {
-                    if (botOwner_0.BotsGroup.MembersCount == 1) return true;
-
-                    bool isgood = true;
-                    foreach (var item in _members)
+                ShootPointClass shootPointClass = botOwner_0.CurrentEnemyTargetPosition(true);
+                Vector3 enemySpot = botOwner_0.Memory.GoalEnemy.CurrPosition;
+                CustomNavigationPoint cover = Utils.Covers.GetClosestCoverPoint(
+                    botOwner_0,
+                    bossPos,
+                    Props.bossMaxCoverDistance,
+                    point =>
                     {
-                        if (item == null || item.IsDead || item.BotState != EBotState.Active || item.Id == botOwner_0.Id) continue;
+                        if (Utils.Utils.CanShootToTarget(shootPointClass, point, botOwner_0.LookSensor.Mask, false))
+                        {
+                            return true;
+                        }
+                        else if (point.CanIHide(new Vector3[] { enemySpot }, 30f, true))
+                        {
+                            return true;
+                        }
+                        return false;
                     }
-                    return isgood;
-                });
+                );
 
                 if (cover != null)
                 {

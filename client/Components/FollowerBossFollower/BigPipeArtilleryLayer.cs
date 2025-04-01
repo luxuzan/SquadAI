@@ -5,6 +5,8 @@ using JetBrains.Annotations;
 using System;
 using UnityEngine;
 
+using StandardBrain = GClass26;
+
 namespace friendlyPMC.Components.FollowerBossFollower
 {
     /**
@@ -13,10 +15,10 @@ namespace friendlyPMC.Components.FollowerBossFollower
     internal class BigPipeArtilleryLayer : KnightFightLayer
     {
 
-        protected GClass53 supportLayer;
+        protected GClass60 supportLayer;
         public BigPipeArtilleryLayer([NotNull] BotOwner owner, int priority) : base(owner, priority)
         {
-            supportLayer = new GClass53(owner, priority);
+            supportLayer = new GClass60(owner, priority);
         }
 
         public override string Name()
@@ -36,34 +38,34 @@ namespace friendlyPMC.Components.FollowerBossFollower
             base.Dispose();
         }
 
-        public override AICoreActionResultStruct<BotLogicDecision> GetDecision()
+        public override AICoreActionResultStruct<BotLogicDecision, StandardBrain> GetDecision()
         {
             BotRequest request = botOwner_0.BotRequestController.CurRequest;
 
             // is in dogfight?
-            AICoreActionResultStruct<BotLogicDecision>? aicoreActionResultStruct = commonLayer.DogFight(out customNavigationPoint_0);
-            if (aicoreActionResultStruct != null) return (AICoreActionResultStruct<BotLogicDecision>)aicoreActionResultStruct;
+            AICoreActionResultStruct<BotLogicDecision, StandardBrain>? aicoreActionResultStruct = commonLayer.DogFight(out customNavigationPoint_0);
+            if (aicoreActionResultStruct != null) return (AICoreActionResultStruct<BotLogicDecision, StandardBrain>)aicoreActionResultStruct;
 
             // needs healing?
             aicoreActionResultStruct = commonLayer.NeedHeal(out customNavigationPoint_0);
-            if (aicoreActionResultStruct != null) return (AICoreActionResultStruct<BotLogicDecision>)aicoreActionResultStruct;
+            if (aicoreActionResultStruct != null) return (AICoreActionResultStruct<BotLogicDecision, StandardBrain>)aicoreActionResultStruct;
 
             // player requests?
-            AICoreActionResultStruct<BotLogicDecision>? preFightDecision = KnightPreFight();
-            if (preFightDecision != null) return (AICoreActionResultStruct<BotLogicDecision>)preFightDecision;
+            AICoreActionResultStruct<BotLogicDecision, StandardBrain>? preFightDecision = KnightPreFight();
+            if (preFightDecision != null) return (AICoreActionResultStruct<BotLogicDecision, StandardBrain>)preFightDecision;
 
             if (commonLayer.ReachedCover)
             {
-                return commonLayer.HoldPositionFor(GClass824.Random(2f, 3f));
+                return commonLayer.HoldPositionFor(Utils.Utils.Random(2f, 3f));
             }
 
             // do not go after distant enemies
             if (Utils.Enemy.Distance(botOwner_0) >= Utils.Enemy.EnemyDistance.Distant)
             {
-                return new AICoreActionResultStruct<BotLogicDecision>((BotLogicDecision)CustomBotDecisions.CoverToCover, "coverBoss");
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.CoverToCover, "coverBoss");
             }
 
-            AICoreActionResultStruct<BotLogicDecision> baseDecision;
+            AICoreActionResultStruct<BotLogicDecision, StandardBrain> baseDecision;
 
             try
             {
@@ -73,7 +75,7 @@ namespace friendlyPMC.Components.FollowerBossFollower
             {
                 Modules.Logger.LogInfo("baseDecision Error: " + ex.Message);
                 Modules.Logger.LogInfo("Trace: " + ex.StackTrace);
-                return new AICoreActionResultStruct<BotLogicDecision>(HoldFor(GClass824.Random(1f, 2f)), "baseDecision.Error");
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(HoldFor(Utils.Utils.Random(1f, 2f)), "baseDecision.Error");
             }
 
             if (
@@ -92,7 +94,7 @@ namespace friendlyPMC.Components.FollowerBossFollower
                 return followerFightLayer.CloseFight();
             }*/
 
-            AICoreActionResultStruct<BotLogicDecision> supportDecision;
+            AICoreActionResultStruct<BotLogicDecision, StandardBrain> supportDecision;
 
             try
             {
@@ -102,7 +104,7 @@ namespace friendlyPMC.Components.FollowerBossFollower
             {
                 Modules.Logger.LogInfo("supportDecision Error: " + ex.Message);
                 Modules.Logger.LogInfo("Trace: " + ex.StackTrace);
-                return new AICoreActionResultStruct<BotLogicDecision>(HoldFor(GClass824.Random(1f, 2f)), "supportDecision.Error");
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(HoldFor(Utils.Utils.Random(1f, 2f)), "supportDecision.Error");
             }
 
             if (

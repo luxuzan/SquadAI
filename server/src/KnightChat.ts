@@ -10,7 +10,7 @@ import { NotificationEventType } from "@spt/models/enums/NotificationEventType";
 import { IWsNotificationEvent } from "@spt/models/eft/ws/IWsNotificationEvent";
 import { IGroupCharacter } from "@spt/models/eft/match/IGroupCharacter";
 
-import { IUserDialogInfo } from "@spt/models/eft/profile/ISptProfile";
+import { IUserDialogInfo } from "@spt/models/eft/profile/IUserDialogInfo";
 import { MessageType } from "@spt/models/enums/MessageType";
 import { HashUtil } from "@spt/utils/HashUtil";
 import { ProfileHelper } from "@spt/helpers/ProfileHelper";
@@ -146,6 +146,7 @@ export class KnightChatBot implements IDialogueChatBot {
 				body: result.Customization.Body,
 				feet: result.Customization.Feet,
 				hands: result.Customization.Hands,
+				dogtag: result.Customization.DogTag,
 			},
 			skills: pmcProfile.Skills,
 			equipment: {
@@ -167,6 +168,10 @@ export class KnightChatBot implements IDialogueChatBot {
 					overAllCounters: pmcProfile.Stats.Eft.OverallCounters,
 				},
 			},
+			hideout: pmcProfile.Hideout,
+			customizationStash: pmcProfile.Inventory.hideoutCustomizationStashId,
+			hideoutAreaStashes: pmcProfile.Inventory.hideoutAreaStashes,
+			items: [],
 		};
 	}
 
@@ -189,7 +194,7 @@ export class KnightChatBot implements IDialogueChatBot {
 	protected _PlayerHasHostileQuests(sessionId: string): boolean {
 		const profile = this.profileHelper.getPmcProfile(sessionId);
 
-		return profile.Quests.some(quest => this._hostileQuests.includes(quest.qid) && quest.status != 4);
+		return profile.Quests.some(quest => this._hostileQuests.includes(quest.qid) && [2, 3].includes(quest.status));
 	}
 
 	public isQuestHostile(questId: string): boolean {

@@ -4,12 +4,14 @@ using friendlyPMC.Modules;
 using UnityEngine;
 using UnityEngine.AI;
 
+using StandardBrain = GClass26;
+
 namespace friendlyPMC.Actions
 {
     /**
      * Overwrite the openDoor action for the follower to make him open the door properly and fix look direction.
      */
-    public class FollowerOpenDoor : BaseNodeAbstractClass
+    public class FollowerOpenDoor : GClass193<StandardBrain>
     {
 
         private bool bool_0;
@@ -17,10 +19,11 @@ namespace friendlyPMC.Actions
 
         private Door Door;
 
-        public FollowerOpenDoor(BotOwner bot) : base(bot) {
+        public FollowerOpenDoor(BotOwner bot) : base(bot)
+        {
         }
 
-        public override void Update()
+        public override void UpdateNodeByBrain(StandardBrain data)
         {
 
             botOwner_0.DoorOpener.Update();
@@ -38,10 +41,12 @@ namespace friendlyPMC.Actions
 
             if (bool_1) return;
 
-            if (Door == null) {
+            if (Door == null)
+            {
                 ClearOpener();
                 return;
-            };
+            }
+            ;
 
             if (Door.DoorState == EDoorState.Open)
             {
@@ -54,9 +59,9 @@ namespace friendlyPMC.Actions
                 Vector3 position = Door.transform.position;
 
                 NavMeshHit navMeshHit;
-                if (NavMesh.SamplePosition(position, out navMeshHit,2f, -1) && botOwner_0.GoToPoint(navMeshHit.position, false, -1f, false, false, true, false) == NavMeshPathStatus.PathComplete)
+                if (NavMesh.SamplePosition(position, out navMeshHit, 2f, -1) && botOwner_0.GoToPoint(navMeshHit.position, false, -1f, false, false, true, false) == NavMeshPathStatus.PathComplete)
                 {
-                    botOwner_0.GoToSomePointData.SetPoint(navMeshHit.position);   
+                    botOwner_0.GoToSomePointData.SetPoint(navMeshHit.position);
                     botOwner_0.Steering.LookToMovingDirection();
 
                 }
@@ -64,13 +69,14 @@ namespace friendlyPMC.Actions
                 {
                     ClearOpener();
                 }
-                
+
 
                 bool_0 = true;
                 return;
-            } else if(!bool_1)
+            }
+            else if (!bool_1)
             {
-                 botOwner_0.GoToSomePointData.UpdateToGo(false);
+                botOwner_0.GoToSomePointData.UpdateToGo(false);
             }
 
             if (!botOwner_0.GoToSomePointData.IsCome())
@@ -94,7 +100,7 @@ namespace friendlyPMC.Actions
             Door = null;
             bool_0 = false;
             bool_1 = false;
-            if(botOwner_0.BotRequestController.CurRequest != null && botOwner_0.BotRequestController.CurRequest.BotRequestType == BotRequestType.doorOpen)
+            if (botOwner_0.BotRequestController.CurRequest != null && botOwner_0.BotRequestController.CurRequest.BotRequestType == BotRequestType.doorOpen)
             {
                 botOwner_0.BotRequestController.CurRequest.Complete();
             }
