@@ -77,11 +77,8 @@ namespace friendlyPMC.Modules
                 if (radioClip.length == 0)
                 {
                     string dllPath = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
-
                     string soundFilePath = Path.Combine(dllPath, "radiochat.ogg");
-
                     radioClip = await LoadAudioClip("file://" + soundFilePath);
-
                 }
 
                 Singleton<GUISounds>.Instance.PlaySound(radioClip, false, true, level);
@@ -89,7 +86,7 @@ namespace friendlyPMC.Modules
             catch (System.Exception e)
             {
                 Logger.LogError(e);
-            }
+            }   
         }
 
         public async void PlayLocationSound(float pan)
@@ -104,8 +101,8 @@ namespace friendlyPMC.Modules
                     string dllPath = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
                     string soundFilePath = Path.Combine(dllPath, "locationping.ogg");
                     locationClip = await LoadAudioClip("file://" + soundFilePath);
-                    Modules.Logger.LogInfo("location sound reloaded");
                 }
+
                 Singleton<BetterAudio>.Instance.PlayNonspatial(locationClip, BetterAudio.AudioSourceGroupType.Nonspatial, pan, level);
             }
             catch (System.Exception e)

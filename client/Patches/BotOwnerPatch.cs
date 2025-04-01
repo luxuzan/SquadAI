@@ -79,7 +79,9 @@ namespace friendlyPMC.Patches
         {
            new Action<BotOwner>((BotOwner bot) =>
            {
-               if(Utils.Props.BossFollowersType.LogList().AddItem(WildSpawnType.exUsec).Contains(bot.Profile.Info.Settings.Role))
+               bool isRogue = Utils.Props.BossFollowersType.LogList().AddItem(WildSpawnType.exUsec).Contains(bot.Profile.Info.Settings.Role);
+
+               if(isRogue)
                {
                    bot.Settings.FileSettings.Boss.SHALL_WARN = false;
                    bot.Settings.FileSettings.Patrol.MAX_YDIST_TO_START_WARN_REQUEST_TO_REQUESTER = 0f;
@@ -101,6 +103,12 @@ namespace friendlyPMC.Patches
 
                     if(fl != null && !fl.IsDead && (fl.Side != bot.Side || Utils.Utils.FlagGet("isBadGuy")))
                     {
+                        // - skip rogues from this if BossPlayer is friendly with them
+                        pitAIBossPlayer bossPlayer = follower.GetBoss();
+                        if(fl.Side != bot.Side && isRogue && bossPlayer != null && BotGroupAddEnemyPatch.PlayerHasKnightQuest(bossPlayer.realPlayer.Profile))
+                        {
+                            return;
+                        }
 
                         if(!bot.BotsGroup.AddEnemy(fl,EBotEnemyCause.initial))
                         {

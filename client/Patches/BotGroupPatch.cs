@@ -106,6 +106,7 @@ namespace friendlyPMC.Patches
 
             // prevent Rogues from adding the player and his followers as enemies if they are friends with the Goons
             WildSpawnType groupRole = __instance.InitialBotType;
+
             List<WildSpawnType> _rougeTypes = Utils.Props.BossFollowersType.ToList();
             _rougeTypes.Add(WildSpawnType.exUsec);
 

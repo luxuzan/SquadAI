@@ -240,16 +240,16 @@ namespace friendlyPMC.Modules
         private static double GetLevelFactor(int playerLevel, int botLevel)
         {
             const double minValue = 0.2;
-            const double maxValue = 0.5;
-            const int threshold = 5; // Point where the decrease starts
+            const double maxValue = 1;
+            const int threshold = 7; // Point where the decrease starts
 
-            if (botLevel <= playerLevel - 5)
+            if (botLevel <= playerLevel - threshold)
                 return maxValue;
-            if (botLevel >= playerLevel + 5)
+            if (botLevel >= playerLevel + threshold)
                 return minValue;
 
             // Linear interpolation 
-            double factor = maxValue - ((botLevel - (playerLevel + threshold)) / 5.0) * (maxValue - minValue);
+            double factor = maxValue - ((botLevel - (playerLevel + threshold)) / threshold) * (maxValue - minValue);
 
             return Math.Max(minValue, Math.Min(maxValue, factor)); // Ensure it's within range
         }

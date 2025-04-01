@@ -10,11 +10,8 @@ namespace friendlyPMC.Components
     /**
      * Ovewrite of the default avoid danger layer to regroup with the boss if needed - this is for BTR case when they run from it
      */
-    internal class FollowerAvoidDanger : GClass46
+    internal class FollowerAvoidDanger : GClass45
     {
-
-        private FollowerCommonLayer commonLayer;
-
         bool btrRegroup = false;
 
         List<string> regroupDecisions = new List<string>
@@ -27,7 +24,6 @@ namespace friendlyPMC.Components
 
         public FollowerAvoidDanger(BotOwner bot, int priority) : base(bot, priority)
         {
-            commonLayer = new FollowerCommonLayer(bot, priority);
         }
 
         public override bool ShallUseNow()
