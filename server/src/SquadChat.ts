@@ -1411,6 +1411,7 @@ export class SquadChatBot implements IDialogueChatBot {
 		const requests = this._squadRequestsCandidates[sessionId] || [];
 
 		const botPicked = requests[this.randUtil.getInt(0, requests.length - 1)];
+		this._squadRequestsCandidates[sessionId] = [];
 
 		if (botPicked) {
 			botPicked.Info.RegistrationDate = pmcProfile.Info.RegistrationDate;
@@ -1420,7 +1421,6 @@ export class SquadChatBot implements IDialogueChatBot {
 			botPicked.Stats.Eft.TotalInGameTime = pmcProfile.Stats.Eft.TotalInGameTime;
 			botPicked.Stats.Eft.OverallCounters = pmcProfile.Stats.Eft.OverallCounters;
 
-			this._squadRequestsCandidates[sessionId] = [];
 			this._squadRequestList[sessionId] = this._squadRequestList[sessionId] || [];
 			this._squadRequestList[sessionId].push(botPicked);
 
@@ -1525,7 +1525,7 @@ export class SquadChatBot implements IDialogueChatBot {
 	public declineRecruitBot(sessionId: string, pid: string) {
 		const recruitList = this._squadRequestList[sessionId] || [];
 		const idx = recruitList.findIndex(profile => profile._id == pid);
-		if (idx == -1) {
+		if (idx > -1) {
 			recruitList.splice(idx, 1);
 		}
 	}

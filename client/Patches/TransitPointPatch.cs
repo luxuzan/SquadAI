@@ -34,6 +34,8 @@ namespace friendlyPMC.Patches
 
             IEnumerable<IPlayer> groupPlayers = Singleton<GameWorld>.Instance.GroupPlayers(groupId, null);
 
+            Modules.Logger.LogInfo("patching transitpoint");
+
             foreach (IPlayer player in groupPlayers)
             {
                 if (BossPlayers.IsPlayerBoss(player.ProfileId))
@@ -45,15 +47,27 @@ namespace friendlyPMC.Patches
 
                         if (follower != null && !bot.IsDead && (follower.IsSquadMate || Utils.Props.BossFollowersType.Contains(bot.Profile.Info.Settings.Role)))
                         {
-                            foreach (var info in MainMenuControllerPatch.GroupPlayers)
-                            {
-                                if (info.Id == bot.ProfileId)
+                            InfoClass info = bot.Profile.Info;
+                            
+                            MainMenuControllerPatch.TransitPlayers.Add(new GClass1341(new GClass1340 {
+                                AccountId = bot.AccountId,
+                                Id = bot.Profile.Id,
+                                Info = new GClass1339
                                 {
-                                    MainMenuControllerPatch.TransitPlayers.Add(info);
-                                    Utils.Utils.FlagSet("RaidTransit", true);
-                                    return;
+                                    Level = info.Level,
+                                    PrestigeLevel = info.PrestigeLevel,
+                                    MemberCategory = info.MemberCategory,
+                                    SelectedMemberCategory = info.SelectedMemberCategory,
+                                    Nickname = bot.Profile.GetCorrectedNickname(),
+                                    Side = info.Side,
+                                    SavageLockTime = player.Profile.Info.SavageLockTime,
+                                    SavageNickname = player.Profile.Info.Nickname,
+                                    GameVersion = info.GameVersion,
+                                    HasCoopExtension = info.HasCoopExtension
                                 }
-                            }
+                            }));
+
+                            Utils.Utils.FlagSet("RaidTransit", true);
                         }
                     });
 

@@ -1,8 +1,9 @@
 -- === 4.2.1 === ---:
 - add more trade items to Knight
 - - add some ammo packs
-- bug fixes
-
+- x fix spawning with the Goons
+- x investigate if map transit is still working with having followers
+- fix declining friend request
 --- === 4.3.0 === ---:
 - upgrade the mod for SPT 4
 
@@ -21,7 +22,9 @@
 
 ==================================================================================
 RELEASE NOTES (4.2.1):
-
+Fixed Goons not spawning with the player
+Fixed map transit not spawning followers on the next map
+Fixed friend request keep coming back when recruiting is on and player is not accepting a friend request (until you do server restart)
 ==================================================================================
 
 OPTIONAL:
