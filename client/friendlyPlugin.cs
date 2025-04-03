@@ -111,7 +111,7 @@ namespace friendlyPMC
         public string[] friendlyEscaped { get; set; }
     }
 
-    [BepInPlugin("xyz.pit.friendlypmc", "friendlyPMC", "4.2.1")]
+    [BepInPlugin("xyz.pit.friendlypmc", "friendlyPMC", "4.2.2")]
     [BepInDependency("xyz.drakia.bigbrain")]
     public class friendlyPMC : BaseUnityPlugin
     {
@@ -241,6 +241,7 @@ namespace friendlyPMC
             new PlayerShotPatch().Enable();
             // social related patches to help with refreshing the list of friends when a quest is completed
             new SocialNetworkClassPatch().Enable();
+            new SocialNetworkClassSendPatch().Enable();
             new QuestClassPatch().Enable();
 
             // set configuration manager
