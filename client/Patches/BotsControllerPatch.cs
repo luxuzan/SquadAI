@@ -28,6 +28,7 @@ using System.Threading.Tasks;
 using SPT.Common.Http;
 using EFT.Quests;
 using SPT.Common.Utils;
+using UnityEngine.Profiling;
 
 namespace friendlyPMC.Patches
 {
@@ -60,7 +61,6 @@ namespace friendlyPMC.Patches
 
         public static Dictionary<string, Task<Dictionary<string, Profile>>> followerCreationTask;
         public static Dictionary<string, Task<BotCreationDataClass>> alliesCreationTask;
-        public static Dictionary<string, Task<BotCreationDataClass>> pmcCreationTask;
         public static Dictionary<WildSpawnType, Task<BotCreationDataClass>> bossCreationTask;
 
         public BotsControllerPatch()
@@ -69,7 +69,6 @@ namespace friendlyPMC.Patches
             followerCreationTask = new Dictionary<string, Task<Dictionary<string, Profile>>>();
             alliesCreationTask = new Dictionary<string, Task<BotCreationDataClass>>();
             bossCreationTask = new Dictionary<WildSpawnType, Task<BotCreationDataClass>>();
-            pmcCreationTask = new Dictionary<string, Task<BotCreationDataClass>>();
         }
 
         private AICorePoint GetClosestCorePoint(BotsController _botsController, Vector3 position)
@@ -299,7 +298,7 @@ namespace friendlyPMC.Patches
             Dictionary<string, Profile> profiles = new Dictionary<string, Profile>();
 
             var botSpawnerClass = Controller.BotSpawner;
-            var botCreator = AccessTools.Field(typeof(BotSpawner), "_botCreator").GetValue(botSpawnerClass) as BotCreator;
+            var botCreator = botSpawnerClass._botCreator as BotCreator;
 
             EPlayerSide side = player.realPlayer.Side;
             Vector3 position = player.Position;
@@ -374,7 +373,8 @@ namespace friendlyPMC.Patches
             EPlayerSide side = player.Player().Side;
 
             var botSpawnerClass = Controller.BotSpawner;
-            BotCreator botCreator = AccessTools.Field(typeof(BotSpawner), "_botCreator").GetValue(botSpawnerClass) as BotCreator;
+            
+            BotCreator botCreator = botSpawnerClass._botCreator as BotCreator;
 
             WildSpawnType[] bosses = new WildSpawnType[] { WildSpawnType.bossKnight, WildSpawnType.followerBigPipe, WildSpawnType.followerBirdEye };
 
@@ -383,16 +383,27 @@ namespace friendlyPMC.Patches
 
             if (type.HasValue)
             {
-                IProfileData botData = new IProfileData(side, type.Value, BotDifficulty.normal, 0f, @params);
-                return BotCreationDataClass.Create(botData, botCreator, 1, botSpawnerClass);
+                IProfileData botData = new IProfileData(side, type.Value, BotDifficulty.normal, 5f, @params);
+                BotCreationDataClass botCreation = BotCreationDataClass.CreateWithoutProfile(botData);
+
+                return FetchMemberProfile(null, player.realPlayer.Profile, botCreator, side, type.Value, @params).ContinueWith(t =>
+                {
+                    botCreation.AddProfile(t.Result);
+                    return botCreation;
+                });
             }
 
 
             foreach (var boss in bosses)
             {
                 IProfileData botData = new IProfileData(side, boss, BotDifficulty.normal, 0f, @params);
+                BotCreationDataClass botCreation = BotCreationDataClass.CreateWithoutProfile(botData);
 
-                bossCreationTask[boss] = BotCreationDataClass.Create(botData, botCreator, 1, botSpawnerClass);
+                bossCreationTask[boss] = FetchMemberProfile(null, player.realPlayer.Profile, botCreator, side, type.Value, @params).ContinueWith(t =>
+                {
+                    botCreation.AddProfile(t.Result);
+                    return botCreation;
+                });
             }
 
             return null;
@@ -414,7 +425,7 @@ namespace friendlyPMC.Patches
             if (Controller == null) return;
 
             var botSpawnerClass = Controller.BotSpawner;
-            BotCreator botCreator = AccessTools.Field(typeof(BotSpawner), "_botCreator").GetValue(botSpawnerClass) as BotCreator;
+            BotCreator botCreator = botSpawnerClass._botCreator as BotCreator;
 
             int memberCount = Utils.SpawnHelper.ScavSquadSize;
 
@@ -456,50 +467,6 @@ namespace friendlyPMC.Patches
             }
         }
 
-        public Task<BotCreationDataClass> PreFetchPMCProfiles(pitAIBossPlayer player)
-        {
-            EPlayerSide side = player.Player().Side;
-
-            // get what type the bot will be 
-            WildSpawnType sptBear = WildSpawnType.pmcBEAR;
-            WildSpawnType sptUsec = WildSpawnType.pmcUSEC;
-
-            WildSpawnType type;
-            if (side == EPlayerSide.Bear)
-            {
-                type = sptBear;
-            }
-            else
-            {
-                type = sptUsec;
-            }
-
-            var botSpawnerClass = Controller.BotSpawner;
-            ;
-            BotCreator botCreator = botSpawnerClass._botCreator as BotCreator;
-
-            int memberCount = SpawnHelper.spawnMemberIds.Count;
-
-            BotSpawnParams @params = new BotSpawnParams();
-            @params.ShallBeGroup = new ShallBeGroupParams(true, false, memberCount + 1);
-
-            IProfileData data = new IProfileData(side, type, BotDifficulty.hard, 0f, @params);
-
-            pmcCreationTask[player.realPlayer.ProfileId] = BotCreationDataClass.Create(data, botCreator, memberCount, botSpawnerClass);
-
-            return pmcCreationTask[player.realPlayer.ProfileId];
-        }
-
-        public Task<BotCreationDataClass> GetPMCProfiles(pitAIBossPlayer player)
-        {
-            if (pmcCreationTask.ContainsKey(player.realPlayer.ProfileId))
-            {
-                return pmcCreationTask[player.realPlayer.ProfileId];
-            }
-
-            return PreFetchPMCProfiles(player);
-        }
-
         private static bool HasFika()
         {
             return Type.GetType("Fika.Core.Coop.GameMode.CoopGame, Fika.Core") != null;
@@ -507,284 +474,275 @@ namespace friendlyPMC.Patches
 
         public async Task SpawnBossFollower(pitAIBossPlayer player, WildSpawnType boss = WildSpawnType.bossKnight, CancelToken cancelToken = null)
         {
-            float dist;
-
-            CancelToken token = cancelToken != null ? cancelToken : new CancelToken();
-
-            BotSpawner botSpawnerClass = Controller.BotSpawner;
-            BotCreator botCreator = botSpawnerClass._botCreator as BotCreator;
-
-            Vector3 position = player.Position;
-            EPlayerSide side = player.Player().Side;
-
-
-            BotZone zone = botSpawnerClass.GetClosestZone(position, out dist);
-
-            BotSpawnParams @params = new BotSpawnParams();
-            @params.ShallBeGroup = new ShallBeGroupParams(true, false, 4);
-
-            IProfileData botData = new IProfileData(side, boss, BotDifficulty.hard, 0f, @params);
-            List<IProfileData> bossFollowers = new List<IProfileData> { };
-
-            BotCreationDataClass bossAlly = null;
-
-            if (boss == WildSpawnType.bossKnight)
+            try
             {
-                bossAlly = await GetBossProfile(player, WildSpawnType.bossKnight);
-                if (Utils.Utils.FlagGet("spawnBigPipe"))
+                float dist;
+
+                CancelToken token = cancelToken != null ? cancelToken : new CancelToken();
+
+                BotSpawner botSpawnerClass = Controller.BotSpawner;
+                BotCreator botCreator = botSpawnerClass._botCreator as BotCreator;
+
+                Vector3 position = player.Position;
+                EPlayerSide side = player.Player().Side;
+
+
+                BotZone zone = botSpawnerClass.GetClosestZone(position, out dist);
+
+                BotSpawnParams @params = new BotSpawnParams();
+                @params.ShallBeGroup = new ShallBeGroupParams(true, false, 4);
+
+                IProfileData botData = new IProfileData(side, boss, BotDifficulty.hard, 0f, @params);
+                List<IProfileData> bossFollowers = new List<IProfileData> { };
+
+                BotCreationDataClass bossAlly = null;
+
+                if (boss == WildSpawnType.bossKnight)
                 {
-                    BotCreationDataClass bigPipe = await GetBossProfile(player, WildSpawnType.followerBigPipe);
-                    bossAlly.AddProfiles(bigPipe.Profiles);
-                }
-                if (Utils.Utils.FlagGet("spawnBirdEye"))
-                {
-                    BotCreationDataClass birdEye = await GetBossProfile(player, WildSpawnType.followerBirdEye);
-                    bossAlly.AddProfiles(birdEye.Profiles);
-                }
-
-            }
-            else if (boss == WildSpawnType.followerBigPipe)
-            {
-                bossAlly = await GetBossProfile(player, WildSpawnType.followerBigPipe);
-                if (Utils.Utils.FlagGet("spawnBirdEye"))
-                {
-                    BotCreationDataClass birdEye = await GetBossProfile(player, WildSpawnType.followerBirdEye);
-                    bossAlly.AddProfiles(birdEye.Profiles);
-                }
-            }
-            else if (boss == WildSpawnType.followerBirdEye)
-            {
-                bossAlly = await GetBossProfile(player, WildSpawnType.followerBirdEye);
-                if (Utils.Utils.FlagGet("spawnBigPipe"))
-                {
-                    BotCreationDataClass bigPipe = await GetBossProfile(player, WildSpawnType.followerBigPipe);
-                    bossAlly.AddProfiles(bigPipe.Profiles);
-                }
-            }
-
-            if (bossAlly == null) return;
-
-            var closestCorePoint = GetClosestCorePoint(Controller, position);
-            bossAlly.AddPosition(position, closestCorePoint.Id);
-
-            //List<TaskCompletionSource<bool>> spawnTasks = new List<TaskCompletionSource<bool>>();
-
-            bossAlly.Profiles.ForEach(async profile =>
-            {
-
-                InteractableObjects.StoreEquipment(profile);
-
-                // normalize boss followers health
-                foreach (EBodyPart part in Enum.GetValues(typeof(EBodyPart)))
-                {
-                    profile.Health.BodyParts.TryGetValue(part, out var bodyPart);
-                    if (bodyPart != null)
+                    bossAlly = await GetBossProfile(player, WildSpawnType.bossKnight);
+                    if (Utils.Utils.FlagGet("spawnBigPipe"))
                     {
-                        float adjuster = 1f;
-                        switch (part)
-                        {
-                            case EBodyPart.Head:
-                                adjuster = 1.5f;
-                                break;
-                            case EBodyPart.RightArm:
-                            case EBodyPart.LeftArm:
-                                adjuster = 1.3f;
-                                break;
-                            case EBodyPart.RightLeg:
-                            case EBodyPart.LeftLeg:
-                                adjuster = 1.7f;
-                                break;
+                        BotCreationDataClass bigPipe = await GetBossProfile(player, WildSpawnType.followerBigPipe);
+                        bossAlly.AddProfiles(bigPipe.Profiles);
+                    }
+                    if (Utils.Utils.FlagGet("spawnBirdEye"))
+                    {
+                        BotCreationDataClass birdEye = await GetBossProfile(player, WildSpawnType.followerBirdEye);
+                        bossAlly.AddProfiles(birdEye.Profiles);
+                    }
 
-                            default:
-                                adjuster = 1f;
-                                break;
-                        }
-
-                        bodyPart.Health.Minimum = Mathf.Round(adjuster * friendlyPMC.heatlhMultiplier.Value * bodyPart.Health.Minimum);
-                        bodyPart.Health.Maximum = Mathf.Round(adjuster * friendlyPMC.heatlhMultiplier.Value * bodyPart.Health.Maximum);
-                        bodyPart.Health.Current = Mathf.Round(adjuster * friendlyPMC.heatlhMultiplier.Value * bodyPart.Health.Current);
+                }
+                else if (boss == WildSpawnType.followerBigPipe)
+                {
+                    bossAlly = await GetBossProfile(player, WildSpawnType.followerBigPipe);
+                    if (Utils.Utils.FlagGet("spawnBirdEye"))
+                    {
+                        BotCreationDataClass birdEye = await GetBossProfile(player, WildSpawnType.followerBirdEye);
+                        bossAlly.AddProfiles(birdEye.Profiles);
+                    }
+                }
+                else if (boss == WildSpawnType.followerBirdEye)
+                {
+                    bossAlly = await GetBossProfile(player, WildSpawnType.followerBirdEye);
+                    if (Utils.Utils.FlagGet("spawnBigPipe"))
+                    {
+                        BotCreationDataClass bigPipe = await GetBossProfile(player, WildSpawnType.followerBigPipe);
+                        bossAlly.AddProfiles(bigPipe.Profiles);
                     }
                 }
 
-                WildSpawnType botRole = profile.Info.Settings.Role;
+                if (bossAlly == null) return;
 
-                profile.Info.Side = side;
-                profile.Info.GroupId = player.realPlayer.GroupId;
-                profile.Info.TeamId = player.Player().Profile.Info.TeamId;
+                var closestCorePoint = GetClosestCorePoint(Controller, position);
+                bossAlly.AddPosition(position, closestCorePoint.Id);
 
-                // profile adjustment for each boss
-                if (botRole == WildSpawnType.followerBirdEye)
+
+                bossAlly.Profiles.ForEach(async profile =>
                 {
-                    profile.Skills.BotSoundGoef.SetCurrent(3100f, true);
-                    profile.Skills.AimMasterElite.Value = true;
-                    profile.Skills.Sniper.SetCurrent(5100f, true);
-                    profile.Skills.RecoilControl.SetCurrent(4800f, true);
-                }
-                else if (botRole == WildSpawnType.followerBigPipe)
-                {
-                    profile.Skills.RecoilControl.SetCurrent(4800f, true);
-                    profile.Skills.SMG.SetCurrent(5000f, true);
-                }
-                else if (botRole == WildSpawnType.bossKnight)
-                {
-                    profile.Skills.RecoilControl.SetCurrent(4800f, true);
-                    profile.Skills.Assault.SetCurrent(5000f, true);
-                }
-                // - common
-                float maxVitality = 2500f;
-                float maxHealth = 4000f;
-                float maxHeavy = 1500f;
-                float maxLight = 1500f;
-                float maxStress = 3000f;
-                float maxPerception = 4000f;
 
-                float vitalityIncrement = 30f;
-                float healthIncrement = 100f;
-                float heavyIncrement = 20f;
-                float lightIncrement = 20f;
+                    InteractableObjects.StoreEquipment(profile);
 
-                float stressIncrement = 20f;
-                float perceptionIncrement = 50f;
-                // --- vitality
-                float scaledVitality = Utils.Utils.GetScaledValue(0f, vitalityIncrement, profile.Info.Level, maxVitality);
-                if (profile.Skills.Vitality.Current < scaledVitality)
-                    profile.Skills.Vitality.SetCurrent(scaledVitality, true);
-
-                // --- health
-                float scaledHealth = Utils.Utils.GetScaledValue(0f, healthIncrement, profile.Info.Level, maxHealth);
-                if (profile.Skills.Health.Current < scaledHealth)
-                    profile.Skills.Health.SetCurrent(scaledHealth, true);
-
-                // --- heavy vests
-                float scaledHeavy = Utils.Utils.GetScaledValue(0f, heavyIncrement, profile.Info.Level, maxHeavy);
-                if (profile.Skills.HeavyVests.Current < scaledHeavy)
-                    profile.Skills.HeavyVests.SetCurrent(scaledHeavy, true);
-
-                // --- light vests
-                float scaledLight = Utils.Utils.GetScaledValue(0f, lightIncrement, profile.Info.Level, maxLight);
-                if (profile.Skills.LightVests.Current < scaledLight)
-                    profile.Skills.LightVests.SetCurrent(scaledLight, true);
-
-                // --- stress
-                float scaledStrees = Utils.Utils.GetScaledValue(0f, stressIncrement, profile.Info.Level, maxStress);
-                if (profile.Skills.StressResistance.Current < scaledStrees)
-                    profile.Skills.StressResistance.SetCurrent(scaledStrees, true);
-
-                // --- perception
-                float scaledPerception = Utils.Utils.GetScaledValue(0f, perceptionIncrement, profile.Info.Level, maxPerception);
-                if (profile.Skills.Perception.Current < scaledPerception)
-                    profile.Skills.Perception.SetCurrent(scaledPerception, true);
-
-
-                /* var task = new TaskCompletionSource<bool>();
-
-                spawnTasks.Add(task); */
-
-                Stopwatch stopWatch = new Stopwatch();
-                stopWatch.Start();
-
-                Action<BotOwner> OnActivate = new Action<BotOwner>((BotOwner owner) =>
-                {
-                    Action<BotOwner> OnBotState = new Action<BotOwner>((BotOwner me) =>
+                    // normalize boss followers health
+                    foreach (EBodyPart part in Enum.GetValues(typeof(EBodyPart)))
                     {
-                        BotOwnerManualUpdatePatch.BotOwnerUpdate.Remove(me.ProfileId); // clear watcher
-
-                        try
+                        profile.Health.BodyParts.TryGetValue(part, out var bodyPart);
+                        if (bodyPart != null)
                         {
-                            // prevent attack of player on spawn
-                            me.Memory.DeleteInfoAboutEnemy(player.Player());
-
-                            me.GetPlayer.ActiveHealthController.RestoreFullHealth(); // ensure bot has full health
-
-                            me.Memory.IsPeace = true;
-
-                            // force player side on the bot
-                            if (me.Side != side)
+                            float adjuster = 1f;
+                            switch (part)
                             {
-                                me.GetPlayer.Profile.Info.Side = side;
+                                case EBodyPart.Head:
+                                    adjuster = 1.5f;
+                                    break;
+                                case EBodyPart.RightArm:
+                                case EBodyPart.LeftArm:
+                                    adjuster = 1.3f;
+                                    break;
+                                case EBodyPart.RightLeg:
+                                case EBodyPart.LeftLeg:
+                                    adjuster = 1.7f;
+                                    break;
+
+                                default:
+                                    adjuster = 1f;
+                                    break;
                             }
 
-                            if (!me.IsRole(botRole))
-                            {
-                                me.GetPlayer.Profile.Info.Settings.Role = botRole;
-                            }
+                            bodyPart.Health.Minimum = Mathf.Round(adjuster * friendlyPMC.heatlhMultiplier.Value * bodyPart.Health.Minimum);
+                            bodyPart.Health.Maximum = Mathf.Round(adjuster * friendlyPMC.heatlhMultiplier.Value * bodyPart.Health.Maximum);
+                            bodyPart.Health.Current = Mathf.Round(adjuster * friendlyPMC.heatlhMultiplier.Value * bodyPart.Health.Current);
+                        }
+                    }
 
-                            // our Pipe needs the same boss logic as knight due to their shared fighting logic
-                            if (me.IsRole(WildSpawnType.followerBigPipe))
+                    WildSpawnType botRole = profile.Info.Settings.Role;
+
+                    profile.Info.Side = side;
+                    profile.Info.GroupId = player.realPlayer.GroupId;
+                    profile.Info.TeamId = player.Player().Profile.Info.TeamId;
+
+                    // profile adjustment for each boss
+                    if (botRole == WildSpawnType.followerBirdEye)
+                    {
+                        profile.Skills.BotSoundGoef.SetCurrent(3100f, true);
+                        profile.Skills.AimMasterElite.Value = true;
+                        profile.Skills.Sniper.SetCurrent(5100f, true);
+                        profile.Skills.RecoilControl.SetCurrent(4800f, true);
+                    }
+                    else if (botRole == WildSpawnType.followerBigPipe)
+                    {
+                        profile.Skills.RecoilControl.SetCurrent(4800f, true);
+                        profile.Skills.SMG.SetCurrent(5000f, true);
+                    }
+                    else if (botRole == WildSpawnType.bossKnight)
+                    {
+                        profile.Skills.RecoilControl.SetCurrent(4800f, true);
+                        profile.Skills.Assault.SetCurrent(5000f, true);
+                    }
+                    // - common
+                    float maxVitality = 2500f;
+                    float maxHealth = 4000f;
+                    float maxHeavy = 1500f;
+                    float maxLight = 1500f;
+                    float maxStress = 3000f;
+                    float maxPerception = 4000f;
+
+                    float vitalityIncrement = 30f;
+                    float healthIncrement = 100f;
+                    float heavyIncrement = 20f;
+                    float lightIncrement = 20f;
+
+                    float stressIncrement = 20f;
+                    float perceptionIncrement = 50f;
+                    // --- vitality
+                    float scaledVitality = Utils.Utils.GetScaledValue(0f, vitalityIncrement, profile.Info.Level, maxVitality);
+                    if (profile.Skills.Vitality.Current < scaledVitality)
+                        profile.Skills.Vitality.SetCurrent(scaledVitality, true);
+
+                    // --- health
+                    float scaledHealth = Utils.Utils.GetScaledValue(0f, healthIncrement, profile.Info.Level, maxHealth);
+                    if (profile.Skills.Health.Current < scaledHealth)
+                        profile.Skills.Health.SetCurrent(scaledHealth, true);
+
+                    // --- heavy vests
+                    float scaledHeavy = Utils.Utils.GetScaledValue(0f, heavyIncrement, profile.Info.Level, maxHeavy);
+                    if (profile.Skills.HeavyVests.Current < scaledHeavy)
+                        profile.Skills.HeavyVests.SetCurrent(scaledHeavy, true);
+
+                    // --- light vests
+                    float scaledLight = Utils.Utils.GetScaledValue(0f, lightIncrement, profile.Info.Level, maxLight);
+                    if (profile.Skills.LightVests.Current < scaledLight)
+                        profile.Skills.LightVests.SetCurrent(scaledLight, true);
+
+                    // --- stress
+                    float scaledStrees = Utils.Utils.GetScaledValue(0f, stressIncrement, profile.Info.Level, maxStress);
+                    if (profile.Skills.StressResistance.Current < scaledStrees)
+                        profile.Skills.StressResistance.SetCurrent(scaledStrees, true);
+
+                    // --- perception
+                    float scaledPerception = Utils.Utils.GetScaledValue(0f, perceptionIncrement, profile.Info.Level, maxPerception);
+                    if (profile.Skills.Perception.Current < scaledPerception)
+                        profile.Skills.Perception.SetCurrent(scaledPerception, true);
+
+                    Stopwatch stopWatch = new Stopwatch();
+                    stopWatch.Start();
+
+                    Action<BotOwner> OnActivate = new Action<BotOwner>((BotOwner owner) =>
+                    {
+                        Action<BotOwner> OnBotState = new Action<BotOwner>((BotOwner me) =>
+                        {
+                            BotOwnerManualUpdatePatch.BotOwnerUpdate.Remove(me.ProfileId); // clear watcher
+
+                            try
                             {
-                                if (me.Boss != null)
+                                // prevent attack of player on spawn
+                                me.Memory.DeleteInfoAboutEnemy(player.Player());
+
+                                me.GetPlayer.ActiveHealthController.RestoreFullHealth(); // ensure bot has full health
+
+                                me.Memory.IsPeace = true;
+
+                                // force player side on the bot
+                                if (me.Side != side)
                                 {
-                                    if (me.Boss.BossLogic != null)
-                                        me.Boss.BossLogic.Dispose();
-
-                                    me.Boss.BossLogic = new GClass429(me, me.Boss);
-                                    me.Boss.NeedProtection = false;
+                                    me.GetPlayer.Profile.Info.Side = side;
                                 }
 
+                                if (!me.IsRole(botRole))
+                                {
+                                    me.GetPlayer.Profile.Info.Settings.Role = botRole;
+                                }
+
+                                // our Pipe needs the same boss logic as knight due to their shared fighting logic
+                                if (me.IsRole(WildSpawnType.followerBigPipe))
+                                {
+                                    if (me.Boss != null)
+                                    {
+                                        if (me.Boss.BossLogic != null)
+                                            me.Boss.BossLogic.Dispose();
+
+                                        me.Boss.BossLogic = new GClass429(me, me.Boss);
+                                        me.Boss.NeedProtection = false;
+                                    }
+
+                                }
+                                // make bot boss a follower
+                                BossPlayers.AddFollower(me, player, false, botRole);
+                                me.BotTalk.SetSilence(0f);
+                                Utils.Utils.SetTimeout(() =>
+                                {
+                                    if (player.Followers.Count > 0)
+                                    {
+                                        player.Followers.Random().BotTalk.TrySay(EPhraseTrigger.Ready);
+                                    }
+                                }, 1500);
                             }
-                            // make bot boss a follower
-                            BossPlayers.AddFollower(me, player, false, botRole);
-                            me.BotTalk.SetSilence(0f);
-                        }
-                        catch (Exception ex)
+                            catch (Exception ex)
+                            {
+                                Modules.Logger.LogError("Failed to add " + me.Profile.Nickname + " as ally");
+                                Modules.Logger.LogError(ex);
+                                //task.SetResult(false);
+                            }
+                        });
+
+                        BotOwnerManualUpdatePatch.BotOwnerUpdate.Add(owner.ProfileId, OnBotState);
+
+                        // force player side on the bot
+                        if (owner.Side != side)
                         {
-                            Modules.Logger.LogError("Failed to add " + me.Profile.Nickname + " as ally");
-                            Modules.Logger.LogError(ex);
-                            //task.SetResult(false);
+                            owner.GetPlayer.Profile.Info.Side = side;
                         }
+
+                        BossPlayers.ShallBeFollower(owner);
+
+                        botSpawnerClass.method_11(owner, bossAlly, new Action<BotOwner>((BotOwner follower) =>
+                        {
+                            Modules.Logger.LogInfo("Ally " + follower.Profile.Nickname + " spawned");
+
+                        }), true, stopWatch);
+
                     });
 
-                    BotOwnerManualUpdatePatch.BotOwnerUpdate.Add(owner.ProfileId, OnBotState);
-
-                    // force player side on the bot
-                    if (owner.Side != side)
+                    Func<BotOwner, BotZone, BotsGroup> GroupAction = new Func<BotOwner, BotZone, BotsGroup>((BotOwner bt, BotZone zn) =>
                     {
-                        owner.GetPlayer.Profile.Info.Side = side;
-                    }
+                        return GetPlayerGroup(player, bt, zn, bossAlly.Count);
+                    });
 
-                    BossPlayers.ShallBeFollower(owner);
-
-                    botSpawnerClass.method_11(owner, bossAlly, new Action<BotOwner>((BotOwner follower) =>
-                    {
-                        Modules.Logger.LogInfo("Ally " + follower.Profile.Nickname + " spawned");
-
-                    }), true, stopWatch);
-
+                    await ActivateBotFollower(
+                        botCreator,
+                        profile,
+                        new spawnPosition(position, closestCorePoint.Id, false),
+                        zone, true,
+                        GroupAction,
+                        OnActivate,
+                        token.GetCancelToken()
+                    );
                 });
-
-                Func<BotOwner, BotZone, BotsGroup> GroupAction = new Func<BotOwner, BotZone, BotsGroup>((BotOwner bt, BotZone zn) =>
-                {
-                    return GetPlayerGroup(player, bt, zn, bossAlly.Count);
-                });
-
-                await ActivateBotFollower(
-                    botCreator,
-                    profile,
-                    new spawnPosition(position, closestCorePoint.Id, false),
-                    zone, true,
-                    GroupAction,
-                    OnActivate,
-                    token.GetCancelToken()
-                );
-            });
-
-
-            if (cancelToken == null)
-            {
-                token.Cancel();
-                bossAlly.StopSpawn();
             }
-
-
-
-            Utils.Utils.SetTimeout(() =>
+            catch (Exception ex)
             {
-                if (player.Followers.Count > 0)
-                {
-                    player.Followers.Random().BotTalk.TrySay(EPhraseTrigger.Ready);
-                }
-            }, 1000);
-
+                Modules.Logger.LogError("Failed to spawn boss follower");
+                Modules.Logger.LogError(ex);
+            }
         }
 
         public async Task SpawnGroupBots(pitAIBossPlayer player)
@@ -1191,7 +1149,6 @@ namespace friendlyPMC.Patches
                 Task.WhenAll(squadSpawners).ContinueWith(t =>
                 {
                     BotsControllerPatch.alliesCreationTask.Clear();
-                    BotsControllerPatch.pmcCreationTask.Clear();
                 }, TaskScheduler.FromCurrentSynchronizationContext()).HandleExceptions();
 
             }
@@ -1202,7 +1159,6 @@ namespace friendlyPMC.Patches
                 BotsControllerPatch.Controller.BotSpawner.SetBlockedRoles(new string[] { "bossKnight", "followerBirdEye", "followerBigPipe" });
 
                 BotsControllerPatch.alliesCreationTask.Clear();
-                BotsControllerPatch.pmcCreationTask.Clear();
 
                 List<Task> bossSpawners = new List<Task>();
 
@@ -1224,7 +1180,6 @@ namespace friendlyPMC.Patches
                                 type = WildSpawnType.followerBirdEye;
                             }
                         }
-
                         bossSpawners.Add(BotsControllerPatch.Instance.SpawnBossFollower(playerBoss, type));
                     }
                     catch (Exception e)
@@ -1278,7 +1233,6 @@ namespace friendlyPMC.Patches
             BotsControllerPatch.spawnedPlayers.Clear();
             BotsControllerPatch.followerCreationTask.Clear();
             BotsControllerPatch.alliesCreationTask.Clear();
-            BotsControllerPatch.pmcCreationTask.Clear();
             BotsControllerPatch.bossCreationTask.Clear();
 
             BotsControllerPatch.Controller = null;

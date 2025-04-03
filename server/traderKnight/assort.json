@@ -247,9 +247,30 @@
                     "count": 215
                 }
             ]
+        ],
+        "67ec669b7695472588066b25" : [
+            [
+                {
+                    "_tpl": "5696686a4bdc2da3298b456a",
+                    "count": 355
+                }
+            ]
         ]
 	},
 	"items": [
+
+        {
+            "_id": "67ec669b7695472588066b25",
+            "_tpl": "57372db0245977685d4159b2",
+            "parentId": "hideout",
+            "slotId": "hideout",
+            "upd": {
+				"StackObjectsCount": 9999999,
+				"UnlimitedCount": true,
+				"BuyRestrictionMax": 99999,
+				"BuyRestrictionCurrent": 0
+			}
+        },
 		{
 			"_id": "f3d0b1abbae2781328179832",
 			"_tpl": "590c678286f77426c9660122",
@@ -645,6 +666,7 @@
 		"6773f24356cfcea68e019d5f": 1,
 		"6773f37f56cfcea68e019d60": 1,
 		"6773f4a456cfcea68e019d61": 1,
+        "67ec669b7695472588066b25" : 2,
 		"67806b43186897b8890a71de": 2,
 		"67806b43186897b8890a71df": 2,
         "67806b43186897b8890a71e0": 2,

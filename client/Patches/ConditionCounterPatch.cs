@@ -49,6 +49,18 @@ namespace friendlyPMC.Patches
                 // Goon quests that require the player to kill
                 if (Utils.Props.QuestsKillConditions["Player"].Contains(counter.Id))
                 {
+                    bool hasAGoon = false;
+                    foreach (var follower in followers)
+                    {
+                        BotOwner bot = follower.GetBot();
+                        if (bot.IsRole(WildSpawnType.bossKnight) || bot.IsRole(WildSpawnType.followerBigPipe) || bot.IsRole(WildSpawnType.followerBirdEye))
+                        {
+                            hasAGoon = true;
+                            break;
+                        }
+                    }
+                    if (!hasAGoon) return false;
+
                     return !Utils.Utils.FlagGet("knightKiller") && !Utils.Utils.FlagGet("pipeKiller") && !Utils.Utils.FlagGet("birdEyeKiller");
                 }
 

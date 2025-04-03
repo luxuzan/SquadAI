@@ -1,4 +1,5 @@
-﻿using Comfort.Common;
+﻿using ChatShared;
+using Comfort.Common;
 
 using EFT.InventoryLogic;
 using EFT.Quests;
@@ -6,8 +7,9 @@ using EFT.Quests;
 using HarmonyLib;
 
 using SPT.Reflection.Patching;
-
+using System;
 using System.Reflection;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace friendlyPMC.Patches
@@ -40,6 +42,36 @@ namespace friendlyPMC.Patches
             }
         }
     }
+    /** Refresh friends list whenever we send a message to the SquadManager **/
+    internal class SocialNetworkClassSendPatch : ModulePatch
+    {
+        protected override MethodBase GetTargetMethod()
+        {
+            return AccessTools.Method(typeof(SocialNetworkClass), "SendMessage");
+        }
+
+        [PatchPostfix]
+        private static void PatchPostfix(DialogueClass dialogue, EMessageType messageType, ChatMessageClass message, Action callback)
+        {
+
+            if (dialogue.Profile.Id == "67b0f29e151899410b04aacb")
+            {
+                string txt = message.Text;
+                if (txt.StartsWith("/rename ") || txt.StartsWith("/delete "))
+                {
+                    Modules.Logger.LogInfo("refereshing friends list");
+                    RefreshFriendsList();
+                }
+            }
+        }
+
+        public static async void RefreshFriendsList()
+        {
+            await Task.Delay(2000);
+            SocialNetworkClassPatch.RefreshFriendsList();
+        }
+    }
+
     /** Refresh friends list whenever we complete a quest **/
     internal class QuestClassPatch : ModulePatch
     {

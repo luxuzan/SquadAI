@@ -177,7 +177,8 @@
 			"description": "Add a new member to the squad",
 			"success": "Member {0} added to the squad. Check friends list for details.",
             "error01": "Member {0} is already in the squad.",
-            "error02": "Restrictions are enabled. You cannot add members to the squad, you can only recruit."
+            "error02": "Restrictions are enabled. You cannot add members to the squad, you can only recruit.",
+            "error03": "An error has occoured in trying to generate a new memmber: {0}."
 		},
 		"delete": {
 			"description": "Remove a member from the squad",
