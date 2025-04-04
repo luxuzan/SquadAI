@@ -111,7 +111,7 @@ namespace friendlyPMC
         public string[] friendlyEscaped { get; set; }
     }
 
-    [BepInPlugin("xyz.pit.friendlypmc", "friendlyPMC", "4.2.2")]
+    [BepInPlugin("xyz.pit.friendlypmc", "friendlyPMC", "4.2.3")]
     [BepInDependency("xyz.drakia.bigbrain")]
     public class friendlyPMC : BaseUnityPlugin
     {

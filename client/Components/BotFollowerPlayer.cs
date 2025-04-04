@@ -492,6 +492,7 @@ namespace friendlyPMC.Components
             settings.FileSettings.Aiming.ANYTIME_LIGHT_WHEN_AIM_100 = 70;
             settings.FileSettings.Aiming.BAD_SHOOTS_MAX = 2;
             settings.FileSettings.Aiming.BAD_SHOOTS_MIN = 1;
+            settings.FileSettings.Aiming.FIRST_CONTACT_ADD_SEC = 0.01f;
 
 
             settings.FileSettings.Look.CAN_USE_LIGHT = true;

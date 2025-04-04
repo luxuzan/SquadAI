@@ -430,6 +430,17 @@ class friendlyPMC {
 								part.Health.Current = part.Health.Maximum;
 							});
 						}
+						let aimdrill = bot.Skills.Common.find(s => s.Id == "AimDrills");
+						if (!aimdrill) {
+							aimdrill = {
+								Id: "AimDrills",
+								Progress: 0,
+								PointsEarnedDuringSession: 0,
+								LastAccess: 0,
+							};
+							bot.Skills.Common.push(aimdrill);
+						}
+						aimdrill.Progress = Math.max(3500, aimdrill.Progress);
 					};
 
 					if (info.MemberId) {

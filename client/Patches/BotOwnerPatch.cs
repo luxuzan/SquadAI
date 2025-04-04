@@ -98,10 +98,16 @@ namespace friendlyPMC.Patches
                    bot.Settings.FileSettings.Mind.DEFAULT_BEAR_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
                }
                 // fix 0.16 bug where bots are not attacking player followers
+                // - skip the ones that are meant to always be friendly
+                if(Utils.Props.friendlyBotTypes.Contains(bot.Profile.Info.Settings.Role))
+                {
+                    return;
+                }
+
                 BossPlayers.GetFollowers().ForEach(follower=>{
                     var fl = follower.GetBot();
 
-                    if(fl != null && !fl.IsDead && (fl.Side != bot.Side || Utils.Utils.FlagGet("isBadGuy")))
+                    if(fl != null && !fl.IsDead && (fl.Side != bot.Side || (Utils.Utils.FlagGet("isBadGuy") && fl.Side != EPlayerSide.Savage)) )
                     {
                         // - skip rogues from this if BossPlayer is friendly with them
                         pitAIBossPlayer bossPlayer = follower.GetBoss();
