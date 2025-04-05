@@ -172,7 +172,7 @@ namespace friendlyPMC.Patches
                 return false;
             }
 
-            // prevent BTR from being added as an enemy to the player's followers (bug in 0.16 it seems)
+            // prevent BTR from adding the player's followers as enemies (bug in 0.16 it seems)
             if (__instance.InitialBotType == WildSpawnType.shooterBTR && BossPlayers.GetFollowers().Find(x => x.GetBot().ProfileId == person.ProfileId) != null)
             {
                 __result = false;
@@ -189,12 +189,14 @@ namespace friendlyPMC.Patches
                 return false;
             }
 
+            WildSpawnType? personRole = person.Profile?.Info?.Settings?.Role;
+
             // prevent followers group from adding friendly bots as enemies
             if (
-                person.Profile?.Info?.Settings?.Role != null &&
+                personRole.HasValue &&
                 (
-                    (isInitialCause || person.Profile.Info.Settings.Role == WildSpawnType.shooterBTR) &&
-                    Utils.Props.friendlyBotTypes.Contains(person.Profile.Info.Settings.Role)
+                    (isInitialCause || personRole == WildSpawnType.shooterBTR || personRole == WildSpawnType.gifter) &&
+                    Utils.Props.friendlyBotTypes.Contains(personRole.Value)
                 )
             )
             {
@@ -204,8 +206,6 @@ namespace friendlyPMC.Patches
 
             // prevent Rogues from being added as enemies if they are friends with the player
             pitAIBossPlayer bossOfGroup = BossPlayers.GetBossByGroup(__instance.Id);
-
-            WildSpawnType? personRole = person.Profile?.Info?.Settings?.Role;
 
             if (isInitialCause && personRole != null && bossOfGroup != null)
             {

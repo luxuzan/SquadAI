@@ -159,10 +159,27 @@ namespace friendlyPMC.Patches
                     }
                 }
 
+                List<WildSpawnType> toremove = new List<WildSpawnType>();
+
+                bt.Settings.GetEnemyBotTypes().ForEach(type =>
+                {
+                    if (Utils.Props.friendlyBotTypes.Contains(type))
+                    {
+                        toremove.Add(type);
+                    }
+                });
+
+                toremove.ForEach(type =>
+                {
+                    bt.Settings.GetEnemyBotTypes().Remove(type);
+                });
+
+
 
                 foreach (BotOwner item2 in botSpawnerClass.method_5(bt))
                 {
-                    list.Add(item2);
+                    if (!Utils.Props.friendlyBotTypes.Contains(item2.Profile.Info.Settings.Role))
+                        list.Add(item2);
                 }
 
                 botsGroup = new BotsGroupPlayer(zn, botGame, bt, list, deadBodiesController, allPlayers, player);
@@ -373,7 +390,7 @@ namespace friendlyPMC.Patches
             EPlayerSide side = player.Player().Side;
 
             var botSpawnerClass = Controller.BotSpawner;
-            
+
             BotCreator botCreator = botSpawnerClass._botCreator as BotCreator;
 
             WildSpawnType[] bosses = new WildSpawnType[] { WildSpawnType.bossKnight, WildSpawnType.followerBigPipe, WildSpawnType.followerBirdEye };
@@ -399,7 +416,7 @@ namespace friendlyPMC.Patches
                 IProfileData botData = new IProfileData(side, boss, BotDifficulty.normal, 0f, @params);
                 BotCreationDataClass botCreation = BotCreationDataClass.CreateWithoutProfile(botData);
 
-                bossCreationTask[boss] = FetchMemberProfile(null, player.realPlayer.Profile, botCreator, side, type.Value, @params).ContinueWith(t =>
+                bossCreationTask[boss] = FetchMemberProfile(null, player.realPlayer.Profile, botCreator, side, boss, @params).ContinueWith(t =>
                 {
                     botCreation.AddProfile(t.Result);
                     return botCreation;
@@ -692,7 +709,7 @@ namespace friendlyPMC.Patches
                                 {
                                     if (player.Followers.Count > 0)
                                     {
-                                        player.Followers.Random().BotTalk.TrySay(EPhraseTrigger.Ready);
+                                        player.Followers.Random().BotTalk.TrySay(EPhraseTrigger.MumblePhrase);
                                     }
                                 }, 1500);
                             }

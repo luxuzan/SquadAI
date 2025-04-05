@@ -11,6 +11,7 @@ using friendlyPMC.Components;
 using System.Linq;
 using static EFT.SpeedTree.TreeWind;
 using Comfort.Common;
+using EFT.InventoryLogic;
 
 
 namespace friendlyPMC.Patches
@@ -97,16 +98,21 @@ namespace friendlyPMC.Patches
                    bot.Settings.FileSettings.Mind.DEFAULT_USEC_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
                    bot.Settings.FileSettings.Mind.DEFAULT_BEAR_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
                }
-                // fix 0.16 bug where bots are not attacking player followers
-                // - skip the ones that are meant to always be friendly
-                if(Utils.Props.friendlyBotTypes.Contains(bot.Profile.Info.Settings.Role))
-                {
-                    return;
-                }
 
+                
                 BossPlayers.GetFollowers().ForEach(follower=>{
                     var fl = follower.GetBot();
+                    // fix 0.16 bug where followers add BTR to their enemy list because it's spawning late
+                    if(Utils.Props.friendlyBotTypes.Contains(bot.Profile.Info.Settings.Role))
+                    {
+                        fl.BotsGroup.RemoveEnemy(bot);
+                        fl.BotsGroup.AddNeutral(bot);
+                        fl.Memory.DeleteInfoAboutEnemy(bot);
 
+                        return;
+                    }
+
+                    // fix 0.16 bug where bots are not attacking player followers
                     if(fl != null && !fl.IsDead && (fl.Side != bot.Side || (Utils.Utils.FlagGet("isBadGuy") && fl.Side != EPlayerSide.Savage)) )
                     {
                         // - skip rogues from this if BossPlayer is friendly with them
@@ -156,7 +162,6 @@ namespace friendlyPMC.Patches
         [PatchPostfix]
         private static void PatchPostfix(BotOwner __instance)
         {
-
             if (BossPlayers.IsFollower(__instance)) return;
 
             try

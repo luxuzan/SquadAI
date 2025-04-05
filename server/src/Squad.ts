@@ -458,6 +458,10 @@ class friendlyPMC {
 
 						const botGenerationDetails = botController["getBotGenerationDetailsForWave"](condition, pmcProfile, false, raidSettings, botController["botConfig"].presetBatch[condition.Role], botController["botHelper"].isBotPmc(condition.Role));
 
+						botGenerationDetails.playerLevel = pmcProfile.Info.Level;
+						botGenerationDetails.botRelativeLevelDeltaMax = 5;
+						botGenerationDetails.botRelativeLevelDeltaMin = 5;
+
 						const preparedBotBase = botGenerator["getPreparedBotBase"](
 							botGenerationDetails.eventRole ?? botGenerationDetails.role, // Use eventRole if provided,
 							pmcProfile.Info.Side,
@@ -468,9 +472,6 @@ class friendlyPMC {
 							? pmcProfile.Info.Side // use side to get usec.json or bear.json when bot will be PMC
 							: botGenerationDetails.role;
 						const botJsonTemplateClone = botController["cloner"].clone(botController["botHelper"].getBotTemplate(botRole));
-
-						botGenerationDetails.botRelativeLevelDeltaMax = 5;
-						botGenerationDetails.botRelativeLevelDeltaMin = 5;
 
 						// FIKA is not always spawning ARM bands for followers
 						if (this.config.armbands && botGenerationDetails.isPmc) {
@@ -832,7 +833,9 @@ class friendlyPMC {
 		// add new traders to the database
 		this.knightTrader.AddToDb(tables);
 		objectForEach(saveServer.getProfiles(), profile => {
-			profile.characters.pmc.TradersInfo[this.knightTrader.traderBase._id].disabled = !this.knightTrader.traderSettings ? false : !this.knightTrader.traderSettings.enabled;
+			let knight = profile.characters.pmc.TradersInfo[this.knightTrader.traderBase._id];
+			knight.disabled = !this.knightTrader.traderSettings ? false : !this.knightTrader.traderSettings.enabled;
+			knight.unlocked = !this.knightTrader.traderSettings ? true : this.knightTrader.traderSettings.enabled;
 		});
 
 		// add new chat bots to the database
