@@ -230,8 +230,8 @@ namespace friendlyPMC
             new RaidStartPatch().Enable();
             new MainMenuControllerPatch().Enable();
             new MatchmakerPlayerControllerClassAddMemberPatch().Enable();
-            new MatchmakerPlayerControllerClassRemoveMemberPatch().Enable();
             new MatchmakerPlayerControllerClassDisbandGroupPatch().Enable();
+            new MatchmakerPlayerControllerClassAbortPatch().Enable();
             new MatchmakerPlayerControllerClassLeavePatch().Enable();
             // quests related patches
             new GClass1999KillPatch().Enable();

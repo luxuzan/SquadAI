@@ -29,7 +29,7 @@ import { DialogueCallbacks } from "@spt/callbacks/DialogueCallbacks";
 
 import { RandomUtil } from "@spt/utils/RandomUtil";
 import { BotGenerator } from "@spt/generators/BotGenerator";
-import { IBotBase } from "@spt/models/eft/common/tables/IBotBase";
+import { IBotBase, ISkills } from "@spt/models/eft/common/tables/IBotBase";
 import { IBotGenerationDetails } from "@spt/models/spt/bots/BotGenerationDetails";
 
 import { ISendMessageDetails } from "@spt/models/spt/dialog/ISendMessageDetails";
@@ -245,6 +245,19 @@ class friendlyPMC {
 			{ frequency: "Always" }
 		);
 
+		this.exitFromMenu = this.exitFromMenu.bind(this);
+		container.afterResolution(
+			"MatchCallbacks",
+			(_t, result: MatchCallbacks) => {
+				if (!this.originalExitFromMenu) {
+					this.originalExitFromMenu = result.exitFromMenu.bind(result);
+
+					result.exitFromMenu = this.exitFromMenu;
+				}
+			},
+			{ frequency: "Always" }
+		);
+
 		this.deleteFriend = this.deleteFriend.bind(this);
 		this.declineFriendRequest = this.declineFriendRequest.bind(this);
 		this.acceptFriendRequest = this.acceptFriendRequest.bind(this);
@@ -423,14 +436,8 @@ class friendlyPMC {
 
 					const pmcProfile = profileHelper.getPmcProfile(sessionID);
 
-					const BotCustomize = (bot: IBotBase) => {
-						if (custom?.Health) {
-							objectForEach(bot.Health.BodyParts, (part, key) => {
-								part.Health.Maximum = part.Health.Maximum * custom.Health;
-								part.Health.Current = part.Health.Maximum;
-							});
-						}
-						let aimdrill = bot.Skills.Common.find(s => s.Id == "AimDrills");
+					const AimAdjust = (skills: ISkills) => {
+						let aimdrill = skills.Common.find(s => s.Id == "AimDrills");
 						if (!aimdrill) {
 							aimdrill = {
 								Id: "AimDrills",
@@ -438,9 +445,19 @@ class friendlyPMC {
 								PointsEarnedDuringSession: 0,
 								LastAccess: 0,
 							};
-							bot.Skills.Common.push(aimdrill);
+							skills.Common.push(aimdrill);
 						}
-						aimdrill.Progress = Math.max(3500, aimdrill.Progress);
+						aimdrill.Progress = Math.max(3800, aimdrill.Progress);
+					};
+
+					const BotCustomize = (bot: IBotBase) => {
+						if (custom?.Health) {
+							objectForEach(bot.Health.BodyParts, (part, key) => {
+								part.Health.Maximum = part.Health.Maximum * custom.Health;
+								part.Health.Current = part.Health.Maximum;
+							});
+						}
+						AimAdjust(bot.Skills);
 					};
 
 					if (info.MemberId) {
@@ -555,6 +572,8 @@ class friendlyPMC {
 										break;
 								}
 							});
+
+							AimAdjust(bot.Skills);
 						}
 
 						conditionPromises.push(bot);
@@ -966,6 +985,14 @@ class friendlyPMC {
 		});
 
 		return result;
+	}
+
+	originalExitFromMenu: MatchCallbacks["exitFromMenu"];
+	exitFromMenu(url: string, info: IEmptyRequestData, sessionID: string) {
+		this.squadBot.clearRaidSquad(sessionID);
+		this._raidGroups[sessionID] = [];
+
+		return this.originalExitFromMenu(url, info, sessionID);
 	}
 }
 

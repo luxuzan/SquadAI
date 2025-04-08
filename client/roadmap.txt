@@ -1,7 +1,5 @@
--- === 4.2.3 === ---:
-- x fix BTR turning on folowers
-- x fix bad guy flag affecting scav run
-- x test out Knight's quests (all of them)
+-- === 4.2.4 === ---:
+- #test attempt to improve combat fighting at a distance
 
 --- === 4.3.0 === ---:
 - upgrade the mod for SPT 4
@@ -20,12 +18,9 @@
 
 
 ==================================================================================
-RELEASE NOTES (4.2.3):
-improved aiming time for followers (time between seeing an enemy and firing, most notable on first contact)
-fixed "bad guy" flag affecting scav runs
-fixed followers seeing BTR as an enemy when BTR would spawn in late
-Notes:
-remove notes about how to disalbe Knight Trader - it's not longer working
+RELEASE NOTES (4.2.4):
+some improvements while bot is fighting at a distance
+fixed bug where it you started a raid with a squad member but then aborted the raid while in loading screen and then tried to invite Knight, he would decline the invite
 ==================================================================================
 
 OPTIONAL:
