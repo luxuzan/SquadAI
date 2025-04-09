@@ -421,6 +421,7 @@ namespace friendlyPMC.Components.Tactics
 
             return customNavigationPoint_2;
         }
+
         /** Find closest cover point at the given position taking into cosideration the rest of the followers **/
         public CustomNavigationPoint GetClosestCoverPointGroup(Vector3 centerPosition, float searchRadius)
         {
@@ -623,7 +624,7 @@ namespace friendlyPMC.Components.Tactics
                 // try to shoot while moving to some cover
                 if (!covertried)
                 {
-                    customNavigationPoint_2 = GetClosestCoverPoint(botPosition, 50f);
+                    customNavigationPoint_2 = GetClosestCoverPoint(botPosition, 40f);
                     if (customNavigationPoint_2 != null)
                     {
                         _reachedCover = false;
