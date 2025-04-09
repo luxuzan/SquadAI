@@ -233,6 +233,7 @@ namespace friendlyPMC
             new MatchmakerPlayerControllerClassDisbandGroupPatch().Enable();
             new MatchmakerPlayerControllerClassAbortPatch().Enable();
             new MatchmakerPlayerControllerClassLeavePatch().Enable();
+            new GClass3497PlayerRemovePatch().Enable();
             // quests related patches
             new GClass1999KillPatch().Enable();
             new PlayerKilledPatch().Enable();

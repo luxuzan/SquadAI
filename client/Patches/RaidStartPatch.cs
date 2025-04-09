@@ -267,9 +267,11 @@ namespace friendlyPMC.Patches
         }
 
         [PatchPrefix]
-        private static void PatchPrefix(MatchmakerPlayerControllerClass __instance, bool revertSettings = true)
+        private static void PatchPrefix(MatchmakerPlayerControllerClass __instance)
         {
             MainMenuControllerPatch.GroupPlayers.Clear();
+
+            RequestHandler.GetJson("/client/raid/pitabort");
         }
     }
 
@@ -292,6 +294,21 @@ namespace friendlyPMC.Patches
                     controlelr.GroupPlayers.Add(item);
                 }
             }
+        }
+    }
+
+    internal class GClass3497PlayerRemovePatch : ModulePatch
+    {
+        protected override MethodBase GetTargetMethod()
+        {
+            return AccessTools.Method(typeof(GClass3497), "method_21");
+        }
+
+        [PatchPrefix]
+        private static void PatchPrefix(GClass3497 __instance)
+        {
+            string id = __instance.gclass1340_0.AccountId;
+            MainMenuControllerPatch.GroupPlayers.RemoveFirst(x => x.AccountId == id);
         }
     }
 

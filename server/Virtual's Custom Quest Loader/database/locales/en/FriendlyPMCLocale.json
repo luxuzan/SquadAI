@@ -28,7 +28,7 @@
 	"friendlypmc-knight-thieves name": "They robbed us!",
 	"friendlypmc-knight-thieves description": "Of course they robbed us, but I am not worried about the little things their dirty hands took. However, they took something important and we need it back. It's Pipe's grenade launcher. That was no random steal, they specifically must've searched for it and grabbed it. And they knew where it was. I 'asked' arround and found where it was dropped off. Go get it back and we will deal with the guy behind this later.",
 	"friendlypmc-knight-thieves startedMessageText": "",
-	"friendlypmc-knight-thieves successMessageText": "Thanks brother! We will have to talk with this gus about taking another man's property. Come back later and I will give you the details.",
+	"friendlypmc-knight-thieves successMessageText": "Thanks brother! We will have to have a chat with this guy about taking another man's property. Come back later and I will give you the details.",
 	"friendlypmc-knight-thieves failMessageText": "Come on man, don't let me down!",
 	"friendlypmc-knight-thieves acceptPlayerMessage": "",
 	"friendlypmc-knight-thieves declinePlayerMessage": "",

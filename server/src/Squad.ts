@@ -245,19 +245,6 @@ class friendlyPMC {
 			{ frequency: "Always" }
 		);
 
-		this.exitFromMenu = this.exitFromMenu.bind(this);
-		container.afterResolution(
-			"MatchCallbacks",
-			(_t, result: MatchCallbacks) => {
-				if (!this.originalExitFromMenu) {
-					this.originalExitFromMenu = result.exitFromMenu.bind(result);
-
-					result.exitFromMenu = this.exitFromMenu;
-				}
-			},
-			{ frequency: "Always" }
-		);
-
 		this.deleteFriend = this.deleteFriend.bind(this);
 		this.declineFriendRequest = this.declineFriendRequest.bind(this);
 		this.acceptFriendRequest = this.acceptFriendRequest.bind(this);
@@ -635,6 +622,12 @@ class friendlyPMC {
 					return httpResponseUtil.noBody(this.mydb.progress[sessionID]);
 				}),
 
+				new RouteAction("/client/raid/pitabort", (url: string, info: any, sessionID: string, output: string): any => {
+					this.squadBot.clearRaidSquad(sessionID);
+					this._raidGroups[sessionID] = [];
+					return httpResponseUtil.emptyResponse();
+				}),
+
 				new RouteAction("/singleplayer/pitraidend", (url: string, info: any, sessionID: string, output: string): any => {
 					this.squadBot.clearRaidSquad(sessionID);
 					this._raidGroups[sessionID] = [];
@@ -985,14 +978,6 @@ class friendlyPMC {
 		});
 
 		return result;
-	}
-
-	originalExitFromMenu: MatchCallbacks["exitFromMenu"];
-	exitFromMenu(url: string, info: IEmptyRequestData, sessionID: string) {
-		this.squadBot.clearRaidSquad(sessionID);
-		this._raidGroups[sessionID] = [];
-
-		return this.originalExitFromMenu(url, info, sessionID);
 	}
 }
 
