@@ -29,7 +29,7 @@ import { DialogueCallbacks } from "@spt/callbacks/DialogueCallbacks";
 
 import { RandomUtil } from "@spt/utils/RandomUtil";
 import { BotGenerator } from "@spt/generators/BotGenerator";
-import { IBotBase } from "@spt/models/eft/common/tables/IBotBase";
+import { IBotBase, ISkills } from "@spt/models/eft/common/tables/IBotBase";
 import { IBotGenerationDetails } from "@spt/models/spt/bots/BotGenerationDetails";
 
 import { ISendMessageDetails } from "@spt/models/spt/dialog/ISendMessageDetails";
@@ -423,6 +423,20 @@ class friendlyPMC {
 
 					const pmcProfile = profileHelper.getPmcProfile(sessionID);
 
+					const AimAdjust = (skills: ISkills) => {
+						let aimdrill = skills.Common.find(s => s.Id == "AimDrills");
+						if (!aimdrill) {
+							aimdrill = {
+								Id: "AimDrills",
+								Progress: 0,
+								PointsEarnedDuringSession: 0,
+								LastAccess: 0,
+							};
+							skills.Common.push(aimdrill);
+						}
+						aimdrill.Progress = Math.max(3800, aimdrill.Progress);
+					};
+
 					const BotCustomize = (bot: IBotBase) => {
 						if (custom?.Health) {
 							objectForEach(bot.Health.BodyParts, (part, key) => {
@@ -430,6 +444,7 @@ class friendlyPMC {
 								part.Health.Current = part.Health.Maximum;
 							});
 						}
+						AimAdjust(bot.Skills);
 					};
 
 					if (info.MemberId) {
@@ -447,6 +462,10 @@ class friendlyPMC {
 
 						const botGenerationDetails = botController["getBotGenerationDetailsForWave"](condition, pmcProfile, false, raidSettings, botController["botConfig"].presetBatch[condition.Role], botController["botHelper"].isBotPmc(condition.Role));
 
+						botGenerationDetails.playerLevel = pmcProfile.Info.Level;
+						botGenerationDetails.botRelativeLevelDeltaMax = 5;
+						botGenerationDetails.botRelativeLevelDeltaMin = 5;
+
 						const preparedBotBase = botGenerator["getPreparedBotBase"](
 							botGenerationDetails.eventRole ?? botGenerationDetails.role, // Use eventRole if provided,
 							pmcProfile.Info.Side,
@@ -457,9 +476,6 @@ class friendlyPMC {
 							? pmcProfile.Info.Side // use side to get usec.json or bear.json when bot will be PMC
 							: botGenerationDetails.role;
 						const botJsonTemplateClone = botController["cloner"].clone(botController["botHelper"].getBotTemplate(botRole));
-
-						botGenerationDetails.botRelativeLevelDeltaMax = 5;
-						botGenerationDetails.botRelativeLevelDeltaMin = 5;
 
 						// FIKA is not always spawning ARM bands for followers
 						if (this.config.armbands && botGenerationDetails.isPmc) {
@@ -543,6 +559,8 @@ class friendlyPMC {
 										break;
 								}
 							});
+
+							AimAdjust(bot.Skills);
 						}
 
 						conditionPromises.push(bot);
@@ -602,6 +620,12 @@ class friendlyPMC {
 						return httpResponseUtil.emptyResponse();
 					}
 					return httpResponseUtil.noBody(this.mydb.progress[sessionID]);
+				}),
+
+				new RouteAction("/client/raid/pitabort", (url: string, info: any, sessionID: string, output: string): any => {
+					this.squadBot.clearRaidSquad(sessionID);
+					this._raidGroups[sessionID] = [];
+					return httpResponseUtil.emptyResponse();
 				}),
 
 				new RouteAction("/singleplayer/pitraidend", (url: string, info: any, sessionID: string, output: string): any => {
@@ -821,7 +845,9 @@ class friendlyPMC {
 		// add new traders to the database
 		this.knightTrader.AddToDb(tables);
 		objectForEach(saveServer.getProfiles(), profile => {
-			profile.characters.pmc.TradersInfo[this.knightTrader.traderBase._id].disabled = !this.knightTrader.traderSettings ? false : !this.knightTrader.traderSettings.enabled;
+			let knight = profile.characters.pmc.TradersInfo[this.knightTrader.traderBase._id];
+			knight.disabled = !this.knightTrader.traderSettings ? false : !this.knightTrader.traderSettings.enabled;
+			knight.unlocked = !this.knightTrader.traderSettings ? true : this.knightTrader.traderSettings.enabled;
 		});
 
 		// add new chat bots to the database

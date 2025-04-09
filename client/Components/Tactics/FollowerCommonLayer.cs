@@ -421,6 +421,7 @@ namespace friendlyPMC.Components.Tactics
 
             return customNavigationPoint_2;
         }
+
         /** Find closest cover point at the given position taking into cosideration the rest of the followers **/
         public CustomNavigationPoint GetClosestCoverPointGroup(Vector3 centerPosition, float searchRadius)
         {
@@ -451,13 +452,13 @@ namespace friendlyPMC.Components.Tactics
         }
         /** Find the closest safe cover point to the given position, within the given radius **/
         // customNavigationPoint_3
-        public CustomNavigationPoint GetClosestSafeCoverPoint(Vector3 centerPosition)
+        public CustomNavigationPoint GetClosestSafeCoverPoint(Vector3 centerPosition, float searchRadius = 100f)
         {
             Vector3 dangerPosition = botOwner_0.Memory.GoalEnemy.CurrPosition;
             Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
             EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
 
-            CustomNavigationPoint point = Utils.Covers.GetClosestCoverPoint(botOwner_0, centerPosition, 100f, (CustomNavigationPoint pt) =>
+            CustomNavigationPoint point = Utils.Covers.GetClosestCoverPoint(botOwner_0, centerPosition, searchRadius, (CustomNavigationPoint pt) =>
             {
                 bool good = true;
 
@@ -550,11 +551,12 @@ namespace friendlyPMC.Components.Tactics
                 return aicoreActionResultStruct.Value;
             }
 
+            bool covertried = false;
+            Enemy.EnemyDistance enemyDistance = Enemy.Distance(botOwner_0);
+
             // Check if the enemy is visible and can be shot
             if (botOwner_0.Memory.GoalEnemy.IsVisible && botOwner_0.Memory.GoalEnemy.CanShoot)
             {
-
-                Enemy.EnemyDistance enemyDistance = Enemy.Distance(botOwner_0);
 
                 float common = 100f * botOwner_0.HealthController.GetBodyPartHealth(EBodyPart.Common, false).Normalized;
                 float headnum = 100f * botOwner_0.HealthController.GetBodyPartHealth(EBodyPart.Head, false).Normalized;
@@ -580,6 +582,7 @@ namespace friendlyPMC.Components.Tactics
                 {
                     // -- find cover point behind
                     customNavigationPoint_2 = GetClosestSafeCoverPoint(botPosition);
+                    covertried = true;
                     // -- found nothing, fallback to any cover
                     if (customNavigationPoint_2 == null)
                     {
@@ -592,7 +595,7 @@ namespace friendlyPMC.Components.Tactics
                     if (navpoint != null)
                     {
                         // -- critical damage and enemy has enough distance, run for cover
-                        if (health <= 50f && Enemy.Distance(botOwner_0) > Enemy.EnemyDistance.VeryClose)
+                        if (health <= 50f && enemyDistance > Enemy.EnemyDistance.VeryClose)
                         {
                             _reachedCover = false;
                             return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "damageCritical");
@@ -608,21 +611,29 @@ namespace friendlyPMC.Components.Tactics
                 }
             }
 
+
+            // nowhere to go, keep shooting
             if (dogFightState == BotDogFightStatus.shootFromPlace)
             {
                 _reachedCover = false;
                 return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.shootFromPlace, "cdgfp");
             }
 
-
-            // nowhere to go, keep shooting
-            if (goalEnemy.IsVisible && goalEnemy.VisibleOnlyBySense == EEnemyPartVisibleType.Visible)
+            if (goalEnemy.IsVisible && goalEnemy.VisibleOnlyBySense == EEnemyPartVisibleType.Visible && botOwner_0.Memory.GoalEnemy.CanShoot)
             {
-                if (botOwner_0.Memory.GoalEnemy.CanShoot)
+                // try to shoot while moving to some cover
+                if (!covertried)
                 {
-                    _reachedCover = false;
-                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.shootFromPlace, "jklu1");
+                    customNavigationPoint_2 = GetClosestCoverPoint(botPosition, 40f);
+                    if (customNavigationPoint_2 != null)
+                    {
+                        _reachedCover = false;
+                        botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Protect);
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.attackMoving, "relocate");
+                    }
                 }
+                _reachedCover = false;
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.shootFromPlace, "jklu1");
             }
 
             return null;

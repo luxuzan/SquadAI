@@ -283,6 +283,7 @@ namespace friendlyPMC.Components
             }
 
             // ensure the Goons sees the new member as ally and vice versa
+            var _bots = _bot.BotsController.BotSpawner._bots;
             if (!Utils.Props.BossFollowersType.Contains(_botRole) && BotGroupAddEnemyPatch.PlayerHasKnightQuest(_player.realPlayer.Profile))
             {
                 var _rougeTypes = Utils.Props.BossFollowersType.ToList();
@@ -290,12 +291,11 @@ namespace friendlyPMC.Components
                 _bot.Settings.GetEnemyBotTypes().RemoveAll(x => _rougeTypes.Contains(x));
                 _bot.Settings.GetFriendlyBotTypes().AddRange(_rougeTypes);
 
-                var _bots = _bot.BotsController.BotSpawner._bots;
+                
 
                 foreach (var item in _bots.BotOwners)
                 {
                     if (!_rougeTypes.Contains(item.Profile.Info.Settings.Role)) continue;
-                    ;
                     _bot.BotsGroup.RemoveEnemy(item);
                     _bot.BotsGroup.AddNeutral(item);
                     _bot.BotsGroup.AddAlly(item.GetPlayer);
@@ -309,6 +309,7 @@ namespace friendlyPMC.Components
                     item.Memory.DeleteInfoAboutEnemy(_bot);
                 }
             }
+
 
             // apply the settings modifier
             _bot.Settings.Current._hearingDistCoef = settingModif.HearingDistCoef;
@@ -492,6 +493,7 @@ namespace friendlyPMC.Components
             settings.FileSettings.Aiming.ANYTIME_LIGHT_WHEN_AIM_100 = 70;
             settings.FileSettings.Aiming.BAD_SHOOTS_MAX = 2;
             settings.FileSettings.Aiming.BAD_SHOOTS_MIN = 1;
+            settings.FileSettings.Aiming.FIRST_CONTACT_ADD_SEC = 0.01f;
 
 
             settings.FileSettings.Look.CAN_USE_LIGHT = true;

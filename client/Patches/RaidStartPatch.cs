@@ -245,24 +245,6 @@ namespace friendlyPMC.Patches
         }
     }
 
-    internal class MatchmakerPlayerControllerClassRemoveMemberPatch : ModulePatch
-    {
-        protected override MethodBase GetTargetMethod()
-        {
-            return AccessTools.Method(typeof(MatchmakerPlayerControllerClass), "method_34");
-        }
-
-        [PatchPostfix]
-        private static void PatchPostfix(MatchmakerPlayerControllerClass __instance, string playerAid)
-        {
-            if (__instance.CurrentPlayer.AccountId != playerAid)
-            {
-                var player = MainMenuControllerPatch.GroupPlayers.FirstOrDefault(x => x.AccountId == playerAid);
-                if (player != null) MainMenuControllerPatch.GroupPlayers.Remove(player);
-            }
-        }
-    }
-
     internal class MatchmakerPlayerControllerClassDisbandGroupPatch : ModulePatch
     {
         protected override MethodBase GetTargetMethod()
@@ -274,6 +256,22 @@ namespace friendlyPMC.Patches
         private static void PatchPrefix(MatchmakerPlayerControllerClass __instance, bool revertSettings = true)
         {
             MainMenuControllerPatch.GroupPlayers.Clear();
+        }
+    }
+
+    internal class MatchmakerPlayerControllerClassAbortPatch : ModulePatch
+    {
+        protected override MethodBase GetTargetMethod()
+        {
+            return AccessTools.Method(typeof(MatchmakerPlayerControllerClass), "MatchingAbort");
+        }
+
+        [PatchPrefix]
+        private static void PatchPrefix(MatchmakerPlayerControllerClass __instance)
+        {
+            MainMenuControllerPatch.GroupPlayers.Clear();
+
+            RequestHandler.GetJson("/client/raid/pitabort");
         }
     }
 
@@ -296,6 +294,21 @@ namespace friendlyPMC.Patches
                     controlelr.GroupPlayers.Add(item);
                 }
             }
+        }
+    }
+
+    internal class GClass3497PlayerRemovePatch : ModulePatch
+    {
+        protected override MethodBase GetTargetMethod()
+        {
+            return AccessTools.Method(typeof(GClass3497), "method_21");
+        }
+
+        [PatchPrefix]
+        private static void PatchPrefix(GClass3497 __instance)
+        {
+            string id = __instance.gclass1340_0.AccountId;
+            MainMenuControllerPatch.GroupPlayers.RemoveFirst(x => x.AccountId == id);
         }
     }
 

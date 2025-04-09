@@ -1,9 +1,7 @@
--- === 4.2.2 === ---:
-- x make friends list refresh after renaming or deleting a friend
-- x fix teammate kills count as kills for Knight quests
-- x add error report when trying to add a new member
-- x when turning recruiting on make pickup minimum 1 if it is 0
-- x when turning restrictions on, auto turn recruiting on
+-- === 4.2.4 === ---:
+- x attempt to improve combat fighting at a distance
+- x fix ending up appearing as spawning with knight after kicking him from the squad
+- x fix pipe's launcher ending up spawning twice
 --- === 4.3.0 === ---:
 - upgrade the mod for SPT 4
 
@@ -21,15 +19,11 @@
 
 
 ==================================================================================
-RELEASE NOTES (4.2.2):
-Fixed having teammate kills count as kills for Knight quests when spawning in a map of a Knight quest with followers
-Fixed friends list not refreshing after renaming or deleting a friend to correctly display the changes (you still need to have the friends list window closed in order for it to reflect)
-Fixed an error that happen when adding a new member for some people
-When turning /recruit on pickups will now be set to 1 if they are 0 (which is default)
-When turning /restrictions on recruitment will be turned on automatically
-Notes:
-Explain better the Knight quests - auto spawning and conditions
-Explain that by default pickups are set to 0
+RELEASE NOTES (4.2.4):
+some improvements while bot is fighting at a distance
+fixed bug where if you started a raid with a squad member but then aborted the raid while in loading screen and then tried to invite Knight, he would decline the invite
+fixed case where pipe's launcher ended up spawning twice for the specified quest
+fixed ending up appearing as spawning with knight after kicking him from the squad and then starting a raid
 ==================================================================================
 
 OPTIONAL:

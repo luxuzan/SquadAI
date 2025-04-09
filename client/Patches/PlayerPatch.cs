@@ -309,8 +309,9 @@ namespace friendlyPMC.Patches
                 Utils.Utils.FlagSet("pipeKiller", pipeKiller);
                 Utils.Utils.FlagSet("birdEyeKiller", birdEyeKiller);
 
+
                 // - check if the kill is a quest kill
-                if (teamDistance <= 80f && (knightKiller || pipeKiller || birdEyeKiller || follower.IsSquadMate))
+                if ((teamDistance <= 80f || (teamDistance <= 120f && birdEyeKiller)) && (knightKiller || pipeKiller || birdEyeKiller || follower.IsSquadMate))
                 {
                     list.ForEach(target =>
                     {

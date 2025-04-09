@@ -111,7 +111,7 @@ namespace friendlyPMC
         public string[] friendlyEscaped { get; set; }
     }
 
-    [BepInPlugin("xyz.pit.friendlypmc", "friendlyPMC", "4.2.2")]
+    [BepInPlugin("xyz.pit.friendlypmc", "friendlyPMC", "4.2.3")]
     [BepInDependency("xyz.drakia.bigbrain")]
     public class friendlyPMC : BaseUnityPlugin
     {
@@ -230,9 +230,10 @@ namespace friendlyPMC
             new RaidStartPatch().Enable();
             new MainMenuControllerPatch().Enable();
             new MatchmakerPlayerControllerClassAddMemberPatch().Enable();
-            new MatchmakerPlayerControllerClassRemoveMemberPatch().Enable();
             new MatchmakerPlayerControllerClassDisbandGroupPatch().Enable();
+            new MatchmakerPlayerControllerClassAbortPatch().Enable();
             new MatchmakerPlayerControllerClassLeavePatch().Enable();
+            new GClass3497PlayerRemovePatch().Enable();
             // quests related patches
             new GClass1999KillPatch().Enable();
             new PlayerKilledPatch().Enable();

@@ -1,7 +1,7 @@
 ﻿using EFT;
+using System;
+using UnityEngine;
 using friendlyPMC.Components.Tactics;
-using friendlyPMC.Utils;
-using System.Collections.Generic;
 
 using StandardBrain = GClass26;
 
@@ -12,83 +12,56 @@ namespace friendlyPMC.Components
      */
     internal class FollowerAvoidDanger : GClass45
     {
-        bool btrRegroup = false;
+        protected CustomNavigationPoint customNavigationPoint_0;
 
-        List<string> regroupDecisions = new List<string>
-        {
-            "moveCloserToBoss",
-            "moveCloserToBossFast",
-            "regroupToBossFast",
-            "regroupToBoss"
-        };
+        private FollowerCommonLayer commonLayer;
 
         public FollowerAvoidDanger(BotOwner bot, int priority) : base(bot, priority)
         {
+            commonLayer = new FollowerCommonLayer(bot, priority);
         }
 
-        public override bool ShallUseNow()
+        public override void OnActivate()
         {
-            bool use = base.ShallUseNow();
-            if (btrRegroup)
-            {
-                use = true;
-            }
+            base.OnActivate();
+            commonLayer.OnActivate();
+        }
 
-
-            if (use == false)
-            {
-                btrRegroup = false;
-                if (botOwner_0.Memory.IsUnderFire && !botOwner_0.Memory.HaveEnemy)
-                {
-                    use = true;
-                }
-            }
-
-            return use;
+        public override void Dispose()
+        {
+            base.Dispose();
+            commonLayer.Dispose();
         }
 
         public override AICoreActionResultStruct<BotLogicDecision, StandardBrain> GetDecision()
         {
-
-            BotRequest request = botOwner_0.BotRequestController.CurRequest;
-
-            if (request != null && request.BotRequestType == (BotRequestType)CustomBotRequestType.Regroup)
-            {
-                btrRegroup = true;
-                Utils.Utils.SetTimeout(() =>
-                {
-                    BotRequest req = botOwner_0.BotRequestController.CurRequest;
-
-                    if (botOwner_0 != null && !botOwner_0.IsDead && botOwner_0.BotState == EBotState.Active && req != null && req.BotRequestType == (BotRequestType)CustomBotRequestType.Regroup)
-                    {
-                        btrRegroup = false;
-                        req.Complete();
-                    }
-
-                }, 2500);
-
-                return BotLogicDecisions.RegroupToBoss(botOwner_0);
-            }
-
-            if (botOwner_0.Memory.IsUnderFire && !botOwner_0.Memory.IsInCover)
-            {
-                CustomNavigationPoint customNavigationPoint = Utils.Covers.GetClosestCoverPoint(botOwner_0, botOwner_0.Position, 50f);
-                if (customNavigationPoint != null)
-                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "runForCover");
-            }
+            float searchRadius = 70f;
+            GetCoverPoint(HasBoss() ? GetBoss().Position : botOwner_0.GetPlayer.Transform.position, searchRadius);
 
             return base.GetDecision();
         }
 
-        public override AICoreActionEndStruct ShallEndCurrentDecision(AICoreActionResultStruct<BotLogicDecision, StandardBrain> curDecision)
+        public override CustomNavigationPoint FindPoint(CoverSearchData data, Func<CoverSearchData, CustomNavigationPoint> p, bool checkCurrent)
+        {
+            customNavigationPoint_0 = commonLayer.FindPoint(data, p, checkCurrent);
+            return customNavigationPoint_0;
+        }
+
+        protected virtual bool HasBoss()
+        {
+            return commonLayer.HasBoss();
+        }
+
+        protected virtual pitAIBossPlayer GetBoss()
+        {
+            return commonLayer.GetBoss();
+        }
+
+        protected virtual void GetCoverPoint(Vector3 centerPosition, float searchRadius)
         {
 
-            AICoreActionEndStruct result = base.ShallEndCurrentDecision(curDecision);
-            if (result.Value && !regroupDecisions.Contains(curDecision.Reason))
-            {
-                btrRegroup = false;
-            }
-            return result;
+            customNavigationPoint_0 = commonLayer.GetCoverPoint(centerPosition, searchRadius);
+
         }
     }
 }
