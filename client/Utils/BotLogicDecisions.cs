@@ -33,13 +33,12 @@ namespace friendlyPMC.Utils
             Vector3? finPos = null;
             for (int i = 0; i < 11; i++) // Adjust the number of attempts as needed
             {
-                Vector3 randomPosition = requestPos + UnityEngine.Random.insideUnitSphere * Props.bossInnerRadius;
+                Vector3 randomPosition = requestPos + UnityEngine.Random.insideUnitSphere * 20f;
 
                 NavMeshHit navMeshHit;
 
-                if (!NavMesh.SamplePosition(randomPosition, out navMeshHit, 10f, -1)) continue;
+                if (!NavMesh.SamplePosition(randomPosition, out navMeshHit, 1.0f, -1)) continue;
 
-                //if (!Covers.IsNavigablePoint(bot.GetPlayer.Transform.position, navMeshHit.position, 150f, mesh)) continue;
                 if (!finPos.HasValue)
                 {
                     finPos = navMeshHit.position;

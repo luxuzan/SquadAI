@@ -1007,9 +1007,9 @@ namespace friendlyPMC.Components
 
             if (info.phrase == EPhraseTrigger.ExitLocated)
             {
-                float proximity = (botOwner_0.GetPlayer.Transform.position - requester.Transform.position).magnitude;
+                float proximity = (botOwner_0.GetPlayer.Transform.position - requester.Transform.position).sqrMagnitude;
 
-                if (proximity > 15f)
+                if (proximity > 15f * 15f)
                 {
                     (botOwner_0.Brain.BaseBrain as FollowerBrain).BossOrdersChanged();
                 }
