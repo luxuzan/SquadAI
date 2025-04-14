@@ -17,6 +17,9 @@ using EFT.UI;
 
 namespace friendlyPMC.Patches
 {
+    /**
+     * Patch to set what followers will the player start with (PMC case only)
+     */
     internal class RaidStartPatch : ModulePatch
     {
         public static bool HasFika()
@@ -33,7 +36,7 @@ namespace friendlyPMC.Patches
             bool badGuy = friendlyPMC.badGuy.Value;
 
             Utils.SpawnHelper.spawnMemberIds.Clear();
-
+            // has members selected for spawn
             if (MainMenuControllerPatch.GroupPlayers != null)
             {
                 foreach (var player in MainMenuControllerPatch.GroupPlayers)
@@ -61,8 +64,7 @@ namespace friendlyPMC.Patches
                 }
             }
 
-
-
+            // spawning with a Goon will turn bad guy flag on
             if (Utils.Utils.FlagGet("spawnKnight") || Utils.Utils.FlagGet("spawnBigPipe") || Utils.Utils.FlagGet("spawnBirdEye"))
             {
                 badGuy = true;
@@ -71,12 +73,11 @@ namespace friendlyPMC.Patches
 
             Profile profile = __instance.GetProfileBySide(ESideType.Pmc);
 
-            // patch raid settings to determine if user can spawn with a boss do to questing
+            // see if user is to spawn with a Goon do to questing
             List<string> questCompanions = new List<string>();
 
             if (profile.TryGetTraderInfo(Utils.Props.KnightTrader, out var traderInfo) && !traderInfo.Disabled)
             {
-
                 profile.QuestsData.ForEach(quest =>
                 {
 
@@ -230,7 +231,9 @@ namespace friendlyPMC.Patches
 
         }
     }
-
+    /**
+     * Stay in sync with what bots the player adds to the raid group
+     */
     internal class MatchmakerPlayerControllerClassAddMemberPatch : ModulePatch
     {
         protected override MethodBase GetTargetMethod()
@@ -244,7 +247,9 @@ namespace friendlyPMC.Patches
             if (__instance.CurrentPlayer != player && !MainMenuControllerPatch.GroupPlayers.Contains(player)) MainMenuControllerPatch.GroupPlayers.Add(player);
         }
     }
-
+    /**
+     * Clear the raid group when the player disbands the orignal group
+     */
     internal class MatchmakerPlayerControllerClassDisbandGroupPatch : ModulePatch
     {
         protected override MethodBase GetTargetMethod()
@@ -258,7 +263,9 @@ namespace friendlyPMC.Patches
             MainMenuControllerPatch.GroupPlayers.Clear();
         }
     }
-
+    /**
+     * Clear the raid group when the player aborts the matchmaking
+     */
     internal class MatchmakerPlayerControllerClassAbortPatch : ModulePatch
     {
         protected override MethodBase GetTargetMethod()
@@ -274,7 +281,9 @@ namespace friendlyPMC.Patches
             RequestHandler.GetJson("/client/raid/pitabort");
         }
     }
-
+    /**
+     * When leaving the match accept screen, ensure the original group is back in sync with the raid group
+     */
     internal class MatchmakerPlayerControllerClassLeavePatch : ModulePatch
     {
         protected override MethodBase GetTargetMethod()
@@ -296,7 +305,9 @@ namespace friendlyPMC.Patches
             }
         }
     }
-
+    /**
+     * When a player is removed from the original group, remove them from the raid group as well
+     */
     internal class GClass3497PlayerRemovePatch : ModulePatch
     {
         protected override MethodBase GetTargetMethod()
@@ -312,7 +323,7 @@ namespace friendlyPMC.Patches
         }
     }
 
-    /** Ensure raid loading screen reflects the correct number of players **/
+    /** Ensure raid loading screen reflects the correct number of players based on raid group instead of original group **/
     internal class MatchmakerTimeHasComeShowPatch : ModulePatch
     {
         protected override MethodBase GetTargetMethod()

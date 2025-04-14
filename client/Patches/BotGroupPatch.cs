@@ -140,7 +140,7 @@ namespace friendlyPMC.Patches
                 }
             }
 
-            // bad guy flag takes will exclude the player and his followers from the friendly PMC
+            // bad guy flag  will exclude the player and his followers from the friendly PMCs
             if (
                 badGuy &&
                 !isAPlayerGroup &&

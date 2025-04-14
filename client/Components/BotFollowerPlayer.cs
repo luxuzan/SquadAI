@@ -291,7 +291,7 @@ namespace friendlyPMC.Components
                 _bot.Settings.GetEnemyBotTypes().RemoveAll(x => _rougeTypes.Contains(x));
                 _bot.Settings.GetFriendlyBotTypes().AddRange(_rougeTypes);
 
-                
+
 
                 foreach (var item in _bots.BotOwners)
                 {
@@ -361,7 +361,7 @@ namespace friendlyPMC.Components
             settings.FileSettings.Mind.CAN_TALK = true;
             settings.FileSettings.Mind.TALK_WITH_QUERY = true;
             bot.BotTalk._canSay = true;
-
+            // - fix missing phrases (bug appeared in 0.16)
             if (!bot.BotTalk._priority.Any(x => x.Key == EPhraseTrigger.Ready))
                 bot.BotTalk._priority.Add(EPhraseTrigger.Ready, 140f);
             if (!bot.BotTalk._priority.Any(x => x.Key == EPhraseTrigger.Going))
@@ -440,6 +440,7 @@ namespace friendlyPMC.Components
                         enemyList.Add(WildSpawnType.pmcBEAR);
                 }
             }
+            // ensure scav followers are hostile to PMCs
             else
             {
                 settings.FileSettings.Mind.DEFAULT_USEC_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
@@ -541,8 +542,6 @@ namespace friendlyPMC.Components
             bot.GetPlayer.Physical.HandsStamina.ForceMode = true;
             // - need no food
             bot.GetPlayer.HealthController.DisableMetabolism();
-            // - and blackout does not affect them
-            //bot.GetPlayer.ActiveHealthController.DoPainKiller();
             // - have followers share the same groupId as the player
             _grouId = bot.GetPlayer.Profile.Info.GroupId;
             _teamId = bot.GetPlayer.Profile.Info.TeamId;
