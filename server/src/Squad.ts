@@ -434,24 +434,29 @@ class friendlyPMC {
 							};
 							skills.Common.push(aimdrill);
 						}
-						aimdrill.Progress = Math.max(3800, aimdrill.Progress);
-					};
-
-					const BotCustomize = (bot: IBotBase) => {
-						if (custom?.Health) {
-							objectForEach(bot.Health.BodyParts, (part, key) => {
-								part.Health.Maximum = part.Health.Maximum * custom.Health;
-								part.Health.Current = part.Health.Maximum;
-							});
-						}
-						AimAdjust(bot.Skills);
+						aimdrill.Progress = Math.max(4500, aimdrill.Progress);
 					};
 
 					if (info.MemberId) {
 						const raidSquad = this.squadBot.getRaidSquad(sessionID);
 						const member = raidSquad.find(m => m.aid.toString() == info.MemberId);
 						if (!member) return httpResponseUtil.emptyResponse();
-						BotCustomize(member);
+						if (custom?.Health) {
+							let health = objectCopy(member.Health.BodyParts);
+							objectForEach(member.Health.BodyParts, (part, key) => {
+								part.Health.Maximum = part.Health.Maximum * custom.Health;
+								part.Health.Current = part.Health.Maximum;
+							});
+							// ensure bot has the old health after modification
+							setTimeout(() => {
+								objectForEach(member.Health.BodyParts, (part, key) => {
+									part.Health.Maximum = health[key].Health.Maximum;
+									part.Health.Current = health[key].Health.Maximum;
+								});
+							}, 200);
+						}
+						AimAdjust(member.Skills);
+
 						return httpResponseUtil.getBody([member]);
 					}
 
@@ -498,69 +503,167 @@ class friendlyPMC {
 						}
 
 						const bot = botGenerator["generateBot"](sessionID, preparedBotBase, botJsonTemplateClone, botGenerationDetails);
+						// health change
+						if (custom?.Health) {
+							objectForEach(bot.Health.BodyParts, (part, key) => {
+								part.Health.Maximum = part.Health.Maximum * custom.Health;
+								part.Health.Current = part.Health.Maximum;
+							});
+						}
 
 						if (botGenerationDetails.isPmc) {
-							// health change
-							if (custom?.Health) {
-								objectForEach(bot.Health.BodyParts, (part, key) => {
-									part.Health.Maximum = part.Health.Maximum * custom.Health;
-									part.Health.Current = part.Health.Maximum;
-								});
-							}
 							// force English voice for Bears
 							if (custom.English && bot.Info.Side.toLowerCase() == "bear") {
 								bot.Info.Voice = this.randomUtil.getArrayValue(["Bear_1_Eng", "Bear_2_Eng"]);
 							}
+						}
 
-							// skills adjustment
-							const skillsToAdjust = ["Health", "Vitality", "HeavyVests", "LightVests", "StressResistance"];
+						// skills adjustment
 
-							const botLevel = bot.Info.Level;
+						AimAdjust(bot.Skills);
 
-							const maxHealth = 5100;
-							const maxVitality = 5100;
-							const maxHeavy = 5100;
-							const maxLight = 5100;
-							const maxStress = 5100;
+						const skillsToAdjust = ["Health", "Vitality", "HeavyVests", "LightVests", "StressResistance"];
 
-							const healthIncrement = 40;
-							const vitalityIncrement = 30;
-							const heavyIncrement = 20;
-							const lightIncrement = 20;
+						const botLevel = bot.Info.Level;
 
-							const stressIncrement = 20;
+						const maxHealth = 5100;
+						const maxVitality = 5100;
+						const maxHeavy = 5100;
+						const maxLight = 5100;
+						const maxStress = 5100;
 
-							skillsToAdjust.forEach(skill => {
-								let botSkill = bot.Skills.Common.find(s => s.Id == skill);
+						const healthIncrement = 40;
+						const vitalityIncrement = 30;
+						const heavyIncrement = 20;
+						const lightIncrement = 20;
 
-								if (!botSkill) {
-									botSkill = {
-										Id: skill,
-										Progress: 0,
-									};
-									bot.Skills.Common.push(botSkill);
-								}
+						const stressIncrement = 20;
 
-								switch (skill) {
-									case "Health":
-										botSkill.Progress = Math.min(0 + healthIncrement * botLevel, maxHealth);
-										break;
-									case "Vitality":
-										botSkill.Progress = Math.min(0 + vitalityIncrement * botLevel, maxVitality);
-										break;
-									case "HeavyVests":
-										botSkill.Progress = Math.min(0 + heavyIncrement * botLevel, maxHeavy);
-										break;
-									case "LightVests":
-										botSkill.Progress = Math.min(0 + lightIncrement * botLevel, maxLight);
-										break;
-									case "StressResistance":
-										botSkill.Progress = Math.min(0 + stressIncrement * botLevel, maxStress);
-										break;
-								}
-							});
+						skillsToAdjust.forEach(skill => {
+							let botSkill = bot.Skills.Common.find(s => s.Id == skill);
 
-							AimAdjust(bot.Skills);
+							if (!botSkill) {
+								botSkill = {
+									Id: skill,
+									Progress: 0,
+								};
+								bot.Skills.Common.push(botSkill);
+							}
+
+							switch (skill) {
+								case "Health":
+									botSkill.Progress = Math.min(Math.max(botSkill.Progress, 0 + healthIncrement * botLevel), maxHealth);
+									break;
+								case "Vitality":
+									botSkill.Progress = Math.min(Math.max(botSkill.Progress, 0 + vitalityIncrement * botLevel), maxVitality);
+									break;
+								case "HeavyVests":
+									botSkill.Progress = Math.min(Math.max(botSkill.Progress, 0 + heavyIncrement * botLevel), maxHeavy);
+									break;
+								case "LightVests":
+									botSkill.Progress = Math.min(Math.max(botSkill.Progress, 0 + lightIncrement * botLevel), maxLight);
+									break;
+								case "StressResistance":
+									botSkill.Progress = Math.min(Math.max(botSkill.Progress, 0 + stressIncrement * botLevel), maxStress);
+									break;
+							}
+						});
+
+						if (condition.Role == "bossKnight" || condition.Role == "followerBigPipe") {
+							let RecoilControl = bot.Skills.Common.find(s => s.Id == "RecoilControl");
+							if (!RecoilControl) {
+								RecoilControl = {
+									Id: "RecoilControl",
+									Progress: 0,
+									PointsEarnedDuringSession: 0,
+									LastAccess: 0,
+								};
+								bot.Skills.Common.push(RecoilControl);
+							}
+
+							RecoilControl.Progress = Math.max(4800, RecoilControl.Progress);
+						}
+
+						if (condition.Role == "bossKnight") {
+							let Assault = bot.Skills.Common.find(s => s.Id == "Assault");
+							if (!Assault) {
+								Assault = {
+									Id: "Assault",
+									Progress: 0,
+									PointsEarnedDuringSession: 0,
+									LastAccess: 0,
+								};
+								bot.Skills.Common.push(Assault);
+							}
+
+							Assault.Progress = Math.max(5000, Assault.Progress);
+						} else if (condition.Role == "followerBigPipe") {
+							let SMG = bot.Skills.Common.find(s => s.Id == "SMG");
+							if (!SMG) {
+								SMG = {
+									Id: "SMG",
+									Progress: 0,
+									PointsEarnedDuringSession: 0,
+									LastAccess: 0,
+								};
+								bot.Skills.Common.push(SMG);
+							}
+
+							SMG.Progress = Math.max(5000, SMG.Progress);
+
+							let Launcher = bot.Skills.Common.find(s => s.Id == "Launcher");
+							if (!Launcher) {
+								Launcher = {
+									Id: "Launcher",
+									Progress: 0,
+									PointsEarnedDuringSession: 0,
+									LastAccess: 0,
+								};
+								bot.Skills.Common.push(Launcher);
+							}
+
+							Launcher.Progress = Math.max(5000, Launcher.Progress);
+						} else if (condition.Role == "followerBirdEye") {
+							let BotSound = bot.Skills.Common.find(s => s.Id == "BotSound");
+							if (!BotSound) {
+								BotSound = {
+									Id: "BotSound",
+									Progress: 0,
+									PointsEarnedDuringSession: 0,
+									LastAccess: 0,
+								};
+								bot.Skills.Common.push(BotSound);
+							}
+
+							BotSound.Progress = 3100;
+
+							let Sniper = bot.Skills.Common.find(s => s.Id == "Sniper");
+							if (!Sniper) {
+								Sniper = {
+									Id: "Sniper",
+									Progress: 0,
+									PointsEarnedDuringSession: 0,
+									LastAccess: 0,
+								};
+								bot.Skills.Common.push(Sniper);
+							}
+
+							Sniper.Progress = 5100;
+
+							let AimMaster = bot.Skills.Common.find(s => s.Id == "AimMaster");
+							if (!AimMaster) {
+								AimMaster = {
+									Id: "AimMaster",
+									Progress: 0,
+									PointsEarnedDuringSession: 0,
+									LastAccess: 0,
+								};
+								bot.Skills.Common.push(AimMaster);
+							}
+							AimMaster.Progress = 5100;
+
+							let AimDrills = bot.Skills.Common.find(s => s.Id == "AimDrills"); // already ensured to be present because of AimAdjust being called
+							AimDrills.Progress = 5100;
 						}
 
 						conditionPromises.push(bot);

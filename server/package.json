@@ -1,6 +1,6 @@
 {
 	"name": "friendlyPMC",
-	"version": "4.2.4",
+	"version": "4.2.5",
 	"main": "src/Squad.js",
 	"license": "See License file",
 	"author": "Pit Alex",

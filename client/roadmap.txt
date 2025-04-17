@@ -1,7 +1,8 @@
--- === 4.2.4 === ---:
-- x attempt to improve combat fighting at a distance
-- x fix ending up appearing as spawning with knight after kicking him from the squad
-- x fix pipe's launcher ending up spawning twice
+-- === 4.2.5 === ---:
+- x make zombies attack followers as well
+- x investigate health multiplier bug where multiplied health is saved in the json
+- x health multiplier to affect scav followers as well
+- x move all skills adjustments of bosses to BE
 --- === 4.3.0 === ---:
 - upgrade the mod for SPT 4
 
@@ -19,11 +20,10 @@
 
 
 ==================================================================================
-RELEASE NOTES (4.2.4):
-some improvements while bot is fighting at a distance
-fixed bug where if you started a raid with a squad member but then aborted the raid while in loading screen and then tried to invite Knight, he would decline the invite
-fixed case where pipe's launcher ended up spawning twice for the specified quest
-fixed ending up appearing as spawning with knight after kicking him from the squad and then starting a raid
+RELEASE NOTES (4.2.5):
+fixed bug where health multiplier would get saved as the follower health ending up being multiplied again and again
+made zombies attack followers as well and followers now see them as enemies
+health multiplier now affects scav followers as well
 ==================================================================================
 
 OPTIONAL:
