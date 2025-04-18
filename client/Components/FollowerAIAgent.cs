@@ -22,7 +22,8 @@ namespace friendlyPMC.Components
         {
             try
             {
-                base.Update();
+                //base.Update();
+                TestUpdate();
                 AICoreActionResultStruct<T, StandardBrain>? actionResultStruct = base.LastResult();
 
                 if (actionResultStruct.HasValue) OnUpdate?.Invoke(actionResultStruct.Value);

@@ -260,6 +260,9 @@ namespace friendlyPMC.Components.Tactics
         {
             Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
             EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
+
+            if(goalEnemy == null) return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.GuardToCover, "coverBoss");
+
             bool enemyVisible = goalEnemy.IsVisible;
             Vector3 enemyPos = goalEnemy.CurrPosition;
             float enemyDistance = goalEnemy.Distance;

@@ -32,13 +32,13 @@ namespace friendlyPMC.Actions
                 return;
             }
 
-            RefreshSearchPoint();
+            Vector3 enemySpot = botOwner_0.Memory.GoalEnemy.CurrPosition;
+
+            RefreshSearchPoint(enemySpot);
 
 
             if (_lastTarget.HasValue)
             {
-
-                Vector3 enemySpot = botOwner_0.Memory.GoalEnemy.CurrPosition;
                 Vector3 bossPos = botOwner_0.BotFollower.BossToFollow.Player().Transform.position;
                 Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
                 bool protectBoss = (botOwner_0.Brain.BaseBrain as FollowerBrain).bossNeedsProtection;

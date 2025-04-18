@@ -1,8 +1,8 @@
--- === 4.2.5 === ---:
-- x make zombies attack followers as well
-- x investigate health multiplier bug where multiplied health is saved in the json
-- x health multiplier to affect scav followers as well
-- x move all skills adjustments of bosses to BE
+-- === 4.3.0 === ---:
+- x fix bug where you could not pick up scav as followers during scav raids
+- x scav followers you spawn with will now return loot just like PMCs
+- investigate stutter that happened when spawning scav followers
+- make /restricitons also affect scav run
 --- === 4.3.0 === ---:
 - upgrade the mod for SPT 4
 
@@ -20,10 +20,10 @@
 
 
 ==================================================================================
-RELEASE NOTES (4.2.5):
-fixed bug where health multiplier would get saved as the follower health ending up being multiplied again and again
-made zombies attack followers as well and followers now see them as enemies
-health multiplier now affects scav followers as well
+RELEASE NOTES (4.3.0):
+fixed bug where you could not pick up scav as followers during scav raids
+scav followers you spawn with will now return loot just like PMCs
+restrictions command now affect scav run as well. When activated, player's karma will determine how many followers can he spawn with and if they will return loot. See updated description for details
 ==================================================================================
 
 OPTIONAL:

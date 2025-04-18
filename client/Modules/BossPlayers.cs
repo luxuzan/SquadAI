@@ -200,7 +200,7 @@ namespace friendlyPMC.Modules
 
             if (!isAIBoss)
             {
-                _follower = new BotFollowerPlayer(bot, player, bot.Side != EPlayerSide.Savage && squadMate);
+                _follower = new BotFollowerPlayer(bot, player, squadMate);
             }
             else
             {
