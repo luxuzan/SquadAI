@@ -15,9 +15,16 @@ namespace friendlyPMC.Patches
     internal class FollowRequestPatch : ModulePatch
     {
 
+        private static double MathClamp(double value, double min, double max)
+        {
+            if (value < min) return min;
+            if (value > max) return max;
+            return value;
+        }
+
         protected override MethodBase GetTargetMethod()
         {
-            return AccessTools.Method(typeof(BotGroupRequestController),"TryAskFollowMeRequest");
+            return AccessTools.Method(typeof(BotGroupRequestController), "TryAskFollowMeRequest");
 
         }
         [PatchPrefix]
@@ -38,8 +45,8 @@ namespace friendlyPMC.Patches
                         if (posibleExecuter.BotFollower.BossToFollow.IsMe(playerBoss.Player()))
                         {
                             return true;
-                        // - this is a follower of someone else
-                        } 
+                            // - this is a follower of someone else
+                        }
                         else
                         {
                             posibleExecuter.BotTalk.TrySay(EPhraseTrigger.Negative);
@@ -54,44 +61,67 @@ namespace friendlyPMC.Patches
                 {
                     bool canPickup = false;
                     List<BotFollowerPlayer> followers = BossPlayers.GetFollowersByBoss(player.ProfileId);
-                    int currentFollowers = followers.Count;
-                    int pickLimit = Utils.SpawnHelper.Pickups + followers.FindAll(f=>f.IsSquadMate).Count;
-                    // if restrictions are enabled, limit the pickups based on player vs bot level
-                    if(Utils.SpawnHelper.Restrictions && pickLimit > 0) 
+                    int pickLimit = Utils.SpawnHelper.Pickups + followers.FindAll(f => f.IsSquadMate).Count;
+                    int hardPickupLimit = Math.Min(10, Utils.SpawnHelper.Pickups);
+                    int currentPickups = followers.FindAll(f => !f.IsSquadMate).Count;
+                    // if restrictions are enabled
+                    if (Utils.SpawnHelper.Restrictions && pickLimit > 0)
                     {
-                        int playerLevel = player.Profile.Info.Level;
-                        int botLevel = posibleExecuter.Profile.Info.Level;
-                        int maxPickups = 10;
-                        int minLevel = 10; 
-
-                        int currentLimit = pickLimit;
-
-                        if (playerLevel < minLevel)
+                        // - SCAV : based on fence level
+                        if (player.Side == EPlayerSide.Savage)
                         {
-                            canPickup = false;
-                        } 
-                        else 
-                        {
-                            int allowedMin = playerLevel - Math.Max(1, currentLimit / 2);
-                            int allowedMax = playerLevel + Math.Min(10, currentLimit * 2);
+                            double standing = player.Profile.FenceInfo.Standing;
 
-                            if (botLevel < allowedMin || botLevel > allowedMax)
+                            if (standing >= 1.0)
                             {
-                                canPickup = false;
-                            } 
-                            else 
-                            {
-                                int adjustedLimit = Math.Max(1, currentLimit - (currentFollowers / 2));
-                                if (adjustedLimit > 0 && currentFollowers < maxPickups)
+                                double ratio = (standing - 1.0) / (6.0 - 1.0); // 0 to 1
+                                int maxAllowedByStanding = (int)Math.Round(1 + ratio * (10 - 1));
+
+                                int effectiveLimit = Math.Min(maxAllowedByStanding, hardPickupLimit);
+
+                                if (currentPickups < effectiveLimit)
                                 {
                                     canPickup = true;
                                 }
                             }
                         }
+                        // - PMC:
+                        else
+                        {
+                            int playerLevel = player.Profile.Info.Level;
+                            int botLevel = posibleExecuter.Profile.Info.Level;
+                            int levelDiff = playerLevel - botLevel;
+                            // - - limit reached → deny
+                            if (currentPickups >= hardPickupLimit)
+                            {
+                                canPickup = false;
+                            }
+                            else if (levelDiff >= 10)
+                            {
+                                // - - player much stronger → always allow
+                                canPickup = true;
+                            }
+                            else if (levelDiff <= -10)
+                            {
+                                // - - bot much stronger → always deny
+                                canPickup = false;
+                            }
+                            else if (playerLevel == botLevel)
+                            {
+                                // -- equal levels → 50/50 chance
+                                canPickup = new Random().NextDouble() < 0.5;
+                            }
+                            else
+                            {
+                                // -- different levels → 0% to 100% chance based on level difference
+                                double chance = MathClamp((levelDiff + 10) / 20.0, 0.0, 1.0);
+                                canPickup = new Random().NextDouble() < chance;
+                            }
+                        }
                     }
                     else
                     {
-                        canPickup = followers.Count < pickLimit;
+                        canPickup = currentPickups < hardPickupLimit;
                     }
 
                     // add BOT as follower to the player BOSS if limit was not reached
@@ -104,8 +134,9 @@ namespace friendlyPMC.Patches
                             {
                                 posibleExecuter.BotTalk.TrySay(EPhraseTrigger.Roger, false);
                                 posibleExecuter.Gesture.TryGestus(EInteraction.OkGesture, true);
-                            },500);
-                        } else
+                            }, 500);
+                        }
+                        else
                         {
                             posibleExecuter.BotTalk.TrySay(EPhraseTrigger.DontKnow, false);
                         }
@@ -119,7 +150,8 @@ namespace friendlyPMC.Patches
 
                     __result = false;
                     return false;
-                } else
+                }
+                else
                 {
                     // bot signals "NO"
                     posibleExecuter.BotTalk.TrySay(EPhraseTrigger.Toxic);

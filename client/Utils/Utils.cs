@@ -45,7 +45,6 @@ namespace friendlyPMC.Utils
     {
         public bool ScavSquad { get; set; }
         public int ScavSquadSize { get; set; }
-        public bool ScavSquadKarma { get; set; }
         public int Pickups { get; set; }
         public bool Restrictions { get; set; }
     }

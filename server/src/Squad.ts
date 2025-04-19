@@ -142,6 +142,7 @@ class friendlyPMC {
 	private _hostilitySettings: { [key: string]: IAdditionalHostilitySettings[] } = {};
 
 	private _raidGroups: { [key: string]: string[] } = {};
+	private _raidScavs: { [key: string]: IBotBase[] } = {};
 
 	preSptLoad(container: DependencyContainer) {
 		this.Logger = container.resolve("WinstonLogger");
@@ -418,7 +419,7 @@ class friendlyPMC {
 
 					return httpResponseUtil.noBody(Object.assign({}, this.squadBot.getScavSett(sessionID)));
 				}),
-				new RouteAction("/client/game/bot/followergenerate", (url: string, info: { Info?: IGenerateBotsRequestData; MemberId?: string; Custom?: { English?: boolean; Health?: number } }, sessionID: string, output: string): any => {
+				new RouteAction("/client/game/bot/followergenerate", (url: string, info: { Info?: IGenerateBotsRequestData; ScavId?: string; MemberId?: string; Custom?: { English?: boolean; Health?: number } }, sessionID: string, output: string): any => {
 					const custom = info?.Custom;
 
 					const pmcProfile = profileHelper.getPmcProfile(sessionID);
@@ -458,6 +459,9 @@ class friendlyPMC {
 						AimAdjust(member.Skills);
 
 						return httpResponseUtil.getBody([member]);
+					} else if (info.ScavId && this._raidScavs[sessionID]) {
+						const scav = this._raidScavs[sessionID].find(s => s.aid.toString() == info.ScavId);
+						if (scav) return httpResponseUtil.getBody([scav]);
 					}
 
 					const conditionPromises: IBotBase[] = [];
@@ -666,6 +670,11 @@ class friendlyPMC {
 							AimDrills.Progress = 5100;
 						}
 
+						if (!botGenerationDetails.isPmc && !["bossKnight", "followerBigPipe", "followerBirdEye"].includes(condition.Role)) {
+							this._raidScavs[sessionID] = this._raidScavs[sessionID] || [];
+							this._raidScavs[sessionID].push(bot);
+						}
+
 						conditionPromises.push(bot);
 					}
 					const res = httpResponseUtil.getBody(conditionPromises);
@@ -728,12 +737,14 @@ class friendlyPMC {
 				new RouteAction("/client/raid/pitabort", (url: string, info: any, sessionID: string, output: string): any => {
 					this.squadBot.clearRaidSquad(sessionID);
 					this._raidGroups[sessionID] = [];
+					this._raidScavs[sessionID] = [];
 					return httpResponseUtil.emptyResponse();
 				}),
 
 				new RouteAction("/singleplayer/pitraidend", (url: string, info: any, sessionID: string, output: string): any => {
 					this.squadBot.clearRaidSquad(sessionID);
 					this._raidGroups[sessionID] = [];
+					this._raidScavs[sessionID] = [];
 					this.squadBot.recruitNotice(sessionID);
 					return httpResponseUtil.emptyResponse();
 				}),
@@ -1066,6 +1077,7 @@ class friendlyPMC {
 	gameStart(url: string, info: IEmptyRequestData, sessionID: string) {
 		this.squadBot.clearRaidSquad(sessionID);
 		this._raidGroups[sessionID] = [];
+		this._raidScavs[sessionID] = [];
 
 		const result = this.originalGameStart(url, info, sessionID);
 		const profile = this.profileHelper.getPmcProfile(sessionID);

@@ -36,6 +36,7 @@ namespace friendlyPMC.Patches
             bool badGuy = friendlyPMC.badGuy.Value;
 
             Utils.SpawnHelper.spawnMemberIds.Clear();
+            Utils.SpawnHelper.spawnMemberIdsScav.Clear();
             // has members selected for spawn
             if (MainMenuControllerPatch.GroupPlayers != null)
             {
@@ -58,7 +59,14 @@ namespace friendlyPMC.Patches
                         Utils.Utils.FlagSet("spawnKnight", false);
                         Utils.Utils.FlagSet("spawnBigPipe", false);
                         Utils.Utils.FlagSet("spawnBirdEye", false);
-                        Utils.SpawnHelper.spawnMemberIds.AddRange(MainMenuControllerPatch.GroupPlayers.Select(x => x.AccountId));
+
+                        if (!settings.IsPmc)
+                        {
+                            if (Utils.SpawnHelper.ScavSquad) Utils.SpawnHelper.spawnMemberIdsScav.AddRange(MainMenuControllerPatch.GroupPlayers.Select(x => x.AccountId));
+                        }
+                        else
+                            Utils.SpawnHelper.spawnMemberIds.AddRange(MainMenuControllerPatch.GroupPlayers.Select(x => x.AccountId));
+
                         break;
                     }
                 }
@@ -186,9 +194,40 @@ namespace friendlyPMC.Patches
 
             Utils.SpawnHelper.ScavSquad = config.ScavSquad;
             Utils.SpawnHelper.ScavSquadSize = config.ScavSquadSize;
-            Utils.SpawnHelper.ScavSquadKarma = config.ScavSquadKarma;
             Utils.SpawnHelper.Pickups = config.Pickups;
             Utils.SpawnHelper.Restrictions = config.Restrictions;
+
+            // - when restrictions are enabled, maxium scav squad size will be determined based on fence standing
+            if (config.Restrictions)
+            {
+                double fenceStanding = profile.FenceInfo.Standing;
+                int minScavSize = 1;
+                int maxScavSize = 10;
+                int inputMaxScavSize = Utils.SpawnHelper.ScavSquadSize;
+                double minStanding = 1.0;
+                double maxStanding = 6.0;
+
+                if (fenceStanding < minStanding) Utils.SpawnHelper.ScavSquadSize = 0;
+                else
+                {
+                    double standingRange = maxStanding - minStanding;
+                    double scavSizeRange = maxScavSize - minScavSize;
+                    double standingRatio = (fenceStanding - minStanding) / standingRange;
+                    double scavSize = minScavSize + (standingRatio * scavSizeRange);
+
+                    int scavSquadSize = (int)Math.Round(scavSize, 0);
+                    if (scavSquadSize > inputMaxScavSize)
+                    {
+                        Utils.SpawnHelper.ScavSquadSize = inputMaxScavSize;
+                    }
+                    else
+                    {
+                        Utils.SpawnHelper.ScavSquadSize = inputMaxScavSize;
+                    }
+                }
+            }
+
+            if (Utils.SpawnHelper.ScavSquadSize < 1) Utils.SpawnHelper.ScavSquad = false;
 
             if (friendlyPMC.badGuy.Value) Utils.Utils.FlagSet("isBadGuy", true);
             if (friendlyPMC.friendlyPMCFLAG.Value) Utils.Utils.FlagSet("friendlyPMC", true);
@@ -338,6 +377,8 @@ namespace friendlyPMC.Patches
         [PatchPrefix]
         private static void PatchPrefix(MatchmakerTimeHasCome __instance, ISession session, RaidSettings raidSettings, MatchmakerPlayerControllerClass matchmaker)
         {
+            if (!raidSettings.IsPmc) MainMenuControllerPatch.GroupPlayers.Clear();
+
             foreach (var item in MainMenuControllerPatch.GroupPlayers)
             {
                 matchmaker.GroupPlayers.Add(item);

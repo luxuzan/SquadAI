@@ -222,7 +222,7 @@ namespace friendlyPMC.Modules
             if (!isAIBoss)
             {
                 // scavs and picked up followers have special tactic
-                if (bot.Side == EPlayerSide.Savage || !squadMate)
+                if (!squadMate)
                 {
                     (bot.Brain.BaseBrain as FollowerBrain).SetBossTactic("Assist");
                 }
@@ -275,7 +275,7 @@ namespace friendlyPMC.Modules
                     Profile pr = item.GetBot().Profile;
                     WildSpawnType role = pr.Info.Settings.Role;
 
-                    if (Utils.Props.BossFollowersType.Contains(role))
+                    if (Utils.Props.BossFollowersType.Contains(role) || item.GetBot().Side == EPlayerSide.Savage)
                     {
                         continue;
                     }

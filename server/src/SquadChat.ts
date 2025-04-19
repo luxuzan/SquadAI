@@ -136,7 +136,7 @@ export class SquadChatBot implements IDialogueChatBot {
 
         this._commands["rename"] = {
             description:"Rename a squad member",
-            handler:(sessionId:string, params:string[])=>{
+            handler:async (sessionId:string, params:string[])=>{
                 let nickname = params[0];
                 let newname = params[1];
 
@@ -149,12 +149,16 @@ export class SquadChatBot implements IDialogueChatBot {
                 }
 
                 bot.Info.Nickname = newname;
-
-                setTimeout(() => {
-                    this._sendMessage(sessionId, this._StringFormat(this._commandsLang.rename.success, nickname, newname));
-                },500);
-
-                this._SaveProfile(sessionId, bot);
+                try {
+                    await this._SaveProfile(sessionId, bot);
+                    setTimeout(() => {
+                        this._sendMessage(sessionId, this._StringFormat(this._commandsLang.rename.success, nickname, newname));
+                    },500);
+                } catch (e) {
+                    setTimeout(() => {
+                        this._sendMessage(sessionId,  e.message);
+                    },500);
+                }
             },
             params:["nickname", "newname"],
             paramsrequired:true
@@ -227,7 +231,7 @@ export class SquadChatBot implements IDialogueChatBot {
 
         this._commands["staticdefault"] = {
             description : "Save bot's current equipment as being the default one instead of generating new one each raid",
-            handler : (sessionId:string, params:string[])=>{
+            handler : async (sessionId:string, params:string[])=>{
                 let nickname = params[0];
                 let state = params[1].toLowerCase();
                 let availableStates = this._commands["staticdefault"].paramsvalues["state"];
@@ -250,21 +254,27 @@ export class SquadChatBot implements IDialogueChatBot {
                         this._sendMessage(sessionId, this._StringFormat(this._commandsLang.staticdefault.error, nickname, this._equipOptionsLang[0]));
                     },500);
                 } else {
-                    bot.Info.EquipmentFreeze = state == "on";
-                    this._SaveProfile(sessionId, bot);
-                    if(state == "on") {
-                        this._StoreBotEquipment(sessionId, bot);
-                    } else {
-                        delete this._defaultEquipment[bot._id];
-                        this._DeleteBotEquipment(sessionId, bot);
-                    }
-                    setTimeout(() => {
-                        let message = this._StringFormat(this._commandsLang.staticdefault.success_on, nickname);
-                        if(state == "off") {
-                            message = this._StringFormat(this._commandsLang.staticdefault.success_off, nickname);
+                    try {
+                        bot.Info.EquipmentFreeze = state == "on";
+                        await this._SaveProfile(sessionId, bot);
+                        if(state == "on") {
+                            this._StoreBotEquipment(sessionId, bot);
+                        } else {
+                            delete this._defaultEquipment[bot._id];
+                            this._DeleteBotEquipment(sessionId, bot);
                         }
-                        this._sendMessage(sessionId, message);
-                    },500);
+                        setTimeout(() => {
+                            let message = this._StringFormat(this._commandsLang.staticdefault.success_on, nickname);
+                            if(state == "off") {
+                                message = this._StringFormat(this._commandsLang.staticdefault.success_off, nickname);
+                            }
+                            this._sendMessage(sessionId, message);
+                        },500);
+                    } catch (e) {
+                        setTimeout(() => {
+                            this._sendMessage(sessionId,  e.message);
+                        },500);
+                    }
                 }
             },
             params : ["nickname","state"],
@@ -623,7 +633,7 @@ export class SquadChatBot implements IDialogueChatBot {
 			if (profile.Info["Equipment"] != "Default") {
 				if (!this._equipMember(sessionID, profile, profile.Info["Equipment"])) {
 					profile.Info["Equipment"] = "Default";
-					this._SaveProfile(sessionID, profile);
+					this._SaveProfile(sessionID, profile).catch(e => this.logUtil.error(e.message));
 					// - check if the player has the equipment items in his stash, in case of restrictions
 				} else if (this.hasRestrictions(sessionID)) {
 					const eq = this._getEquipmentBuilds(sessionID, profile.aid.toString());
@@ -637,7 +647,7 @@ export class SquadChatBot implements IDialogueChatBot {
 							this.setDefaultEquipment(profile, sessionID);
 						}
 
-						this._SaveProfile(sessionID, profile);
+						this._SaveProfile(sessionID, profile).catch(e => this.logUtil.error(e.message));
 					}
 				}
 			}
@@ -891,7 +901,7 @@ export class SquadChatBot implements IDialogueChatBot {
 		const bot = (this._squadProfiles[sessionID] || []).find(bot => bot.aid.toString() == aid);
 		if (!bot) return;
 		bot.Info["Tactic"] = tactic.toLowerCase();
-		this._SaveProfile(sessionID, bot);
+		this._SaveProfile(sessionID, bot).catch(e => this.logUtil.error(e.message));
 	}
 
 	setBotSuit(sessionID: string, aid: string, suit: string[]) {
@@ -900,7 +910,7 @@ export class SquadChatBot implements IDialogueChatBot {
 		profile.Customization.Body = suit[0];
 		profile.Customization.Feet = suit[1];
 
-		this._SaveProfile(sessionID, profile);
+		this._SaveProfile(sessionID, profile).catch(e => this.logUtil.error(e.message));
 	}
 
 	setBotEquipment(sessionId: string, aid: string, equipment: string) {
@@ -909,7 +919,7 @@ export class SquadChatBot implements IDialogueChatBot {
 			return;
 		}
 		if (this._equipMember(sessionId, profile, equipment)) {
-			this._SaveProfile(sessionId, profile);
+			this._SaveProfile(sessionId, profile).catch(e => this.logUtil.error(e.message));
 		}
 	}
 
@@ -926,7 +936,7 @@ export class SquadChatBot implements IDialogueChatBot {
 			});
 		}
 
-		this._SaveProfile(sessionID, bot);
+		this._SaveProfile(sessionID, bot).catch(e => this.logUtil.error(e.message));
 	}
 
 	updateBotProfile(
@@ -967,7 +977,7 @@ export class SquadChatBot implements IDialogueChatBot {
 			});
 		}
 
-		this._SaveProfile(sessionId, bot);
+		this._SaveProfile(sessionId, bot).catch(e => this.logUtil.error(e.message));
 	}
 
 	deleteBot(sessionId: string, pid: string) {
@@ -1136,7 +1146,7 @@ export class SquadChatBot implements IDialogueChatBot {
 		};
 		this.notificationSendHelper.sendMessage(sessionId, notification);
 
-		this._SaveProfile(sessionId, result);
+		return this._SaveProfile(sessionId, result);
 	}
 
 	public setDefaultEquipment(bot: IBotBase, sessionId: string) {
@@ -1312,15 +1322,13 @@ export class SquadChatBot implements IDialogueChatBot {
 	}
 
 	private _SaveProfile(sessionId: string, profile: IBotBase) {
-		fs.access(this._database + `squad/${sessionId}`)
+		return fs
+			.access(this._database + `squad/${sessionId}`)
 			.catch(() => {
 				return fs.mkdir(this._database + `squad/${sessionId}`, { recursive: true });
 			})
 			.then(() => {
 				return fs.writeFile(this._database + `squad/${sessionId}/${profile.aid}.json`, JSON.stringify(profile, null, 4));
-			})
-			.catch(e => {
-				this.logUtil.error(e.message);
 			});
 	}
 
@@ -1530,7 +1538,9 @@ export class SquadChatBot implements IDialogueChatBot {
 		const profile = recruitList[idx];
 
 		this._AddProfile(sessionId, profile);
-		this._SaveProfile(sessionId, profile);
+		this._SaveProfile(sessionId, profile).catch(e => {
+			this.logUtil.error(e.message);
+		});
 
 		recruitList.splice(idx, 1);
 
@@ -1578,7 +1588,6 @@ export class SquadChatBot implements IDialogueChatBot {
 		return {
 			ScavSquad: sett.scavsquad,
 			ScavSquadSize: sett.scavsquadmax,
-			ScavSquadKarma: 0,
 			Pickups: sett.pickups || 0,
 			Restrictions: sett.restrictions || false,
 		};

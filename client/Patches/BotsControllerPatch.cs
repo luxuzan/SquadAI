@@ -280,6 +280,15 @@ namespace friendlyPMC.Patches
 
             // call backend - follow ProfileEndpointFactoryAbstractClass.LoadBots
             ProfileResult[] result;
+
+            string scavId = null;
+
+            if (side == EPlayerSide.Savage)
+            {
+                scavId = aid;
+                aid = null;
+            }
+
             try
             {
                 result = await profileEndpoint.method_3<ProfileResult[]>(new LegacyParamsStruct
@@ -289,10 +298,13 @@ namespace friendlyPMC.Patches
                     {
                         { "Info",  new Class19<List<WaveInfoClass>>(limit) },
                         { "MemberId", aid },
+                        { "ScavId", scavId},
                         { "Custom", customization }
                     },
                     Retries = new byte?(LegacyParamsStruct.DefaultRetries)
                 });
+
+                Modules.Logger.LogInfo("Follower Profile data received from backend");
             }
             catch (Exception ex)
             {
@@ -446,7 +458,8 @@ namespace friendlyPMC.Patches
             var botSpawnerClass = Controller.BotSpawner;
             BotCreator botCreator = botSpawnerClass._botCreator as BotCreator;
 
-            int memberCount = Utils.SpawnHelper.ScavSquadSize;
+            int memberCount = Utils.SpawnHelper.spawnMemberIdsScav.Count > 0 ? Utils.SpawnHelper.spawnMemberIdsScav.Count : Utils.SpawnHelper.ScavSquadSize;
+
 
             BotSpawnParams @params = new BotSpawnParams();
             @params.ShallBeGroup = new ShallBeGroupParams(true, false, memberCount + 1);
@@ -459,7 +472,18 @@ namespace friendlyPMC.Patches
 
             for (int i = 0; i < memberCount; i++)
             {
-                tasks.Add(FetchMemberProfile(null, player.realPlayer.Profile, botCreator, EPlayerSide.Savage, WildSpawnType.assault, @params));
+                string aid = null;
+                try
+                {
+                    if (Utils.SpawnHelper.spawnMemberIdsScav.Count > 0)
+                    {
+                        aid = Utils.SpawnHelper.spawnMemberIdsScav[i];
+                    }
+                }
+                catch
+                {
+                }
+                tasks.Add(FetchMemberProfile(aid, player.realPlayer.Profile, botCreator, EPlayerSide.Savage, WildSpawnType.assault, @params));
             }
 
             alliesCreationTask[player.realPlayer.ProfileId] = Task.WhenAll(tasks).ContinueWith((task) =>
@@ -518,19 +542,19 @@ namespace friendlyPMC.Patches
 
                 foreach (var type in Utils.Props.BossFollowersType)
                 {
-                    if(type == boss)
+                    if (type == boss)
                     {
                         var ally = await GetBossProfile(player, type);
                         if (bossAlly == null) bossAlly = ally;
                         else bossAlly.AddProfiles(ally.Profiles);
                         break;
                     }
-                    
+
                 }
 
-                if(Utils.Utils.FlagGet("spawnKnight"))
+                if (Utils.Utils.FlagGet("spawnKnight"))
                 {
-                    if(bossAlly.Profiles.Find(prf => prf.Info.Settings.Role == WildSpawnType.bossKnight) == null)
+                    if (bossAlly.Profiles.Find(prf => prf.Info.Settings.Role == WildSpawnType.bossKnight) == null)
                     {
                         var knight = await GetBossProfile(player, WildSpawnType.bossKnight);
                         if (bossAlly == null) bossAlly = knight;
@@ -753,10 +777,14 @@ namespace friendlyPMC.Patches
             if (side == EPlayerSide.Savage)
             {
                 botsData = await GetScavProfiles(player);
-
+                double fenceStanding = player.realPlayer.Profile.FenceInfo.Standing;
+                string[] tactis = new string[] { "Default", "Guard", "Marksman", "Pusher", "Holder", "Assist" };
                 botsData.Profiles.ForEach(profile =>
                 {
-                    profileTactic[profile.Id] = "Assist";
+                    if (fenceStanding < 3)
+                        profileTactic[profile.Id] = tactis[5];
+                    else
+                        profileTactic[profile.Id] = tactis.Random();
                 });
                 memberCount = botsData.Profiles.Count;
             }
@@ -979,7 +1007,7 @@ namespace friendlyPMC.Patches
                             Instance?.CreateFollowerProfiles(playerBoss);
                         }
                     }
-                    else if (playerBoss.Player().Side == EPlayerSide.Savage && Utils.SpawnHelper.ScavSquad)
+                    else if (playerBoss.Player().Side == EPlayerSide.Savage && SpawnHelper.ScavSquad)
                     {
                         Instance?.PreFetchScavProfiles(playerBoss);
                     }
@@ -1221,6 +1249,7 @@ namespace friendlyPMC.Patches
             try
             {
                 if (!raidTransit) RequestHandler.GetJson("/singleplayer/pitraidend");
+                else Utils.Utils.FlagSet("RaidTransit", true);
             }
             catch (Exception ex)
             {

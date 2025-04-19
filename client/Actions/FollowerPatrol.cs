@@ -222,7 +222,7 @@ namespace friendlyPMC.Actions
                         // check if we can find a cover point near the boss to hide and wait
                         if (lastCoverPoint == null && !nocover)
                         {
-                            List<CustomNavigationPoint> coverPoints = botOwner_0.Covers.GetClosePoints(boss_0.realPlayer.Transform.position, 25f);
+                            List<CustomNavigationPoint> coverPoints = botOwner_0.Covers.GetClosePoints(boss_0.realPlayer.Transform.position, reachDist + 5f);
 
                             float maxDist = reachDist;
                             float radius = maxDist;
@@ -498,7 +498,7 @@ namespace friendlyPMC.Actions
             {
                 bool_0 = false;
             }
-            else if (NavMesh.SamplePosition(leaderPosition, out navMeshHit, 2f, -1) && method_1(leaderPosition) != NavMeshPathStatus.PathComplete)
+            else if (NavMesh.SamplePosition(leaderPosition, out navMeshHit, 1.5f, -1) && method_1(leaderPosition) != NavMeshPathStatus.PathComplete)
             {
                 bool_0 = true;
             }
