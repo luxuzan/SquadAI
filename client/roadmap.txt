@@ -1,7 +1,9 @@
 -- === 4.3.0 === ---:
 - x fix bug where you could not pick up scav as followers during scav raids
 - / scav followers you spawn with will now return loot just like PMCs (gestures menu is missing the action for Scav)
-- investigate stutter that happened when spawning scav followers
+- investigate stutter
+- - see FollowerAttackRetreat
+- - see BossFollow
 - x make /restricitions also affect scav run
 - x make transit work with scavs as well
 --- === 4.4.0 === ---:
@@ -17,16 +19,13 @@
 - - when these quests are active enforce same side faction to not be hostile
 - - penalize player for killing same side faction members
 - - if player completes the first quest with both followers alive, choose one to become a teammate
-- scav karma and level to determine with how many followers can the player spawn (maxium 3) and extra pickups (maximum 2 extras)
 
 
 ==================================================================================
 RELEASE NOTES (4.3.0):
 fixed bug where you could not pick up scav as followers during scav raids
 transit will now work with scavs as well
-restrictions command now affect scav run as well. When activated, player's karma will determine how many followers can he spawn with and if they will return loot. See updated description for details
-NOTES:
-- specify transit will not work with scav run
+restrictions command now affects scav run as well. When activated, player's karma will determine how many followers can he spawn with and if they will return loot. See updated description for details
 ==================================================================================
 
 OPTIONAL:
