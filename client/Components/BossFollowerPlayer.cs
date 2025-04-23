@@ -24,7 +24,7 @@ namespace friendlyPMC.Components
             NpcMessage.RemoveNpc(bot.ProfileId);
 
             // when questing with bosses, there will not be any messages from them
-            if (!Utils.Props.BossFollowersType.Contains(bossRole) || !Utils.Utils.FlagGet("questGoons"))
+            if (player.realPlayer.Side != EPlayerSide.Savage && (!Utils.Props.BossFollowersType.Contains(bossRole) || !Utils.Utils.FlagGet("questGoons")))
                 NpcMessage.AddNpc(bot, false, true);
 
             if (bossRole == WildSpawnType.followerBirdEye)

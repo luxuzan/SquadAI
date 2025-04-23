@@ -52,7 +52,7 @@ namespace friendlyPMC.Components
 
             settingModif = new GClass595(0.8f, 0.8f, 1f, 0.9f, 1f, 1f, 1f, 1f, 1f);
 
-            NpcMessage.AddNpc(bot, isSquad);
+            if (player.realPlayer.Side != EPlayerSide.Savage) NpcMessage.AddNpc(bot, isSquad);
 
         }
 
@@ -303,7 +303,7 @@ namespace friendlyPMC.Components
                 // ensure the new member sees zombies as enemies
                 if (Utils.Props.ZombieTypes.Contains(itemRole))
                 {
-                    _bot.BotsGroup.AddEnemy(item,EBotEnemyCause.addPlayerToBoss);
+                    _bot.BotsGroup.AddEnemy(item, EBotEnemyCause.addPlayerToBoss);
                 }
                 // ensure Rogues see the new member as ally and vice versa
                 else if (friendsWithRogue)
