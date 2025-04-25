@@ -126,6 +126,8 @@ class friendlyPMC {
 
 	httpResponseUtil: HttpResponseUtil;
 
+	dependencyContainer: DependencyContainer;
+
 	private _StringFormat(str: string, ...values: string[]) {
 		return str.replace(/\{(\d+)\}/g, function (match, number) {
 			return typeof values[number] != "undefined" && values[number] !== null ? values[number] : match;
@@ -145,6 +147,7 @@ class friendlyPMC {
 	private _raidScavs: { [key: string]: IBotBase[] } = {};
 
 	preSptLoad(container: DependencyContainer) {
+		this.dependencyContainer = container;
 		this.Logger = container.resolve("WinstonLogger");
 		this.mailSendService = container.resolve("MailSendService");
 		this.notificationSendHelper = container.resolve("NotificationSendHelper");
@@ -241,6 +244,19 @@ class friendlyPMC {
 					this.originalRemovePlayerFromGroup = result.removePlayerFromGroup.bind(result);
 
 					result.removePlayerFromGroup = this.removePlayerFromGroup;
+				}
+			},
+			{ frequency: "Always" }
+		);
+
+		this.getRaidConfiguration = this.getRaidConfiguration.bind(this);
+		container.afterResolution(
+			"MatchCallbacks",
+			(_t, result: MatchCallbacks) => {
+				if (!this.originalGetRaidConfiguration) {
+					this.originalGetRaidConfiguration = result.getRaidConfiguration.bind(result);
+
+					result.getRaidConfiguration = this.getRaidConfiguration;
 				}
 			},
 			{ frequency: "Always" }
@@ -438,23 +454,27 @@ class friendlyPMC {
 						aimdrill.Progress = Math.max(4500, aimdrill.Progress);
 					};
 
+					const healthAdjust = (bot: IBotBase) => {
+						let health = objectCopy(bot.Health.BodyParts);
+						objectForEach(bot.Health.BodyParts, (part, key) => {
+							part.Health.Maximum = part.Health.Maximum * custom.Health;
+							part.Health.Current = part.Health.Maximum;
+						});
+						// ensure bot has the old health after modification
+						setTimeout(() => {
+							objectForEach(bot.Health.BodyParts, (part, key) => {
+								part.Health.Maximum = health[key].Health.Maximum;
+								part.Health.Current = health[key].Health.Maximum;
+							});
+						}, 200);
+					};
+
 					if (info.MemberId) {
 						const raidSquad = this.squadBot.getRaidSquad(sessionID);
 						const member = raidSquad.find(m => m.aid.toString() == info.MemberId);
 						if (!member) return httpResponseUtil.emptyResponse();
 						if (custom?.Health) {
-							let health = objectCopy(member.Health.BodyParts);
-							objectForEach(member.Health.BodyParts, (part, key) => {
-								part.Health.Maximum = part.Health.Maximum * custom.Health;
-								part.Health.Current = part.Health.Maximum;
-							});
-							// ensure bot has the old health after modification
-							setTimeout(() => {
-								objectForEach(member.Health.BodyParts, (part, key) => {
-									part.Health.Maximum = health[key].Health.Maximum;
-									part.Health.Current = health[key].Health.Maximum;
-								});
-							}, 200);
+							healthAdjust(member);
 						}
 						AimAdjust(member.Skills);
 
@@ -509,10 +529,7 @@ class friendlyPMC {
 						const bot = botGenerator["generateBot"](sessionID, preparedBotBase, botJsonTemplateClone, botGenerationDetails);
 						// health change
 						if (custom?.Health) {
-							objectForEach(bot.Health.BodyParts, (part, key) => {
-								part.Health.Maximum = part.Health.Maximum * custom.Health;
-								part.Health.Current = part.Health.Maximum;
-							});
+							healthAdjust(bot);
 						}
 
 						if (botGenerationDetails.isPmc) {
@@ -1067,6 +1084,13 @@ class friendlyPMC {
 		return this.originalRemovePlayerFromGroup(url, info, sessionID);
 	}
 
+	originalGetRaidConfiguration: MatchCallbacks["getRaidConfiguration"];
+	getRaidConfiguration(url: string, info: IGetRaidConfigurationRequestData, sessionID: string) {
+		console.log("getRaidConfiguration");
+		console.log(JSON.stringify(info, null, 2));
+		return this.originalGetRaidConfiguration(url, info, sessionID);
+	}
+
 	originalHandleItemEvent: QuestItemEventRouter["handleItemEvent"];
 	handleItemEvent(eventAction: string, pmcData: IPmcData, body: any, sessionID: string) {
 		this.questItemEvent.handleItemEvent(eventAction, pmcData, body, sessionID);
@@ -1091,6 +1115,13 @@ class friendlyPMC {
 				}
 			}
 		});
+
+		// patch for ABPS mod
+		if (this.dependencyContainer.isRegistered("RaidInformation")) {
+			const raidInfo = this.dependencyContainer.resolve<any>("RaidInformation");
+			raidInfo.sessionId = sessionID;
+			raidInfo.location = "bigmap";
+		}
 
 		return result;
 	}

@@ -22,8 +22,8 @@ namespace friendlyPMC.Components
         {
             try
             {
-                //base.Update();
-                TestUpdate();
+                base.Update();
+                //TestUpdate();
                 AICoreActionResultStruct<T, StandardBrain>? actionResultStruct = base.LastResult();
 
                 if (actionResultStruct.HasValue) OnUpdate?.Invoke(actionResultStruct.Value);
@@ -42,7 +42,7 @@ namespace friendlyPMC.Components
             Stopwatch stopwatch = Stopwatch.StartNew();
 
             this.method_10();
-            if(stopwatch.ElapsedMilliseconds > 50)
+            if (stopwatch.ElapsedMilliseconds > 50)
             {
                 Modules.Logger.LogInfo($"AIAgent Update took {stopwatch.ElapsedMilliseconds}ms for method_10");
                 stopwatch.Restart();

@@ -22,7 +22,7 @@ namespace friendlyPMC.Utils
 
         public static void ResetMaxCoversIritation()
         {
-            MAX_COVERS_IRT = 30;
+            MAX_COVERS_IRT = 20;
             STATIC_DISTANCE = 150f;
         }
 
@@ -358,7 +358,7 @@ namespace friendlyPMC.Utils
 
         public static CustomNavigationPoint FindPointForAssault(BotOwner botOwner)
         {
-            
+
             ShootPointClass shootPointClass = botOwner.CurrentEnemyTargetPosition(true);
             CoverShootType coverShootType = CoverShootType.shoot;
             if (shootPointClass == null)
@@ -374,7 +374,7 @@ namespace friendlyPMC.Utils
             coverSearchData.UseLineCastToCover = true;
             CustomNavigationPoint coverPointMain = botOwner.BotsGroup.CoverPointMaster.GetCoverPointMain(coverSearchData, false);
             botOwner.Memory.BotCurrentCoverInfo.SetCover(coverPointMain, true);
-            
+
             return coverPointMain;
         }
     }

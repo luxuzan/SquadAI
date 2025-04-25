@@ -624,7 +624,7 @@ namespace friendlyPMC.Components.Tactics
                 // try to shoot while moving to some cover
                 if (!covertried)
                 {
-                    customNavigationPoint_2 = GetClosestCoverPoint(botPosition, 40f);
+                    customNavigationPoint_2 = GetClosestCoverPoint(botPosition, Utils.Props.nearSearchRadius);
                     if (customNavigationPoint_2 != null)
                     {
                         _reachedCover = false;

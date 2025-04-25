@@ -41,6 +41,8 @@ import { BotHelper } from "@spt/helpers/BotHelper";
 import { BotInventoryGenerator } from "@spt/generators/BotInventoryGenerator";
 import { LogTextColor } from "@spt/models/spt/logging/LogTextColor";
 import { EquipmentSlots } from "@spt/models/enums/EquipmentSlots";
+import { ApplicationContext } from "@spt/context/ApplicationContext";
+import { ContextVariableType } from "@spt/context/ContextVariableType";
 
 export interface IBotDialogInfo extends IUserDialogInfo {
 	Info: IUserDialogDetails & {
@@ -76,6 +78,58 @@ export class SquadChatBot implements IDialogueChatBot {
 		declineRaid: [""],
 	};
 
+	private _defaultRaidSettings = {
+		keyId: "",
+		onlinePveRaidStates: {
+			Woods: false,
+			bigmap: false,
+			develop: false,
+			factory4_day: false,
+			factory4_night: false,
+			hideout: false,
+			Interchange: false,
+			laboratory: false,
+			Lighthouse: false,
+			"Private Area": false,
+			RezervBase: false,
+			Sandbox: false,
+			Sandbox_high: false,
+			Shoreline: false,
+			Suburbs: false,
+			TarkovStreets: false,
+			Terminal: false,
+			Town: false,
+		},
+		location: "Woods",
+		transitionType: 1,
+		timeVariant: "CURR",
+		metabolismDisabled: false,
+		timeAndWeatherSettings: {
+			isRandomTime: false,
+			isRandomWeather: false,
+			cloudinessType: "Clear",
+			rainType: "NoRain",
+			windType: "Light",
+			fogType: "NoFog",
+			timeFlowType: "x1",
+			hourOfDay: -1,
+		},
+		botSettings: {
+			isScavWars: false,
+			botAmount: "AsOnline",
+		},
+		wavesSettings: {
+			botAmount: "AsOnline",
+			botDifficulty: "AsOnline",
+			isBosses: true,
+			isTaggedAndCursed: false,
+		},
+		side: "Pmc",
+		raidMode: "Online",
+		playersSpawnPlace: "SamePlace",
+		CanShowGroupPreview: true,
+	};
+
 	private _tacticsLocalization: string[];
 	private _equipOptionsLang: string[];
 	private _commandsLang: { [key: string]: any } = {};
@@ -103,7 +157,8 @@ export class SquadChatBot implements IDialogueChatBot {
         @inject("PlayerService") protected playerService: PlayerService,
         @inject("DatabaseServer") protected database: DatabaseServer,
         @inject("LocaleService") protected localeService: LocaleService,
-        @inject("SptWebSocketConnectionHandler") protected webSocketHandler: SptWebSocketConnectionHandler
+        @inject("SptWebSocketConnectionHandler") protected webSocketHandler: SptWebSocketConnectionHandler,
+        @inject("ApplicationContext") protected applicationContext: ApplicationContext,
     ) {
 
         this._commands["add"] = {
@@ -119,11 +174,12 @@ export class SquadChatBot implements IDialogueChatBot {
                 }
 
                 try {
-				    await this._generateMember(sessionId, nickname).catch(e=>this.logUtil.error(e.message));
+				    await this._generateMember(sessionId, nickname);
                     setTimeout(() => {
                         this._sendMessage(sessionId, this._StringFormat(this._commandsLang.add.success, nickname));
                     },500);
                 } catch (e) {
+                    console.log(e);
                     this.logUtil.error(e.message);
                     setTimeout(() => {
                         this._sendMessage(sessionId, this._StringFormat(this._commandsLang.add.error03, e.message));
@@ -1099,6 +1155,12 @@ export class SquadChatBot implements IDialogueChatBot {
 				}, 500);
 				return;
 			}
+		}
+
+		const raidCfg = this.applicationContext.getLatestValue(ContextVariableType.RAID_CONFIGURATION);
+
+		if (!raidCfg) {
+			this.applicationContext.addValue(ContextVariableType.RAID_CONFIGURATION, this._defaultRaidSettings);
 		}
 
 		const result = await this.botGenerator.prepareAndGenerateBot(sessionId, {
