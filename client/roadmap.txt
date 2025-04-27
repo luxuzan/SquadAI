@@ -18,6 +18,9 @@
 ==================================================================================
 RELEASE NOTES (4.3.1):
 fixed scav followers health being multiplied again and again when transitioning between maps
+follower progress now saves when bot or player dies
+performance improvements when 2 or more followers with tactic "Default" engage in combat
+other small bug fixes
 ==================================================================================
 
 OPTIONAL:

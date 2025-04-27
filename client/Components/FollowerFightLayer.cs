@@ -295,8 +295,8 @@ namespace friendlyPMC.Components
                 if (!ordersAreHold && !ordersAreAttack && holdTactic)
                 {
 
-                    if (botOwner_0.Memory.AttackImmediately && isEnemyLowThreat && enemyDistance <= Utils.Enemy.EnemyDistance.Close)
-                        return EngageEnemy(false,isEnemyLowThreat);
+                    if (isEnemyLowThreat && enemyDistance <= Utils.Enemy.EnemyDistance.Close)
+                        return EngageEnemy(false, isEnemyLowThreat);
 
                 }
 
@@ -304,7 +304,7 @@ namespace friendlyPMC.Components
             }
             else if (ordersAreAttack || rushTactic) return EngageEnemy(ordersAreAttack);
 
-            if (botOwner_0.Memory.AttackImmediately && enemyDistance <= Enemy.EnemyDistance.Mid)
+            if (enemyDistance <= Enemy.EnemyDistance.Mid)
             {
                 return EngageEnemy(false, isEnemyLowThreat);
             }

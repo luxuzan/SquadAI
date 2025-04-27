@@ -133,7 +133,6 @@ namespace friendlyPMC.Components
             _boss = boss;
 
             owner.GetPlayer.HealthController.DiedEvent += OnDead;
-            owner.LeaveData.OnLeave += OnLeave;
             owner.Memory.OnAddEnemy += OnAddEnemy;
             owner.GetPlayer.BeingHitAction += BeingHitAction;
 
@@ -287,8 +286,6 @@ namespace friendlyPMC.Components
             {
                 Modules.Logger.LogError(ex);
             }
-
-            OnKilled();
 
         }
         // taken from SAIN
@@ -478,25 +475,6 @@ namespace friendlyPMC.Components
 
             FakeShot(estimatedPos);
         }
-        /** On Leave info about this bot should be cleared */
-        private void OnLeave(BotOwner _bot)
-        {
-            OnKilled();
-        }
-        /** On Death info about this bot should be cleared */
-        protected virtual void OnKilled()
-        {
-            // remove this bot from being a follower
-            try
-            {
-                Dismissed();
-                BossPlayers.RemoveFollower(_owner, _boss);
-            }
-            catch (Exception ex)
-            {
-                Modules.Logger.LogError(ex);
-            }
-        }
         public void OnThrow()
         {
             GRENADE_THROWING = true;
@@ -522,7 +500,14 @@ namespace friendlyPMC.Components
         public override void Dispose()
         {
             // remove this bot from being a follower
+            BotFollowerPlayer follower = BossPlayers.GetFollowers().Find(fl => fl.GetBot().ProfileId == _owner.ProfileId && fl.IsSquadMate);
+            // save PMC progress
+            if (follower != null && _owner.Side != EPlayerSide.Savage)
+            {
+                BossPlayers.SaveFollowersProgress(new List<BotFollowerPlayer>() { follower });
+            }
             BossPlayers.RemoveFollower(_owner, _boss);
+            Dismissed();
             base.Dispose();
         }
 
@@ -544,8 +529,6 @@ namespace friendlyPMC.Components
 
                     _owner.GetPlayer.BeingHitAction -= BeingHitAction;
                 }
-                if (_owner.LeaveData != null)
-                    _owner.LeaveData.OnLeave -= OnLeave;
 
                 if (_owner.Memory != null)
                     _owner.Memory.OnAddEnemy -= OnAddEnemy;

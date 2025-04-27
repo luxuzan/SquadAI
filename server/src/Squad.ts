@@ -249,19 +249,6 @@ class friendlyPMC {
 			{ frequency: "Always" }
 		);
 
-		this.getRaidConfiguration = this.getRaidConfiguration.bind(this);
-		container.afterResolution(
-			"MatchCallbacks",
-			(_t, result: MatchCallbacks) => {
-				if (!this.originalGetRaidConfiguration) {
-					this.originalGetRaidConfiguration = result.getRaidConfiguration.bind(result);
-
-					result.getRaidConfiguration = this.getRaidConfiguration;
-				}
-			},
-			{ frequency: "Always" }
-		);
-
 		this.deleteFriend = this.deleteFriend.bind(this);
 		this.declineFriendRequest = this.declineFriendRequest.bind(this);
 		this.acceptFriendRequest = this.acceptFriendRequest.bind(this);
@@ -1082,13 +1069,6 @@ class friendlyPMC {
 		}
 
 		return this.originalRemovePlayerFromGroup(url, info, sessionID);
-	}
-
-	originalGetRaidConfiguration: MatchCallbacks["getRaidConfiguration"];
-	getRaidConfiguration(url: string, info: IGetRaidConfigurationRequestData, sessionID: string) {
-		console.log("getRaidConfiguration");
-		console.log(JSON.stringify(info, null, 2));
-		return this.originalGetRaidConfiguration(url, info, sessionID);
 	}
 
 	originalHandleItemEvent: QuestItemEventRouter["handleItemEvent"];

@@ -1216,9 +1216,6 @@ namespace friendlyPMC.Patches
 
             InteractableObjects.Dispose();
             NpcMessage.Dispose();
-
-
-            BossPlayers.SaveFollowersProgress();
             BossPlayers.Dispose();
             Receivers.Dispose();
 

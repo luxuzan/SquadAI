@@ -339,6 +339,8 @@ namespace friendlyPMC.Components.Tactics
             if (!ignoreEquip && dangerTimer > Time.time) return dangerResult;
             else if (ignoreEquip && dangerIgnoreEquipTimer > Time.time) return dangerIgnoreEquipResult;
 
+            if (!botOwner_0.Memory.HaveEnemy) return true;
+
             if (!ignoreEquip)
             {
                 dangerTimer = Time.time + 1f;

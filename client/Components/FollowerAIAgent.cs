@@ -22,8 +22,8 @@ namespace friendlyPMC.Components
         {
             try
             {
-                base.Update();
-                //TestUpdate();
+                //base.Update();
+                TestUpdate();
                 AICoreActionResultStruct<T, StandardBrain>? actionResultStruct = base.LastResult();
 
                 if (actionResultStruct.HasValue) OnUpdate?.Invoke(actionResultStruct.Value);
@@ -50,7 +50,7 @@ namespace friendlyPMC.Components
             AICoreActionResultStruct<T, GClass26>? aicoreActionResultStruct = this.aICoreStrategyAbstractClass.Update(this.aICoreActionResultStruct);
             if (stopwatch.ElapsedMilliseconds > 50 && aicoreActionResultStruct.HasValue)
             {
-                Modules.Logger.LogInfo($"AIAgent Update took {stopwatch.ElapsedMilliseconds}ms for {aicoreActionResultStruct.Value.Reason}");
+                Modules.Logger.LogInfo($"AIAgent Update took {stopwatch.ElapsedMilliseconds}ms for reason - {aicoreActionResultStruct.Value.Reason} and action - {aicoreActionResultStruct.Value.Action}");
                 stopwatch.Restart();
             }
 
@@ -64,7 +64,7 @@ namespace friendlyPMC.Components
 
                     if (stopwatch.ElapsedMilliseconds > 50)
                     {
-                        Modules.Logger.LogInfo($"AIAgent Update took {stopwatch.ElapsedMilliseconds}ms for {gclass.GetType()}");
+                        Modules.Logger.LogInfo($"AIAgent UpdateNodeByMain took {stopwatch.ElapsedMilliseconds}ms for {gclass.GetType()}");
                         stopwatch.Restart();
                     }
                 }
@@ -79,7 +79,7 @@ namespace friendlyPMC.Components
 
                     if (stopwatch.ElapsedMilliseconds > 50)
                     {
-                        Modules.Logger.LogInfo($"AIAgent Update took {stopwatch.ElapsedMilliseconds}ms for {gclass2.GetType()}");
+                        Modules.Logger.LogInfo($"AIAgent UpdateNodeByMainLazy took {stopwatch.ElapsedMilliseconds}ms for {gclass2.GetType()}");
                         stopwatch.Restart();
                     }
                 }
