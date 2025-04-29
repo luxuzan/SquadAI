@@ -55,6 +55,8 @@ export class SquadChatBot implements IDialogueChatBot {
 	private _squadProfiles: { [key: string]: (IBotBase & { Info: { Equipment?: string; Tactic?: string; EquipmentFreeze?: boolean } })[] } = {};
 	private _defaultEquipment: { [key: string]: IItem[] } = {};
 	private _raidSquad: { [key: string]: string[] } = {};
+	private _pendingRaidInvite: string[] = [];
+	private _autoRaidSquad: { [key: string]: string[] } = {};
 
 	private _squadRequestsCandidates: { [key: string]: IBotBase[] } = {};
 	private _squadRequestList: { [key: string]: IBotBase[] } = {};
@@ -240,6 +242,60 @@ export class SquadChatBot implements IDialogueChatBot {
             },
             params:["nickname"],
             paramsrequired:true
+        }
+
+        this._commands["autojoin"] = {
+            handler: (sessionId:string, params:string[])=>{
+                let nickname = params[0];
+                let availableStates = this._commands["autojoin"].paramsvalues["state"];
+
+                let state = (params[1] || "").toLowerCase();
+                
+                if (!state || !availableStates.includes(state)) {
+                    this._sendMessage(sessionId, this._StringFormat(this._commandsLang.help.invalidValue, params[0], availableStates.join(", ")));
+                    return;
+                }
+
+                const bot = (this._squadProfiles[sessionId] || []).find(bot => bot.Info.Nickname == nickname);
+                if (!bot) {
+                    setTimeout(() => {
+                        this._sendMessage(sessionId, this._commandsLang.help.invalidMember);
+                    },500);
+                    return;
+                }
+
+                const baid = bot.aid.toString();
+
+                if (state == "off" && this._pendingRaidInvite.includes(baid)) {
+                    this._pendingRaidInvite.splice(this._pendingRaidInvite.indexOf(baid), 1);
+                    setTimeout(() => {
+                        this._sendMessage(sessionId, this._StringFormat(this._commandsLang.autojoin.success,"OFF", nickname));
+                    },500);
+                    return;
+                }
+
+                this._autoRaidSquad[sessionId] = this._autoRaidSquad[sessionId] || [];
+
+                if(state == "on" && !this._autoRaidSquad[sessionId].includes(baid)) {
+                    this._pendingRaidInvite.push(baid);
+                    setTimeout(() => {
+                        this._sendMessage(sessionId, this._StringFormat(this._commandsLang.autojoin.success,"ON", nickname));
+                    },500);
+                }
+                else if(state == "off" && this._autoRaidSquad[sessionId].includes(baid)) {
+                    this._autoRaidSquad[sessionId].splice(this._autoRaidSquad[sessionId].indexOf(baid), 1);
+                    setTimeout(() => {
+                        this._sendMessage(sessionId, this._StringFormat(this._commandsLang.autojoin.success,"OFF", nickname));
+                    },500);
+                }
+                
+            },
+            description: "Toggle auto-join of a member to the raid group",
+            params: ["nickname","state"],
+            paramsvalues : {
+                "state":["on", "off"]
+            },
+            paramsrequired: true,
         }
 
         this._commands["recruit"] = {
@@ -497,7 +553,6 @@ export class SquadChatBot implements IDialogueChatBot {
             },
             paramsrequired:true
         }
-        
 
         this._commands["scavsquad"] = {
             description : "Spawn companions during scav raids",
@@ -727,6 +782,10 @@ export class SquadChatBot implements IDialogueChatBot {
 
 	clearRaidSquad(sessionID: string) {
 		this._raidSquad[sessionID] = [];
+	}
+
+	clearAutoRaidSquad(sessionID: string) {
+		this._autoRaidSquad[sessionID] = [];
 	}
 
 	getBotsDetails(sessionID: string) {
@@ -1052,6 +1111,14 @@ export class SquadChatBot implements IDialogueChatBot {
 			raidSquad.splice(raidSquad.indexOf(aid), 1);
 		}
 
+		if (this._pendingRaidInvite.includes(aid)) {
+			this._pendingRaidInvite.splice(this._pendingRaidInvite.indexOf(aid), 1);
+		}
+
+		if (this._autoRaidSquad[sessionId] && this._autoRaidSquad[sessionId].includes(aid)) {
+			this._autoRaidSquad[sessionId].splice(this._autoRaidSquad[sessionId].indexOf(aid), 1);
+		}
+
 		fs.unlink(this._database + `squad/${sessionId}/${profile.aid}.json`).catch(e => {
 			this.logUtil.error(e.message);
 		});
@@ -1138,10 +1205,33 @@ export class SquadChatBot implements IDialogueChatBot {
 			// mark the member as part of the raid squad
 			this._raidSquad[sessionId] = this._raidSquad[sessionId] || [];
 			this._raidSquad[sessionId].push(profile.aid.toString());
-
+			// if this follower was set to auto accept invites, mark them as such
+			if (this._pendingRaidInvite.includes(profile.aid.toString())) {
+				this._pendingRaidInvite.splice(this._pendingRaidInvite.indexOf(profile.aid.toString()), 1);
+				this._autoRaidSquad[sessionId] = this._autoRaidSquad[sessionId] || [];
+				this._autoRaidSquad[sessionId].push(profile.aid.toString());
+			}
 			return true;
 		}
 		return false;
+	}
+
+	public getAutoInviteSquad(sessionId: string) {
+		const squad = this._autoRaidSquad[sessionId] || [];
+
+		return squad
+			.map(id => {
+				const profile = this._squadProfiles[sessionId].find(profile => profile.aid.toString() == id);
+				if (profile) {
+					return id;
+				}
+				return null;
+			})
+			.filter(id => id != null);
+	}
+
+	public getPendingAutoInviteSquad() {
+		return this._pendingRaidInvite;
 	}
 
 	private async _generateMember(sessionId: string, nickname?: string) {

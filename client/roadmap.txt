@@ -1,9 +1,10 @@
--- === 4.3.1 === ---:
+-- === 4.4.0 === ---:
 - x fixed scav followers health being multiplied again and again when transitioning between maps
---- === 4.4.0 === ---:
+- enable auto join of followers
+--- === 4.5.0 === ---:
 - upgrade the mod for SPT 4
 
---- ==== 4.5.0 (final phase - "The General" for followers quest - this is to be worked on after SPT 4 is released) ==== ---:
+--- ==== 4.6.0 (final phase - "The General" for followers quest - this is to be worked on after SPT 4 is released) ==== ---:
 - add "limited command points" options to:
 - - use a "command points" system that is based on player's level to limit the number of followers
 - - command points will be deducted based on level difference between player and follower
@@ -16,7 +17,8 @@
 
 
 ==================================================================================
-RELEASE NOTES (4.3.1):
+RELEASE NOTES (4.4.0):
+added "auto join" command for followers, see updated squad manager commands for more details.
 fixed scav followers health being multiplied again and again when transitioning between maps
 follower progress now saves when bot or player dies
 performance improvements when 2 or more followers with tactic "Default" engage in combat

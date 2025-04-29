@@ -373,6 +373,15 @@ class friendlyPMC {
 
 					return httpResponseUtil.emptyResponse();
 				}),
+
+				new RouteAction("/singleplayer/autoteam", (url: string, info: any, sessionID: string, output: string): any => {
+					const ids = this.squadBot.getAutoInviteSquad(sessionID);
+				}),
+
+				new RouteAction("/singleplayer/pendingauto", (url: string, info: any, sessionID: string, output: string): any => {
+					return httpResponseUtil.noBody(this.squadBot.getPendingAutoInviteSquad());
+				}),
+
 				new RouteAction("/client/raid/pitconfig", (url: string, info: { Config: { friendlyPMC: boolean; badGuy: boolean; englishBear: boolean; pmcArmbands: boolean; location: string } }, sessionID: string, output: string): any => {
 					this.config.armbands = info.Config.pmcArmbands;
 
@@ -1080,6 +1089,7 @@ class friendlyPMC {
 	originalGameStart: GameCallbacks["gameStart"];
 	gameStart(url: string, info: IEmptyRequestData, sessionID: string) {
 		this.squadBot.clearRaidSquad(sessionID);
+		this.squadBot.clearAutoRaidSquad(sessionID);
 		this._raidGroups[sessionID] = [];
 		this._raidScavs[sessionID] = [];
 

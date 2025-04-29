@@ -188,6 +188,10 @@
 			"description": "Rename a squad member",
 			"success": "Member {0} renamed to {1}"
 		},
+        "autojoin" : {
+            "description": "Enable or disable autojoin for a squad member",
+            "success": "Autojoin is now {0} for {1}"
+        },
 		"recruit": {
 			"description": "Toggle in raid recruitment for a squad member",
 			"success": "Recruitment mode is now {0}"
