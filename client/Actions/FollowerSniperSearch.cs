@@ -193,9 +193,9 @@ namespace friendlyPMC.Actions
             }
         }
 
-        protected void RefreshSearchPoint()
+        protected void RefreshSearchPoint(Vector3? enemyCurrPosition = null)
         {
-            Vector3 enemyPosition = botOwner_0.Memory.GoalEnemy.CurrPosition;
+            Vector3 enemyPosition = enemyCurrPosition.HasValue ? enemyCurrPosition.Value : botOwner_0.Memory.GoalEnemy.CurrPosition;
 
             Vector3 targetSpot = new Vector3(
                 Mathf.Floor(enemyPosition.x / 12f) * 12f,
@@ -237,12 +237,13 @@ namespace friendlyPMC.Actions
                 return;
             }
 
-            RefreshSearchPoint();
+            Vector3 enemySpot = botOwner_0.Memory.GoalEnemy.CurrPosition;
+
+            RefreshSearchPoint(enemySpot);
 
 
             if (_lastTarget.HasValue)
-            {
-                Vector3 enemySpot = botOwner_0.Memory.GoalEnemy.CurrPosition;
+            {   
                 ShootPointClass shootPointClass = botOwner_0.CurrentEnemyTargetPosition(true);
                 float _weaponShootDistMaxSqr = botOwner_0.LookSensor.MaxShootDist * botOwner_0.LookSensor.MaxShootDist;
 

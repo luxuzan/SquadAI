@@ -17,6 +17,9 @@ using EFT.UI;
 
 namespace friendlyPMC.Patches
 {
+    /**
+     * Patch to set what followers will the player start with (PMC case only)
+     */
     internal class RaidStartPatch : ModulePatch
     {
         public static bool HasFika()
@@ -33,7 +36,8 @@ namespace friendlyPMC.Patches
             bool badGuy = friendlyPMC.badGuy.Value;
 
             Utils.SpawnHelper.spawnMemberIds.Clear();
-
+            Utils.SpawnHelper.spawnMemberIdsScav.Clear();
+            // has members selected for spawn
             if (MainMenuControllerPatch.GroupPlayers != null)
             {
                 foreach (var player in MainMenuControllerPatch.GroupPlayers)
@@ -55,14 +59,20 @@ namespace friendlyPMC.Patches
                         Utils.Utils.FlagSet("spawnKnight", false);
                         Utils.Utils.FlagSet("spawnBigPipe", false);
                         Utils.Utils.FlagSet("spawnBirdEye", false);
-                        Utils.SpawnHelper.spawnMemberIds.AddRange(MainMenuControllerPatch.GroupPlayers.Select(x => x.AccountId));
+
+                        if (!settings.IsPmc)
+                        {
+                            if (Utils.SpawnHelper.ScavSquad) Utils.SpawnHelper.spawnMemberIdsScav.AddRange(MainMenuControllerPatch.GroupPlayers.Select(x => x.AccountId));
+                        }
+                        else
+                            Utils.SpawnHelper.spawnMemberIds.AddRange(MainMenuControllerPatch.GroupPlayers.Select(x => x.AccountId));
+
                         break;
                     }
                 }
             }
 
-
-
+            // spawning with a Goon will turn bad guy flag on
             if (Utils.Utils.FlagGet("spawnKnight") || Utils.Utils.FlagGet("spawnBigPipe") || Utils.Utils.FlagGet("spawnBirdEye"))
             {
                 badGuy = true;
@@ -71,12 +81,11 @@ namespace friendlyPMC.Patches
 
             Profile profile = __instance.GetProfileBySide(ESideType.Pmc);
 
-            // patch raid settings to determine if user can spawn with a boss do to questing
+            // see if user is to spawn with a Goon do to questing
             List<string> questCompanions = new List<string>();
 
             if (profile.TryGetTraderInfo(Utils.Props.KnightTrader, out var traderInfo) && !traderInfo.Disabled)
             {
-
                 profile.QuestsData.ForEach(quest =>
                 {
 
@@ -185,9 +194,40 @@ namespace friendlyPMC.Patches
 
             Utils.SpawnHelper.ScavSquad = config.ScavSquad;
             Utils.SpawnHelper.ScavSquadSize = config.ScavSquadSize;
-            Utils.SpawnHelper.ScavSquadKarma = config.ScavSquadKarma;
             Utils.SpawnHelper.Pickups = config.Pickups;
             Utils.SpawnHelper.Restrictions = config.Restrictions;
+
+            // - when restrictions are enabled, maxium scav squad size will be determined based on fence standing
+            if (config.Restrictions)
+            {
+                double fenceStanding = profile.FenceInfo.Standing;
+                int minScavSize = 1;
+                int maxScavSize = 10;
+                int inputMaxScavSize = Utils.SpawnHelper.ScavSquadSize;
+                double minStanding = 1.0;
+                double maxStanding = 6.0;
+
+                if (fenceStanding < minStanding) Utils.SpawnHelper.ScavSquadSize = 0;
+                else
+                {
+                    double standingRange = maxStanding - minStanding;
+                    double scavSizeRange = maxScavSize - minScavSize;
+                    double standingRatio = (fenceStanding - minStanding) / standingRange;
+                    double scavSize = minScavSize + (standingRatio * scavSizeRange);
+
+                    int scavSquadSize = (int)Math.Round(scavSize, 0);
+                    if (scavSquadSize > inputMaxScavSize)
+                    {
+                        Utils.SpawnHelper.ScavSquadSize = inputMaxScavSize;
+                    }
+                    else
+                    {
+                        Utils.SpawnHelper.ScavSquadSize = inputMaxScavSize;
+                    }
+                }
+            }
+
+            if (Utils.SpawnHelper.ScavSquadSize < 1) Utils.SpawnHelper.ScavSquad = false;
 
             if (friendlyPMC.badGuy.Value) Utils.Utils.FlagSet("isBadGuy", true);
             if (friendlyPMC.friendlyPMCFLAG.Value) Utils.Utils.FlagSet("friendlyPMC", true);
@@ -230,7 +270,9 @@ namespace friendlyPMC.Patches
 
         }
     }
-
+    /**
+     * Stay in sync with what bots the player adds to the raid group
+     */
     internal class MatchmakerPlayerControllerClassAddMemberPatch : ModulePatch
     {
         protected override MethodBase GetTargetMethod()
@@ -244,7 +286,9 @@ namespace friendlyPMC.Patches
             if (__instance.CurrentPlayer != player && !MainMenuControllerPatch.GroupPlayers.Contains(player)) MainMenuControllerPatch.GroupPlayers.Add(player);
         }
     }
-
+    /**
+     * Clear the raid group when the player disbands the orignal group
+     */
     internal class MatchmakerPlayerControllerClassDisbandGroupPatch : ModulePatch
     {
         protected override MethodBase GetTargetMethod()
@@ -258,7 +302,9 @@ namespace friendlyPMC.Patches
             MainMenuControllerPatch.GroupPlayers.Clear();
         }
     }
-
+    /**
+     * Clear the raid group when the player aborts the matchmaking
+     */
     internal class MatchmakerPlayerControllerClassAbortPatch : ModulePatch
     {
         protected override MethodBase GetTargetMethod()
@@ -274,7 +320,9 @@ namespace friendlyPMC.Patches
             RequestHandler.GetJson("/client/raid/pitabort");
         }
     }
-
+    /**
+     * When leaving the match accept screen, ensure the original group is back in sync with the raid group
+     */
     internal class MatchmakerPlayerControllerClassLeavePatch : ModulePatch
     {
         protected override MethodBase GetTargetMethod()
@@ -296,7 +344,9 @@ namespace friendlyPMC.Patches
             }
         }
     }
-
+    /**
+     * When a player is removed from the original group, remove them from the raid group as well
+     */
     internal class GClass3497PlayerRemovePatch : ModulePatch
     {
         protected override MethodBase GetTargetMethod()
@@ -312,7 +362,7 @@ namespace friendlyPMC.Patches
         }
     }
 
-    /** Ensure raid loading screen reflects the correct number of players **/
+    /** Ensure raid loading screen reflects the correct number of players based on raid group instead of original group **/
     internal class MatchmakerTimeHasComeShowPatch : ModulePatch
     {
         protected override MethodBase GetTargetMethod()
@@ -327,6 +377,8 @@ namespace friendlyPMC.Patches
         [PatchPrefix]
         private static void PatchPrefix(MatchmakerTimeHasCome __instance, ISession session, RaidSettings raidSettings, MatchmakerPlayerControllerClass matchmaker)
         {
+            if (!raidSettings.IsPmc) MainMenuControllerPatch.GroupPlayers.Clear();
+
             foreach (var item in MainMenuControllerPatch.GroupPlayers)
             {
                 matchmaker.GroupPlayers.Add(item);

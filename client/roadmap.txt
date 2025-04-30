@@ -1,11 +1,10 @@
--- === 4.2.4 === ---:
-- x attempt to improve combat fighting at a distance
-- x fix ending up appearing as spawning with knight after kicking him from the squad
-- x fix pipe's launcher ending up spawning twice
---- === 4.3.0 === ---:
+-- === 4.4.0 === ---:
+- x fixed scav followers health being multiplied again and again when transitioning between maps
+- enable auto join of followers
+--- === 4.5.0 === ---:
 - upgrade the mod for SPT 4
 
---- ==== 4.4.0 (final phase - "The General" for followers quest - this is to be worked on after SPT 4 is released) ==== ---:
+--- ==== 4.6.0 (final phase - "The General" for followers quest - this is to be worked on after SPT 4 is released) ==== ---:
 - add "limited command points" options to:
 - - use a "command points" system that is based on player's level to limit the number of followers
 - - command points will be deducted based on level difference between player and follower
@@ -15,15 +14,15 @@
 - - when these quests are active enforce same side faction to not be hostile
 - - penalize player for killing same side faction members
 - - if player completes the first quest with both followers alive, choose one to become a teammate
-- scav karma and level to determine with how many followers can the player spawn (maxium 3) and extra pickups (maximum 2 extras)
 
 
 ==================================================================================
-RELEASE NOTES (4.2.4):
-some improvements while bot is fighting at a distance
-fixed bug where if you started a raid with a squad member but then aborted the raid while in loading screen and then tried to invite Knight, he would decline the invite
-fixed case where pipe's launcher ended up spawning twice for the specified quest
-fixed ending up appearing as spawning with knight after kicking him from the squad and then starting a raid
+RELEASE NOTES (4.4.0):
+added "auto join" command for followers, see updated squad manager commands for more details.
+fixed scav followers health being multiplied again and again when transitioning between maps
+follower progress now saves when bot or player dies
+performance improvements when 2 or more followers with tactic "Default" engage in combat
+other small bug fixes
 ==================================================================================
 
 OPTIONAL:

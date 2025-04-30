@@ -195,7 +195,7 @@ namespace friendlyPMC.Components
                 PatrolWay way = botOwner_0.PatrollingData.Way;
 
 
-                if (botOwner_0.WeaponManager.IsWeaponReady && !botOwner_0.WeaponManager.Reload.Reloading && float_6 < Time.time)
+                if (float_6 < Time.time && botOwner_0.WeaponManager.IsWeaponReady && !botOwner_0.WeaponManager.Reload.Reloading)
                 {
                     // try to reload secondary weapon when out of combat
                     if (
@@ -230,7 +230,15 @@ namespace friendlyPMC.Components
                     }
 
                     // try reload current weapon
-                    if (botOwner_0.WeaponManager.IsWeaponReady && (float)botOwner_0.WeaponManager.Reload.BulletCount / (float)botOwner_0.WeaponManager.Reload.MaxBulletCount < 0.6f && float_5 < Time.time)
+                    if (
+                        float_5 < Time.time &&
+                        (
+                            botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EquipmentSlot.FirstPrimaryWeapon ||
+                            botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EquipmentSlot.SecondPrimaryWeapon ||
+                            botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EquipmentSlot.Holster
+                        ) &&
+                        botOwner_0.WeaponManager.IsWeaponReady && (float)botOwner_0.WeaponManager.Reload.BulletCount / (float)botOwner_0.WeaponManager.Reload.MaxBulletCount < 0.35f
+                    )
                     {
                         float_5 = Time.time + 30f;
                         _tryReloadSec = botOwner_0.WeaponManager.Reload.TryReload();
@@ -244,7 +252,7 @@ namespace friendlyPMC.Components
                     }
 
                     // try fill magazines of current weapon
-                    if (botOwner_0.WeaponManager.IsWeaponReady && !botOwner_0.WeaponManager.Reload.Reloading && !_triedFillMagazines && float_3 < Time.time)
+                    if (float_3 < Time.time && botOwner_0.WeaponManager.IsWeaponReady && !botOwner_0.WeaponManager.Reload.Reloading && !_triedFillMagazines)
                     {
                         botOwner_0.WeaponManager.Reload.TryFillMagazines();
                         _triedFillMagazines = true;

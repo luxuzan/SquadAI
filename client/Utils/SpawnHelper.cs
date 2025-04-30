@@ -10,11 +10,11 @@ namespace friendlyPMC.Utils
     {
         public static readonly List<string> spawnMemberIds = new List<string>();
 
+        public static readonly List<string> spawnMemberIdsScav = new List<string>();
+
         public static bool ScavSquad = false;
 
         public static int ScavSquadSize = 0;
-
-        public static bool ScavSquadKarma = false;
 
         public static int Pickups = 0;
 

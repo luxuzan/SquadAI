@@ -29,6 +29,8 @@ using SPT.Common.Http;
 using EFT.Quests;
 using SPT.Common.Utils;
 using UnityEngine.Profiling;
+using EFT.Visual;
+using Comfort.Communication.Core;
 
 namespace friendlyPMC.Patches
 {
@@ -278,6 +280,15 @@ namespace friendlyPMC.Patches
 
             // call backend - follow ProfileEndpointFactoryAbstractClass.LoadBots
             ProfileResult[] result;
+
+            string scavId = null;
+
+            if (side == EPlayerSide.Savage)
+            {
+                scavId = aid;
+                aid = null;
+            }
+
             try
             {
                 result = await profileEndpoint.method_3<ProfileResult[]>(new LegacyParamsStruct
@@ -287,10 +298,13 @@ namespace friendlyPMC.Patches
                     {
                         { "Info",  new Class19<List<WaveInfoClass>>(limit) },
                         { "MemberId", aid },
+                        { "ScavId", scavId},
                         { "Custom", customization }
                     },
                     Retries = new byte?(LegacyParamsStruct.DefaultRetries)
                 });
+
+                Modules.Logger.LogInfo("Follower Profile data received from backend");
             }
             catch (Exception ex)
             {
@@ -444,7 +458,8 @@ namespace friendlyPMC.Patches
             var botSpawnerClass = Controller.BotSpawner;
             BotCreator botCreator = botSpawnerClass._botCreator as BotCreator;
 
-            int memberCount = Utils.SpawnHelper.ScavSquadSize;
+            int memberCount = Utils.SpawnHelper.spawnMemberIdsScav.Count > 0 ? Utils.SpawnHelper.spawnMemberIdsScav.Count : Utils.SpawnHelper.ScavSquadSize;
+
 
             BotSpawnParams @params = new BotSpawnParams();
             @params.ShallBeGroup = new ShallBeGroupParams(true, false, memberCount + 1);
@@ -457,7 +472,18 @@ namespace friendlyPMC.Patches
 
             for (int i = 0; i < memberCount; i++)
             {
-                tasks.Add(FetchMemberProfile(null, player.realPlayer.Profile, botCreator, EPlayerSide.Savage, WildSpawnType.assault, @params));
+                string aid = null;
+                try
+                {
+                    if (Utils.SpawnHelper.spawnMemberIdsScav.Count > 0)
+                    {
+                        aid = Utils.SpawnHelper.spawnMemberIdsScav[i];
+                    }
+                }
+                catch
+                {
+                }
+                tasks.Add(FetchMemberProfile(aid, player.realPlayer.Profile, botCreator, EPlayerSide.Savage, WildSpawnType.assault, @params));
             }
 
             alliesCreationTask[player.realPlayer.ProfileId] = Task.WhenAll(tasks).ContinueWith((task) =>
@@ -514,37 +540,45 @@ namespace friendlyPMC.Patches
 
                 BotCreationDataClass bossAlly = null;
 
-                if (boss == WildSpawnType.bossKnight)
+                foreach (var type in Utils.Props.BossFollowersType)
                 {
-                    bossAlly = await GetBossProfile(player, WildSpawnType.bossKnight);
-                    if (Utils.Utils.FlagGet("spawnBigPipe"))
+                    if (type == boss)
                     {
-                        BotCreationDataClass bigPipe = await GetBossProfile(player, WildSpawnType.followerBigPipe);
-                        bossAlly.AddProfiles(bigPipe.Profiles);
-                    }
-                    if (Utils.Utils.FlagGet("spawnBirdEye"))
-                    {
-                        BotCreationDataClass birdEye = await GetBossProfile(player, WildSpawnType.followerBirdEye);
-                        bossAlly.AddProfiles(birdEye.Profiles);
+                        var ally = await GetBossProfile(player, type);
+                        if (bossAlly == null) bossAlly = ally;
+                        else bossAlly.AddProfiles(ally.Profiles);
+                        break;
                     }
 
                 }
-                else if (boss == WildSpawnType.followerBigPipe)
+
+                if (Utils.Utils.FlagGet("spawnKnight"))
                 {
-                    bossAlly = await GetBossProfile(player, WildSpawnType.followerBigPipe);
-                    if (Utils.Utils.FlagGet("spawnBirdEye"))
+                    if (bossAlly.Profiles.Find(prf => prf.Info.Settings.Role == WildSpawnType.bossKnight) == null)
                     {
-                        BotCreationDataClass birdEye = await GetBossProfile(player, WildSpawnType.followerBirdEye);
-                        bossAlly.AddProfiles(birdEye.Profiles);
+                        var knight = await GetBossProfile(player, WildSpawnType.bossKnight);
+                        if (bossAlly == null) bossAlly = knight;
+                        else bossAlly.AddProfiles(knight.Profiles);
                     }
                 }
-                else if (boss == WildSpawnType.followerBirdEye)
+
+                if (Utils.Utils.FlagGet("spawnBigPipe"))
                 {
-                    bossAlly = await GetBossProfile(player, WildSpawnType.followerBirdEye);
-                    if (Utils.Utils.FlagGet("spawnBigPipe"))
+                    if (bossAlly.Profiles.Find(prf => prf.Info.Settings.Role == WildSpawnType.followerBigPipe) == null)
                     {
-                        BotCreationDataClass bigPipe = await GetBossProfile(player, WildSpawnType.followerBigPipe);
-                        bossAlly.AddProfiles(bigPipe.Profiles);
+                        var bigPipe = await GetBossProfile(player, WildSpawnType.followerBigPipe);
+                        if (bossAlly == null) bossAlly = bigPipe;
+                        else bossAlly.AddProfiles(bigPipe.Profiles);
+                    }
+                }
+
+                if (Utils.Utils.FlagGet("spawnBirdEye"))
+                {
+                    if (bossAlly.Profiles.Find(prf => prf.Info.Settings.Role == WildSpawnType.followerBirdEye) == null)
+                    {
+                        var birdEye = await GetBossProfile(player, WildSpawnType.followerBirdEye);
+                        if (bossAlly == null) bossAlly = birdEye;
+                        else bossAlly.AddProfiles(birdEye.Profiles);
                     }
                 }
 
@@ -585,9 +619,9 @@ namespace friendlyPMC.Patches
                                     break;
                             }
 
-                            bodyPart.Health.Minimum = Mathf.Round(adjuster * friendlyPMC.heatlhMultiplier.Value * bodyPart.Health.Minimum);
-                            bodyPart.Health.Maximum = Mathf.Round(adjuster * friendlyPMC.heatlhMultiplier.Value * bodyPart.Health.Maximum);
-                            bodyPart.Health.Current = Mathf.Round(adjuster * friendlyPMC.heatlhMultiplier.Value * bodyPart.Health.Current);
+                            bodyPart.Health.Minimum = Mathf.Round(adjuster * bodyPart.Health.Minimum);
+                            bodyPart.Health.Maximum = Mathf.Round(adjuster * bodyPart.Health.Maximum);
+                            bodyPart.Health.Current = Mathf.Round(adjuster * bodyPart.Health.Current);
                         }
                     }
 
@@ -596,69 +630,6 @@ namespace friendlyPMC.Patches
                     profile.Info.Side = side;
                     profile.Info.GroupId = player.realPlayer.GroupId;
                     profile.Info.TeamId = player.Player().Profile.Info.TeamId;
-
-                    // profile adjustment for each boss
-                    if (botRole == WildSpawnType.followerBirdEye)
-                    {
-                        profile.Skills.BotSoundGoef.SetCurrent(3100f, true);
-                        profile.Skills.AimMasterElite.Value = true;
-                        profile.Skills.Sniper.SetCurrent(5100f, true);
-                        profile.Skills.RecoilControl.SetCurrent(4800f, true);
-                    }
-                    else if (botRole == WildSpawnType.followerBigPipe)
-                    {
-                        profile.Skills.RecoilControl.SetCurrent(4800f, true);
-                        profile.Skills.SMG.SetCurrent(5000f, true);
-                    }
-                    else if (botRole == WildSpawnType.bossKnight)
-                    {
-                        profile.Skills.RecoilControl.SetCurrent(4800f, true);
-                        profile.Skills.Assault.SetCurrent(5000f, true);
-                    }
-                    // - common
-                    float maxVitality = 2500f;
-                    float maxHealth = 4000f;
-                    float maxHeavy = 1500f;
-                    float maxLight = 1500f;
-                    float maxStress = 3000f;
-                    float maxPerception = 4000f;
-
-                    float vitalityIncrement = 30f;
-                    float healthIncrement = 100f;
-                    float heavyIncrement = 20f;
-                    float lightIncrement = 20f;
-
-                    float stressIncrement = 20f;
-                    float perceptionIncrement = 50f;
-                    // --- vitality
-                    float scaledVitality = Utils.Utils.GetScaledValue(0f, vitalityIncrement, profile.Info.Level, maxVitality);
-                    if (profile.Skills.Vitality.Current < scaledVitality)
-                        profile.Skills.Vitality.SetCurrent(scaledVitality, true);
-
-                    // --- health
-                    float scaledHealth = Utils.Utils.GetScaledValue(0f, healthIncrement, profile.Info.Level, maxHealth);
-                    if (profile.Skills.Health.Current < scaledHealth)
-                        profile.Skills.Health.SetCurrent(scaledHealth, true);
-
-                    // --- heavy vests
-                    float scaledHeavy = Utils.Utils.GetScaledValue(0f, heavyIncrement, profile.Info.Level, maxHeavy);
-                    if (profile.Skills.HeavyVests.Current < scaledHeavy)
-                        profile.Skills.HeavyVests.SetCurrent(scaledHeavy, true);
-
-                    // --- light vests
-                    float scaledLight = Utils.Utils.GetScaledValue(0f, lightIncrement, profile.Info.Level, maxLight);
-                    if (profile.Skills.LightVests.Current < scaledLight)
-                        profile.Skills.LightVests.SetCurrent(scaledLight, true);
-
-                    // --- stress
-                    float scaledStrees = Utils.Utils.GetScaledValue(0f, stressIncrement, profile.Info.Level, maxStress);
-                    if (profile.Skills.StressResistance.Current < scaledStrees)
-                        profile.Skills.StressResistance.SetCurrent(scaledStrees, true);
-
-                    // --- perception
-                    float scaledPerception = Utils.Utils.GetScaledValue(0f, perceptionIncrement, profile.Info.Level, maxPerception);
-                    if (profile.Skills.Perception.Current < scaledPerception)
-                        profile.Skills.Perception.SetCurrent(scaledPerception, true);
 
                     Stopwatch stopWatch = new Stopwatch();
                     stopWatch.Start();
@@ -806,10 +777,14 @@ namespace friendlyPMC.Patches
             if (side == EPlayerSide.Savage)
             {
                 botsData = await GetScavProfiles(player);
-
+                double fenceStanding = player.realPlayer.Profile.FenceInfo.Standing;
+                string[] tactis = new string[] { "Default", "Guard", "Marksman", "Pusher", "Holder", "Assist" };
                 botsData.Profiles.ForEach(profile =>
                 {
-                    profileTactic[profile.Id] = "Assist";
+                    if (fenceStanding < 3)
+                        profileTactic[profile.Id] = tactis[5];
+                    else
+                        profileTactic[profile.Id] = tactis.Random();
                 });
                 memberCount = botsData.Profiles.Count;
             }
@@ -1032,7 +1007,7 @@ namespace friendlyPMC.Patches
                             Instance?.CreateFollowerProfiles(playerBoss);
                         }
                     }
-                    else if (playerBoss.Player().Side == EPlayerSide.Savage && Utils.SpawnHelper.ScavSquad)
+                    else if (playerBoss.Player().Side == EPlayerSide.Savage && SpawnHelper.ScavSquad)
                     {
                         Instance?.PreFetchScavProfiles(playerBoss);
                     }
@@ -1241,9 +1216,6 @@ namespace friendlyPMC.Patches
 
             InteractableObjects.Dispose();
             NpcMessage.Dispose();
-
-
-            BossPlayers.SaveFollowersProgress();
             BossPlayers.Dispose();
             Receivers.Dispose();
 
@@ -1274,6 +1246,7 @@ namespace friendlyPMC.Patches
             try
             {
                 if (!raidTransit) RequestHandler.GetJson("/singleplayer/pitraidend");
+                else Utils.Utils.FlagSet("RaidTransit", true);
             }
             catch (Exception ex)
             {

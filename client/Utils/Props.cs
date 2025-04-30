@@ -73,6 +73,14 @@ namespace friendlyPMC.Utils
             WildSpawnType.followerBirdEye
         };
 
+        public static List<WildSpawnType> ZombieTypes = new List<WildSpawnType> {
+            WildSpawnType.infectedAssault,
+            WildSpawnType.infectedCivil,
+            WildSpawnType.infectedLaborant,
+            WildSpawnType.infectedPmc,
+            WildSpawnType.infectedTagilla
+        };
+
         public static String KnightTrader = "67768b19fa281ca31708b187";
 
         public static Dictionary<string, List<string>> Quests = new Dictionary<string, List<string>>

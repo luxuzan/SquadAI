@@ -52,7 +52,7 @@ namespace friendlyPMC.Components
 
             settingModif = new GClass595(0.8f, 0.8f, 1f, 0.9f, 1f, 1f, 1f, 1f, 1f);
 
-            NpcMessage.AddNpc(bot, isSquad);
+            if (player.realPlayer.Side != EPlayerSide.Savage) NpcMessage.AddNpc(bot, isSquad);
 
         }
 
@@ -282,20 +282,34 @@ namespace friendlyPMC.Components
                 _bot.BotRequestController._groupRequestController = null;
             }
 
-            // ensure the Goons sees the new member as ally and vice versa
             var _bots = _bot.BotsController.BotSpawner._bots;
-            if (!Utils.Props.BossFollowersType.Contains(_botRole) && BotGroupAddEnemyPatch.PlayerHasKnightQuest(_player.realPlayer.Profile))
+            var _rougeTypes = Utils.Props.BossFollowersType.ToList();
+            _rougeTypes.Add(WildSpawnType.exUsec);
+
+            bool friendsWithRogue = !Utils.Props.BossFollowersType.Contains(_botRole) && BotGroupAddEnemyPatch.PlayerHasKnightQuest(_player.realPlayer.Profile);
+
+            if (friendsWithRogue)
             {
-                var _rougeTypes = Utils.Props.BossFollowersType.ToList();
-                _rougeTypes.Add(WildSpawnType.exUsec);
+
                 _bot.Settings.GetEnemyBotTypes().RemoveAll(x => _rougeTypes.Contains(x));
                 _bot.Settings.GetFriendlyBotTypes().AddRange(_rougeTypes);
+            }
 
-                
+            foreach (var item in _bots.BotOwners)
+            {
+                if (BossPlayers.IsFollower(item) || item.IsDead) continue;
 
-                foreach (var item in _bots.BotOwners)
+                var itemRole = item.Profile.Info.Settings.Role;
+                // ensure the new member sees zombies as enemies
+                if (Utils.Props.ZombieTypes.Contains(itemRole))
                 {
-                    if (!_rougeTypes.Contains(item.Profile.Info.Settings.Role)) continue;
+                    _bot.BotsGroup.AddEnemy(item, EBotEnemyCause.addPlayerToBoss);
+                }
+                // ensure Rogues see the new member as ally and vice versa
+                else if (friendsWithRogue)
+                {
+                    if (!_rougeTypes.Contains(itemRole)) continue;
+
                     _bot.BotsGroup.RemoveEnemy(item);
                     _bot.BotsGroup.AddNeutral(item);
                     _bot.BotsGroup.AddAlly(item.GetPlayer);
@@ -309,7 +323,6 @@ namespace friendlyPMC.Components
                     item.Memory.DeleteInfoAboutEnemy(_bot);
                 }
             }
-
 
             // apply the settings modifier
             _bot.Settings.Current._hearingDistCoef = settingModif.HearingDistCoef;
@@ -361,7 +374,7 @@ namespace friendlyPMC.Components
             settings.FileSettings.Mind.CAN_TALK = true;
             settings.FileSettings.Mind.TALK_WITH_QUERY = true;
             bot.BotTalk._canSay = true;
-
+            // - fix missing phrases (bug appeared in 0.16)
             if (!bot.BotTalk._priority.Any(x => x.Key == EPhraseTrigger.Ready))
                 bot.BotTalk._priority.Add(EPhraseTrigger.Ready, 140f);
             if (!bot.BotTalk._priority.Any(x => x.Key == EPhraseTrigger.Going))
@@ -440,6 +453,7 @@ namespace friendlyPMC.Components
                         enemyList.Add(WildSpawnType.pmcBEAR);
                 }
             }
+            // ensure scav followers are hostile to PMCs
             else
             {
                 settings.FileSettings.Mind.DEFAULT_USEC_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
@@ -541,8 +555,6 @@ namespace friendlyPMC.Components
             bot.GetPlayer.Physical.HandsStamina.ForceMode = true;
             // - need no food
             bot.GetPlayer.HealthController.DisableMetabolism();
-            // - and blackout does not affect them
-            //bot.GetPlayer.ActiveHealthController.DoPainKiller();
             // - have followers share the same groupId as the player
             _grouId = bot.GetPlayer.Profile.Info.GroupId;
             _teamId = bot.GetPlayer.Profile.Info.TeamId;

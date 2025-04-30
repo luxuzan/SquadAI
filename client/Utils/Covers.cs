@@ -18,11 +18,11 @@ namespace friendlyPMC.Utils
 
         private static float STATIC_DISTANCE = 150f;
         private static float SQUARE_SIZE = 15f;
-        public static int MAX_COVERS_IRT = 30;
+        public static int MAX_COVERS_IRT = 22;
 
         public static void ResetMaxCoversIritation()
         {
-            MAX_COVERS_IRT = 30;
+            MAX_COVERS_IRT = 22;
             STATIC_DISTANCE = 150f;
         }
 
@@ -42,7 +42,6 @@ namespace friendlyPMC.Utils
             searchRadius = Math.Min(searchRadius, STATIC_DISTANCE);
 
             List<CustomNavigationPoint> areaCovers = botOwner.Covers.GetClosePoints(centerPosition, searchRadius);
-
             areaCovers = areaCovers.OrderBy(cover => (cover.Position - centerPosition).sqrMagnitude).Take(MAX_COVERS_IRT).ToList();
 
             // ensure point is not too close to teammates to avoid clustering
@@ -80,7 +79,6 @@ namespace friendlyPMC.Utils
 
             List<CustomNavigationPoint> areaCovers = botOwner.Covers.GetClosePoints(centerPosition, searchRadius);
             areaCovers = areaCovers.OrderBy(cover => (cover.Position - centerPosition).sqrMagnitude).Take(MAX_COVERS_IRT).ToList();
-
 
             List<Vector3> friendsPositions = new List<Vector3>();
             if (boss != null)
@@ -127,7 +125,10 @@ namespace friendlyPMC.Utils
                Mathf.Floor(centerPosition.z / SQUARE_SIZE) * SQUARE_SIZE
            );
 
-            List<CustomNavigationPoint> areaCovers = botOwner.Covers.GetClosePoints(targetArea, STATIC_DISTANCE);
+            float radius = Mathf.Min(searchRadius * 1.2f, STATIC_DISTANCE);
+
+            List<CustomNavigationPoint> areaCovers = botOwner.Covers.GetClosePoints(targetArea, radius);
+            areaCovers = areaCovers.OrderBy(cover => (cover.Position - centerPosition).sqrMagnitude).Take((int)Math.Round(MAX_COVERS_IRT * 1.2f)).ToList();
 
             float searchRadiusSqr = searchRadius * searchRadius;
 
@@ -358,7 +359,7 @@ namespace friendlyPMC.Utils
 
         public static CustomNavigationPoint FindPointForAssault(BotOwner botOwner)
         {
-            
+
             ShootPointClass shootPointClass = botOwner.CurrentEnemyTargetPosition(true);
             CoverShootType coverShootType = CoverShootType.shoot;
             if (shootPointClass == null)
@@ -374,7 +375,7 @@ namespace friendlyPMC.Utils
             coverSearchData.UseLineCastToCover = true;
             CustomNavigationPoint coverPointMain = botOwner.BotsGroup.CoverPointMaster.GetCoverPointMain(coverSearchData, false);
             botOwner.Memory.BotCurrentCoverInfo.SetCover(coverPointMain, true);
-            
+
             return coverPointMain;
         }
     }

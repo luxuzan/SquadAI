@@ -210,6 +210,7 @@
     <Compile Include="Patches\GrenadeThrowPatch.cs" />
     <Compile Include="Patches\HearingSensorPatch.cs" />
     <Compile Include="Patches\ItemPatch.cs" />
+    <Compile Include="Patches\MatchMakerSelectionLocationScreenPatch.cs" />
     <Compile Include="Patches\OtherPlayerProfileScreenPatch.cs" />
     <Compile Include="Patches\QuestingPatch.cs" />
     <Compile Include="Patches\RaidStartPatch.cs" />

@@ -76,7 +76,7 @@
 	"location": "unknown",
 	"loyaltyLevels": [
 		{
-			"buy_price_coef": 0,
+			"buy_price_coef": 55,
 			"exchange_price_coef": 0,
 			"heal_price_coef": 0,
 			"insurance_price_coef": 0,

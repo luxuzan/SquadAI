@@ -118,6 +118,10 @@ namespace friendlyPMC.Modules
                         }
                     });
                 });
+                if (followersToRemove.Count > 0)
+                {
+                    SaveFollowersProgress(followersToRemove.FindAll(fl => fl.IsSquadMate));
+                }
 
                 ownersToRemove.ForEach(follower =>
                 {
@@ -200,7 +204,7 @@ namespace friendlyPMC.Modules
 
             if (!isAIBoss)
             {
-                _follower = new BotFollowerPlayer(bot, player, bot.Side != EPlayerSide.Savage && squadMate);
+                _follower = new BotFollowerPlayer(bot, player, squadMate);
             }
             else
             {
@@ -222,7 +226,7 @@ namespace friendlyPMC.Modules
             if (!isAIBoss)
             {
                 // scavs and picked up followers have special tactic
-                if (bot.Side == EPlayerSide.Savage || !squadMate)
+                if (!squadMate)
                 {
                     (bot.Brain.BaseBrain as FollowerBrain).SetBossTactic("Assist");
                 }
@@ -255,9 +259,9 @@ namespace friendlyPMC.Modules
         }
 
 
-        public static void SaveFollowersProgress()
+        public static void SaveFollowersProgress(List<BotFollowerPlayer> followers = null)
         {
-            if (Instance._followers.Count == 0) return;
+            if (Instance._followers.Count == 0 && (followers == null || followers.Count < 1)) return;
 
             List<string> toRecruit = new List<string>();
 
@@ -268,14 +272,15 @@ namespace friendlyPMC.Modules
 
             try
             {
+                List<BotFollowerPlayer> _followers = followers ?? Instance._followers;
                 List<object> data = new List<object>();
 
-                foreach (var item in Instance._followers)
+                foreach (var item in _followers)
                 {
                     Profile pr = item.GetBot().Profile;
                     WildSpawnType role = pr.Info.Settings.Role;
 
-                    if (Utils.Props.BossFollowersType.Contains(role))
+                    if (Utils.Props.BossFollowersType.Contains(role) || item.GetBot().Side == EPlayerSide.Savage)
                     {
                         continue;
                     }

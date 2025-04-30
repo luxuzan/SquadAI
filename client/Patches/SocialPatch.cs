@@ -5,9 +5,11 @@ using EFT.InventoryLogic;
 using EFT.Quests;
 
 using HarmonyLib;
-
+using SPT.Common.Http;
+using SPT.Common.Utils;
 using SPT.Reflection.Patching;
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -51,7 +53,7 @@ namespace friendlyPMC.Patches
         }
 
         [PatchPostfix]
-        private static void PatchPostfix(DialogueClass dialogue, EMessageType messageType, ChatMessageClass message, Action callback)
+        private static void PatchPostfix(SocialNetworkClass __instance, DialogueClass dialogue, EMessageType messageType, ChatMessageClass message, Action callback)
         {
 
             if (dialogue.Profile.Id == "67b0f29e151899410b04aacb")
@@ -59,11 +61,91 @@ namespace friendlyPMC.Patches
                 string txt = message.Text;
                 if (txt.StartsWith("/rename ") || txt.StartsWith("/delete "))
                 {
-                    Modules.Logger.LogInfo("refereshing friends list");
                     RefreshFriendsList();
+                }
+
+                if (txt.StartsWith("/autojoin "))
+                {
+
+                    string[] parts = txt.Split(' ');
+                    if (parts.Length < 3)
+                    {
+                        return;
+                    }
+
+                    string playerName = parts[1];
+                    string state = parts[2].ToLower();
+
+                    if (playerName == null || playerName == string.Empty)
+                    {
+                        return;
+                    }
+
+
+                    UpdatableChatMember playerToInvite = null;
+
+                    foreach (var friend in __instance.FriendsList)
+                    {
+                        if (friend._info.Nickname == playerName)
+                        {
+                            playerToInvite = friend;
+                            break;
+                        }
+                    }
+
+                    if (playerToInvite == null)
+                    {
+                        return;
+                    }
+
+                    if (friendlyPMC.application == null)
+                    {
+                        try
+                        {
+                            friendlyPMC.application = SPT.Reflection.Utils.ClientAppUtils.GetMainApp();
+                        }
+                        catch { }
+                    }
+
+                    if (friendlyPMC.application != null && state == "on")
+                    {
+                        SendInvite(playerToInvite);
+                    }
                 }
             }
         }
+
+        private static async void SendInvite(UpdatableChatMember playerToInvite)
+        {
+            await Task.Delay(1000);
+
+            MatchmakerPlayerControllerClass matchPlayer = friendlyPMC.application.MatchmakerPlayerControllerClass;
+
+            bool found = false;
+            foreach (var player in matchPlayer.GroupPlayers)
+            {
+                if (player.AccountId == playerToInvite.AccountId)
+                {
+                    found = true;
+                    break;
+                }
+            }
+
+            if (found)
+            {
+                return;
+            }
+
+            string json = RequestHandler.GetJson("/singleplayer/pendingauto");
+
+            var ids = Json.Deserialize<List<string>>(json);
+
+            if (ids.Contains(playerToInvite.AccountId))
+            {
+                matchPlayer.SendInvite(playerToInvite.AccountId, true, null);
+            }
+        }
+
 
         public static async void RefreshFriendsList()
         {

@@ -99,25 +99,32 @@ namespace friendlyPMC.Patches
                    bot.Settings.FileSettings.Mind.DEFAULT_BEAR_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
                }
 
-                
-                BossPlayers.GetFollowers().ForEach(follower=>{
+
+               BossPlayers.GetFollowers().ForEach(follower=>{
                     var fl = follower.GetBot();
+                    WildSpawnType role = bot.Profile.Info.Settings.Role;
                     // fix 0.16 bug where followers add BTR to their enemy list because it's spawning late
-                    if(Utils.Props.friendlyBotTypes.Contains(bot.Profile.Info.Settings.Role))
+                    if(Utils.Props.friendlyBotTypes.Contains(role))
                     {
                         fl.BotsGroup.RemoveEnemy(bot);
                         fl.BotsGroup.AddNeutral(bot);
                         fl.Memory.DeleteInfoAboutEnemy(bot);
-
                         return;
                     }
 
                     // fix 0.16 bug where bots are not attacking player followers
-                    if(fl != null && !fl.IsDead && (fl.Side != bot.Side || (Utils.Utils.FlagGet("isBadGuy") && fl.Side != EPlayerSide.Savage)) )
+                    // ensure zombies see the followers as enemies as well
+                    if(
+                        fl != null && !fl.IsDead &&
+                        (
+                            fl.Side != bot.Side || Utils.Props.ZombieTypes.Contains(role) ||
+                            ( Utils.Utils.FlagGet("isBadGuy") && fl.Side != EPlayerSide.Savage )
+                        )
+                    )
                     {
                         // - skip rogues from this if BossPlayer is friendly with them
                         pitAIBossPlayer bossPlayer = follower.GetBoss();
-                        if(fl.Side != bot.Side && isRogue && bossPlayer != null && BotGroupAddEnemyPatch.PlayerHasKnightQuest(bossPlayer.realPlayer.Profile))
+                        if(isRogue && bossPlayer != null && BotGroupAddEnemyPatch.PlayerHasKnightQuest(bossPlayer.realPlayer.Profile))
                         {
                             return;
                         }
@@ -149,9 +156,14 @@ namespace friendlyPMC.Patches
                             }
                             bot.Memory.AddEnemy(fl, botSettingsClass, false);
                         }
+                        // - ensure followers see zombies as enemies
+                        if(Utils.Props.ZombieTypes.Contains(role))
+                        {
+                            fl.BotsGroup.AddEnemy(bot, EBotEnemyCause.addPlayerToBoss);
+                        }
                     }
-                });
-            })
+               });
+           })
         };
         protected override MethodBase GetTargetMethod()
         {

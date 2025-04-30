@@ -188,6 +188,10 @@
 			"description": "Benenne ein Truppmitglied um",
 			"success": "Mitglied {0} wurde in {1} umbenannt"
 		},
+        "autojoin" : {
+            "description": "Automatisches Beitreten für ein Gruppenmitglied aktivieren oder deaktivieren",
+            "success": "Automatisches Beitreten ist jetzt {0} für {1}"
+        },
 		"recruit": {
 			"description": "Schalte die Rekrutierung im Raid für ein Truppmitglied um",
 			"success": "Rekrutierungsmodus ist jetzt {0}"
