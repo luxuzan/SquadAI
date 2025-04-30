@@ -109,33 +109,40 @@ namespace friendlyPMC.Patches
 
                     if (friendlyPMC.application != null && state == "on")
                     {
-                        MatchmakerPlayerControllerClass matchPlayer = friendlyPMC.application.MatchmakerPlayerControllerClass;
-
-                        bool found = false;
-                        foreach (var player in matchPlayer.GroupPlayers)
-                        {
-                            if (player.AccountId == playerToInvite.AccountId)
-                            {
-                                found = true;
-                                break;
-                            }
-                        }
-
-                        if (found)
-                        {
-                            return;
-                        }
-
-                        string json = RequestHandler.GetJson("/singleplayer/pendingauto");
-
-                        var ids = Json.Deserialize<List<string>>(json);
-
-                        if (ids.Contains(playerToInvite.AccountId))
-                        {
-                            matchPlayer.SendInvite(playerToInvite.AccountId, true, null);
-                        }
+                        SendInvite(playerToInvite);
                     }
                 }
+            }
+        }
+
+        private static async void SendInvite(UpdatableChatMember playerToInvite)
+        {
+            await Task.Delay(1000);
+
+            MatchmakerPlayerControllerClass matchPlayer = friendlyPMC.application.MatchmakerPlayerControllerClass;
+
+            bool found = false;
+            foreach (var player in matchPlayer.GroupPlayers)
+            {
+                if (player.AccountId == playerToInvite.AccountId)
+                {
+                    found = true;
+                    break;
+                }
+            }
+
+            if (found)
+            {
+                return;
+            }
+
+            string json = RequestHandler.GetJson("/singleplayer/pendingauto");
+
+            var ids = Json.Deserialize<List<string>>(json);
+
+            if (ids.Contains(playerToInvite.AccountId))
+            {
+                matchPlayer.SendInvite(playerToInvite.AccountId, true, null);
             }
         }
 

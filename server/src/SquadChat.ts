@@ -265,27 +265,24 @@ export class SquadChatBot implements IDialogueChatBot {
                 }
 
                 const baid = bot.aid.toString();
+                this._autoRaidSquad[sessionId] = this._autoRaidSquad[sessionId] || [];
 
-                if (state == "off" && this._pendingRaidInvite.includes(baid)) {
-                    this._pendingRaidInvite.splice(this._pendingRaidInvite.indexOf(baid), 1);
+                if (state == "off") {
+                    if(this._pendingRaidInvite.includes(baid)) this._pendingRaidInvite.splice(this._pendingRaidInvite.indexOf(baid), 1);
+                    if(this._autoRaidSquad[sessionId].includes(baid)) this._autoRaidSquad[sessionId].splice(this._autoRaidSquad[sessionId].indexOf(baid), 1);
                     setTimeout(() => {
                         this._sendMessage(sessionId, this._StringFormat(this._commandsLang.autojoin.success,"OFF", nickname));
                     },500);
                     return;
                 }
 
-                this._autoRaidSquad[sessionId] = this._autoRaidSquad[sessionId] || [];
+                
 
-                if(state == "on" && !this._autoRaidSquad[sessionId].includes(baid)) {
-                    this._pendingRaidInvite.push(baid);
+                if(state == "on") {
+                    if(this._pendingRaidInvite.includes(baid)) this._pendingRaidInvite.splice(this._pendingRaidInvite.indexOf(baid), 1);
+                    if(!this._autoRaidSquad[sessionId].includes(baid)) this._pendingRaidInvite.push(baid);
                     setTimeout(() => {
                         this._sendMessage(sessionId, this._StringFormat(this._commandsLang.autojoin.success,"ON", nickname));
-                    },500);
-                }
-                else if(state == "off" && this._autoRaidSquad[sessionId].includes(baid)) {
-                    this._autoRaidSquad[sessionId].splice(this._autoRaidSquad[sessionId].indexOf(baid), 1);
-                    setTimeout(() => {
-                        this._sendMessage(sessionId, this._StringFormat(this._commandsLang.autojoin.success,"OFF", nickname));
                     },500);
                 }
                 

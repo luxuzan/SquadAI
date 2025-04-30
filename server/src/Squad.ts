@@ -376,6 +376,7 @@ class friendlyPMC {
 
 				new RouteAction("/singleplayer/autoteam", (url: string, info: any, sessionID: string, output: string): any => {
 					const ids = this.squadBot.getAutoInviteSquad(sessionID);
+					return httpResponseUtil.noBody(ids);
 				}),
 
 				new RouteAction("/singleplayer/pendingauto", (url: string, info: any, sessionID: string, output: string): any => {

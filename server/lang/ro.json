@@ -186,6 +186,10 @@
 			"description": "Redenumește un membru al echipei",
 			"success": "Membrul {0} a fost redenumit în {1}"
 		},
+        "autojoin" : {
+            "description": "Activează sau dezactivează alăturarea automată pentru un membru al echipei",
+            "success": "Alăturarea automată este acum {0} pentru {1}"
+        },
 		"recruit": {
 			"description": "Comută recrutarea în raid pentru un membru al echipei",
 			"success": "Modul de recrutare este acum {0}"
