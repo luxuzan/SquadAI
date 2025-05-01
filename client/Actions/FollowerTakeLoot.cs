@@ -14,6 +14,7 @@ using EFT.Interactive;
 using System.Linq;
 
 using StandardBrain = GClass26;
+using static LocationSettingsClass;
 
 namespace friendlyPMC.Actions
 {
@@ -128,6 +129,7 @@ namespace friendlyPMC.Actions
 
                 // - for special items, like grenades or mags, see if they can be equipped in the tactical vest
                 bool isSpecial = equipTypes.Any(t => item.GetType() == t);
+
                 if (isSpecial)
                 {
                     var gStruct01 = InteractionsHandlerClass.QuickFindAppropriatePlace(_lootItem.Item, inventoryControllerClass, equipment.ToEnumerable<InventoryEquipment>(), InteractionsHandlerClass.EMoveItemOrder.PrioritizeTargetsOrder, true);
@@ -140,6 +142,51 @@ namespace friendlyPMC.Actions
                         if (item is MagazineItemClass mag)
                         {
                             inventoryControllerClass.StrictCheckMagazine(mag, false, 0, false, true);
+                        }
+                    }
+                }
+                // - for backpacks, check if the item can be equipped in the backpack slot
+                bool isBackpack = item.GetType() == typeof(BackpackItemClass);
+                if(isBackpack && equipment.GetSlot(EquipmentSlot.Backpack).ContainedItem == null)
+                {
+                    ItemAddress backpackLocation = inventoryControllerClass.FindSlotToPickUp(item);
+                    if (backpackLocation != null)
+                    {
+                        var gstruct = InteractionsHandlerClass.Move(item, backpackLocation, inventoryControllerClass, true);
+                        if (gstruct.Succeeded)
+                        {
+                            wasTransferred = true;
+                            await inventoryControllerClass.TryRunNetworkTransaction(gstruct, null);
+                        }
+                    }
+                }
+                // - for armor, check if the item can be equipped in the armor slot
+                bool isArmor = item.GetType() == typeof(ArmorItemClass);
+                if (isArmor && equipment.GetSlot(EquipmentSlot.ArmorVest).ContainedItem == null)
+                {
+                    ItemAddress armorLocation = inventoryControllerClass.FindSlotToPickUp(item);
+                    if (armorLocation != null)
+                    {
+                        var gstruct = InteractionsHandlerClass.Move(item, armorLocation, inventoryControllerClass, true);
+                        if (gstruct.Succeeded)
+                        {
+                            wasTransferred = true;
+                            await inventoryControllerClass.TryRunNetworkTransaction(gstruct, null);
+                        }
+                    }
+                }
+                // - for tactical vests, check if the item can be equipped in the tactical vest slot
+                bool isTacticalVest = item.GetType() == typeof(VestItemClass);
+                if (isTacticalVest && equipment.GetSlot(EquipmentSlot.TacticalVest).ContainedItem == null)
+                {
+                    ItemAddress tacticalVestLocation = inventoryControllerClass.FindSlotToPickUp(item);
+                    if (tacticalVestLocation != null)
+                    {
+                        var gstruct = InteractionsHandlerClass.Move(item, tacticalVestLocation, inventoryControllerClass, true);
+                        if (gstruct.Succeeded)
+                        {
+                            wasTransferred = true;
+                            await inventoryControllerClass.TryRunNetworkTransaction(gstruct, null);
                         }
                     }
                 }
