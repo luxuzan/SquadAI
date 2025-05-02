@@ -146,43 +146,20 @@ namespace friendlyPMC.Actions
                     }
                 }
                 // - for backpacks, check if the item can be equipped in the backpack slot
-                bool isBackpack = item.GetType() == typeof(BackpackItemClass);
-                if(isBackpack && equipment.GetSlot(EquipmentSlot.Backpack).ContainedItem == null)
-                {
-                    ItemAddress backpackLocation = inventoryControllerClass.FindSlotToPickUp(item);
-                    if (backpackLocation != null)
-                    {
-                        var gstruct = InteractionsHandlerClass.Move(item, backpackLocation, inventoryControllerClass, true);
-                        if (gstruct.Succeeded)
-                        {
-                            wasTransferred = true;
-                            await inventoryControllerClass.TryRunNetworkTransaction(gstruct, null);
-                        }
-                    }
-                }
                 // - for armor, check if the item can be equipped in the armor slot
-                bool isArmor = item.GetType() == typeof(ArmorItemClass);
-                if (isArmor && equipment.GetSlot(EquipmentSlot.ArmorVest).ContainedItem == null)
-                {
-                    ItemAddress armorLocation = inventoryControllerClass.FindSlotToPickUp(item);
-                    if (armorLocation != null)
-                    {
-                        var gstruct = InteractionsHandlerClass.Move(item, armorLocation, inventoryControllerClass, true);
-                        if (gstruct.Succeeded)
-                        {
-                            wasTransferred = true;
-                            await inventoryControllerClass.TryRunNetworkTransaction(gstruct, null);
-                        }
-                    }
-                }
                 // - for tactical vests, check if the item can be equipped in the tactical vest slot
+                // - for helmets, check if the item can be equipped in the helmet slot
+                bool isBackpack = item.GetType() == typeof(BackpackItemClass);
+                bool isArmor = item.GetType() == typeof(ArmorItemClass);
                 bool isTacticalVest = item.GetType() == typeof(VestItemClass);
-                if (isTacticalVest && equipment.GetSlot(EquipmentSlot.TacticalVest).ContainedItem == null)
+                bool isHelmet = item.GetType() == typeof(HeadwearItemClass);
+                // equipment.GetSlot(EquipmentSlot.TacticalVest).ContainedItem == null
+                if (isBackpack || isArmor || isTacticalVest || isHelmet)
                 {
-                    ItemAddress tacticalVestLocation = inventoryControllerClass.FindSlotToPickUp(item);
-                    if (tacticalVestLocation != null)
+                    ItemAddress slotLocation = inventoryControllerClass.FindSlotToPickUp(item);
+                    if (slotLocation != null)
                     {
-                        var gstruct = InteractionsHandlerClass.Move(item, tacticalVestLocation, inventoryControllerClass, true);
+                        var gstruct = InteractionsHandlerClass.Move(item, slotLocation, inventoryControllerClass, true);
                         if (gstruct.Succeeded)
                         {
                             wasTransferred = true;
@@ -194,7 +171,7 @@ namespace friendlyPMC.Actions
                 // - if the item is a weapon, check if it can be equipped
                 if (!wasTransferred && item is Weapon weapon && item.GetItemComponent<KnifeComponent>() == null)
                 {
-                    ItemAddress location =null;
+                    ItemAddress location = null;
 
                     if (
                         (item is PistolItemClass && equipment.GetSlot(EquipmentSlot.Holster).ContainedItem == null) ||

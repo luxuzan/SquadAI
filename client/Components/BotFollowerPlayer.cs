@@ -286,7 +286,7 @@ namespace friendlyPMC.Components
             var _rougeTypes = Utils.Props.BossFollowersType.ToList();
             _rougeTypes.Add(WildSpawnType.exUsec);
 
-            bool friendsWithRogue = !Utils.Props.BossFollowersType.Contains(_botRole) && BotGroupAddEnemyPatch.PlayerHasKnightQuest(_player.realPlayer.Profile);
+            bool friendsWithRogue = !Utils.Props.BossFollowersType.Contains(_botRole) && Utils.Utils.PlayerHasKnightQuest(_player.realPlayer.Profile);
 
             if (friendsWithRogue)
             {
