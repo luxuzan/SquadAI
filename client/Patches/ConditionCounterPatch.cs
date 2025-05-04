@@ -61,7 +61,7 @@ namespace friendlyPMC.Patches
                     }
                     if (!hasAGoon) return false;
 
-                    return !Utils.Utils.FlagGet("knightKiller") && !Utils.Utils.FlagGet("pipeKiller") && !Utils.Utils.FlagGet("birdEyeKiller");
+                    return !Utils.Utils.FlagGet("knightKill_" + ProfileId) && !Utils.Utils.FlagGet("pipeKill_" + ProfileId) && !Utils.Utils.FlagGet("birdEyeKill_" + ProfileId);
                 }
 
                 bool hasKnight = false;
@@ -91,7 +91,7 @@ namespace friendlyPMC.Patches
 
                     if (hasKnight)
                     {
-                        return Utils.Utils.FlagGet("knightKiller");
+                        return Utils.Utils.FlagGet("knightKill_" + ProfileId);
                     }
 
                     return false;
@@ -118,7 +118,7 @@ namespace friendlyPMC.Patches
 
                     if (hasPipe)
                     {
-                        return Utils.Utils.FlagGet("pipeKiller");
+                        return Utils.Utils.FlagGet("pipeKill_" + ProfileId);
                     }
 
                     return false;
@@ -145,7 +145,7 @@ namespace friendlyPMC.Patches
 
                     if (hasBirdEye)
                     {
-                        return Utils.Utils.FlagGet("birdEyeKiller");
+                        return Utils.Utils.FlagGet("birdEyeKill_" + ProfileId);
                     }
 
                     return false;

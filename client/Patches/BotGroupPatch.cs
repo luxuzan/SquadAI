@@ -34,48 +34,6 @@ namespace friendlyPMC.Patches
 
     internal class BotGroupAddEnemyPatch : ModulePatch
     {
-
-        public static bool PlayerHasKnightQuest(Profile playerProfile)
-        {
-            if (playerProfile.QuestsData == null) return false;
-
-            if (playerProfile.TryGetTraderInfo(Utils.Props.KnightTrader, out var traderInfo))
-            {
-                if (traderInfo.Disabled) return false;
-            }
-
-            bool hasKnightQuest = false;
-            bool hasKnightHostileQuest = false;
-
-            if (Utils.Utils.FlagGet("knightKiller")) return false;
-
-            foreach (var data in playerProfile.QuestsData)
-            {
-                if (Utils.Props.QuestsHostile["Knight"].Contains(data.Id))
-                {
-
-                    if (data.Status == EFT.Quests.EQuestStatus.Started)
-                    {
-                        hasKnightHostileQuest = true;
-
-                    }
-                }
-                if (data.Id == Utils.Props.Quests["Knight"][0])
-                {
-                    if (data.Status == EFT.Quests.EQuestStatus.Success || data.Status == EFT.Quests.EQuestStatus.Started)
-                    {
-                        hasKnightQuest = true;
-
-                    }
-                }
-            }
-
-            if (hasKnightHostileQuest) return false;
-            if (hasKnightQuest) return true;
-
-            return false;
-        }
-
         protected override MethodBase GetTargetMethod()
         {
             return AccessTools.Method(typeof(BotsGroup), "AddEnemy");
@@ -115,8 +73,8 @@ namespace friendlyPMC.Patches
                 var followerOfBoss = BossPlayers.GetFollowers().Find(x => x.GetBot().ProfileId == person.ProfileId);
 
                 if (
-                    (plBoss != null && PlayerHasKnightQuest(plBoss.realPlayer.Profile)) ||
-                    (followerOfBoss != null && PlayerHasKnightQuest(followerOfBoss.GetBoss().realPlayer.Profile))
+                    (plBoss != null && Utils.Utils.PlayerHasKnightQuest(plBoss.realPlayer.Profile)) ||
+                    (followerOfBoss != null && Utils.Utils.PlayerHasKnightQuest(followerOfBoss.GetBoss().realPlayer.Profile))
                 )
                 {
                     bool isRogue = false;
@@ -127,8 +85,6 @@ namespace friendlyPMC.Patches
                         if (_rougeTypes.Contains(mem.Profile.Info.Settings.Role))
                         {
                             isRogue = true;
-                            mem.Settings.FileSettings.Boss.SHALL_WARN = false;
-                            mem.Settings.FileSettings.Patrol.MAX_YDIST_TO_START_WARN_REQUEST_TO_REQUESTER = 0f;
                         }
                     }
 
@@ -212,7 +168,7 @@ namespace friendlyPMC.Patches
                 Player bossPlayer = bossOfGroup.realPlayer;
                 var friendly = Utils.Props.BossFollowersType.ToList();
                 friendly.Add(WildSpawnType.exUsec);
-                if (PlayerHasKnightQuest(bossPlayer.Profile))
+                if (Utils.Utils.PlayerHasKnightQuest(bossPlayer.Profile))
                 {
                     if (
                         friendly.Contains(personRole.Value)
@@ -278,7 +234,7 @@ namespace friendlyPMC.Patches
                         }
                     }
 
-                    if (isFriendly && PlayerHasKnightQuest(plBoss.realPlayer.Profile))
+                    if (isFriendly && Utils.Utils.PlayerHasKnightQuest(plBoss.realPlayer.Profile))
                     {
                         return;
                     }

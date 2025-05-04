@@ -1,6 +1,6 @@
--- === 4.4.0 === ---:
-- x fixed scav followers health being multiplied again and again when transitioning between maps
-- enable auto join of followers
+-- === 4.4.1 === ---:
+- x - make follower equip backpack if he has none
+- x - make goons still give warnings to scavs and player scav
 --- === 4.5.0 === ---:
 - upgrade the mod for SPT 4
 
@@ -17,12 +17,9 @@
 
 
 ==================================================================================
-RELEASE NOTES (4.4.0):
-added "auto join" command for followers, see updated squad manager commands for more details.
-fixed scav followers health being multiplied again and again when transitioning between maps
-follower progress now saves when bot or player dies
-performance improvements when 2 or more followers with tactic "Default" engage in combat
-other small bug fixes
+RELEASE NOTES (4.4.1):
+- fixed goons seeing player scav as friendly
+- followers will now equip the backpacks given if they have none. same goes for armor, vests and helmets
 ==================================================================================
 
 OPTIONAL:

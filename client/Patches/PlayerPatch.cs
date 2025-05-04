@@ -205,7 +205,7 @@ namespace friendlyPMC.Patches
                         if (groupId == player.Profile.Info.GroupId) break;
 
                         // - turn the Rogue faction hostile for the duration of the raid
-                        Utils.Utils.FlagSet("knightKiller", true);
+                        Utils.Utils.FlagSet("knightKiller_" + player.ProfileId, true);
                         foreach (KeyValuePair<BotZone, GClass555> keyValuePair in Singleton<IBotGame>.Instance.BotsController.Groups())
                         {
                             foreach (BotsGroup botsGroup in keyValuePair.Value.GetGroups(true))
@@ -254,9 +254,9 @@ namespace friendlyPMC.Patches
                 pitAIBossPlayer boss = follower.GetBoss();
 
                 // have kills of the Goons count as quest kills when needed
-                bool knightKiller = false;
-                bool pipeKiller = false;
-                bool birdEyeKiller = false;
+                bool knightKill = false;
+                bool pipeKill = false;
+                bool birdEyeKill = false;
 
                 if (Utils.Props.BossFollowersType.Contains(enemyPlayer.Profile.Info.Settings.Role))
                 {
@@ -264,17 +264,17 @@ namespace friendlyPMC.Patches
                     // - check if the aggressor is Knight
                     if (enemyPlayer.Profile.Info.Settings.Role == WildSpawnType.bossKnight)
                     {
-                        knightKiller = true;
+                        knightKill = true;
                     }
                     // - check if the aggressor is BigPipe
                     else if (enemyPlayer.Profile.Info.Settings.Role == WildSpawnType.followerBigPipe)
                     {
-                        pipeKiller = true;
+                        pipeKill = true;
                     }
                     // - check if the aggressor is BirdEye
                     else if (enemyPlayer.Profile.Info.Settings.Role == WildSpawnType.followerBirdEye)
                     {
-                        birdEyeKiller = true;
+                        birdEyeKill = true;
                     }
                 }
 
@@ -305,22 +305,22 @@ namespace friendlyPMC.Patches
                 float distance = Vector3.Distance(enemyPlayer.Position, __instance.Position);
                 float teamDistance = Vector3.Distance(enemyPlayer.Position, boss.Position);
 
-                Utils.Utils.FlagSet("knightKiller", knightKiller);
-                Utils.Utils.FlagSet("pipeKiller", pipeKiller);
-                Utils.Utils.FlagSet("birdEyeKiller", birdEyeKiller);
+                Utils.Utils.FlagSet("knightKill_" + boss.realPlayer.ProfileId, knightKill);
+                Utils.Utils.FlagSet("pipeKill_" + boss.realPlayer.ProfileId, pipeKill);
+                Utils.Utils.FlagSet("birdEyeKill_" + boss.realPlayer.ProfileId, birdEyeKill);
 
 
                 // - check if the kill is a quest kill
-                if ((teamDistance <= 80f || (teamDistance <= 120f && birdEyeKiller)) && (knightKiller || pipeKiller || birdEyeKiller || follower.IsSquadMate))
+                if ((teamDistance <= 80f || (teamDistance <= 120f && birdEyeKill)) && (knightKill || pipeKill || birdEyeKill || follower.IsSquadMate))
                 {
                     list.ForEach(target =>
                     {
                         boss.realPlayer.AbstractQuestControllerClass.CheckKillConditionCounter(target, __instance.ProfileId, __instance.Inventory.EquippedInSlotsTemplateIds, weapon2, bodyPart, location, distance, __instance.Profile.Info.Settings.Role.ToStringNoBox<WildSpawnType>(), __instance.CurrentHour, __instance.HealthController.BodyPartEffects, enemyPlayer.HealthController.BodyPartEffects, __instance.TriggerZones, new string[] { });
                     });
 
-                    if (knightKiller) Utils.Utils.FlagSet("knightKiller", false);
-                    if (pipeKiller) Utils.Utils.FlagSet("pipeKiller", false);
-                    if (birdEyeKiller) Utils.Utils.FlagSet("birdEyeKiller", false);
+                    if (knightKill) Utils.Utils.FlagSet("knightKill_" + boss.realPlayer.ProfileId, false);
+                    if (pipeKill) Utils.Utils.FlagSet("pipeKill_" + boss.realPlayer.ProfileId, false);
+                    if (birdEyeKill) Utils.Utils.FlagSet("birdEyeKill_" + boss.realPlayer.ProfileId, false);
                 }
 
                 // - we are going to use the code that normally runs for the player but on the follower in order for his experience to be updated : LocationStatisticsCollectorAbstractClass.OnEnemyKill
