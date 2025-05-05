@@ -1,6 +1,5 @@
--- === 4.4.1 === ---:
-- x - make follower equip backpack if he has none
-- x - make goons still give warnings to scavs and player scav
+-- === 4.4.2 === ---:
+ - fix issue with match accept screen sometimes turning on raid online mode causing error when tryint to start a raid while in a group with followers
 --- === 4.5.0 === ---:
 - upgrade the mod for SPT 4
 
@@ -18,8 +17,7 @@
 
 ==================================================================================
 RELEASE NOTES (4.4.1):
-- fixed goons seeing player scav as friendly
-- followers will now equip the backpacks given if they have none. same goes for armor, vests and helmets
+fixed issue with match accept screen sometimes turning on raid online mode causing error when tryint to start a raid while in a group with followers
 ==================================================================================
 
 OPTIONAL:

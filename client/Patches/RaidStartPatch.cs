@@ -399,4 +399,22 @@ namespace friendlyPMC.Patches
             }
         }
     }
+
+    internal class MatchMakerAcceptScreenPatch : ModulePatch
+    {
+        protected override MethodBase GetTargetMethod()
+        {
+            return AccessTools.Method(typeof(MatchMakerAcceptScreen), "Show", new Type[] { typeof(ISession), typeof(RaidSettings), typeof(RaidSettings) });
+
+        }
+
+        [PatchPrefix]
+        private static void PatchPrefix(MatchMakerAcceptScreen __instance, ISession session, RaidSettings raidSettings, RaidSettings offlineRaidSettings)
+        {
+            if(raidSettings.RaidMode == ERaidMode.Online)
+                raidSettings.RaidMode = ERaidMode.Local;
+            if(offlineRaidSettings.RaidMode == ERaidMode.Online)
+                offlineRaidSettings.RaidMode = ERaidMode.Local;
+        }
+    }
 }
