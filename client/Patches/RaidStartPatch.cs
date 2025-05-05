@@ -411,10 +411,7 @@ namespace friendlyPMC.Patches
         [PatchPrefix]
         private static void PatchPrefix(MatchMakerAcceptScreen __instance, ISession session, RaidSettings raidSettings, RaidSettings offlineRaidSettings)
         {
-            if(raidSettings.RaidMode == ERaidMode.Online)
-                raidSettings.RaidMode = ERaidMode.Local;
-            if(offlineRaidSettings.RaidMode == ERaidMode.Online)
-                offlineRaidSettings.RaidMode = ERaidMode.Local;
+            raidSettings.RaidMode = ERaidMode.Local;
         }
     }
 }

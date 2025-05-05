@@ -16,7 +16,7 @@
 
 
 ==================================================================================
-RELEASE NOTES (4.4.1):
+RELEASE NOTES (4.4.2):
 fixed issue with match accept screen sometimes turning on raid online mode causing error when tryint to start a raid while in a group with followers
 ==================================================================================
 
