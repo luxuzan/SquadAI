@@ -1186,13 +1186,7 @@ export class SquadChatBot implements IDialogueChatBot {
 			const notification = {
 				type: NotificationEventType.GROUP_MATCH_INVITE_ACCEPT,
 				eventId: this.hashUtil.generate(),
-				Info: {
-					Nickname: profile.Info.Nickname,
-					Side: profile.Info.Side,
-					Level: profile.Info.Level,
-					MemberCategory: profile.Info.MemberCategory,
-					SelectedMemberCategory: profile.Info.MemberCategory,
-				},
+				Info: profile.Info,
 				_id: profile._id,
 				aid: profile.aid,
 				isLeader: false,

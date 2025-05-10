@@ -31,7 +31,7 @@ namespace friendlyPMC.Utils
 
             // try to find a valid position within the sphere
             Vector3? finPos = null;
-            for (int i = 0; i < 11; i++) // Adjust the number of attempts as needed
+            for (int i = 0; i < 16; i++) // Adjust the number of attempts as needed
             {
                 Vector3 randomPosition = requestPos + UnityEngine.Random.insideUnitSphere * 20f;
 
@@ -51,6 +51,10 @@ namespace friendlyPMC.Utils
             // no valid point found
             if (!finPos.HasValue)
             {
+                if (request != null)
+                {
+                    request.Complete();
+                }
                 return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.followerPatrol, "requester.badPosition");
             }
 
