@@ -1,5 +1,6 @@
 -- === 4.4.2 === ---:
- - fix issue with match accept screen sometimes turning on raid online mode causing error when tryint to start a raid while in a group with followers
+ - fix knight guide test and try to make it more clearer on what to do
+ - see if guide needs better explanation on how to message the Squad Manager
 --- === 4.5.0 === ---:
 - upgrade the mod for SPT 4
 
@@ -18,6 +19,7 @@
 ==================================================================================
 RELEASE NOTES (4.4.2):
 fixed issue with match accept screen sometimes turning on raid online mode causing error when tryint to start a raid while in a group with followers
+your party will now be displayed in the match accept screen
 ==================================================================================
 
 OPTIONAL:

@@ -331,14 +331,6 @@ namespace friendlyPMC
         {
             Modules.Logger.LogInfo("Followers teleport");
 
-            bool flag = !Singleton<AbstractGame>.Instantiated;
-            if (flag)
-            {
-                ConsoleScreen.LogError("This command may only be used inraid");
-                return;
-            }
-
-
             if (GamePlayerOwner.MyPlayer.HealthController == null || !GamePlayerOwner.MyPlayer.HealthController.IsAlive)
             {
                 return;
@@ -363,16 +355,7 @@ namespace friendlyPMC
 
         private void _BotHeal()
         {
-
             Modules.Logger.LogInfo("Followers fix heal");
-
-            bool flag = !Singleton<AbstractGame>.Instantiated;
-            if (flag)
-            {
-                ConsoleScreen.LogError("This command may only be used inraid");
-                return;
-            }
-
 
             if (GamePlayerOwner.MyPlayer.HealthController == null || !GamePlayerOwner.MyPlayer.HealthController.IsAlive)
             {
@@ -419,6 +402,30 @@ namespace friendlyPMC
             GetLanguage();
             // - set config
             ConfigSet();
+
+            /*ConsoleScreen.Processor.RegisterCommand("followerstome", delegate ()
+            {
+                bool flag = !Singleton<AbstractGame>.Instantiated;
+                if (flag)
+                {
+                    ConsoleScreen.LogError("This command may only be used inraid");
+                    return;
+                }
+
+                _BotTeleport();
+            });
+
+            ConsoleScreen.Processor.RegisterCommand("followersheal", delegate ()
+            {
+                bool flag = !Singleton<AbstractGame>.Instantiated;
+                if (flag)
+                {
+                    ConsoleScreen.LogError("This command may only be used inraid");
+                    return;
+                }
+
+                _BotHeal();
+            });*/
         }
 
         void Update()

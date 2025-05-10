@@ -47,7 +47,7 @@ export class BirdEyeChatBot extends KnightChatBot {
 			return false;
 		}
 
-		const notification: IWsGroupMatchInviteAccept = {
+		const notification = {
 			type: NotificationEventType.GROUP_MATCH_INVITE_ACCEPT,
 			eventId: this.hashUtil.generate(),
 			Info: profile.Info,
@@ -55,6 +55,7 @@ export class BirdEyeChatBot extends KnightChatBot {
 			aid: profile.aid,
 			isLeader: false,
 			isReady: true,
+			PlayerVisualRepresentation: this.PlayerVisualRepresentation(sessionId),
 		};
 		this.notificationSendHelper.sendMessage(sessionId, notification);
 

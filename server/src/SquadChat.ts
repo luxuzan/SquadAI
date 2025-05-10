@@ -1197,6 +1197,7 @@ export class SquadChatBot implements IDialogueChatBot {
 				aid: profile.aid,
 				isLeader: false,
 				isReady: true,
+				PlayerVisualRepresentation: this._GenerateVisualizations(profile),
 			};
 			this.notificationSendHelper.sendMessage(sessionId, notification);
 			// mark the member as part of the raid squad
@@ -1441,7 +1442,7 @@ export class SquadChatBot implements IDialogueChatBot {
 				body: profile.Customization.Body,
 				feet: profile.Customization.Feet,
 				hands: profile.Customization.Hands,
-				dogtag: profile.Customization.DogTag,
+				dogtag: profile.Inventory.items.find(item => item.slotId == "Dogtag")?._id,
 			},
 			skills: profile.Skills,
 			equipment: {

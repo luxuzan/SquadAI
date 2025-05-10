@@ -56,9 +56,7 @@ namespace friendlyPMC.Utils
 
             bot.GoToSomePointData.SetPoint(finPos.Value);
 
-            bool shouldSprint01 = Vector3.Distance(finPos.Value, bot.GetPlayer.Transform.position) >= sprintDistance;
-            bot.GoToSomePointData.UpdateToGo(shouldSprint01);
-            if (!shouldSprint01) bot.Sprint(false);
+            bool shouldSprint01 = (finPos.Value - bot.GetPlayer.Transform.position).sqrMagnitude >= sprintDistance * sprintDistance;
 
             return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.goToPoint, shouldSprint01 ? "regroupToBossFast" : "regroupToBoss");
         }
