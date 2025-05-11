@@ -1186,17 +1186,12 @@ export class SquadChatBot implements IDialogueChatBot {
 			const notification = {
 				type: NotificationEventType.GROUP_MATCH_INVITE_ACCEPT,
 				eventId: this.hashUtil.generate(),
-				Info: {
-					Nickname: profile.Info.Nickname,
-					Side: profile.Info.Side,
-					Level: profile.Info.Level,
-					MemberCategory: profile.Info.MemberCategory,
-					SelectedMemberCategory: profile.Info.MemberCategory,
-				},
+				Info: profile.Info,
 				_id: profile._id,
 				aid: profile.aid,
 				isLeader: false,
 				isReady: true,
+				PlayerVisualRepresentation: this._GenerateVisualizations(profile),
 			};
 			this.notificationSendHelper.sendMessage(sessionId, notification);
 			// mark the member as part of the raid squad
@@ -1441,7 +1436,7 @@ export class SquadChatBot implements IDialogueChatBot {
 				body: profile.Customization.Body,
 				feet: profile.Customization.Feet,
 				hands: profile.Customization.Hands,
-				dogtag: profile.Customization.DogTag,
+				dogtag: profile.Inventory.items.find(item => item.slotId == "Dogtag")?._id,
 			},
 			skills: profile.Skills,
 			equipment: {

@@ -1,6 +1,6 @@
--- === 4.4.0 === ---:
-- x fixed scav followers health being multiplied again and again when transitioning between maps
-- enable auto join of followers
+-- === 4.4.2 === ---:
+ - fix knight guide test and try to make it more clearer on what to do
+ - see if guide needs better explanation on how to message the Squad Manager
 --- === 4.5.0 === ---:
 - upgrade the mod for SPT 4
 
@@ -17,12 +17,10 @@
 
 
 ==================================================================================
-RELEASE NOTES (4.4.0):
-added "auto join" command for followers, see updated squad manager commands for more details.
-fixed scav followers health being multiplied again and again when transitioning between maps
-follower progress now saves when bot or player dies
-performance improvements when 2 or more followers with tactic "Default" engage in combat
-other small bug fixes
+RELEASE NOTES (4.4.2):
+fixed issue with match accept screen sometimes turning on raid online mode causing error when tryint to start a raid while in a group with followers
+your party will now be displayed in the match accept screen
+fix performance issues in some cases when re-calling a follower to the player's location
 ==================================================================================
 
 OPTIONAL:

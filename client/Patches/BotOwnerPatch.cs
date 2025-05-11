@@ -80,17 +80,12 @@ namespace friendlyPMC.Patches
         {
            new Action<BotOwner>((BotOwner bot) =>
            {
-               bool isRogue = Utils.Props.BossFollowersType.LogList().AddItem(WildSpawnType.exUsec).Contains(bot.Profile.Info.Settings.Role);
+               bool isRogue = Utils.Props.BossFollowersType.ToList().AddItem(WildSpawnType.exUsec).Contains(bot.Profile.Info.Settings.Role);
 
-               if(isRogue)
+               if(Utils.Utils.FlagGet("friendlyPMC") && (bot.Side == EPlayerSide.Bear || bot.Side == EPlayerSide.Usec))
                {
-                   bot.Settings.FileSettings.Boss.SHALL_WARN = false;
-                   bot.Settings.FileSettings.Patrol.MAX_YDIST_TO_START_WARN_REQUEST_TO_REQUESTER = 0f;
-               }
-               else if(Utils.Utils.FlagGet("friendlyPMC") && (bot.Side == EPlayerSide.Bear || bot.Side == EPlayerSide.Usec))
-               {
-                     bot.Settings.FileSettings.Boss.SHALL_WARN = false;
-                     bot.Settings.FileSettings.Patrol.MAX_YDIST_TO_START_WARN_REQUEST_TO_REQUESTER = 0f;
+                    bot.Settings.FileSettings.Boss.SHALL_WARN = false;
+                    bot.Settings.FileSettings.Patrol.MAX_YDIST_TO_START_WARN_REQUEST_TO_REQUESTER = 0f;
                }
 
                if(Utils.Props.BossFollowersType.Contains(bot.Profile.Info.Settings.Role))
@@ -103,8 +98,13 @@ namespace friendlyPMC.Patches
                BossPlayers.GetFollowers().ForEach(follower=>{
                     var fl = follower.GetBot();
                     WildSpawnType role = bot.Profile.Info.Settings.Role;
-                    // fix 0.16 bug where followers add BTR to their enemy list because it's spawning late
-                    if(Utils.Props.friendlyBotTypes.Contains(role))
+                    pitAIBossPlayer bossPlayer = follower.GetBoss();
+
+                    if(bossPlayer == null) return;
+
+                    bool friendlyRogue = Utils.Utils.PlayerHasKnightQuest(bossPlayer.realPlayer.Profile);
+                    // fix 0.16 bug where followers add BTR or the Rogues to their enemy list because they are spawning late
+                    if(Utils.Props.friendlyBotTypes.Contains(role) || (isRogue && friendlyRogue))
                     {
                         fl.BotsGroup.RemoveEnemy(bot);
                         fl.BotsGroup.AddNeutral(bot);
@@ -123,8 +123,7 @@ namespace friendlyPMC.Patches
                     )
                     {
                         // - skip rogues from this if BossPlayer is friendly with them
-                        pitAIBossPlayer bossPlayer = follower.GetBoss();
-                        if(isRogue && bossPlayer != null && BotGroupAddEnemyPatch.PlayerHasKnightQuest(bossPlayer.realPlayer.Profile))
+                        if(isRogue && friendlyRogue)
                         {
                             return;
                         }

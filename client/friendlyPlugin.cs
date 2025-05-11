@@ -111,7 +111,7 @@ namespace friendlyPMC
         public string[] friendlyEscaped { get; set; }
     }
 
-    [BepInPlugin("xyz.pit.friendlypmc", "friendlyPMC", "4.4.0")]
+    [BepInPlugin("xyz.pit.friendlypmc", "friendlyPMC", "4.4.2")]
     [BepInDependency("xyz.drakia.bigbrain")]
     public class friendlyPMC : BaseUnityPlugin
     {
@@ -233,6 +233,7 @@ namespace friendlyPMC
             new MatchmakerPlayerControllerClassDisbandGroupPatch().Enable();
             new MatchmakerPlayerControllerClassAbortPatch().Enable();
             new MatchmakerPlayerControllerClassLeavePatch().Enable();
+            new MatchMakerAcceptScreenPatch().Enable();
             new GClass3497PlayerRemovePatch().Enable();
             new MatchMakerSelectionLocationScreenPatch().Enable();
             // quests related patches
@@ -330,14 +331,6 @@ namespace friendlyPMC
         {
             Modules.Logger.LogInfo("Followers teleport");
 
-            bool flag = !Singleton<AbstractGame>.Instantiated;
-            if (flag)
-            {
-                ConsoleScreen.LogError("This command may only be used inraid");
-                return;
-            }
-
-
             if (GamePlayerOwner.MyPlayer.HealthController == null || !GamePlayerOwner.MyPlayer.HealthController.IsAlive)
             {
                 return;
@@ -362,16 +355,7 @@ namespace friendlyPMC
 
         private void _BotHeal()
         {
-
             Modules.Logger.LogInfo("Followers fix heal");
-
-            bool flag = !Singleton<AbstractGame>.Instantiated;
-            if (flag)
-            {
-                ConsoleScreen.LogError("This command may only be used inraid");
-                return;
-            }
-
 
             if (GamePlayerOwner.MyPlayer.HealthController == null || !GamePlayerOwner.MyPlayer.HealthController.IsAlive)
             {
@@ -418,6 +402,30 @@ namespace friendlyPMC
             GetLanguage();
             // - set config
             ConfigSet();
+
+            /*ConsoleScreen.Processor.RegisterCommand("followerstome", delegate ()
+            {
+                bool flag = !Singleton<AbstractGame>.Instantiated;
+                if (flag)
+                {
+                    ConsoleScreen.LogError("This command may only be used inraid");
+                    return;
+                }
+
+                _BotTeleport();
+            });
+
+            ConsoleScreen.Processor.RegisterCommand("followersheal", delegate ()
+            {
+                bool flag = !Singleton<AbstractGame>.Instantiated;
+                if (flag)
+                {
+                    ConsoleScreen.LogError("This command may only be used inraid");
+                    return;
+                }
+
+                _BotHeal();
+            });*/
         }
 
         void Update()

@@ -23,7 +23,7 @@ namespace friendlyPMC.Components.FollowerBossFollower
             FollowerRequestLayer layer4 = new FollowerRequestLayer(_owner, 55);
             method_0(2, layer4, true);
             // avoid danger
-            KnightAvoidDangerLayer layer = new KnightAvoidDangerLayer(_owner, 80);
+            FollowerAvoidDanger layer = new FollowerAvoidDanger(_owner, 80);
             base.method_0(3, layer, true);
             // weapon maintenance during combat
             KnightWeaponMtnLayer layer2 = new KnightWeaponMtnLayer(_owner, 78);

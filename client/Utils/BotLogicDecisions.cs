@@ -31,7 +31,7 @@ namespace friendlyPMC.Utils
 
             // try to find a valid position within the sphere
             Vector3? finPos = null;
-            for (int i = 0; i < 11; i++) // Adjust the number of attempts as needed
+            for (int i = 0; i < 16; i++) // Adjust the number of attempts as needed
             {
                 Vector3 randomPosition = requestPos + UnityEngine.Random.insideUnitSphere * 20f;
 
@@ -51,14 +51,16 @@ namespace friendlyPMC.Utils
             // no valid point found
             if (!finPos.HasValue)
             {
+                if (request != null)
+                {
+                    request.Complete();
+                }
                 return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.followerPatrol, "requester.badPosition");
             }
 
             bot.GoToSomePointData.SetPoint(finPos.Value);
 
-            bool shouldSprint01 = Vector3.Distance(finPos.Value, bot.GetPlayer.Transform.position) >= sprintDistance;
-            bot.GoToSomePointData.UpdateToGo(shouldSprint01);
-            if (!shouldSprint01) bot.Sprint(false);
+            bool shouldSprint01 = (finPos.Value - bot.GetPlayer.Transform.position).sqrMagnitude >= sprintDistance * sprintDistance;
 
             return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.goToPoint, shouldSprint01 ? "regroupToBossFast" : "regroupToBoss");
         }

@@ -227,7 +227,7 @@ namespace friendlyPMC.Components
             method_0(3, layer6, true);
 
             // - grenade and BTR
-            FollowerAvoidDanger layer = new FollowerAvoidDanger(_owner, 130);
+            FollowerAvoidDanger layer = new FollowerAvoidDanger(_owner, 80);
             method_0(4, layer, true);
             // - weapon malfunction
             GClass115 layer3 = new GClass115(_owner, 88);

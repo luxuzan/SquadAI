@@ -76,7 +76,7 @@ namespace friendlyPMC.Components
             List<WildSpawnType> _rougeTypes = Utils.Props.BossFollowersType.ToList();
             _rougeTypes.Add(WildSpawnType.exUsec);
 
-            if (Utils.Utils.FlagGet("isBadGuy") && (!_rougeTypes.Contains(bot.Profile.Info.Settings.Role) || !BotGroupAddEnemyPatch.PlayerHasKnightQuest(realPlayer.Profile)))
+            if (Utils.Utils.FlagGet("isBadGuy") && (!_rougeTypes.Contains(bot.Profile.Info.Settings.Role) || !Utils.Utils.PlayerHasKnightQuest(realPlayer.Profile)))
             {
                 if (bossGroup != null)
                 {

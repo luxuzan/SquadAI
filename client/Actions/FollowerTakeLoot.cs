@@ -14,6 +14,7 @@ using EFT.Interactive;
 using System.Linq;
 
 using StandardBrain = GClass26;
+using static LocationSettingsClass;
 
 namespace friendlyPMC.Actions
 {
@@ -128,6 +129,7 @@ namespace friendlyPMC.Actions
 
                 // - for special items, like grenades or mags, see if they can be equipped in the tactical vest
                 bool isSpecial = equipTypes.Any(t => item.GetType() == t);
+
                 if (isSpecial)
                 {
                     var gStruct01 = InteractionsHandlerClass.QuickFindAppropriatePlace(_lootItem.Item, inventoryControllerClass, equipment.ToEnumerable<InventoryEquipment>(), InteractionsHandlerClass.EMoveItemOrder.PrioritizeTargetsOrder, true);
@@ -143,11 +145,33 @@ namespace friendlyPMC.Actions
                         }
                     }
                 }
+                // - for backpacks, check if the item can be equipped in the backpack slot
+                // - for armor, check if the item can be equipped in the armor slot
+                // - for tactical vests, check if the item can be equipped in the tactical vest slot
+                // - for helmets, check if the item can be equipped in the helmet slot
+                bool isBackpack = item.GetType() == typeof(BackpackItemClass);
+                bool isArmor = item.GetType() == typeof(ArmorItemClass);
+                bool isTacticalVest = item.GetType() == typeof(VestItemClass);
+                bool isHelmet = item.GetType() == typeof(HeadwearItemClass);
+                // equipment.GetSlot(EquipmentSlot.TacticalVest).ContainedItem == null
+                if (isBackpack || isArmor || isTacticalVest || isHelmet)
+                {
+                    ItemAddress slotLocation = inventoryControllerClass.FindSlotToPickUp(item);
+                    if (slotLocation != null)
+                    {
+                        var gstruct = InteractionsHandlerClass.Move(item, slotLocation, inventoryControllerClass, true);
+                        if (gstruct.Succeeded)
+                        {
+                            wasTransferred = true;
+                            await inventoryControllerClass.TryRunNetworkTransaction(gstruct, null);
+                        }
+                    }
+                }
 
                 // - if the item is a weapon, check if it can be equipped
                 if (!wasTransferred && item is Weapon weapon && item.GetItemComponent<KnifeComponent>() == null)
                 {
-                    ItemAddress location =null;
+                    ItemAddress location = null;
 
                     if (
                         (item is PistolItemClass && equipment.GetSlot(EquipmentSlot.Holster).ContainedItem == null) ||

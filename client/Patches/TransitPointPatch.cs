@@ -20,7 +20,7 @@ namespace friendlyPMC.Patches
 
         [PatchPostfix]
         private static void PatchPostfix(string groupId,
-                        HashSet<string> __result,  // The returned hashSet
+                        HashSet<string> __result,
                         HashSet<string> singlePlayers,
                         HashSet<string> partyPlayers,
                         ref bool partyIsFull)
@@ -45,6 +45,16 @@ namespace friendlyPMC.Patches
                         {
                             InfoClass info = bot.Profile.Info;
 
+                            GClass1952 playerVisualization = new GClass1952(new GClass1339
+                            {
+                                Level = info.Level,
+                                MemberCategory = ((info.Side != EPlayerSide.Savage) ? info.SelectedMemberCategory : EMemberCategory.Default),
+                                SelectedMemberCategory = info.SelectedMemberCategory,
+                                Nickname = info.Nickname,
+                                Side = info.Side,
+                                Health = bot.Profile.Health
+                            }, bot.Profile.Customization, bot.Profile.Inventory.Equipment);
+
                             MainMenuControllerPatch.TransitPlayers.Add(new GClass1341(new GClass1340
                             {
                                 AccountId = bot.AccountId,
@@ -60,8 +70,10 @@ namespace friendlyPMC.Patches
                                     SavageLockTime = player.Profile.Info.SavageLockTime,
                                     SavageNickname = player.Profile.Info.Nickname,
                                     GameVersion = info.GameVersion,
-                                    HasCoopExtension = info.HasCoopExtension
-                                }
+                                    HasCoopExtension = info.HasCoopExtension,
+                                    Health = bot.Profile.Health,
+                                },
+                                PlayerVisualRepresentation = playerVisualization
                             }));
 
                             if (player.Profile.Side == EPlayerSide.Savage) Utils.SpawnHelper.spawnMemberIdsScav.Add(bot.AccountId);

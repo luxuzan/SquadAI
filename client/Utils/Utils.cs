@@ -171,6 +171,60 @@ namespace friendlyPMC.Utils
             values.Clear();
         }
 
+        public static bool PlayerHasKnightQuest(Profile playerProfile)
+        {
+            if (FlagGet("knightKiller_" + playerProfile.ProfileId)) return false;
+
+            if (FlagGet("knightFriend_" + playerProfile.ProfileId)) return true;
+
+            if (playerProfile.QuestsData == null) return false;
+
+            if (!playerProfile.TryGetTraderInfo(Props.KnightTrader, out var traderInfo))
+            {
+                FlagSet("knightKiller_" + playerProfile.ProfileId, true);
+                return false;
+            }
+
+            bool hasKnightQuest = false;
+            bool hasKnightHostileQuest = false;
+
+            foreach (var data in playerProfile.QuestsData)
+            {
+                if (Props.QuestsHostile["Knight"].Contains(data.Id))
+                {
+
+                    if (data.Status == EFT.Quests.EQuestStatus.Started)
+                    {
+                        hasKnightHostileQuest = true;
+
+                    }
+                }
+                if (data.Id == Props.Quests["Knight"][0])
+                {
+                    if (data.Status == EFT.Quests.EQuestStatus.Success || data.Status == EFT.Quests.EQuestStatus.Started)
+                    {
+                        hasKnightQuest = true;
+
+                    }
+                }
+            }
+
+            if (hasKnightHostileQuest)
+            {
+                FlagSet("knightKiller_" + playerProfile.ProfileId, true);
+                return false;
+            }
+
+            if (hasKnightQuest)
+            {
+                FlagSet("knightFriend_" + playerProfile.ProfileId, true);
+                return true;
+            }
+
+            FlagSet("knightKiller_" + playerProfile.ProfileId, true);
+            return false;
+        }
+
         public static float GetScaledValue(float baseValue, float increment, int level, float maxValue)
         {
             return Math.Min(baseValue + (increment * level), maxValue);
