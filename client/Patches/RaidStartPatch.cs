@@ -445,22 +445,20 @@ namespace friendlyPMC.Patches
             _groupPreview.Show(string_2, MatchmakerPlayersController, raidSettings_0, new Func<GClass1341, bool, bool, GClass3497>(MatchmakerPlayersController.GetContextInteractions));
             UI.AddDisposable<MatchMakerGroupPreview>(_groupPreview);
 
-            // fetch player visual representation for all bots part of the group
+            // fetch current player visual representation for all bots part of the group
             Task.Run(async () =>
              {
                  playerGroup groupPlayers = new playerGroup();
-                 foreach (var item in MainMenuControllerPatch.GroupPlayers)
+                 foreach (var teamer in MainMenuControllerPatch.GroupPlayers)
                  {
-                     var teamer = item.Clone();// - clone it because we do not want to view the bot while in loading screen
-
-                     var result = await session.GetOtherPlayerProfile(item.AccountId);
+                     var result = await session.GetOtherPlayerProfile(teamer.AccountId);
                      if(result.Succeed)
                      {
                          groupPlayers.Add(teamer);
 
                          var preview = new GClass1345(result.Value);
                          teamer.IsReady = true;
-                         teamer.Info.SavageNickname = item.Info.Nickname;
+                         teamer.Info.SavageNickname = teamer.Info.Nickname;
 
                          teamer.method_2(preview.PlayerVisualRepresentation);
                      }
