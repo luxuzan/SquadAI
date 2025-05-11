@@ -452,11 +452,12 @@ namespace friendlyPMC.Patches
                  foreach (var teamer in MainMenuControllerPatch.GroupPlayers)
                  {
                      var result = await session.GetOtherPlayerProfile(teamer.AccountId);
-                     if(result.Succeed)
+                     if (result.Succeed)
                      {
                          groupPlayers.Add(teamer);
-
+                         var health = teamer.PlayerVisualRepresentation.Info.Health;
                          var preview = new GClass1345(result.Value);
+                         preview.PlayerVisualRepresentation.Info.Health = health;
                          teamer.IsReady = true;
                          teamer.Info.SavageNickname = teamer.Info.Nickname;
 
