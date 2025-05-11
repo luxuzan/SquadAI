@@ -20,6 +20,7 @@
 RELEASE NOTES (4.4.2):
 fixed issue with match accept screen sometimes turning on raid online mode causing error when tryint to start a raid while in a group with followers
 your party will now be displayed in the match accept screen
+fix performance issues in some cases when re-calling a follower to the player's location
 ==================================================================================
 
 OPTIONAL:
