@@ -174,7 +174,6 @@
     <Compile Include="Actions\FollowerShootFromPlace.cs" />
     <Compile Include="Actions\FollowerSniperSearch.cs" />
     <Compile Include="Actions\FollowerSuppressionFire.cs" />
-    <Compile Include="Components\BossFollower\KnightAvoidDangerLayer.cs" />
     <Compile Include="Components\BossFollower\KnightFightLayer.cs" />
     <Compile Include="Components\BossFollower\KnightWeaponMtnLayer.cs" />
     <Compile Include="Actions\FollowerAttackMove.cs" />
