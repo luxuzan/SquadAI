@@ -976,12 +976,12 @@ export class SquadChatBot implements IDialogueChatBot {
 			},
 			{
 				id: this.hashUtil.generate(),
-				tactic: "Pusher",
+				tactic: "Push",
 				name: this._tacticsLocalization[3],
 			},
 			{
 				id: this.hashUtil.generate(),
-				tactic: "Holder",
+				tactic: "Defend",
 				name: this._tacticsLocalization[4],
 			},
 		];
