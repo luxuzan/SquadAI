@@ -1,6 +1,6 @@
--- === 4.4.2 === ---:
- - fix knight guide test and try to make it more clearer on what to do
- - see if guide needs better explanation on how to message the Squad Manager
+-- === 4.4.3 === ---:
+ - fix missmatch in tatic names for Pusher and Holder
+ - fix recruitment being broken
 --- === 4.5.0 === ---:
 - upgrade the mod for SPT 4
 
@@ -17,10 +17,9 @@
 
 
 ==================================================================================
-RELEASE NOTES (4.4.2):
-fixed issue with match accept screen sometimes turning on raid online mode causing error when tryint to start a raid while in a group with followers
-your party will now be displayed in the match accept screen
-fix performance issues in some cases when re-calling a follower to the player's location
+RELEASE NOTES (4.4.3):
+fixed issue with Pushher and Holder tatics reverting to Default on spawn
+fix recruitment being broken
 ==================================================================================
 
 OPTIONAL:

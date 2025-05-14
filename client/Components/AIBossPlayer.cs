@@ -126,7 +126,7 @@ namespace friendlyPMC.Components
             InteractableObjects.BossIsDead();
             NpcMessage.PlayerDied();
 
-            BossPlayers.RemovePlayerBoss(realPlayer.ProfileId);
+            BossPlayers.KillPlayerBoss(realPlayer.ProfileId);
         }
 
         private void OnReportEnemy(IPlayer enemy, Vector3 enemyPos, Vector3 weaponRootLast, EEnemyPartVisibleType isVisibleOnlyBySense)

@@ -98,7 +98,7 @@ namespace friendlyPMC.Modules
 
         }
 
-        private bool RemoveBossPlayer(string name)
+        private bool RemoveBossPlayer(string name, bool died = false)
         {
             if (_bosses.ContainsKey(name))
             {
@@ -120,7 +120,7 @@ namespace friendlyPMC.Modules
                 });
                 if (followersToRemove.Count > 0)
                 {
-                    SaveFollowersProgress(followersToRemove.FindAll(fl => fl.IsSquadMate));
+                    SaveFollowersProgress(died ? followersToRemove.FindAll(fl => fl.IsSquadMate) : followersToRemove);
                 }
 
                 ownersToRemove.ForEach(follower =>
@@ -568,9 +568,9 @@ namespace friendlyPMC.Modules
             return Instance.AddBossPlayer(player, botsController);
         }
 
-        public static void RemovePlayerBoss(string profileId)
+        public static void KillPlayerBoss(string profileId)
         {
-            Instance.RemoveBossPlayer(profileId);
+            Instance.RemoveBossPlayer(profileId, true);
         }
 
         public static BotFollowerPlayer AddFollower(BotOwner bot, pitAIBossPlayer player, bool squadMate = false, WildSpawnType role = WildSpawnType.assault, string tactic = "Default")
