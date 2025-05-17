@@ -1,6 +1,7 @@
 ﻿using EFT;
 using EFT.InventoryLogic;
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 using StandardBrain = GClass26;
@@ -16,8 +17,6 @@ namespace friendlyPMC.Components.Tactics
 
         protected float coverTimer = 0f;
         protected float holdTimer = 0f;
-
-        protected readonly float fightRange = 50f;
 
         private FollowerCommonLayer commonLayer;
 
@@ -89,10 +88,50 @@ namespace friendlyPMC.Components.Tactics
                 // enemy visible (can't shoot) and we are not in cover
                 if (!botOwner_0.Memory.IsInCover)
                 {
+                    // - gather available covers
+                    ShootPointClass shootPointClass = botOwner_0.CurrentEnemyTargetPosition(true);
+                    float _weaponShootDistMaxSqr = botOwner_0.LookSensor.MaxShootDist * botOwner_0.LookSensor.MaxShootDist;
+                    Vector3 enemySpot = botOwner_0.Memory.GoalEnemy.CurrPosition;
+                    List<CustomNavigationPoint> shootCovers = new List<CustomNavigationPoint>();
+                    List<CustomNavigationPoint> hideCovers = new List<CustomNavigationPoint>();
+
+                    Utils.Covers.GetCoverPoints(botOwner_0, botPosition, Utils.Props.coverSearchRadius * 1.2f, point =>
+                    {
+                        // -- shooting covers
+                        if (
+                            (point.Position - shootPointClass.Point).sqrMagnitude < _weaponShootDistMaxSqr &&
+                            Utils.Utils.CanShootToTarget(shootPointClass, point, botOwner_0.LookSensor.Mask, false)
+                        )
+                        {
+                            point.CanIShootToEnemy = true;
+                            shootCovers.Add(point);
+                            return true;
+                        }
+                        // -- hide covers
+                        else if (Utils.Utils.CanHide(point.Position, point.GroupPoint.WallDirection, new Vector3[] { enemySpot }, 5f * 5f, true))
+                        {
+                            point.CanIShootToEnemy = false;
+                            hideCovers.Add(point);
+                            return true;
+                        }
+
+                        return false;
+                    }, 30);
+
                     // - find cover to shoot from
-                    GetClosestAttackCoverPoint(botPosition);
+                    customNavigationPoint_0 = Utils.Covers.ClosestPoint(botOwner_0.Id, botPosition, botPosition, shootCovers, point =>
+                    {
+                        return true;
+                    });
+
                     // - no attack cover, just find a cover 
-                    if (customNavigationPoint_0 == null) GetClosestCoverPoint(botPosition, fightRange);
+                    if (customNavigationPoint_0 == null)
+                    {
+                        customNavigationPoint_0 = Utils.Covers.ClosestPoint(botOwner_0.Id, botPosition, botPosition, hideCovers, point =>
+                        {
+                            return true;
+                        });
+                    }
 
                     if (customNavigationPoint_0 != null && coverTimer < Time.time)
                     {

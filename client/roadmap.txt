@@ -1,10 +1,15 @@
--- === 4.4.3 === ---:
- - fix missmatch in tatic names for Pusher and Holder
- - fix recruitment being broken
---- === 4.5.0 === ---:
+-- === 4.4.4 === ---:
+ - #test - if zombies are seeing scav followers as enemies
+ - x - improve performance of followers
+ - x - fix not being able to actually disable the Knight trader when setting "enabled" to false in user/mods/friendlyPMC/traderKnight/settings.json
+ - #test - improve how bots obey "there" and "come here" gesture whie in combat
+
+-- === 4.5.0 === ---:
+- implement a Combat Mananger that help with team attack and team defense 
+--- === 4.6.0 === ---:
 - upgrade the mod for SPT 4
 
---- ==== 4.6.0 (final phase - "The General" for followers quest - this is to be worked on after SPT 4 is released) ==== ---:
+--- ==== 4.7.0 (final phase - "The General" for followers quest - this is to be worked on after SPT 4 is released) ==== ---:
 - add "limited command points" options to:
 - - use a "command points" system that is based on player's level to limit the number of followers
 - - command points will be deducted based on level difference between player and follower
@@ -17,9 +22,10 @@
 
 
 ==================================================================================
-RELEASE NOTES (4.4.3):
-fixed issue with Pushher and Holder tatics reverting to Default on spawn
-fix recruitment being broken
+RELEASE NOTES (4.5.0):
+added "Followers trash talk" setting to configure the frequency at which followers will trash talk in combat
+fixed not being able to actually disable the Knight trader when setting "enabled" to false in user/mods/friendlyPMC/traderKnight/settings.json
+more performance improvements on the combat logic of followers
 ==================================================================================
 
 OPTIONAL:

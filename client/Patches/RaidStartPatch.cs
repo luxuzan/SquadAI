@@ -393,7 +393,7 @@ namespace friendlyPMC.Patches
         [PatchPrefix]
         private static void PatchPrefix(MatchmakerTimeHasCome __instance, ISession session, RaidSettings raidSettings, MatchmakerPlayerControllerClass matchmaker)
         {
- 
+
             if (!raidSettings.IsPmc) MainMenuControllerPatch.GroupPlayers.Clear();
 
 
@@ -447,72 +447,72 @@ namespace friendlyPMC.Patches
 
             // fetch current player visual representation for all bots part of the group
             Task.Run(async () =>
-             {
-                 playerGroup groupPlayers = new playerGroup();
-                 foreach (var teamer in MainMenuControllerPatch.GroupPlayers)
-                 {
-                     var result = await session.GetOtherPlayerProfile(teamer.AccountId);
-                     if (result.Succeed)
-                     {
-                         groupPlayers.Add(teamer);
-                         var health = teamer.PlayerVisualRepresentation.Info.Health;
-                         var preview = new GClass1345(result.Value);
-                         preview.PlayerVisualRepresentation.Info.Health = health;
-                         teamer.IsReady = true;
-                         teamer.Info.SavageNickname = teamer.Info.Nickname;
+            {
+                playerGroup groupPlayers = new playerGroup();
+                foreach (var teamer in MainMenuControllerPatch.GroupPlayers)
+                {
+                    var result = await session.GetOtherPlayerProfile(teamer.AccountId);
+                    if (result.Succeed)
+                    {
+                        groupPlayers.Add(teamer);
+                        var health = teamer.PlayerVisualRepresentation.Info.Health ?? MatchmakerPlayersController.CurrentPlayer.Info.Health.Clone();
+                        var preview = new GClass1345(result.Value);
+                        preview.PlayerVisualRepresentation.Info.Health = health;
+                        teamer.IsReady = true;
+                        teamer.Info.SavageNickname = teamer.Info.Nickname;
 
-                         teamer.method_2(preview.PlayerVisualRepresentation);
-                     }
-                 }
+                        teamer.method_2(preview.PlayerVisualRepresentation);
+                    }
+                }
 
-                 return groupPlayers;
+                return groupPlayers;
 
-             }).ContinueWith(r =>
-             {
-                 // MatchMakerPlayerPreview.method_0 replication so we do not turn on Online RaidMode
+            }).ContinueWith(r =>
+            {
+                // MatchMakerPlayerPreview.method_0 replication so we do not turn on Online RaidMode
 
-                 playerGroup groupPlayers = r.Result;
+                playerGroup groupPlayers = r.Result;
 
-                 if (groupPlayers.Count < 1)
-                 {
-                     _groupPreview.Close();
-                     return;
-                 }
+                if (groupPlayers.Count < 1)
+                {
+                    _groupPreview.Close();
+                    return;
+                }
 
-                 List<MatchMakerPlayerPreview> list_0 = AccessTools.Field(typeof(MatchMakerGroupPreview), "list_0").GetValue(_groupPreview) as List<MatchMakerPlayerPreview>;
-                 List<ComradeView> _comradesPositions = AccessTools.Field(typeof(MatchMakerGroupPreview), "_comradesPositions").GetValue(_groupPreview) as List<ComradeView>;
-                 Func<GClass1341, bool, bool, GClass3497> func_0 = AccessTools.Field(typeof(MatchMakerGroupPreview), "func_0").GetValue(_groupPreview) as Func<GClass1341, bool, bool, GClass3497>;
+                List<MatchMakerPlayerPreview> list_0 = AccessTools.Field(typeof(MatchMakerGroupPreview), "list_0").GetValue(_groupPreview) as List<MatchMakerPlayerPreview>;
+                List<ComradeView> _comradesPositions = AccessTools.Field(typeof(MatchMakerGroupPreview), "_comradesPositions").GetValue(_groupPreview) as List<ComradeView>;
+                Func<GClass1341, bool, bool, GClass3497> func_0 = AccessTools.Field(typeof(MatchMakerGroupPreview), "func_0").GetValue(_groupPreview) as Func<GClass1341, bool, bool, GClass3497>;
 
-                 List<GClass1341> list = Enumerable.ToList<GClass1341>(Enumerable.Where<GClass1341>(groupPlayers, new Func<GClass1341, bool>(_groupPreview.method_3)));
-                 for (int i = list_0.Count - 1; i >= list.Count; i--)
-                 {
-                     _groupPreview.method_2(i);
-                 }
-                 int num = 0;
-                 while (num < list.Count && num < _comradesPositions.Count)
-                 {
-                     MatchMakerPlayerPreview matchMakerPlayerPreview = _groupPreview.method_1(num);
-                     GClass1341 gclass = list[num];
-                     if (matchMakerPlayerPreview.PlayerAid != gclass.AccountId)
-                     {
-                         matchMakerPlayerPreview.Show(MatchmakerPlayersController, raidSettings, gclass, func_0.Invoke(gclass, false, true))
-                         .ContinueWith(t =>
-                         {
-                             TextMeshProUGUI _groupStatusField = AccessTools.Field(typeof(MatchMakerPlayerPreview), "_groupStatusField").GetValue(matchMakerPlayerPreview) as TextMeshProUGUI;
-                             _groupStatusField.text = string.Empty;
-                         })
-                         .HandleExceptions();
+                List<GClass1341> list = Enumerable.ToList<GClass1341>(Enumerable.Where<GClass1341>(groupPlayers, new Func<GClass1341, bool>(_groupPreview.method_3)));
+                for (int i = list_0.Count - 1; i >= list.Count; i--)
+                {
+                    _groupPreview.method_2(i);
+                }
+                int num = 0;
+                while (num < list.Count && num < _comradesPositions.Count)
+                {
+                    MatchMakerPlayerPreview matchMakerPlayerPreview = _groupPreview.method_1(num);
+                    GClass1341 gclass = list[num];
+                    if (matchMakerPlayerPreview.PlayerAid != gclass.AccountId)
+                    {
+                        matchMakerPlayerPreview.Show(MatchmakerPlayersController, raidSettings, gclass, func_0.Invoke(gclass, false, true))
+                        .ContinueWith(t =>
+                        {
+                            TextMeshProUGUI _groupStatusField = AccessTools.Field(typeof(MatchMakerPlayerPreview), "_groupStatusField").GetValue(matchMakerPlayerPreview) as TextMeshProUGUI;
+                            _groupStatusField.text = string.Empty;
+                        })
+                        .HandleExceptions();
 
-                         _comradesPositions[num].TogglePlaceholder(false);
-                     }
-                     else
-                     {
-                         _comradesPositions[num].TogglePlaceholder(false);
-                     }
-                     num++;
-                 }
+                        _comradesPositions[num].TogglePlaceholder(false);
+                    }
+                    else
+                    {
+                        _comradesPositions[num].TogglePlaceholder(false);
+                    }
+                    num++;
+                }
 
-             }, TaskScheduler.FromCurrentSynchronizationContext()).HandleExceptions();
+            }, TaskScheduler.FromCurrentSynchronizationContext()).HandleExceptions();
 
         }
     }

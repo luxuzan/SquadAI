@@ -75,11 +75,29 @@ namespace friendlyPMC.Components.Tactics
             }
         }
 
+        private bool _gettingDamaged = false;
+
+        public bool IsBeingDamaged
+        {
+            get
+            {
+                return _gettingDamaged;
+            }
+        }
+
         private bool _isTakingHeavyDamage = false;
         public bool TakingHeavyDamage
         {
             get => _isTakingHeavyDamage;
         }
+
+        private List<(float time, float damage, EBodyPart part)> _recentHits = new List<(float time, float damage, EBodyPart part)>();
+        private const float HitTrackingWindow = 3f; // Seconds
+        private const float PanicDamageThreshold = 50f;
+        private const int PanicHitCountThreshold = 2;
+        private const float VitalDamageThreshold = 30f;
+
+        private System.Timers.Timer _panicResetTimer;
 
         private GClass620.Class292 _damageTimer;
 
@@ -288,6 +306,64 @@ namespace friendlyPMC.Components.Tactics
 
                 }
             }
+
+            float now = Time.time;
+            float damage = info.Damage;
+
+            _lastHitTime = now;
+
+            _recentHits.Add((now, damage, part));
+            _recentHits.RemoveAll(hit => now - hit.time > HitTrackingWindow);
+
+            float totalDamage = 0f;
+            int hitCount = 0;
+            bool vitalHit = false;
+            bool instantPanic = false;
+
+            foreach (var hit in _recentHits)
+            {
+                totalDamage += hit.damage;
+                hitCount++;
+                if (IsVital(hit.part) && hit.damage >= VitalDamageThreshold)
+                {
+                    instantPanic = true;
+                }
+                if (IsVital(hit.part)) vitalHit = true;
+            }
+
+            if (
+                instantPanic ||
+                totalDamage >= PanicDamageThreshold ||
+                (hitCount >= PanicHitCountThreshold && vitalHit)
+            )
+            {
+                TriggerPanic();
+            }
+        }
+
+        private bool IsVital(EBodyPart part)
+        {
+            return part == EBodyPart.Head || part == EBodyPart.Chest || part == EBodyPart.Stomach;
+        }
+
+        private void TriggerPanic()
+        {
+            if (_gettingDamaged) return; // Already panicking
+
+            _gettingDamaged = true;
+
+            // Logically lasts 2–3s, unless extended by more hits
+            _panicResetTimer?.Stop();
+            _panicResetTimer = new System.Timers.Timer(2500);
+            _panicResetTimer.Elapsed += (s, e) =>
+            {
+                _gettingDamaged = false;
+                _panicResetTimer?.Stop();
+                _panicResetTimer?.Dispose();
+                _panicResetTimer = null;
+            };
+            _panicResetTimer.AutoReset = false;
+            _panicResetTimer.Start();
         }
 
         public bool HasBoss()
@@ -526,6 +602,11 @@ namespace friendlyPMC.Components.Tactics
             return !Utils.Utils.IsWithinDistance(point, botOwner_0.GetPlayer.Transform.position, distance.HasValue ? distance.Value : sprintDistance);
         }
 
+        private float GetPartHP(EBodyPart part)
+        {
+            return 100f * botOwner_0.HealthController.GetBodyPartHealth(part, false).Normalized;
+        }
+
         public AICoreActionResultStruct<BotLogicDecision, StandardBrain>? DogFight(out CustomNavigationPoint navpoint)
         {
             navpoint = null;
@@ -535,7 +616,7 @@ namespace friendlyPMC.Components.Tactics
             EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
             Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
 
-            if (goalEnemy.Distance < 16f && goalEnemy.Distance > botOwner_0.Settings.FileSettings.Mind.DOG_FIGHT_IN && goalEnemy.IsVisible)
+            if (goalEnemy.Distance < 18f && goalEnemy.Distance > botOwner_0.Settings.FileSettings.Mind.DOG_FIGHT_IN && goalEnemy.IsVisible)
                 return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.DogFight, "cdg");
 
             var dogFightState = botOwner_0.DogFight.DogFightState;
@@ -560,27 +641,24 @@ namespace friendlyPMC.Components.Tactics
             if (botOwner_0.Memory.GoalEnemy.IsVisible && botOwner_0.Memory.GoalEnemy.CanShoot)
             {
 
-                float common = 100f * botOwner_0.HealthController.GetBodyPartHealth(EBodyPart.Common, false).Normalized;
-                float headnum = 100f * botOwner_0.HealthController.GetBodyPartHealth(EBodyPart.Head, false).Normalized;
-                float chestnum = 100f * botOwner_0.HealthController.GetBodyPartHealth(EBodyPart.Chest, false).Normalized;
+                float head = GetPartHP(EBodyPart.Head);
+                float chest = GetPartHP(EBodyPart.Chest);
+                float stomach = GetPartHP(EBodyPart.Stomach);
+                float leftLeg = GetPartHP(EBodyPart.LeftLeg);
+                float rightLeg = GetPartHP(EBodyPart.RightLeg);
+                float leftArm = GetPartHP(EBodyPart.LeftArm);
+                float rightArm = GetPartHP(EBodyPart.RightArm);
 
-                float health;
+                float lowest = Mathf.Min(head, chest, stomach, leftLeg, rightLeg, leftArm, rightArm);
 
-                if (common <= headnum && common <= chestnum)
-                {
-                    health = common;
-                }
-                else if (headnum <= common && headnum <= chestnum)
-                {
-                    health = headnum;
-                }
-                else
-                {
-                    health = chestnum;
-                }
+                bool isClose = enemyDistance < Enemy.EnemyDistance.Mid;
+                bool isMid = !isClose;
+
+                bool critical = lowest < 30f;
+                bool injured = lowest < 60f && Time.time - LastTimeHit < 2f;
 
                 //  - retreat as we are getting damaged
-                if (Time.time - LastTimeHit < 2f && ((health < 70f && enemyDistance < Enemy.EnemyDistance.Mid) || health < 60f))
+                if (critical || (injured && isClose))
                 {
                     // -- find cover point behind
                     customNavigationPoint_2 = GetClosestSafeCoverPoint(botPosition);
@@ -597,7 +675,7 @@ namespace friendlyPMC.Components.Tactics
                     if (navpoint != null)
                     {
                         // -- critical damage and enemy has enough distance, run for cover
-                        if (health <= 50f && enemyDistance > Enemy.EnemyDistance.VeryClose)
+                        if (critical && enemyDistance > Enemy.EnemyDistance.VeryClose)
                         {
                             _reachedCover = false;
                             return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "damageCritical");
@@ -627,10 +705,12 @@ namespace friendlyPMC.Components.Tactics
                 if (!covertried)
                 {
                     customNavigationPoint_2 = GetClosestCoverPoint(botPosition, Utils.Props.nearSearchRadius);
-                    if (customNavigationPoint_2 != null)
+                    // check that customNavigationPoint_2 is on relative same height position
+                    if (customNavigationPoint_2 != null && Mathf.Abs(customNavigationPoint_2.Position.y - botPosition.y) <= 0.2)
                     {
                         _reachedCover = false;
                         botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Protect);
+
                         return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.attackMoving, "relocate");
                     }
                 }

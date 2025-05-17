@@ -51,7 +51,6 @@ namespace friendlyPMC.Components
                 bot.Settings.FileSettings.Shoot.FAR_DIST_TO_CHANGE_WEAPON = 68f;
                 bot.Settings.FileSettings.Shoot.DIST_TO_CHANGE_TO_MAIN = 60f;
                 bot.Settings.FileSettings.Aiming.SCATTERING_DIST_MODIF = 0.2f;
-                bot.Settings.FileSettings.Aiming.COEF_FROM_COVER = 1f;
                 bot.Settings.FileSettings.Aiming.HARD_AIM = 0.9f;
                 bot.Settings.FileSettings.Mind.MAX_AGGRO_BOT_DIST = 200f;
                 bot.Settings.FileSettings.Look.MAX_VISION_GRASS_METERS = 1.5f;

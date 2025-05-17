@@ -243,8 +243,8 @@ namespace friendlyPMC.Modules
 
         private static double GetLevelFactor(int playerLevel, int botLevel)
         {
-            const double minValue = 0.2;
-            const double maxValue = 1;
+            const double minValue = 0.5;
+            const double maxValue = 2;
             const int threshold = 7; // Point where the decrease starts
 
             if (botLevel <= playerLevel - threshold)

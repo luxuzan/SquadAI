@@ -339,7 +339,9 @@ namespace friendlyPMC.Components
 
                     bool hadHold = botOwner_0.BotRequestController.CurRequest?.BotRequestType == BotRequestType.wait;
 
-                    StopCurrRequest(botOwner_0, playerRequester);
+                    StopCurrRequest(botOwner_0, playerRequester, botOwner_0.Memory.HaveEnemy);
+
+                    if(botOwner_0.Memory.HaveEnemy) (botOwner_0.Brain.BaseBrain as FollowerBrain).BossOrdersChanged();
 
                     FollowerGoCheck gclass = new FollowerGoCheck(data.Player, goThere ? BotRequestType.goToPoint : BotRequestType.followMe);
                     gclass.AddPossibleExecutors(botOwner_0);

@@ -59,7 +59,7 @@ namespace friendlyPMC.Components.Tactics
             base.DecisionChanged(prevDecision, nextDecision);
         }
 
-        public AICoreActionResultStruct<BotLogicDecision, StandardBrain> EngageEnemy(bool pushOrdered = false,bool enemyLowTreat = false)
+        public AICoreActionResultStruct<BotLogicDecision, StandardBrain> EngageEnemy(bool pushOrdered = false, bool enemyLowTreat = false)
         {
 
             Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
@@ -74,6 +74,7 @@ namespace friendlyPMC.Components.Tactics
                 enemiesAtLocation = enemyLowTreat ? 1 : Utils.Enemy.GetEnemiesAtLocation(botOwner_0, botOwner_0.Memory.GoalEnemy, enemyPos);
 
             // PUSH CASE
+            bool covertried = false;
             if (botOwner_0.Memory.AttackImmediately || pushOrdered)
             {
                 if (
@@ -106,6 +107,7 @@ namespace friendlyPMC.Components.Tactics
                         if (distanceToEnemy >= Utils.Enemy.EnemyDistance.Mid)
                         {
                             GetApproachablePoint(true);
+                            covertried = true;
                             if (customNavigationPoint_0 != null) return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "getInCloseFast");
                             else if (distanceToEnemy == Utils.Enemy.EnemyDistance.Mid)
                             {
@@ -135,6 +137,16 @@ namespace friendlyPMC.Components.Tactics
                 // - enemy visible and push conditions not met
                 if (enemyVisible)
                 {
+                    if (covertried)
+                    {
+                        if (distanceToEnemy <= Utils.Enemy.EnemyDistance.VeryClose)
+                        {
+                            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.DogFight, "cdg");
+                        }
+
+                        return EnemySearch();
+                    }
+
                     if (distanceToEnemy <= Utils.Enemy.EnemyDistance.Mid)
                     {
                         // -- in cover

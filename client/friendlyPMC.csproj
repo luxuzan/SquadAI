@@ -190,6 +190,7 @@
     <Compile Include="Components\FollowerBossFollower\BirdEyeFightLayer.cs" />
     <Compile Include="Components\FollowerBossFollower\BirdEyeFollowerBrain.cs" />
     <Compile Include="Components\FollowerBossFollower\BirdEyeFollowLayer.cs" />
+    <Compile Include="Components\FollowerCombatManager.cs" />
     <Compile Include="Components\FollowerDoorLayer.cs" />
     <Compile Include="Components\Tactics\FollowerCommonLayer.cs" />
     <Compile Include="Components\Tactics\FollowerGuard.cs" />

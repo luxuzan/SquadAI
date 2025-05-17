@@ -71,6 +71,7 @@ namespace friendlyPMC.Components.Tactics
             Vector3 enemyPosition = botOwner_0.Memory.GoalEnemy.CurrPosition;
             bool enemyVisible = botOwner_0.Memory.GoalEnemy.IsVisible;
 
+            bool covertried = false;
             // If the bot is already in cover
             if (botOwner_0.Memory.IsInCover)
             {
@@ -95,6 +96,10 @@ namespace friendlyPMC.Components.Tactics
                         else
                             return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "regroupToBossFast");
                     }
+                    else
+                    {
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.CoverToCover, "coverBoss");
+                    }
                 }
                 // - else, hold position
                 return commonLayer.HoldPositionFor(Utils.Utils.Random(2f, 3f), "holdPositionInCover");
@@ -110,6 +115,7 @@ namespace friendlyPMC.Components.Tactics
                 else
                 {
                     customNavigationPoint_0 = commonLayer.GetClosestCoverPoint(botPosition, commonLayer.coverSearchRadius);
+                    covertried = true;
                     if (customNavigationPoint_0 != null)
                     {
                         if (!commonLayer.SprintDistance(customNavigationPoint_0.Position, 22f))
@@ -123,7 +129,8 @@ namespace friendlyPMC.Components.Tactics
             // if the bot is not in cover, find the closest cover and move to it
             if (commonLayer.HasBoss() && commonLayer.coverType == "close")
             {
-                customNavigationPoint_0 = commonLayer.GetClosestCoverPointGroup(interestPosition, commonLayer.coverSearchRadius);
+                if (!covertried)
+                    customNavigationPoint_0 = commonLayer.GetClosestCoverPointGroup(interestPosition, commonLayer.coverSearchRadius);
 
                 if (customNavigationPoint_0 != null)
                 {
@@ -137,7 +144,9 @@ namespace friendlyPMC.Components.Tactics
             }
             else
             {
-                customNavigationPoint_0 = commonLayer.GetClosestCoverPoint(interestPosition, commonLayer.coverSearchRadius);
+                if (!covertried)
+                    customNavigationPoint_0 = commonLayer.GetClosestCoverPoint(interestPosition, commonLayer.coverSearchRadius);
+
                 if (customNavigationPoint_0 != null)
                 {
                     return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "moveToCover");
