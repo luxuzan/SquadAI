@@ -164,6 +164,12 @@
 		"Description": "Können die Begleiter Granaten verwenden oder nicht"
 	},
 
+    "botTalk" : {
+        "Name": "Follower lästern",
+        "Description": "Wie oft dein Begleiter im Kampf feindliche Gegner verspottet. Auf 0 setzen, um zu deaktivieren."
+    },
+
+
 	"squadManager": {
 		"help": {
 			"title": "Verfügbare Befehle",

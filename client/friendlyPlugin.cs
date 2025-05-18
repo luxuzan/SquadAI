@@ -103,6 +103,8 @@ namespace friendlyPMC
 
         public Dictionary<string, string> botGrenades { get; set; }
 
+        public Dictionary<string, string> botTalk { get; set; }
+
         // used only by BE
         public string[] returnItems { get; set; }
         public string[] returnItemsDeath { get; set; }
@@ -111,7 +113,7 @@ namespace friendlyPMC
         public string[] friendlyEscaped { get; set; }
     }
 
-    [BepInPlugin("xyz.pit.friendlypmc", "friendlyPMC", "4.4.3")]
+    [BepInPlugin("xyz.pit.friendlypmc", "friendlyPMC", "4.4.4")]
     [BepInDependency("xyz.drakia.bigbrain")]
     public class friendlyPMC : BaseUnityPlugin
     {
@@ -144,6 +146,8 @@ namespace friendlyPMC
         public static ConfigEntry<bool> botPrefetch;
 
         public static ConfigEntry<bool> botGrenades;
+
+        public static ConfigEntry<int> botTalk;
 
         public static ConfigEntry<int> patrolRadius;
 
@@ -202,7 +206,6 @@ namespace friendlyPMC
             new LocalGameCleanupPatch().Enable();
 
             new AIDataContructPatch().Enable();
-            new AIBossPlayerPatch().Enable();
 
             new QuickPanelPatch().Enable();
 
@@ -323,6 +326,8 @@ namespace friendlyPMC
             healKey = Config.Bind("", "17 " + optionsLang.botHeal["Name"], new KeyboardShortcut(KeyCode.None), new ConfigDescription(optionsLang.botHeal["Description"], null, new ConfigurationManagerAttributes { Order = -1007 }));
 
             botPrefetch = Config.Bind("", "18 " + optionsLang.botPrefetch["Name"], true, new ConfigDescription(optionsLang.botPrefetch["Description"], null, new ConfigurationManagerAttributes { Order = -1008 }));
+
+            botTalk = Config.Bind("", "19 " + optionsLang.botTalk["Name"], 100, new ConfigDescription(optionsLang.botTalk["Description"], new AcceptableValueRange<int>(0, 100), new ConfigurationManagerAttributes { Order = -1009 }));
 
             Config.SaveOnConfigSet = true;
             Config.Save();

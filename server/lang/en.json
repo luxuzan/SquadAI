@@ -164,6 +164,12 @@
 		"Description": "Allow followers to use grenades"
 	},
 
+    "botTalk" : {
+        "Name": "Followers trash talk",
+        "Description": "Fequency at which a follower will trash talk during combat. Set to 0 to disable."
+    },
+
+
 	"squadManager": {
 		"help": {
 			"title": "Available commands",
