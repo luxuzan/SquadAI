@@ -52,6 +52,8 @@ namespace friendlyPMC.Components
 
         private string tactic = "default";
 
+        private float hadEnemy = 0f;
+
         public NavMeshPath NavMeshPath
         {
             get
@@ -209,10 +211,17 @@ namespace friendlyPMC.Components
 
                 grSupport = false;
 
+                if(hadEnemy > Time.time)
+                {
+                    return true;
+                }
+
                 return false;
             }
 
             if (InteractableObjects.IsTaker(botOwner_0)) return false;
+
+            hadEnemy = Time.time + 1f;
 
             return true;
         }
@@ -378,6 +387,12 @@ namespace friendlyPMC.Components
 
             Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
             Vector3 bossPosition = HasBoss() ? GetBoss().Position : botPosition;
+
+            if(!botOwner_0.Memory.HaveEnemy)
+            {
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.holdPosition, "enemy.None");
+            }
+
 
             if (request != null && request.BotRequestType == BotRequestType.wait)
             {
