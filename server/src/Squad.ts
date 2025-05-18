@@ -789,7 +789,6 @@ class friendlyPMC {
 					const list = dialogueController.getFriendList(sessionID);
 
 					const profile = profileHelper.getPmcProfile(sessionID);
-					const knightTrader = profile.TradersInfo["67768b19fa281ca31708b187"];
 
 					// Fika is removing the Squad from the friend list, so we need to add them back
 					let friend = this.squadBot.getChatBot();
@@ -814,9 +813,11 @@ class friendlyPMC {
 						}
 					});
 
-					if (knightTrader.disabled) {
+					if (!this.knightTrader.traderEnabled) {
 						return httpResponseUtil.getBody(list);
 					}
+
+					const knightTrader = profile.TradersInfo[this.knightTrader.traderId];
 
 					try {
 						const knightFriend = this.knightBot;
@@ -972,11 +973,6 @@ class friendlyPMC {
 
 		// add new traders to the database
 		this.knightTrader.AddToDb(tables);
-		objectForEach(saveServer.getProfiles(), profile => {
-			let knight = profile.characters.pmc.TradersInfo[this.knightTrader.traderBase._id];
-			knight.disabled = !this.knightTrader.traderSettings ? false : !this.knightTrader.traderSettings.enabled;
-			knight.unlocked = !this.knightTrader.traderSettings ? true : this.knightTrader.traderSettings.enabled;
-		});
 
 		// add new chat bots to the database
 		container.register<KnightChatBot>("KnightChatBot", KnightChatBot, {

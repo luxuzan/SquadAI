@@ -430,6 +430,26 @@ namespace friendlyPMC.Components
             }
             wantsToHeal = false;
 
+            // is under fire ? - try to get in cover
+            if (
+                !ordersAreReqroup && !botOwner_0.Memory.IsInCover &&
+                (
+                    (botOwner_0.Memory.HaveEnemy && !botOwner_0.Memory.GoalEnemy.IsVisible && (botOwner_0.Memory.IsUnderFire || base.method_12(2f))) ||
+                    (Enemy.Distance(botOwner_0) > Enemy.EnemyDistance.Close && commonLayer.IsBeingDamaged)
+                )
+            )
+            {
+                GetCoverPoint(botPosition, Props.coverSearchRadius);
+
+                if (customNavigationPoint_0 != null)
+                {
+                    if (botOwner_0.Memory.HaveEnemy && botOwner_0.Memory.GoalEnemy.CanShoot)
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.attackMoving, "goToCover");
+                    else
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "runToCover");
+                }
+            }
+
             AIBossPlayerLogic gclass363_0 = HasBoss() ? GetBoss().GetBossLogic() : null;
             bossUnderAttack = gclass363_0 != null ? gclass363_0.IsHitted : false;
 
@@ -512,8 +532,12 @@ namespace friendlyPMC.Components
                 }
             }
 
+            float lastSeenTime = botOwner_0.Memory.HaveEnemy ? Time.time - botOwner_0.Memory.GoalEnemy.PersonalLastSeenTime : Time.time;
             // check if the boss is under attack
-            if (!allyTactic && bossUnderAttack && (commonLayer.coverType == "close") && (!botOwner_0.Memory.HaveEnemy || !botOwner_0.Memory.GoalEnemy.IsVisible))
+            if (
+                !allyTactic && bossUnderAttack && (commonLayer.coverType == "close") &&
+                (!botOwner_0.Memory.HaveEnemy || (!botOwner_0.Memory.GoalEnemy.IsVisible && lastSeenTime < 2.5f))
+            )
             {
                 // - switch the bot's enemy to the one attacking the boss
                 BotOwner closestEnemy = HasBoss() ? GetBoss().ClosestEnemy() : null;
@@ -565,14 +589,18 @@ namespace friendlyPMC.Components
                 }
             }
 
-            // come here request during fights
-            if (request != null && request.BotRequestType == BotRequestType.followMe)
-                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:comeHere");
-
-            // go there request during fights
-            if (request != null && request.BotRequestType == BotRequestType.goToPoint)
+            if (request != null && (!botOwner_0.Memory.HaveEnemy || (!botOwner_0.Memory.GoalEnemy.IsVisible && lastSeenTime < 1.5f)))
             {
-                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:goCheck");
+                // move to front line request
+                if (request.BotRequestType == BotRequestType.goToPoint)
+                {
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:goCheck");
+                }
+                // come here request
+                else if (request.BotRequestType == BotRequestType.followMe)
+                {
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:comeHere");
+                }
             }
 
             if (botOwner_0.Memory.HaveEnemy && botOwner_0.Memory.GoalEnemy.Owner.IsRole(WildSpawnType.marksman))
