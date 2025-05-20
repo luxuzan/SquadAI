@@ -508,6 +508,10 @@ namespace friendlyPMC.Components
             settings.FileSettings.Aiming.BAD_SHOOTS_MAX = 2;
             settings.FileSettings.Aiming.BAD_SHOOTS_MIN = 1;
             settings.FileSettings.Aiming.FIRST_CONTACT_ADD_SEC = 0.01f;
+            // - hit disturbance settings
+            settings.FileSettings.Aiming.BASE_HIT_AFFECTION_DELAY_SEC = 0.2f;
+            settings.FileSettings.Aiming.BASE_HIT_AFFECTION_MAX_ANG = 10f;
+            settings.FileSettings.Aiming.BASE_HIT_AFFECTION_MIN_ANG = 2f;
 
 
             settings.FileSettings.Look.CAN_USE_LIGHT = true;
