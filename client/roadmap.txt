@@ -1,9 +1,6 @@
--- === 4.4.4 === ---:
- - #test - if zombies are seeing scav followers as enemies
- - x - improve performance of followers
- - x - fix not being able to actually disable the Knight trader when setting "enabled" to false in user/mods/friendlyPMC/traderKnight/settings.json
- - #test - improve how bots obey "there" and "come here" gesture whie in combat
-
+-- === 4.4.5 === ---:
+- #test - if zombies are seeing scav followers as enemies
+- fix case where fetching profile fails causing a crash in the bot spawning process
 -- === 4.5.0 === ---:
 - implement a Combat Mananger that help with team attack and team defense 
 --- === 4.6.0 === ---:

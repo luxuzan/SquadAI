@@ -361,9 +361,18 @@ namespace friendlyPMC.Patches
                 foreach (var aid in SpawnHelper.spawnMemberIds)
                 {
                     profileTasks.Add(FetchMemberProfile(aid, playerProfile, botCreator, side, type, @params).ContinueWith(dt =>
+                    {
+                        if (dt == null) return;
+
+                        if (dt.Status == TaskStatus.RanToCompletion && dt.Result != null)
                         {
-                            if (dt != null) profiles[aid] = dt.Result;
-                        }));
+                            profiles[aid] = dt.Result;
+                        }
+                        else
+                        {
+                            Modules.Logger.LogError($"Failed to fetch profile for AID: {aid}. Task status: {dt.Status}, Exception: {dt.Exception?.ToString()}");
+                        }
+                    }));
                 }
             }
 
