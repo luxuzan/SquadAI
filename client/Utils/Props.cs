@@ -73,6 +73,12 @@ namespace friendlyPMC.Utils
             WildSpawnType.followerBirdEye
         };
 
+        public static List<string> BossFriendsIds = new List<string> {
+            "1113579",
+            "1113580",
+            "1113581"
+        };
+
         public static List<WildSpawnType> ZombieTypes = new List<WildSpawnType> {
             WildSpawnType.infectedAssault,
             WildSpawnType.infectedCivil,

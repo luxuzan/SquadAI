@@ -549,6 +549,8 @@ namespace friendlyPMC.Components
 
             settings.FileSettings.Boss.EFFECT_REGENERATION_PER_MIN = 40f;
 
+            settings.FileSettings.Grenade.NO_RUN_FROM_AI_GRENADES = false;
+
             bot.Settings = settings;
 
             bot.ENEMY_LOOK_AT_ME = Mathf.Cos(settings.FileSettings.Mind.ENEMY_LOOK_AT_ME_ANG * 0.017453292f);

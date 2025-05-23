@@ -5,7 +5,7 @@ using friendlyPMC.Components.Tactics;
 using friendlyPMC.Modules;
 using friendlyPMC.Utils;
 using System;
-
+using System.Linq;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -388,7 +388,7 @@ namespace friendlyPMC.Components
             Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
             Vector3 bossPosition = HasBoss() ? GetBoss().Position : botPosition;
 
-            if(!botOwner_0.Memory.HaveEnemy)
+            if (!botOwner_0.Memory.HaveEnemy)
             {
                 return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.holdPosition, "enemy.None");
             }
@@ -478,37 +478,50 @@ namespace friendlyPMC.Components
             }
 
             // suppression fire request
-            if (!sniperTactic && request != null && request.BotRequestType == BotRequestType.suppressionFire)
+            if (request != null && request.BotRequestType == BotRequestType.suppressionFire)
             {
-                if (grSupport && grSuppressTime > Time.time)
+                if(sniperTactic)
                 {
-                    return guardLayer.GrenadierDecision();
-                }
-
-                grSupport = false;
-
-                // - guard(support) can use grenade launcher 
-                if ((botOwner_0.Brain.BaseBrain as FollowerBrain)?.defaultTactic == "Guard" && grSuppressTime < Time.time)
+                    request.Complete();
+                } 
+                else
                 {
-                    AICoreActionResultStruct<BotLogicDecision, StandardBrain>? launcherDecicion = guardLayer.CanDoGrenadierSuppressRequest(new Ray(request.Requester.Transform.position, request.Requester.LookDirection));
-
-                    if (launcherDecicion.HasValue)
+                    if (grSupport && grSuppressTime > Time.time)
                     {
-                        grSuppressTime = Time.time + 5f;
-                        grSupport = true;
-
-                        return launcherDecicion.Value;
+                        return guardLayer.GrenadierDecision();
                     }
-                }
 
-                AICoreActionResultStruct<BotLogicDecision, StandardBrain>? suppress = guardLayer.SuppressFire(false);
-                if (suppress.HasValue) return suppress.Value;
-                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(guardLayer.SuppressFallback(), "No Sup");
+                    grSupport = false;
+
+                    // - guard(support) can use grenade launcher 
+                    if ((botOwner_0.Brain.BaseBrain as FollowerBrain)?.defaultTactic == "Guard" && grSuppressTime < Time.time)
+                    {
+                        AICoreActionResultStruct<BotLogicDecision, StandardBrain>? launcherDecicion = guardLayer.CanDoGrenadierSuppressRequest(new Ray(request.Requester.Transform.position, request.Requester.LookDirection));
+
+                        if (launcherDecicion.HasValue)
+                        {
+                            grSuppressTime = Time.time + 5f;
+                            grSupport = true;
+
+                            return launcherDecicion.Value;
+                        }
+                    }
+
+                    AICoreActionResultStruct<BotLogicDecision, StandardBrain>? suppress = guardLayer.SuppressFire(false);
+                    if (suppress.HasValue) return suppress.Value;
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(guardLayer.SuppressFallback(), "No Sup");
+                }
+                
             }
 
             // throw grenade request
-            if (!sniperTactic && request != null && request.BotRequestType == BotRequestType.throwGrenade)
-                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.throwGrenadeFromPlace, "throwGrenadeRequest");
+            if (request != null && request.BotRequestType == BotRequestType.throwGrenade)
+            {
+                if (sniperTactic) 
+                    request.Complete();
+                else 
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.throwGrenadeFromPlace, "throwGrenadeRequest");
+            }
 
             // spread out request
             if (
@@ -604,18 +617,20 @@ namespace friendlyPMC.Components
                 }
             }
 
-            if (request != null && (!botOwner_0.Memory.HaveEnemy || (!botOwner_0.Memory.GoalEnemy.IsVisible && lastSeenTime < 1.5f)))
+            if (request != null && (request.BotRequestType == BotRequestType.goToPoint || request.BotRequestType == BotRequestType.followMe))
             {
-                // move to front line request
-                if (request.BotRequestType == BotRequestType.goToPoint)
+                if (!botOwner_0.Memory.HaveEnemy || !botOwner_0.Memory.GoalEnemy.IsVisible)
                 {
+                    commonLayer.OrderReset();
+                    // come here request
+                    if (request.BotRequestType == BotRequestType.followMe)
+                    {
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:comeHere");
+                    }
+                    // go check request
                     return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:goCheck");
-                }
-                // come here request
-                else if (request.BotRequestType == BotRequestType.followMe)
-                {
-                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:comeHere");
-                }
+                } else 
+                    request.Complete();
             }
 
             if (botOwner_0.Memory.HaveEnemy && botOwner_0.Memory.GoalEnemy.Owner.IsRole(WildSpawnType.marksman))

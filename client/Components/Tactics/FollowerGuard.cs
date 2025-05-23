@@ -527,7 +527,6 @@ namespace friendlyPMC.Components.Tactics
                 if (goalEnemy == null) return;
 
                 List<string> decisions = new List<string> {
-                    "relocateFast",
                     "getInCloseSlow",
                     "getInCloseFast",
                     "pushEnemy"
@@ -560,7 +559,7 @@ namespace friendlyPMC.Components.Tactics
                     float_11 = Time.time + Utils.Utils.Random(3f, 5f);
                     // switch back to primary weapon if we are not in a close combat situation
                     if (
-                        (!isclose && !decisions.Contains(decision.Reason)) ||
+                        (!isclose && (enemyDistant > Enemy.EnemyDistance.Mid || !decisions.Contains(decision.Reason))) ||
                         (isclose && !closeDecisions.Contains(decision.Reason))
                     )
                     {

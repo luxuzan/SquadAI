@@ -121,12 +121,20 @@ namespace friendlyPMC.Components.FollowerBossFollower
 
                 // come here request during fights
                 if (request != null && request.BotRequestType == BotRequestType.followMe)
-                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:comeHere");
+                {
+                    if (!botOwner_0.Memory.HaveEnemy || !botOwner_0.Memory.GoalEnemy.IsVisible)
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:comeHere");
+                    else
+                        request.Complete();
+                }
 
                 // go there request during fights
                 if (request != null && request.BotRequestType == BotRequestType.goToPoint)
                 {
-                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:goCheck");
+                    if (!botOwner_0.Memory.HaveEnemy || !botOwner_0.Memory.GoalEnemy.IsVisible)
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:goCheck");
+                    else
+                        request.Complete();
                 }
 
                 // do not pursue a marksman

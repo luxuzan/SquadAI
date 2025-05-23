@@ -1,6 +1,10 @@
 -- === 4.4.5 === ---:
 - #test - if zombies are seeing scav followers as enemies
-- fix case where fetching profile fails causing a crash in the bot spawning process
+- x - fix case where fetching profile fails causing a crash in the bot spawning process
+- x - improve when bot switches to shotgun
+- x - prevent team from rushing the enemy if one of them is about to throw a grenade or use the grenade launcher
+- x - fix seeing "view hideout" button when viewing the goons profiles
+- x - fix bots ignorning come here or that direction during combat
 -- === 4.5.0 === ---:
 - implement a Combat Mananger that help with team attack and team defense 
 --- === 4.6.0 === ---:
@@ -19,10 +23,11 @@
 
 
 ==================================================================================
-RELEASE NOTES (4.5.0):
-added "Followers trash talk" setting to configure the frequency at which followers will trash talk in combat
-fixed not being able to actually disable the Knight trader when setting "enabled" to false in user/mods/friendlyPMC/traderKnight/settings.json
-more performance improvements on the combat logic of followers
+RELEASE NOTES (4.4.5):
+fixed followers ignoring grenades from other followers (including from self)
+fixed seeeing "view hideout" button when viewing the Goons profiles
+fixed followers ignoring come here or that direction during combat
+some changes on when Support tactic switches to shotgun
 ==================================================================================
 
 OPTIONAL:
