@@ -623,6 +623,15 @@ namespace friendlyPMC.Components.Tactics
             if (dogFightState == BotDogFightStatus.dogFight)
             {
                 _reachedCover = false;
+                if (
+                    (botOwner_0.Brain.BaseBrain as FollowerBrain).defaultTactic.ToLower() == "marksman" &&
+                    botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EFT.InventoryLogic.EquipmentSlot.FirstPrimaryWeapon &&
+                    Utils.Enemy.Distance(botOwner_0) > Enemy.EnemyDistance.Mid
+                )
+                {
+                    botOwner_0.DogFight.DogFightState = BotDogFightStatus.shootFromPlace;
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.shootFromPlace, "cdgfp");
+                }
                 return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.dogFight, "cdg");
             }
 

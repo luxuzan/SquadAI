@@ -40,6 +40,7 @@ namespace friendlyPMC.Patches
 
             Utils.SpawnHelper.spawnMemberIds.Clear();
             Utils.SpawnHelper.spawnMemberIdsScav.Clear();
+            Utils.SpawnHelper.spawnMemberIdsBoss.Clear();
             // has members selected for spawn
             if (MainMenuControllerPatch.GroupPlayers != null)
             {
@@ -47,22 +48,18 @@ namespace friendlyPMC.Patches
                 {
                     if (player.Id == "677c4e0cc7a538c4210d4d47")
                     {
-                        Utils.Utils.FlagSet("spawnKnight", true);
+                        Utils.SpawnHelper.spawnMemberIdsBoss.Add(WildSpawnType.bossKnight);
                     }
                     else if (player.Id == "677c4e0cc7a538c4210d4d48")
                     {
-                        Utils.Utils.FlagSet("spawnBigPipe", true);
+                        SpawnHelper.spawnMemberIdsBoss.Add(WildSpawnType.followerBigPipe);
                     }
                     else if (player.Id == "677c4e0cc7a538c4210d4d49")
                     {
-                        Utils.Utils.FlagSet("spawnBirdEye", true);
+                        SpawnHelper.spawnMemberIdsBoss.Add(WildSpawnType.followerBirdEye);
                     }
                     else
                     {
-                        Utils.Utils.FlagSet("spawnKnight", false);
-                        Utils.Utils.FlagSet("spawnBigPipe", false);
-                        Utils.Utils.FlagSet("spawnBirdEye", false);
-
                         if (!settings.IsPmc)
                         {
                             if (Utils.SpawnHelper.ScavSquad) Utils.SpawnHelper.spawnMemberIdsScav.AddRange(MainMenuControllerPatch.GroupPlayers.Select(x => x.AccountId));
@@ -76,7 +73,7 @@ namespace friendlyPMC.Patches
             }
 
             // spawning with a Goon will turn bad guy flag on
-            if (Utils.Utils.FlagGet("spawnKnight") || Utils.Utils.FlagGet("spawnBigPipe") || Utils.Utils.FlagGet("spawnBirdEye"))
+            if (SpawnHelper.spawnMemberIdsBoss.Count > 0)
             {
                 badGuy = true;
                 Utils.Utils.FlagSet("isBadGuy", true);
@@ -115,10 +112,7 @@ namespace friendlyPMC.Patches
                                     {
                                         Utils.Utils.FlagSet("questGoons", true);
                                         // - when doing Goons quests, we reset any other companions
-                                        Utils.Utils.FlagSet("spawnKnight", false);
-                                        Utils.Utils.FlagSet("spawnBigPipe", false);
-                                        Utils.Utils.FlagSet("spawnBirdEye", false);
-
+                                        SpawnHelper.spawnMemberIdsBoss.Clear();
                                         // - when doing Goons quests, we are always bad guys
                                         Utils.Utils.FlagSet("isBadGuy", true);
                                         badGuy = true;
@@ -160,15 +154,15 @@ namespace friendlyPMC.Patches
                 {
                     if (companion == "bossKnight")
                     {
-                        Utils.Utils.FlagSet("spawnKnight", true);
+                        SpawnHelper.spawnMemberIdsBoss.Add(WildSpawnType.bossKnight);
                     }
                     else if (companion == "followerBigPipe")
                     {
-                        Utils.Utils.FlagSet("spawnBigPipe", true);
+                        SpawnHelper.spawnMemberIdsBoss.Add(WildSpawnType.followerBigPipe);
                     }
                     else if (companion == "followerBirdEye")
                     {
-                        Utils.Utils.FlagSet("spawnBirdEye", true);
+                        SpawnHelper.spawnMemberIdsBoss.Add(WildSpawnType.followerBirdEye);
                     }
 
                 });

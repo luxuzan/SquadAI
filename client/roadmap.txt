@@ -26,6 +26,7 @@
 RELEASE NOTES (4.4.5):
 fixed followers ignoring grenades from other followers (including from self)
 fixed seeeing "view hideout" button when viewing the Goons profiles
+fixed goons not spawning when doing map transition
 fixed followers ignoring come here or that direction during combat
 some changes on when Support tactic switches to shotgun
 ==================================================================================

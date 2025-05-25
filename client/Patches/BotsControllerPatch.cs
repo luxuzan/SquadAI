@@ -561,7 +561,7 @@ namespace friendlyPMC.Patches
 
                 }
 
-                if (Utils.Utils.FlagGet("spawnKnight"))
+                if (SpawnHelper.spawnMemberIdsBoss.Contains(WildSpawnType.bossKnight))
                 {
                     if (bossAlly.Profiles.Find(prf => prf.Info.Settings.Role == WildSpawnType.bossKnight) == null)
                     {
@@ -571,7 +571,7 @@ namespace friendlyPMC.Patches
                     }
                 }
 
-                if (Utils.Utils.FlagGet("spawnBigPipe"))
+                if (SpawnHelper.spawnMemberIdsBoss.Contains(WildSpawnType.followerBigPipe))
                 {
                     if (bossAlly.Profiles.Find(prf => prf.Info.Settings.Role == WildSpawnType.followerBigPipe) == null)
                     {
@@ -581,7 +581,7 @@ namespace friendlyPMC.Patches
                     }
                 }
 
-                if (Utils.Utils.FlagGet("spawnBirdEye"))
+                if (SpawnHelper.spawnMemberIdsBoss.Contains(WildSpawnType.followerBirdEye))
                 {
                     if (bossAlly.Profiles.Find(prf => prf.Info.Settings.Role == WildSpawnType.followerBirdEye) == null)
                     {
@@ -1003,13 +1003,13 @@ namespace friendlyPMC.Patches
                 spawnedPlayers.Add(playerBoss);
 
                 // prefetch follower profile data
-                if (friendlyPMC.botPrefetch.Value)
+                if (!HasFika() && friendlyPMC.botPrefetch.Value)
                 {
                     if (playerBoss.Player().Side != EPlayerSide.Savage)
                     {
-                        if (Utils.Utils.FlagGet("spawnKnight") || Utils.Utils.FlagGet("spawnBigPipe") || Utils.Utils.FlagGet("spawnBirdEye"))
+                        if (SpawnHelper.spawnMemberIdsBoss.Count > 0)
                         {
-                            if (!HasFika()) Instance?.PreFetchBossProfiles(playerBoss);
+                            Instance?.PreFetchBossProfiles(playerBoss);
                         }
                         else if (Utils.SpawnHelper.spawnMemberIds.Count > 0)
                         {
@@ -1060,7 +1060,9 @@ namespace friendlyPMC.Patches
                 // do not spawn the Goons if we are running with them
                 if (
                     wave.BossType == WildSpawnType.bossKnight &&
-                    (Utils.Utils.FlagGet("spawnKnight") || Utils.Utils.FlagGet("spawnBigPipe") || Utils.Utils.FlagGet("spawnBirdEye"))
+                    (SpawnHelper.spawnMemberIdsBoss.Contains(WildSpawnType.followerBigPipe) ||
+                     SpawnHelper.spawnMemberIdsBoss.Contains(WildSpawnType.followerBirdEye) ||
+                     SpawnHelper.spawnMemberIdsBoss.Contains(WildSpawnType.bossKnight))
                 )
                 {
                     wave.ShallSpawn = false;
@@ -1153,7 +1155,7 @@ namespace friendlyPMC.Patches
                 }, TaskScheduler.FromCurrentSynchronizationContext()).HandleExceptions();
 
             }
-            else if (Utils.Utils.FlagGet("spawnKnight") || Utils.Utils.FlagGet("spawnBigPipe") || Utils.Utils.FlagGet("spawnBirdEye"))
+            else if (SpawnHelper.spawnMemberIdsBoss.Count > 0)
             {
                 Modules.Logger.LogInfo("Start Boss Ally Spawn");
 
@@ -1170,13 +1172,13 @@ namespace friendlyPMC.Patches
                     try
                     {
                         WildSpawnType type = WildSpawnType.bossKnight;
-                        if (!Utils.Utils.FlagGet("spawnKnight"))
+                        if (!SpawnHelper.spawnMemberIdsBoss.Contains(WildSpawnType.bossKnight))
                         {
-                            if (Utils.Utils.FlagGet("spawnBigPipe"))
+                            if (SpawnHelper.spawnMemberIdsBoss.Contains(WildSpawnType.followerBigPipe))
                             {
                                 type = WildSpawnType.followerBigPipe;
                             }
-                            else if (Utils.Utils.FlagGet("spawnBirdEye"))
+                            else if (SpawnHelper.spawnMemberIdsBoss.Contains(WildSpawnType.followerBirdEye))
                             {
                                 type = WildSpawnType.followerBirdEye;
                             }

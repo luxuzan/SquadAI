@@ -145,6 +145,7 @@ class friendlyPMC {
 
 	private _raidGroups: { [key: string]: string[] } = {};
 	private _raidScavs: { [key: string]: IBotBase[] } = {};
+	private _raidBoses: { [key: string]: IBotBase[] } = {};
 
 	preSptLoad(container: DependencyContainer) {
 		this.dependencyContainer = container;
@@ -484,6 +485,14 @@ class friendlyPMC {
 					const conditionPromises: IBotBase[] = [];
 
 					for (const condition of info.Info.conditions) {
+						if (["bossKnight", "followerBigPipe", "followerBirdEye"].includes(condition.Role) && this._raidBoses[sessionID]) {
+							const existingBot = this._raidBoses[sessionID].find(b => b.Info.Settings.Role == condition.Role);
+							if (existingBot) {
+								conditionPromises.push(existingBot);
+								continue;
+							}
+						}
+
 						const raidSettings = botController["getMostRecentRaidSettings"]();
 
 						const botGenerationDetails = botController["getBotGenerationDetailsForWave"](condition, pmcProfile, false, raidSettings, botController["botConfig"].presetBatch[condition.Role], botController["botHelper"].isBotPmc(condition.Role));
@@ -687,6 +696,9 @@ class friendlyPMC {
 						if (!botGenerationDetails.isPmc && !["bossKnight", "followerBigPipe", "followerBirdEye"].includes(condition.Role)) {
 							this._raidScavs[sessionID] = this._raidScavs[sessionID] || [];
 							this._raidScavs[sessionID].push(bot);
+						} else if (["bossKnight", "followerBigPipe", "followerBirdEye"].includes(condition.Role)) {
+							this._raidBoses[sessionID] = this._raidBoses[sessionID] || [];
+							this._raidBoses[sessionID].push(bot);
 						}
 
 						conditionPromises.push(bot);
@@ -752,6 +764,7 @@ class friendlyPMC {
 					this.squadBot.clearRaidSquad(sessionID);
 					this._raidGroups[sessionID] = [];
 					this._raidScavs[sessionID] = [];
+					this._raidBoses[sessionID] = [];
 					return httpResponseUtil.emptyResponse();
 				}),
 
@@ -759,6 +772,7 @@ class friendlyPMC {
 					this.squadBot.clearRaidSquad(sessionID);
 					this._raidGroups[sessionID] = [];
 					this._raidScavs[sessionID] = [];
+					this._raidBoses[sessionID] = [];
 					this.squadBot.recruitNotice(sessionID);
 					return httpResponseUtil.emptyResponse();
 				}),
@@ -1089,6 +1103,7 @@ class friendlyPMC {
 		this.squadBot.clearAutoRaidSquad(sessionID);
 		this._raidGroups[sessionID] = [];
 		this._raidScavs[sessionID] = [];
+		this._raidBoses[sessionID] = [];
 
 		const result = this.originalGameStart(url, info, sessionID);
 		const profile = this.profileHelper.getPmcProfile(sessionID);

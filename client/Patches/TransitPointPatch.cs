@@ -31,6 +31,7 @@ namespace friendlyPMC.Patches
 
             Utils.SpawnHelper.spawnMemberIdsScav.Clear();
             Utils.SpawnHelper.spawnMemberIds.Clear();
+            Utils.SpawnHelper.spawnMemberIdsBoss.Clear();
 
             foreach (IPlayer player in groupPlayers)
             {
@@ -41,9 +42,16 @@ namespace friendlyPMC.Patches
                     {
                         BotOwner bot = follower.GetBot();
 
-                        if (follower != null && !bot.IsDead && (follower.IsSquadMate || Utils.Props.BossFollowersType.Contains(bot.Profile.Info.Settings.Role)))
+                        if (follower != null && !bot.IsDead &&
+                            (
+                                follower.IsSquadMate ||
+                                (Utils.Props.BossFollowersType.Contains(bot.Profile.Info.Settings.Role) && !Utils.Utils.FlagGet("questGoons"))
+                            )
+                        )
                         {
                             InfoClass info = bot.Profile.Info;
+
+                            bool isBoss = Utils.Props.BossFollowersType.Contains(bot.Profile.Info.Settings.Role);
 
                             GClass1952 playerVisualization = new GClass1952(new GClass1339
                             {
@@ -77,6 +85,7 @@ namespace friendlyPMC.Patches
                             }));
 
                             if (player.Profile.Side == EPlayerSide.Savage) Utils.SpawnHelper.spawnMemberIdsScav.Add(bot.AccountId);
+                            else if (isBoss) Utils.SpawnHelper.spawnMemberIdsBoss.Add(bot.Profile.Info.Settings.Role);
                             else Utils.SpawnHelper.spawnMemberIds.Add(bot.AccountId);
 
                             Modules.Logger.LogInfo("Transitioning with " + bot.Profile.Nickname);
