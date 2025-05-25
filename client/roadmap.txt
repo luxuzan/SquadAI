@@ -28,6 +28,7 @@ fixed followers ignoring grenades from other followers (including from self)
 fixed seeeing "view hideout" button when viewing the Goons profiles
 fixed goons not spawning when doing map transition
 fixed followers ignoring come here or that direction during combat
+fixed an issue with raid end messages where if a follower sent you a message and then you changed his name, if you would read his message again it would change the name back to the original one
 some changes on when Support tactic switches to shotgun
 ==================================================================================
 
