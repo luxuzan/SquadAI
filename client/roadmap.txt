@@ -1,8 +1,8 @@
 -- === 4.4.6 === ---:
 - x - fix issue with followers droping items randomly
-- investigate issue with followers not spawning during transition from custom to interchange
+- x - investigate issue with followers not spawning during transition from custom to interchange (changing spawn points fixes this)
 - fix issue with same team bots turning hostile when doing transits
-- spawn in the "Coop" spawn point when spawning with followers - expose this as configuration option
+- x -spawn in the "Coop" spawn point when spawning with followers - expose this as configuration option
 -- === 4.5.0 === ---:
 - implement a Combat Mananger that help with team attack and team defense 
 --- === 4.6.0 === ---:
@@ -23,7 +23,7 @@
 ==================================================================================
 RELEASE NOTES (4.4.6):
 fixed an issue with followers dropping items randomly in some cases
-fixed issue with same faction bots turning hostile when doing multiple transits (including Rogues)
+fixed issue with same faction bots (including Rogues) turning hostile when doing multiple transits
 when spawning with followers, you will now spawn in the "Coop" spawn points instead of normal player points. This can be disabled from the configuration menu
 ==================================================================================
 
