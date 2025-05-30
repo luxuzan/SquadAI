@@ -105,6 +105,8 @@ namespace friendlyPMC
 
         public Dictionary<string, string> botTalk { get; set; }
 
+        public Dictionary<string, string> spawnPoint { get; set; }
+
         // used only by BE
         public string[] returnItems { get; set; }
         public string[] returnItemsDeath { get; set; }
@@ -113,7 +115,7 @@ namespace friendlyPMC
         public string[] friendlyEscaped { get; set; }
     }
 
-    [BepInPlugin("xyz.pit.friendlypmc", "friendlyPMC", "4.4.5")]
+    [BepInPlugin("xyz.pit.friendlypmc", "friendlyPMC", "4.4.6")]
     [BepInDependency("xyz.drakia.bigbrain")]
     public class friendlyPMC : BaseUnityPlugin
     {
@@ -151,6 +153,7 @@ namespace friendlyPMC
 
         public static ConfigEntry<int> patrolRadius;
 
+        public static ConfigEntry<bool> spawnPoint;
 
         public static ConfigEntry<KeyboardShortcut> pingKey;
         public static ConfigEntry<int> pingTime;
@@ -225,10 +228,12 @@ namespace friendlyPMC
             new BulletImpactPatch().Enable();
             new PlayerSayPatch().Enable();
             new GamePlayerOwnerPatch().Enable();
+
             // patch bot equipment to prevent looting companions
             new UnlootableComponentPatch().Enable();
             new ModRaidModdablePatch().Enable();
             new ItemSpecificationPanelPatch().Enable();
+
             // raid patches to help with questing, having bots as being friends and part of the same group, and sending config changes to the server
             new RaidStartPatch().Enable();
             new MainMenuControllerPatch().Enable();
@@ -239,12 +244,20 @@ namespace friendlyPMC
             new MatchMakerAcceptScreenPatch().Enable();
             new GClass3497PlayerRemovePatch().Enable();
             new MatchMakerSelectionLocationScreenPatch().Enable();
+            new SelectSpawnPointPatch().Enable();
+
+            // transit paches
+            new TransitPointPatch().Enable();
+            new MatchmakerTimeHasComeShowPatch().Enable();
+
             // quests related patches
             new GClass1999KillPatch().Enable();
             new PlayerKilledPatch().Enable();
             new ConditionCounterPatch().Enable();
+
             // follower progress patches
             new PlayerShotPatch().Enable();
+
             // social related patches to help with refreshing the list of friends when a quest is completed
             new SocialNetworkClassPatch().Enable();
             new SocialNetworkClassSendPatch().Enable();
@@ -256,17 +269,16 @@ namespace friendlyPMC
             new OtherPlayerProfileScreenPatch().Enable();
             new OtherPlayerProfileScreenClosePatch().Enable();
 
-
             // attempt to patch some sain methods
-            SAINPatch.PatchSAINIfInstalled(harmony);
+            //SAINPatch.PatchSAINIfInstalled(harmony); - not actually active until SAIN is released
             // attempt to patch some questing methods
             QuestingPatch.PatchQuestingIfInstalled(harmony);
             // patch Donuts to prevent despawning
             DonutsPatch.PatchDonutsIfInstalled(harmony);
 
-            // transit paches
-            new TransitPointPatch().Enable();
-            new MatchmakerTimeHasComeShowPatch().Enable();
+            // fix patches
+            new RotateClampPatch().Enable();
+            new TurnLightOffPatch().Enable();
         }
 
 
@@ -328,6 +340,8 @@ namespace friendlyPMC
             botPrefetch = Config.Bind("", "18 " + optionsLang.botPrefetch["Name"], true, new ConfigDescription(optionsLang.botPrefetch["Description"], null, new ConfigurationManagerAttributes { Order = -1008 }));
 
             botTalk = Config.Bind("", "19 " + optionsLang.botTalk["Name"], 100, new ConfigDescription(optionsLang.botTalk["Description"], new AcceptableValueRange<int>(0, 100), new ConfigurationManagerAttributes { Order = -1009 }));
+
+            spawnPoint = Config.Bind("", "20 " + optionsLang.spawnPoint["Name"], true, new ConfigDescription(optionsLang.spawnPoint["Description"], null, new ConfigurationManagerAttributes { Order = -1010 }));
 
             Config.SaveOnConfigSet = true;
             Config.Save();

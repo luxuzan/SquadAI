@@ -206,6 +206,7 @@
     <Compile Include="Patches\ConditionCounterPatch.cs" />
     <Compile Include="Patches\DonutsPatch.cs" />
     <Compile Include="Patches\ExUsecBrainPatch.cs" />
+    <Compile Include="Patches\FixesPatch.cs" />
     <Compile Include="Patches\GestureMenuPatch.cs" />
     <Compile Include="Patches\GrenadeThrowPatch.cs" />
     <Compile Include="Patches\HearingSensorPatch.cs" />

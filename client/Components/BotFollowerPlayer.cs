@@ -386,7 +386,7 @@ namespace friendlyPMC.Components
             settings.FileSettings.Mind.CAN_TAKE_ANY_ITEM = true;
             settings.FileSettings.Mind.CAN_TAKE_ITEMS = true;
             settings.FileSettings.Mind.CAN_THROW_REQUESTS = true;
-            settings.FileSettings.Mind.CAN_DROP_ITEMS = true;
+            settings.FileSettings.Mind.CAN_DROP_ITEMS = false; // prevent bot from dropping items randomly
             settings.FileSettings.Mind.CAN_USE_MEDS = true;
             settings.FileSettings.Mind.MEDS_ONLY_SAFE_CONTAINER = false;
             settings.FileSettings.Mind.SURGE_KIT_ONLY_SAFE_CONTAINER = false;

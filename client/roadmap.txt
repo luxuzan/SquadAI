@@ -1,10 +1,8 @@
--- === 4.4.5 === ---:
-- #test - if zombies are seeing scav followers as enemies
-- x - fix case where fetching profile fails causing a crash in the bot spawning process
-- x - improve when bot switches to shotgun
-- x - prevent team from rushing the enemy if one of them is about to throw a grenade or use the grenade launcher
-- x - fix seeing "view hideout" button when viewing the goons profiles
-- x - fix bots ignorning come here or that direction during combat
+-- === 4.4.6 === ---:
+- x - fix issue with followers droping items randomly
+- investigate issue with followers not spawning during transition from custom to interchange
+- fix issue with same team bots turning hostile when doing transits
+- spawn in the "Coop" spawn point when spawning with followers - expose this as configuration option
 -- === 4.5.0 === ---:
 - implement a Combat Mananger that help with team attack and team defense 
 --- === 4.6.0 === ---:
@@ -23,13 +21,10 @@
 
 
 ==================================================================================
-RELEASE NOTES (4.4.5):
-fixed followers ignoring grenades from other followers (including from self)
-fixed seeeing "view hideout" button when viewing the Goons profiles
-fixed goons not spawning when doing map transition
-fixed followers ignoring come here or that direction during combat
-fixed an issue with raid end messages where if a follower sent you a message and then you changed his name, if you would read his message again it would change the name back to the original one
-some changes on when Support tactic switches to shotgun
+RELEASE NOTES (4.4.6):
+fixed an issue with followers dropping items randomly in some cases
+fixed issue with same faction bots turning hostile when doing multiple transits (including Rogues)
+when spawning with followers, you will now spawn in the "Coop" spawn points instead of normal player points. This can be disabled from the configuration menu
 ==================================================================================
 
 OPTIONAL:

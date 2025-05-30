@@ -17,6 +17,7 @@ using EFT.UI;
 using System.Threading.Tasks;
 using GPUInstancer;
 using TMPro;
+using EFT.Game.Spawning;
 
 namespace friendlyPMC.Patches
 {
@@ -508,6 +509,27 @@ namespace friendlyPMC.Patches
 
             }, TaskScheduler.FromCurrentSynchronizationContext()).HandleExceptions();
 
+        }
+    }
+
+    internal class SelectSpawnPointPatch : ModulePatch
+    {
+        protected override MethodBase GetTargetMethod()
+        {
+            return AccessTools.Method(typeof(SpawnSystemClass), "SelectSpawnPoint");
+        }
+        [PatchPrefix]
+        private static void PatchPrefix(ref ESpawnCategory category, EPlayerSide side, string groupId, string teamId, IPlayer person, string infiltration, string profileId)
+        {
+            if (!friendlyPMC.spawnPoint.Value) return;
+            // switch to coop mode if the player has followers
+            if (category == ESpawnCategory.Player && person == null)
+            {
+                if (SpawnHelper.spawnMemberIds.Count > 0 || SpawnHelper.spawnMemberIdsBoss.Count > 0)
+                {
+                    category = ESpawnCategory.Coop;
+                }
+            }
         }
     }
 }
