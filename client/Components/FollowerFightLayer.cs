@@ -245,6 +245,10 @@ namespace friendlyPMC.Components
         {
             commonLayer.OrdersChanged();
         }
+        public void OrdersReset()
+        {
+            commonLayer.OrderReset();
+        }
 
         public AICoreActionResultStruct<BotLogicDecision, StandardBrain> DefendPosition(Vector3 interestPosition)
         {
@@ -621,7 +625,6 @@ namespace friendlyPMC.Components
             {
                 if (!botOwner_0.Memory.HaveEnemy || !botOwner_0.Memory.GoalEnemy.IsVisible)
                 {
-                    commonLayer.OrderReset();
                     // come here request
                     if (request.BotRequestType == BotRequestType.followMe)
                     {

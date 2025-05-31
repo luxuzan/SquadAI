@@ -157,7 +157,7 @@ namespace friendlyPMC.Components.BossFollower
             }
 
             // do not go after distant enemies
-            if (Utils.Enemy.Distance(botOwner_0) >= Utils.Enemy.EnemyDistance.Distant)
+            if (Utils.Enemy.Distance(botOwner_0) >= Utils.Enemy.EnemyDistance.Far)
             {
                 return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.CoverToCover, "coverBoss");
             }

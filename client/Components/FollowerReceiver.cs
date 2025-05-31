@@ -360,6 +360,8 @@ namespace friendlyPMC.Components
                     {
                         botOwner_0.Gesture.TryGestus(EInteraction.NoGesture, false);
                     }
+
+                    if (botOwner_0.Memory.HaveEnemy) (botOwner_0.Brain.BaseBrain as FollowerBrain).BossOrdersReset();
                 }
                 return;
             }
@@ -654,6 +656,7 @@ namespace friendlyPMC.Components
                         botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, false);
                     }
                 }
+                (botOwner_0.Brain.BaseBrain as FollowerBrain).BossOrdersReset();
                 return;
             }
             // on Get Back follow at a distance
@@ -690,6 +693,8 @@ namespace friendlyPMC.Components
                 {
                     botOwner_0.BotRequestController.TrySayNegative(requester, gclass.BotRequestType);
                 }
+
+                (botOwner_0.Brain.BaseBrain as FollowerBrain).BossOrdersReset();
                 return;
             }
             // on Follow Me reset to follower patrol
@@ -752,6 +757,7 @@ namespace friendlyPMC.Components
 
                         if (isClose) botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, false);
                     }
+                    (botOwner_0.Brain.BaseBrain as FollowerBrain).BossOrdersReset();
                 }
                 return;
             }
@@ -780,6 +786,7 @@ namespace friendlyPMC.Components
                     {
                         if (isClose) botOwner_0.BotTalk.TrySay(EPhraseTrigger.Going, false);
                     }
+                    (botOwner_0.Brain.BaseBrain as FollowerBrain).BossOrdersReset();
                 }
                 // else move somewhere in front of the player
                 else

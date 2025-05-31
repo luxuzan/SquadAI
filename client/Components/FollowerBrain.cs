@@ -603,6 +603,14 @@ namespace friendlyPMC.Components
             }
         }
 
+        public virtual void BossOrdersReset()
+        {
+            if (fightLayer != null)
+            {
+                fightLayer.OrdersReset();
+            }
+        }
+
         private void SetGrenadierSelector()
         {
             try

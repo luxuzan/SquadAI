@@ -270,15 +270,18 @@ namespace friendlyPMC
             new OtherPlayerProfileScreenClosePatch().Enable();
 
             // attempt to patch some sain methods
-            //SAINPatch.PatchSAINIfInstalled(harmony); - not actually active until SAIN is released
+            SAINPatch.PatchSAINIfInstalled(harmony); 
             // attempt to patch some questing methods
-            QuestingPatch.PatchQuestingIfInstalled(harmony);
+            // QuestingPatch.PatchQuestingIfInstalled(harmony); - QuestingBots not yet released
             // patch Donuts to prevent despawning
             DonutsPatch.PatchDonutsIfInstalled(harmony);
 
             // fix patches
-            new RotateClampPatch().Enable();
-            new TurnLightOffPatch().Enable();
+            if (!SAINPatch.IsSAINInstalled())
+            {
+                new RotateClampPatch().Enable();
+                new TurnLightOffPatch().Enable();
+            }
         }
 
 

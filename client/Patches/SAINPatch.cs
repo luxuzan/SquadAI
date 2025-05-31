@@ -74,7 +74,10 @@ namespace friendlyPMC.Patches
 
                 if (SAINEnableClass != null)
                 {
-                    harmony.Patch(AccessTools.Method(SAINEnableClass, "isBotExcluded"), new HarmonyMethod(typeof(SAINPatch), nameof(PatchisBotExcluded)));
+                    harmony.Patch(AccessTools.Method(SAINEnableClass, "IsBotExcluded"), new HarmonyMethod(typeof(SAINPatch).GetMethod(nameof(PatchisBotExcluded), BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance)));
+
+                    harmony.Patch(AccessTools.Method(SAINEnableClass, "IsSAINDisabledForBot"), new HarmonyMethod(typeof(SAINPatch).GetMethod(nameof(PatchisBotExcluded), BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance)));
+                    
                 }
 
                 if (enemyTalk != null)

@@ -25,6 +25,7 @@ RELEASE NOTES (4.4.6):
 fixed an issue with followers dropping items randomly in some cases
 fixed issue with same faction bots (including Rogues) turning hostile when doing multiple transits
 when spawning with followers, you will now spawn in the "Coop" spawn points instead of normal player points. This can be disabled from the configuration menu
+made updates to have the mod work with the latest unreleased SAIN - this does not quarantee things are yet stable, but so far it looks ok
 ==================================================================================
 
 OPTIONAL:
