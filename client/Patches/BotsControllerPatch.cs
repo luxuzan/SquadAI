@@ -1257,7 +1257,12 @@ namespace friendlyPMC.Patches
             try
             {
                 if (!raidTransit) RequestHandler.GetJson("/singleplayer/pitraidend");
-                else Utils.Utils.FlagSet("RaidTransit", true);
+                else
+                {
+                    Utils.Utils.FlagSet("RaidTransit", true);
+                    Utils.Utils.FlagSet("isBadGuy", friendlyPMC.badGuy.Value);
+                    Utils.Utils.FlagSet("friendlyPMC", friendlyPMC.friendlyPMCFLAG.Value);
+                }
             }
             catch (Exception ex)
             {

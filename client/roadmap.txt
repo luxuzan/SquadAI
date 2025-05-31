@@ -1,7 +1,7 @@
 -- === 4.4.6 === ---:
 - x - fix issue with followers droping items randomly
 - x - investigate issue with followers not spawning during transition from custom to interchange (changing spawn points fixes this)
-- fix issue with same team bots turning hostile when doing transits
+- x - fix issue with same team bots turning hostile when doing transits
 - x -spawn in the "Coop" spawn point when spawning with followers - expose this as configuration option
 -- === 4.5.0 === ---:
 - implement a Combat Mananger that help with team attack and team defense 

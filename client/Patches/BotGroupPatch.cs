@@ -58,7 +58,7 @@ namespace friendlyPMC.Patches
             bool isAPlayerGroup = BossPlayers.IsBossGroup(__instance.Id);
             BotsGroup bossGroup = plBoss != null ? plBoss.bossGroup : null;
 
-            bool isInitialCause = (cause == EBotEnemyCause.initial || cause == EBotEnemyCause.AddNewMember || cause == EBotEnemyCause.warn || cause == EBotEnemyCause.addBotNoGroup);
+            bool isInitialCause = cause == EBotEnemyCause.initial || cause == EBotEnemyCause.AddNewMember || cause == EBotEnemyCause.warn || cause == EBotEnemyCause.addBotNoGroup || (cause == EBotEnemyCause.initCauseEnemy && !isAPlayerGroup);
 
             bool badGuy = Utils.Utils.FlagGet("isBadGuy");
 
