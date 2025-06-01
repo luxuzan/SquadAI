@@ -38,6 +38,8 @@ namespace friendlyPMC.Components.BossFollower
         protected FollowerPusherLayer pusherLayer;
         protected FollowerGuard guardLayer;
 
+        private float hadEnemy = 0f;
+
         public KnightFightLayer(BotOwner bot, int priority) : base(bot, priority)
         {
             pusherLayer = new FollowerPusherLayer(bot, priority);
@@ -93,6 +95,11 @@ namespace friendlyPMC.Components.BossFollower
                     botOwner_0.BotRequestController.CurRequest.Complete();
                 }
 
+                if (hadEnemy > Time.time)
+                {
+                    return true;
+                }
+
                 return false;
             }
 
@@ -101,6 +108,8 @@ namespace friendlyPMC.Components.BossFollower
                 bool_15 = true;
                 botOwner_0.Brain.BaseBrain.OnLayerChangedTo += OnLayerChanged;
             }
+
+            hadEnemy = Time.time + 1f;
 
             return true;
         }
@@ -139,6 +148,11 @@ namespace friendlyPMC.Components.BossFollower
 
         public override AICoreActionResultStruct<BotLogicDecision, StandardBrain> GetDecision()
         {
+            if (!botOwner_0.Memory.HaveEnemy)
+            {
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.holdPosition, "enemy.None");
+            }
+
             // is in dogfight?
             AICoreActionResultStruct<BotLogicDecision, StandardBrain>? aicoreActionResultStruct = commonLayer.DogFight(out customNavigationPoint_0);
             if (aicoreActionResultStruct != null) return (AICoreActionResultStruct<BotLogicDecision, StandardBrain>)aicoreActionResultStruct;

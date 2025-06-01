@@ -19,6 +19,8 @@ namespace friendlyPMC.Components.FollowerBossFollower
         private FollowerCommonLayer followerCommonLayer;
         private FollowerHolderLayer holderLayer;
 
+        private float hadEnemy = 0f;
+
         protected bool ordersChanged
         {
             get
@@ -47,9 +49,14 @@ namespace friendlyPMC.Components.FollowerBossFollower
                     botOwner_0.BotRequestController.CurRequest.Complete();
                 }
 
+                if (hadEnemy > Time.time)
+                {
+                    return true;
+                }
+
                 return false;
             }
-
+            hadEnemy = Time.time + 1f;
             return true;
         }
 
@@ -77,6 +84,12 @@ namespace friendlyPMC.Components.FollowerBossFollower
 
         public override AICoreActionResultStruct<BotLogicDecision, StandardBrain> GetDecision()
         {
+            
+            if (!botOwner_0.Memory.HaveEnemy)
+            {
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.holdPosition, "enemy.None");
+            }
+
             try
             {
                 BotRequest request = botOwner_0.BotRequestController.CurRequest;

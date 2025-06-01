@@ -611,120 +611,141 @@ namespace friendlyPMC.Components.Tactics
         {
             navpoint = null;
 
-            if (!botOwner_0.Memory.HaveEnemy || !botOwner_0.Memory.GoalEnemy.Person.HealthController.IsAlive) return null;
+            string tracer = "#1";
 
-            EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
-            Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
-
-            if (goalEnemy.Distance < 18f && goalEnemy.Distance > botOwner_0.Settings.FileSettings.Mind.DOG_FIGHT_IN && goalEnemy.IsVisible)
-                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.DogFight, "cdg");
-
-            var dogFightState = botOwner_0.DogFight.DogFightState;
-            if (dogFightState == BotDogFightStatus.dogFight)
+            try
             {
-                _reachedCover = false;
-                if (
-                    (botOwner_0.Brain.BaseBrain as FollowerBrain).defaultTactic.ToLower() == "marksman" &&
-                    botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EFT.InventoryLogic.EquipmentSlot.FirstPrimaryWeapon &&
-                    Utils.Enemy.Distance(botOwner_0) > Enemy.EnemyDistance.Mid
-                )
+                if (!botOwner_0.Memory.HaveEnemy || botOwner_0.Memory.GoalEnemy.Person == null || !botOwner_0.Memory.GoalEnemy.Person.HealthController.IsAlive) return null;
+
+                EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
+                Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
+
+                tracer = "#2";
+
+                if (goalEnemy.Distance < 18f && goalEnemy.Distance > botOwner_0.Settings.FileSettings.Mind.DOG_FIGHT_IN && goalEnemy.IsVisible)
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.DogFight, "cdg");
+
+                tracer = "#3";
+
+                var dogFightState = botOwner_0.DogFight?.DogFightState;
+                if (dogFightState == BotDogFightStatus.dogFight)
                 {
-                    botOwner_0.DogFight.DogFightState = BotDogFightStatus.shootFromPlace;
+                    _reachedCover = false;
+                    if (
+                        (botOwner_0.Brain.BaseBrain as FollowerBrain).defaultTactic.ToLower() == "marksman" &&
+                        botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EFT.InventoryLogic.EquipmentSlot.FirstPrimaryWeapon &&
+                        Utils.Enemy.Distance(botOwner_0) > Enemy.EnemyDistance.Mid
+                    )
+                    {
+                        botOwner_0.DogFight.DogFightState = BotDogFightStatus.shootFromPlace;
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.shootFromPlace, "cdgfp");
+                    }
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.dogFight, "cdg");
+                }
+
+                tracer = "#4";
+
+                AICoreActionResultStruct<BotLogicDecision, StandardBrain>? aicoreActionResultStruct = InFightLogic();
+
+                if (aicoreActionResultStruct.HasValue)
+                {
+                    _reachedCover = false;
+                    return aicoreActionResultStruct.Value;
+                }
+
+                bool covertried = false;
+                Enemy.EnemyDistance enemyDistance = Enemy.Distance(botOwner_0);
+
+                tracer = "#5";
+
+                // Check if the enemy is visible and can be shot
+                if (goalEnemy.IsVisible && goalEnemy.CanShoot)
+                {
+
+                    float head = GetPartHP(EBodyPart.Head);
+                    float chest = GetPartHP(EBodyPart.Chest);
+                    float stomach = GetPartHP(EBodyPart.Stomach);
+                    float leftLeg = GetPartHP(EBodyPart.LeftLeg);
+                    float rightLeg = GetPartHP(EBodyPart.RightLeg);
+                    float leftArm = GetPartHP(EBodyPart.LeftArm);
+                    float rightArm = GetPartHP(EBodyPart.RightArm);
+
+                    tracer = "#6";
+
+                    float lowest = Mathf.Min(head, chest, stomach, leftLeg, rightLeg, leftArm, rightArm);
+
+                    bool isClose = enemyDistance < Enemy.EnemyDistance.Mid;
+                    bool isMid = !isClose;
+
+                    bool critical = lowest < 30f;
+                    bool injured = lowest < 60f && Time.time - LastTimeHit < 2f;
+                    tracer = "#7";
+                    //  - retreat as we are getting damaged
+                    if (critical || (injured && isClose))
+                    {
+                        // -- find cover point behind
+                        customNavigationPoint_2 = GetClosestSafeCoverPoint(botPosition);
+                        covertried = true;
+                        // -- found nothing, fallback to any cover
+                        if (customNavigationPoint_2 == null)
+                        {
+                            ResetTimer("coverTimer_2");
+                            customNavigationPoint_2 = Covers.GetClosestCoverPoint(botOwner_0, botPosition, coverSearchRadius);
+                        }
+
+                        navpoint = customNavigationPoint_2;
+
+                        if (navpoint != null)
+                        {
+                            // -- critical damage and enemy has enough distance, run for cover
+                            if (critical && enemyDistance > Enemy.EnemyDistance.VeryClose)
+                            {
+                                _reachedCover = false;
+                                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "damageCritical");
+                            }
+                            else
+                            {
+                                // -- else retreat while shooting
+                                if (!goalEnemy.IsVisible) botOwner_0.Steering.LookToPoint(goalEnemy.GetCenterPart());
+                                _reachedCover = false;
+                                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.attackRetreat, "backOff");
+                            }
+                        }
+                    }
+                }
+                tracer = "#8";
+
+                // nowhere to go, keep shooting
+                if (dogFightState == BotDogFightStatus.shootFromPlace)
+                {
+                    _reachedCover = false;
                     return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.shootFromPlace, "cdgfp");
                 }
-                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.dogFight, "cdg");
-            }
-
-            AICoreActionResultStruct<BotLogicDecision, StandardBrain>? aicoreActionResultStruct = InFightLogic();
-
-            if (aicoreActionResultStruct != null)
-            {
-                _reachedCover = false;
-                return aicoreActionResultStruct.Value;
-            }
-
-            bool covertried = false;
-            Enemy.EnemyDistance enemyDistance = Enemy.Distance(botOwner_0);
-
-            // Check if the enemy is visible and can be shot
-            if (botOwner_0.Memory.GoalEnemy.IsVisible && botOwner_0.Memory.GoalEnemy.CanShoot)
-            {
-
-                float head = GetPartHP(EBodyPart.Head);
-                float chest = GetPartHP(EBodyPart.Chest);
-                float stomach = GetPartHP(EBodyPart.Stomach);
-                float leftLeg = GetPartHP(EBodyPart.LeftLeg);
-                float rightLeg = GetPartHP(EBodyPart.RightLeg);
-                float leftArm = GetPartHP(EBodyPart.LeftArm);
-                float rightArm = GetPartHP(EBodyPart.RightArm);
-
-                float lowest = Mathf.Min(head, chest, stomach, leftLeg, rightLeg, leftArm, rightArm);
-
-                bool isClose = enemyDistance < Enemy.EnemyDistance.Mid;
-                bool isMid = !isClose;
-
-                bool critical = lowest < 30f;
-                bool injured = lowest < 60f && Time.time - LastTimeHit < 2f;
-
-                //  - retreat as we are getting damaged
-                if (critical || (injured && isClose))
+                tracer = "#9";
+                if (goalEnemy.IsVisible && goalEnemy.VisibleOnlyBySense == EEnemyPartVisibleType.Visible && goalEnemy.CanShoot)
                 {
-                    // -- find cover point behind
-                    customNavigationPoint_2 = GetClosestSafeCoverPoint(botPosition);
-                    covertried = true;
-                    // -- found nothing, fallback to any cover
-                    if (customNavigationPoint_2 == null)
+                    // try to shoot while moving to some cover
+                    if (!covertried)
                     {
-                        ResetTimer("coverTimer_2");
-                        customNavigationPoint_2 = Covers.GetClosestCoverPoint(botOwner_0, botPosition, coverSearchRadius);
-                    }
-
-                    navpoint = customNavigationPoint_2;
-
-                    if (navpoint != null)
-                    {
-                        // -- critical damage and enemy has enough distance, run for cover
-                        if (critical && enemyDistance > Enemy.EnemyDistance.VeryClose)
+                        customNavigationPoint_2 = GetClosestCoverPoint(botPosition, Utils.Props.nearSearchRadius);
+                        // check that customNavigationPoint_2 is on relative same height position
+                        if (customNavigationPoint_2 != null && Mathf.Abs(customNavigationPoint_2.Position.y - botPosition.y) <= 0.2)
                         {
                             _reachedCover = false;
-                            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "damageCritical");
-                        }
-                        else
-                        {
-                            // -- else retreat while shooting
-                            if (!botOwner_0.Memory.GoalEnemy.IsVisible) botOwner_0.Steering.LookToPoint(botOwner_0.Memory.GoalEnemy.GetCenterPart());
-                            _reachedCover = false;
-                            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.attackRetreat, "backOff");
+                            botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Protect);
+
+                            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.attackMoving, "relocate");
                         }
                     }
+                    _reachedCover = false;
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.shootFromPlace, "jklu1");
                 }
+
+                tracer = "#10";
             }
-
-
-            // nowhere to go, keep shooting
-            if (dogFightState == BotDogFightStatus.shootFromPlace)
+            catch (Exception ex)
             {
-                _reachedCover = false;
-                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.shootFromPlace, "cdgfp");
-            }
-
-            if (goalEnemy.IsVisible && goalEnemy.VisibleOnlyBySense == EEnemyPartVisibleType.Visible && botOwner_0.Memory.GoalEnemy.CanShoot)
-            {
-                // try to shoot while moving to some cover
-                if (!covertried)
-                {
-                    customNavigationPoint_2 = GetClosestCoverPoint(botPosition, Utils.Props.nearSearchRadius);
-                    // check that customNavigationPoint_2 is on relative same height position
-                    if (customNavigationPoint_2 != null && Mathf.Abs(customNavigationPoint_2.Position.y - botPosition.y) <= 0.2)
-                    {
-                        _reachedCover = false;
-                        botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Protect);
-
-                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.attackMoving, "relocate");
-                    }
-                }
-                _reachedCover = false;
-                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.shootFromPlace, "jklu1");
+                Modules.Logger.LogError($"[FollowerCommonLayer] DogFight error: {ex.Message} at {tracer}");
             }
 
             return null;
@@ -885,7 +906,7 @@ namespace friendlyPMC.Components.Tactics
 
             if (request != null)
             {
-                Utils.Utils.SetTimeout(() =>
+                /*Utils.Utils.SetTimeout(() =>
                 {
                     BotRequest req = botOwner_0.BotRequestController.CurRequest;
 
@@ -894,7 +915,7 @@ namespace friendlyPMC.Components.Tactics
                         req.Complete();
                     }
 
-                }, 2000);
+                }, 2000);*/
                 ResetTimer("coverTimer_2");
             }
 
