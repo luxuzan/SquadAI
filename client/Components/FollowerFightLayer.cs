@@ -480,7 +480,7 @@ namespace friendlyPMC.Components
             bossUnderAttack = gclass363_0 != null ? gclass363_0.IsHitted : false;
 
             // Check if the bot has received the regroup command
-            if (ordersAreReqroup && GetNavDistance(bossPosition) > commonLayer.regroupMinDistance && (!botOwner_0.Memory.HaveEnemy || !botOwner_0.Memory.GoalEnemy.IsVisible))
+            if (ordersAreReqroup && GetNavDistance(bossPosition) > commonLayer.regroupMinDistance && (!botOwner_0.Memory.HaveEnemy || !botOwner_0.Memory.GoalEnemy.CanShoot))
             {
                 aicoreActionResultStruct = commonLayer.GetCloserToBoss(out customNavigationPoint_0);
 
@@ -834,7 +834,7 @@ namespace friendlyPMC.Components
                         !commonLayer.ordersIgnoreDecisions.Contains(curDecision.Action) &&
                         (
                             !botOwner_0.Memory.HaveEnemy ||
-                            !botOwner_0.Memory.GoalEnemy.IsVisible
+                            !botOwner_0.Memory.GoalEnemy.CanShoot
                         )
                     )
                 )

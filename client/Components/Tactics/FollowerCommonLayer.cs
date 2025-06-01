@@ -532,9 +532,8 @@ namespace friendlyPMC.Components.Tactics
         // customNavigationPoint_3
         public CustomNavigationPoint GetClosestSafeCoverPoint(Vector3 centerPosition, float searchRadius = 100f)
         {
-            Vector3 dangerPosition = botOwner_0.Memory.GoalEnemy.CurrPosition;
+
             Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
-            EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
 
             CustomNavigationPoint point = Utils.Covers.GetClosestCoverPoint(botOwner_0, centerPosition, searchRadius, (CustomNavigationPoint pt) =>
             {
@@ -745,6 +744,8 @@ namespace friendlyPMC.Components.Tactics
 
             if (botOwner_0.Medecine == null) return null;
 
+            if (!botOwner_0.Memory.HaveEnemy) heal_block_time = 0f;
+
             Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
             // damaged and has healers
             if (botOwner_0.Medecine.Stimulators.Using)
@@ -894,16 +895,6 @@ namespace friendlyPMC.Components.Tactics
 
             if (request != null)
             {
-                /*Utils.Utils.SetTimeout(() =>
-                {
-                    BotRequest req = botOwner_0.BotRequestController.CurRequest;
-
-                    if (botOwner_0 != null && !botOwner_0.IsDead && botOwner_0.BotState == EBotState.Active && req != null && req.BotRequestType == (BotRequestType)CustomBotRequestType.Regroup)
-                    {
-                        req.Complete();
-                    }
-
-                }, 2000);*/
                 ResetTimer("coverTimer_2");
             }
 
@@ -1037,9 +1028,16 @@ namespace friendlyPMC.Components.Tactics
                 result = EndGetInClose();
             }
 
-            else if (curDecision.Action == (BotLogicDecision)CustomBotDecisions.RunToCover)
+            else if (curDecision.Action == BotLogicDecision.runToCover)
             {
                 result = EndRunToCover();
+            }
+            else if (
+                curDecision.Action == BotLogicDecision.goToCoverPointTactical ||
+                curDecision.Action == BotLogicDecision.goToPoint
+            )
+            {
+                result = EndGoToPoint();
             }
 
             else if (curDecision.Action == (BotLogicDecision)CustomBotDecisions.attackRetreat)
@@ -1090,7 +1088,7 @@ namespace friendlyPMC.Components.Tactics
                 !ordersIgnoreDecisions.Contains(curDecision.Action) &&
                 (
                     !botOwner_0.Memory.HaveEnemy ||
-                    !botOwner_0.Memory.GoalEnemy.IsVisible
+                    !botOwner_0.Memory.GoalEnemy.CanShoot
                 )
             )
             {
@@ -1109,6 +1107,17 @@ namespace friendlyPMC.Components.Tactics
         {
             currDecision = nextDecision;
             base.DecisionChanged(prevDecision, nextDecision);
+        }
+
+        public void EndRegroupRequest()
+        {
+            if (
+                botOwner_0.BotRequestController.CurRequest != null &&
+                botOwner_0.BotRequestController.CurRequest.BotRequestType == (BotRequestType)CustomBotRequestType.Regroup
+            )
+            {
+                botOwner_0.BotRequestController.CurRequest.Complete();
+            }
         }
 
         public AICoreActionEndStruct EndGetInClose()
@@ -1244,16 +1253,19 @@ namespace friendlyPMC.Components.Tactics
         {
             if (ordersChanged || !botOwner_0.Memory.HaveEnemy)
             {
+                EndRegroupRequest();
                 return new AICoreActionEndStruct("EndGoTo", true);
             }
 
             if (botOwner_0.Memory.GoalEnemy.CanShoot && botOwner_0.LookSensor.EnoughDistToShoot(out var info))
             {
+                EndRegroupRequest();
                 return new AICoreActionEndStruct("enemy.canSh", true);
             }
 
             if (botOwner_0.GoToSomePointData.IsCome())
             {
+                EndRegroupRequest();
                 return new AICoreActionEndStruct("point.Reached", true);
             }
 
@@ -1265,18 +1277,22 @@ namespace friendlyPMC.Components.Tactics
         {
             if (botOwner_0.Memory.HaveEnemy && botOwner_0.Memory.GoalEnemy.CanShoot && botOwner_0.BewareGrenade.SawGrenadeSoFar(5f))
             {
+                EndRegroupRequest();
                 return new AICoreActionEndStruct("saw grenade", true);
             }
             if (botOwner_0.Memory.IsInCover)
             {
+                EndRegroupRequest();
                 return new AICoreActionEndStruct("InCover", true);
             }
             if (!botOwner_0.CanSprintPlayer)
             {
+                EndRegroupRequest();
                 return new AICoreActionEndStruct("CanSprintPl", true);
             }
             if (base.method_3())
             {
+                EndRegroupRequest();
                 return new AICoreActionEndStruct("StartD", true);
             }
             return aICoreActionEndStruct_1;

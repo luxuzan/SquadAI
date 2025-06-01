@@ -11,7 +11,7 @@ namespace friendlyPMC.Utils
     {
         private static float _def_coverSearchRadius = 80f;
         private static float _def_sprintDistance = 18f;
-        private static float _def_regroupMinDistance = 7f;
+        private static float _def_regroupMinDistance = 10f;
         private static float _def_searchRadius = 50f;
         private static float _def_nearSearchRadius = 30f;
 

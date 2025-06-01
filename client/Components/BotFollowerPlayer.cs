@@ -526,6 +526,7 @@ namespace friendlyPMC.Components
             settings.FileSettings.Look.VISIBLE_ANG_LIGHT = 45.0f;
             settings.FileSettings.Look.VISIBLE_DISNACE_WITH_LIGHT = 65.0f;
 
+
             settings.FileSettings.Look.GOAL_TO_FULL_DISSAPEAR = 0.25f;
             settings.FileSettings.Look.GOAL_TO_FULL_DISSAPEAR_GREEN = 0.15f;
             settings.FileSettings.Look.GOAL_TO_FULL_DISSAPEAR_SHOOT = 0.01f;
@@ -556,6 +557,10 @@ namespace friendlyPMC.Components
 
             bot.ENEMY_LOOK_AT_ME = Mathf.Cos(settings.FileSettings.Mind.ENEMY_LOOK_AT_ME_ANG * 0.017453292f);
             bot.GetPlayer.ActiveHealthController.SetDamageCoeff(settings.FileSettings.Core.DamageCoeff);
+
+            // counter SAIN
+            bot.LookSensor.ShootFromEyes = true;
+            bot.Settings.FileSettings.Look.SHOOT_FROM_EYES = true;
 
             // - friendly bot never gets tired
             bot.GetPlayer.Physical.Stamina.ForceMode = true;

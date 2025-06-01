@@ -258,7 +258,7 @@ namespace friendlyPMC.Components.BossFollower
                 Utils.Utils.GetNavDistance(botPosition, bossPosition) > commonLayer.regroupMinDistance
             )
             {
-                if (!botOwner_0.Memory.HaveEnemy || !botOwner_0.Memory.GoalEnemy.IsVisible)
+                if (!botOwner_0.Memory.HaveEnemy || !botOwner_0.Memory.GoalEnemy.CanShoot)
                 {
                     return commonLayer.GetCloserToBoss(out customNavigationPoint_0);
                 }
