@@ -120,7 +120,7 @@ namespace friendlyPMC.Components
             _bot.GetPlayer.MovementContext.SetPatrol(false);
             _bot.Tilt.Stop();
 
-            if (SAINPatch.IsSAINInstalled() && !_IsSquadMate)
+            if (SAINPatch.IsSAINInstalled())
             {
                 Type BotController = Type.GetType("SAIN.Components.BotController.BotSpawnController, SAIN");
 
@@ -325,7 +325,8 @@ namespace friendlyPMC.Components
             }
 
             // apply the settings modifier
-            _bot.Settings.Current._hearingDistCoef = settingModif.HearingDistCoef;
+            _bot.Settings.Current.Apply(settingModif);
+            /*_bot.Settings.Current._hearingDistCoef = settingModif.HearingDistCoef;
             _bot.Settings.Current._precicingSpeedCoef = settingModif.PrecicingSpeedCoef;
             _bot.Settings.Current._accuratySpeedCoef = settingModif.AccuratySpeedCoef;
             _bot.Settings.Current._scatteringCoef = settingModif.ScatteringCoef;
@@ -333,7 +334,7 @@ namespace friendlyPMC.Components
             _bot.Settings.Current._layChanceDangerCoef = settingModif.LayChanceDangerCoef;
             _bot.Settings.Current._priorityScatteringCoef = settingModif.PriorityScatteringCoef;
             _bot.Settings.Current._gainSightCoef = settingModif.GainSightCoef;
-            _bot.Settings.Current._triggerDownDelay = settingModif.TriggerDownDelay;
+            _bot.Settings.Current._triggerDownDelay = settingModif.TriggerDownDelay;*/
 
 
             Utils.Utils.SetTimeout(() =>
@@ -368,8 +369,8 @@ namespace friendlyPMC.Components
 
             settings.FileSettings.Mind.DIST_TO_STOP_RUN_ENEMY = 15f;
             settings.FileSettings.Mind.TIME_TO_FORGOR_ABOUT_ENEMY_SEC = friendlyPMC.enemyRemember.Value;
-            settings.FileSettings.Mind.TIME_TO_FIND_ENEMY = 5f;
-            settings.FileSettings.Mind.ATTACK_IMMEDIATLY_CHANCE_0_100 = 0f;
+            settings.FileSettings.Mind.TIME_TO_FIND_ENEMY = 10f;
+            settings.FileSettings.Mind.ATTACK_IMMEDIATLY_CHANCE_0_100 = 50f;
 
             settings.FileSettings.Mind.CAN_TALK = true;
             settings.FileSettings.Mind.TALK_WITH_QUERY = true;

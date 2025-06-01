@@ -611,8 +611,6 @@ namespace friendlyPMC.Components.Tactics
         {
             navpoint = null;
 
-            string tracer = "#1";
-
             try
             {
                 if (!botOwner_0.Memory.HaveEnemy || botOwner_0.Memory.GoalEnemy.Person == null || !botOwner_0.Memory.GoalEnemy.Person.HealthController.IsAlive) return null;
@@ -620,12 +618,10 @@ namespace friendlyPMC.Components.Tactics
                 EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
                 Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
 
-                tracer = "#2";
+                float distance = goalEnemy.Distance;
 
-                if (goalEnemy.Distance < 18f && goalEnemy.Distance > botOwner_0.Settings.FileSettings.Mind.DOG_FIGHT_IN && goalEnemy.IsVisible)
+                if (distance < 18f && distance > botOwner_0.Settings?.FileSettings?.Mind?.DOG_FIGHT_IN && goalEnemy.IsVisible)
                     return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.DogFight, "cdg");
-
-                tracer = "#3";
 
                 var dogFightState = botOwner_0.DogFight?.DogFightState;
                 if (dogFightState == BotDogFightStatus.dogFight)
@@ -643,8 +639,6 @@ namespace friendlyPMC.Components.Tactics
                     return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.dogFight, "cdg");
                 }
 
-                tracer = "#4";
-
                 AICoreActionResultStruct<BotLogicDecision, StandardBrain>? aicoreActionResultStruct = InFightLogic();
 
                 if (aicoreActionResultStruct.HasValue)
@@ -655,8 +649,6 @@ namespace friendlyPMC.Components.Tactics
 
                 bool covertried = false;
                 Enemy.EnemyDistance enemyDistance = Enemy.Distance(botOwner_0);
-
-                tracer = "#5";
 
                 // Check if the enemy is visible and can be shot
                 if (goalEnemy.IsVisible && goalEnemy.CanShoot)
@@ -670,8 +662,6 @@ namespace friendlyPMC.Components.Tactics
                     float leftArm = GetPartHP(EBodyPart.LeftArm);
                     float rightArm = GetPartHP(EBodyPart.RightArm);
 
-                    tracer = "#6";
-
                     float lowest = Mathf.Min(head, chest, stomach, leftLeg, rightLeg, leftArm, rightArm);
 
                     bool isClose = enemyDistance < Enemy.EnemyDistance.Mid;
@@ -679,7 +669,7 @@ namespace friendlyPMC.Components.Tactics
 
                     bool critical = lowest < 30f;
                     bool injured = lowest < 60f && Time.time - LastTimeHit < 2f;
-                    tracer = "#7";
+
                     //  - retreat as we are getting damaged
                     if (critical || (injured && isClose))
                     {
@@ -713,7 +703,6 @@ namespace friendlyPMC.Components.Tactics
                         }
                     }
                 }
-                tracer = "#8";
 
                 // nowhere to go, keep shooting
                 if (dogFightState == BotDogFightStatus.shootFromPlace)
@@ -721,7 +710,7 @@ namespace friendlyPMC.Components.Tactics
                     _reachedCover = false;
                     return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.shootFromPlace, "cdgfp");
                 }
-                tracer = "#9";
+
                 if (goalEnemy.IsVisible && goalEnemy.VisibleOnlyBySense == EEnemyPartVisibleType.Visible && goalEnemy.CanShoot)
                 {
                     // try to shoot while moving to some cover
@@ -741,11 +730,10 @@ namespace friendlyPMC.Components.Tactics
                     return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.shootFromPlace, "jklu1");
                 }
 
-                tracer = "#10";
             }
             catch (Exception ex)
             {
-                Modules.Logger.LogError($"[FollowerCommonLayer] DogFight error: {ex.Message} at {tracer}");
+                Modules.Logger.LogError($"[FollowerCommonLayer] DogFight error: {ex.Message}");
             }
 
             return null;
@@ -1012,7 +1000,9 @@ namespace friendlyPMC.Components.Tactics
                 return new AICoreActionEndStruct("grenade.Throw", false);
             }
 
-            if (curDecision.Action == (BotLogicDecision)CustomBotDecisions.MoveToPoint)
+            if (
+                curDecision.Action == (BotLogicDecision)CustomBotDecisions.MoveToPoint
+            )
             {
                 if (!botOwner_0.Memory.HaveEnemy) return new AICoreActionEndStruct("enemy.None", true);
                 if (botOwner_0.Memory.GoalEnemy.CanShoot) return new AICoreActionEndStruct("enemy.Shoot", true);

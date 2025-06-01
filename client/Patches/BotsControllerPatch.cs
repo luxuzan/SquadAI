@@ -360,17 +360,18 @@ namespace friendlyPMC.Patches
             {
                 foreach (var aid in SpawnHelper.spawnMemberIds)
                 {
-                    profileTasks.Add(FetchMemberProfile(aid, playerProfile, botCreator, side, type, @params).ContinueWith(dt =>
+                    string id = aid.ToString();
+                    profileTasks.Add(FetchMemberProfile(id, playerProfile, botCreator, side, type, @params).ContinueWith(dt =>
                     {
                         if (dt == null) return;
 
                         if (dt.Status == TaskStatus.RanToCompletion && dt.Result != null)
                         {
-                            profiles[aid] = dt.Result;
+                            profiles[id] = dt.Result;
                         }
                         else
                         {
-                            Modules.Logger.LogError($"Failed to fetch profile for AID: {aid}. Task status: {dt.Status}, Exception: {dt.Exception?.ToString()}");
+                            Modules.Logger.LogError($"Failed to fetch profile for AID: {id}. Task status: {dt.Status}, Exception: {dt.Exception?.ToString()}");
                         }
                     }));
                 }

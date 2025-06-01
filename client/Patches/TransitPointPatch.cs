@@ -55,9 +55,9 @@ namespace friendlyPMC.Patches
 
                             GClass1952 playerVisualization = new GClass1952(new GClass1339
                             {
-                                Level = info.Level,
-                                MemberCategory = ((info.Side != EPlayerSide.Savage) ? info.SelectedMemberCategory : EMemberCategory.Default),
-                                SelectedMemberCategory = info.SelectedMemberCategory,
+                                Level = isBoss ? 60 : info.Level,
+                                MemberCategory = isBoss ? EMemberCategory.Emissary : ((info.Side != EPlayerSide.Savage) ? info.SelectedMemberCategory : EMemberCategory.Default),
+                                SelectedMemberCategory = isBoss ? EMemberCategory.Emissary : info.SelectedMemberCategory,
                                 Nickname = info.Nickname,
                                 Side = info.Side,
                                 Health = bot.Profile.Health
@@ -69,10 +69,10 @@ namespace friendlyPMC.Patches
                                 Id = bot.Profile.Id,
                                 Info = new GClass1339
                                 {
-                                    Level = info.Level,
+                                    Level = isBoss ? 60 : info.Level,
                                     PrestigeLevel = info.PrestigeLevel,
-                                    MemberCategory = info.MemberCategory,
-                                    SelectedMemberCategory = info.SelectedMemberCategory,
+                                    MemberCategory = isBoss ? EMemberCategory.Emissary : info.MemberCategory,
+                                    SelectedMemberCategory = isBoss ? EMemberCategory.Emissary : info.SelectedMemberCategory,
                                     Nickname = bot.Profile.GetCorrectedNickname(),
                                     Side = info.Side,
                                     SavageLockTime = player.Profile.Info.SavageLockTime,

@@ -186,7 +186,14 @@ namespace friendlyPMC.Components
         }
         public override bool ShallUseNow()
         {
-            if (wantsToHeal) return true;
+            if (wantsToHeal)
+            {
+                if(!botOwner_0.Memory.HaveEnemy && hadEnemy < Time.time - 5f)
+                {
+                    return false;
+                }
+                return true;
+            }
 
             if (commonLayer.CurrentDecision.HasValue && commonLayer.CurrentDecision.Value.Action == BotLogicDecision.suppressGrenade)
             {

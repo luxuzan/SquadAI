@@ -12,12 +12,33 @@ using friendlyPMC.Actions;
 using System.Linq;
 using friendlyPMC.Modules;
 using System.Collections.Generic;
+using UnityEngine;
+using friendlyPMC.Utils;
+using Sirenix.Serialization.Utilities;
+using Comfort.Common;
 
 namespace friendlyPMC.Components
 {
     public class BossFollowerPlayer : BotFollowerPlayer
     {
 
+        private void MakeAllyBossEnemy(BotOwner rival, Player enemy)
+        {
+            BotSettingsClass groupInfo;
+            rival.BotsGroup.Enemies.TryGetValue(enemy, out groupInfo);
+
+            if (groupInfo == null)
+            {
+                rival.BotsGroup.AddEnemy(enemy, EBotEnemyCause.initCauseEnemy);
+                rival.BotsGroup.Enemies.TryGetValue(enemy, out groupInfo);
+            }
+            if (groupInfo == null)
+            {
+                groupInfo = new BotSettingsClass(enemy, rival.BotsGroup, EBotEnemyCause.initCauseEnemy);
+
+                rival.Memory.AddEnemy(enemy, groupInfo, false);
+            }
+        }
         public BossFollowerPlayer(BotOwner bot, pitAIBossPlayer player, WildSpawnType bossRole) : base(bot, player, false, bossRole)
         {
 
@@ -57,6 +78,41 @@ namespace friendlyPMC.Components
             }
 
             bot.Tactic.AggressionChange(-1f);
+
+            // ensure Goons are enemies to other bosses - SAIN & MOAR fix
+            List<WildSpawnType> allies = new List<WildSpawnType>
+            {
+                WildSpawnType.bossKnight,
+                WildSpawnType.followerBigPipe,
+                WildSpawnType.followerBirdEye,
+                WildSpawnType.bossZryachiy,
+                WildSpawnType.followerZryachiy,
+            };
+            
+            Player botPlayer = Singleton<GameWorld>.Instance.GetAlivePlayerByProfileID(bot.ProfileId);
+
+            foreach (var keyValuePair in bot.BotsController.BotSpawner.Groups)
+            {
+                foreach (BotsGroup botsGroup in keyValuePair.Value.GetGroups(true))
+                {
+                    
+                    if((_player.bossGroup !=null && botsGroup.Id == _player.bossGroup.Id) || botsGroup.Id == bot.BotsGroup.Id) continue;
+                    
+                    WildSpawnType type = botsGroup.InitialBotType;
+                    string t = type.ToString().ToLower();
+
+                    if (!allies.Contains(type) && (t.StartsWith("boss") || t.StartsWith("follower")))
+                    {
+                        botsGroup.AddEnemy(bot.GetPlayer,EBotEnemyCause.initial);
+
+                        for (int i = 0; i < botsGroup.MembersCount; i++)
+                        {
+                            BotOwner member = botsGroup.Member(i);
+                            bot.BotsGroup.AddEnemy(member.GetPlayer, EBotEnemyCause.initial);
+                        }
+                    }
+                }
+            }
         }
 
         public override FollowerBrain GetFollowerBrain(BotOwner bot, pitAIBossPlayer boss)
