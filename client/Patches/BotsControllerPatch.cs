@@ -1261,7 +1261,7 @@ namespace friendlyPMC.Patches
                 else
                 {
                     Utils.Utils.FlagSet("RaidTransit", true);
-                    Utils.Utils.FlagSet("isBadGuy", friendlyPMC.badGuy.Value);
+                    Utils.Utils.FlagSet("isBadGuy", friendlyPMC.badGuy.Value || SpawnHelper.spawnMemberIdsBoss.Count > 0);
                     Utils.Utils.FlagSet("friendlyPMC", friendlyPMC.friendlyPMCFLAG.Value);
                 }
             }

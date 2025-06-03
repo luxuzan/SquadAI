@@ -1,8 +1,5 @@
--- === 4.4.6 === ---:
-- x - fix issue with followers droping items randomly
-- x - investigate issue with followers not spawning during transition from custom to interchange (changing spawn points fixes this)
-- x - fix issue with same team bots turning hostile when doing transits
-- x -spawn in the "Coop" spawn point when spawning with followers - expose this as configuration option
+-- === 4.4.7 === ---:
+- improve follower's aiming with SAIN
 -- === 4.5.0 === ---:
 - implement a Combat Mananger that help with team attack and team defense 
 --- === 4.6.0 === ---:
@@ -21,12 +18,9 @@
 
 
 ==================================================================================
-RELEASE NOTES (4.4.6):
-compatibility update to have the mod work with the latest unreleased SAIN
-fixed an issue with followers dropping items randomly in some cases
-fixed issue with same faction bots (including Rogues) turning hostile when doing multiple transits
-when spawning with followers, you will now spawn in the "Coop" spawn points instead of normal player points. This can be disabled from the configuration menu
-fixed Goons not being responsive to regroup during combat
+RELEASE NOTES (4.4.7):
+fixed pmc of same faction becoming friendly when transitioning with the Goons
+improved the aim of followers while using SAIN
 ==================================================================================
 
 OPTIONAL:

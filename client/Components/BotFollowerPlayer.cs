@@ -358,6 +358,8 @@ namespace friendlyPMC.Components
 
         protected virtual void SetFollowerSettings(BotOwner bot)
         {
+
+            bool isGoon = Utils.Props.BossFollowersType.Contains(_botRole);
             // increase bot's power
             BotDifficultySettingsClass settings = Singleton<GClass600>.Instance.GetSettings(BotDifficulty.hard, _botRole);
 
@@ -366,11 +368,14 @@ namespace friendlyPMC.Components
             settings.FileSettings.Move.REACH_DIST_COVER = 2f;
             settings.FileSettings.Move.REACH_DIST_RUN = 1f;
             settings.FileSettings.Boss.BIG_PIPE_ARTILLERY_COUNT = 1;
+            settings.FileSettings.Mind.PART_PERCENT_TO_HEAL = 0.8f;
 
             settings.FileSettings.Mind.DIST_TO_STOP_RUN_ENEMY = 15f;
             settings.FileSettings.Mind.TIME_TO_FORGOR_ABOUT_ENEMY_SEC = friendlyPMC.enemyRemember.Value;
             settings.FileSettings.Mind.TIME_TO_FIND_ENEMY = 10f;
             settings.FileSettings.Mind.ATTACK_IMMEDIATLY_CHANCE_0_100 = 50f;
+            settings.FileSettings.Mind.CHANCE_TO_RUN_CAUSE_DAMAGE_0_100 = 50f;
+
 
             settings.FileSettings.Mind.CAN_TALK = true;
             settings.FileSettings.Mind.TALK_WITH_QUERY = true;
@@ -467,6 +472,7 @@ namespace friendlyPMC.Components
             settings.FileSettings.Mind.DOG_FIGHT_IN = 3f;
             settings.FileSettings.Mind.DOG_FIGHT_OUT = 6f;
             settings.FileSettings.Mind.SHOOT_INSTEAD_DOG_FIGHT = 1f;
+            settings.FileSettings.Mind.MIN_DAMAGE_SCARE = 20f;
 
             settings.FileSettings.Patrol.PICKUP_ITEMS_TO_BACKPACK_OR_CONTAINER = true;
             settings.FileSettings.Patrol.CHANCE_TO_PLAY_VOICE_WHEN_CLOSE = 50;
@@ -502,17 +508,27 @@ namespace friendlyPMC.Components
             settings.FileSettings.Aiming.COEF_FROM_COVER = 0.2f;
             settings.FileSettings.Aiming.PANIC_COEF = 1f;
 
+            // - improved shooting settings
             settings.FileSettings.Aiming.SHPERE_FRIENDY_FIRE_SIZE = 0.5f;
             settings.FileSettings.Aiming.AIMING_TYPE = 6; // the head is a priority
-            settings.FileSettings.Aiming.ANY_PART_SHOOT_TIME = 0.5f;
-            settings.FileSettings.Aiming.ANYTIME_LIGHT_WHEN_AIM_100 = 70;
-            settings.FileSettings.Aiming.BAD_SHOOTS_MAX = 2;
-            settings.FileSettings.Aiming.BAD_SHOOTS_MIN = 1;
+            settings.FileSettings.Aiming.ANY_PART_SHOOT_TIME = 1f;
+            if (!isGoon)
+            {
+                settings.FileSettings.Aiming.ANYTIME_LIGHT_WHEN_AIM_100 = 50;
+                settings.FileSettings.Aiming.BAD_SHOOTS_MAX = 3;
+                settings.FileSettings.Aiming.BAD_SHOOTS_MIN = 0;
+            }
             settings.FileSettings.Aiming.FIRST_CONTACT_ADD_SEC = 0.01f;
+
             // - hit disturbance settings
             settings.FileSettings.Aiming.BASE_HIT_AFFECTION_DELAY_SEC = 0.2f;
             settings.FileSettings.Aiming.BASE_HIT_AFFECTION_MAX_ANG = 10f;
             settings.FileSettings.Aiming.BASE_HIT_AFFECTION_MIN_ANG = 2f;
+            settings.FileSettings.Aiming.DAMAGE_PANIC_TIME = 15f;
+            if (!isGoon)
+            {
+                settings.FileSettings.Aiming.DAMAGE_TO_DISCARD_AIM_0_100 = 30f;
+            }
 
 
             settings.FileSettings.Look.CAN_USE_LIGHT = true;
