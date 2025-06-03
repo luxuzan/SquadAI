@@ -1,10 +1,14 @@
--- === 4.4.3 === ---:
- - fix missmatch in tatic names for Pusher and Holder
- - fix recruitment being broken
---- === 4.5.0 === ---:
+-- === 4.4.6 === ---:
+- x - fix issue with followers droping items randomly
+- x - investigate issue with followers not spawning during transition from custom to interchange (changing spawn points fixes this)
+- x - fix issue with same team bots turning hostile when doing transits
+- x -spawn in the "Coop" spawn point when spawning with followers - expose this as configuration option
+-- === 4.5.0 === ---:
+- implement a Combat Mananger that help with team attack and team defense 
+--- === 4.6.0 === ---:
 - upgrade the mod for SPT 4
 
---- ==== 4.6.0 (final phase - "The General" for followers quest - this is to be worked on after SPT 4 is released) ==== ---:
+--- ==== 4.7.0 (final phase - "The General" for followers quest - this is to be worked on after SPT 4 is released) ==== ---:
 - add "limited command points" options to:
 - - use a "command points" system that is based on player's level to limit the number of followers
 - - command points will be deducted based on level difference between player and follower
@@ -17,9 +21,12 @@
 
 
 ==================================================================================
-RELEASE NOTES (4.4.3):
-fixed issue with Pushher and Holder tatics reverting to Default on spawn
-fix recruitment being broken
+RELEASE NOTES (4.4.6):
+compatibility update to have the mod work with the latest unreleased SAIN
+fixed an issue with followers dropping items randomly in some cases
+fixed issue with same faction bots (including Rogues) turning hostile when doing multiple transits
+when spawning with followers, you will now spawn in the "Coop" spawn points instead of normal player points. This can be disabled from the configuration menu
+fixed Goons not being responsive to regroup during combat
 ==================================================================================
 
 OPTIONAL:

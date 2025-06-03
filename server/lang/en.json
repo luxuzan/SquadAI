@@ -164,6 +164,16 @@
 		"Description": "Allow followers to use grenades"
 	},
 
+    "botTalk" : {
+        "Name": "Followers trash talk",
+        "Description": "Frequency at which a follower will trash talk during combat. Set to 0 to disable."
+    },
+
+    "spawnPoint" : {
+        "Name": "Use Coop Spawn Point",
+        "Description": "Use Coop Spawn Points when spawning with followers."
+    },
+
 	"squadManager": {
 		"help": {
 			"title": "Available commands",

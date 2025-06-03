@@ -64,21 +64,6 @@ namespace friendlyPMC.Patches
 
         }
     }
-    internal class AIBossPlayerPatch : ModulePatch
-    {
-        protected override MethodBase GetTargetMethod()
-        {
-            return AccessTools.Method(typeof(AIBossPlayer), "OfferBot");
-        }
-        // do not let OfferBot run, we have our own method for adding followers to the player
-        // somehow this is not fired in pitAIBossPlayer
-        [PatchPrefix]
-        private static bool PatchPrefix(AIBossPlayer __instance, BotOwner bot)
-        {
-            if (__instance.Player() == null || __instance.Player().IsAI) return true;
-            return false;
-        }
-    }
     /** Handle firing TeamStatus and OverThere commands inside PlayPhraseOrGesture so that the enemy does not hear them **/
     internal class GamePlayerOwnerPatch : ModulePatch
     {

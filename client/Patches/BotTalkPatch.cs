@@ -4,6 +4,7 @@ using HarmonyLib;
 using System;
 
 using System.Reflection;
+using friendlyPMC.Modules;
 
 namespace friendlyPMC.Patches
 {
@@ -20,6 +21,21 @@ namespace friendlyPMC.Patches
         private static bool PatchPrefix(BotTalk __instance, EPhraseTrigger type, ETagStatus? additionaMask, bool withGroupDelay)
         {
             if (__instance.IsSilenced) return false;
+
+            if (type == EPhraseTrigger.OnFight && BossPlayers.IsFollower(__instance.botOwner_0))
+            {
+                int freq = friendlyPMC.botTalk.Value;
+
+                if (freq == 0) return false;
+
+                if (freq < 100)
+                {
+                    if (new Random().Next(1, 101) > freq)
+                    {
+                        return false;
+                    }
+                }
+            }
 
             return true;
         }

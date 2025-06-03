@@ -291,7 +291,7 @@ namespace friendlyPMC.Actions
 
                                 CustomNavigationPoint cover = Utils.Covers.GetClosestCoverPoint(
                                     botOwner_0,
-                                    protectBoss ? bossPos : bossPos,
+                                    protectBoss ? bossPos : botPos,
                                     50f,
                                     (CustomNavigationPoint point) =>
                                     {

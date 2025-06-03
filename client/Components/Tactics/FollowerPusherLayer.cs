@@ -3,6 +3,7 @@ using System;
 using friendlyPMC.Modules;
 using UnityEngine;
 using StandardBrain = GClass26;
+using System.Collections.Generic;
 namespace friendlyPMC.Components.Tactics
 {
     /** 
@@ -59,7 +60,7 @@ namespace friendlyPMC.Components.Tactics
             base.DecisionChanged(prevDecision, nextDecision);
         }
 
-        public AICoreActionResultStruct<BotLogicDecision, StandardBrain> EngageEnemy(bool pushOrdered = false,bool enemyLowTreat = false)
+        public AICoreActionResultStruct<BotLogicDecision, StandardBrain> EngageEnemy(bool pushOrdered = false, bool enemyLowTreat = false)
         {
 
             Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
@@ -74,6 +75,7 @@ namespace friendlyPMC.Components.Tactics
                 enemiesAtLocation = enemyLowTreat ? 1 : Utils.Enemy.GetEnemiesAtLocation(botOwner_0, botOwner_0.Memory.GoalEnemy, enemyPos);
 
             // PUSH CASE
+            bool covertried = false;
             if (botOwner_0.Memory.AttackImmediately || pushOrdered)
             {
                 if (
@@ -106,6 +108,7 @@ namespace friendlyPMC.Components.Tactics
                         if (distanceToEnemy >= Utils.Enemy.EnemyDistance.Mid)
                         {
                             GetApproachablePoint(true);
+                            covertried = true;
                             if (customNavigationPoint_0 != null) return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "getInCloseFast");
                             else if (distanceToEnemy == Utils.Enemy.EnemyDistance.Mid)
                             {
@@ -135,6 +138,16 @@ namespace friendlyPMC.Components.Tactics
                 // - enemy visible and push conditions not met
                 if (enemyVisible)
                 {
+                    if (covertried)
+                    {
+                        if (distanceToEnemy <= Utils.Enemy.EnemyDistance.VeryClose)
+                        {
+                            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.DogFight, "cdg");
+                        }
+
+                        return EnemySearch();
+                    }
+
                     if (distanceToEnemy <= Utils.Enemy.EnemyDistance.Mid)
                     {
                         // -- in cover
@@ -170,17 +183,54 @@ namespace friendlyPMC.Components.Tactics
                         // -- not in cover
                         else
                         {
+                            // - gather available covers
+                            ShootPointClass shootPointClass = botOwner_0.CurrentEnemyTargetPosition(true);
+                            float _weaponShootDistMaxSqr = botOwner_0.LookSensor.MaxShootDist * botOwner_0.LookSensor.MaxShootDist;
+                            Vector3 enemySpot = botOwner_0.Memory.GoalEnemy.CurrPosition;
+                            List<CustomNavigationPoint> shootCovers = new List<CustomNavigationPoint>();
+                            List<CustomNavigationPoint> hideCovers = new List<CustomNavigationPoint>();
+
+                            Utils.Covers.GetCoverPoints(botOwner_0, botPosition, Utils.Props.coverSearchRadius * 1.2f, point =>
+                            {
+                                // -- shooting covers
+                                if (
+                                    (point.Position - shootPointClass.Point).sqrMagnitude < _weaponShootDistMaxSqr &&
+                                    Utils.Utils.CanShootToTarget(shootPointClass, point, botOwner_0.LookSensor.Mask, false)
+                                )
+                                {
+                                    point.CanIShootToEnemy = true;
+                                    shootCovers.Add(point);
+                                    return true;
+                                }
+                                // -- hide covers
+                                else if (Utils.Utils.CanHide(point.Position, point.GroupPoint.WallDirection, new Vector3[] { enemySpot }, 5f * 5f, true))
+                                {
+                                    point.CanIShootToEnemy = false;
+                                    hideCovers.Add(point);
+                                    return true;
+                                }
+
+                                return false;
+                            }, 30);
                             // --- find a cover point closer to the enemy
-                            GetClosestAttackCoverPoint(botPosition, 60f);
+                            customNavigationPoint_0 = Utils.Covers.ClosestPoint(botOwner_0.Id, botPosition, botPosition, shootCovers, point =>
+                            {
+                                return true;
+                            });
                             if (customNavigationPoint_0 != null)
                             {
-                                botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Ambush);
+                                botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Attack);
                                 return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "runForCover");
                             }
-                            else
+                            // --- no cover point found, try to find a hiding spot
+                            customNavigationPoint_0 = Utils.Covers.ClosestPoint(botOwner_0.Id, botPosition, botPosition, hideCovers, point =>
+                            {
+                                return true;
+                            });
+                            if (customNavigationPoint_0 != null)
                             {
                                 botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Protect);
-                                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.attackMoving, "relocate");
+                                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.attackRetreat, "relocate");
                             }
                         }
                     }

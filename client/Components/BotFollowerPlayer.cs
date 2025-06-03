@@ -120,7 +120,7 @@ namespace friendlyPMC.Components
             _bot.GetPlayer.MovementContext.SetPatrol(false);
             _bot.Tilt.Stop();
 
-            if (SAINPatch.IsSAINInstalled() && !_IsSquadMate)
+            if (SAINPatch.IsSAINInstalled())
             {
                 Type BotController = Type.GetType("SAIN.Components.BotController.BotSpawnController, SAIN");
 
@@ -325,7 +325,8 @@ namespace friendlyPMC.Components
             }
 
             // apply the settings modifier
-            _bot.Settings.Current._hearingDistCoef = settingModif.HearingDistCoef;
+            _bot.Settings.Current.Apply(settingModif);
+            /*_bot.Settings.Current._hearingDistCoef = settingModif.HearingDistCoef;
             _bot.Settings.Current._precicingSpeedCoef = settingModif.PrecicingSpeedCoef;
             _bot.Settings.Current._accuratySpeedCoef = settingModif.AccuratySpeedCoef;
             _bot.Settings.Current._scatteringCoef = settingModif.ScatteringCoef;
@@ -333,7 +334,7 @@ namespace friendlyPMC.Components
             _bot.Settings.Current._layChanceDangerCoef = settingModif.LayChanceDangerCoef;
             _bot.Settings.Current._priorityScatteringCoef = settingModif.PriorityScatteringCoef;
             _bot.Settings.Current._gainSightCoef = settingModif.GainSightCoef;
-            _bot.Settings.Current._triggerDownDelay = settingModif.TriggerDownDelay;
+            _bot.Settings.Current._triggerDownDelay = settingModif.TriggerDownDelay;*/
 
 
             Utils.Utils.SetTimeout(() =>
@@ -368,8 +369,8 @@ namespace friendlyPMC.Components
 
             settings.FileSettings.Mind.DIST_TO_STOP_RUN_ENEMY = 15f;
             settings.FileSettings.Mind.TIME_TO_FORGOR_ABOUT_ENEMY_SEC = friendlyPMC.enemyRemember.Value;
-            settings.FileSettings.Mind.TIME_TO_FIND_ENEMY = 5f;
-            settings.FileSettings.Mind.ATTACK_IMMEDIATLY_CHANCE_0_100 = 0f;
+            settings.FileSettings.Mind.TIME_TO_FIND_ENEMY = 10f;
+            settings.FileSettings.Mind.ATTACK_IMMEDIATLY_CHANCE_0_100 = 50f;
 
             settings.FileSettings.Mind.CAN_TALK = true;
             settings.FileSettings.Mind.TALK_WITH_QUERY = true;
@@ -386,7 +387,7 @@ namespace friendlyPMC.Components
             settings.FileSettings.Mind.CAN_TAKE_ANY_ITEM = true;
             settings.FileSettings.Mind.CAN_TAKE_ITEMS = true;
             settings.FileSettings.Mind.CAN_THROW_REQUESTS = true;
-            settings.FileSettings.Mind.CAN_DROP_ITEMS = true;
+            settings.FileSettings.Mind.CAN_DROP_ITEMS = false; // prevent bot from dropping items randomly
             settings.FileSettings.Mind.CAN_USE_MEDS = true;
             settings.FileSettings.Mind.MEDS_ONLY_SAFE_CONTAINER = false;
             settings.FileSettings.Mind.SURGE_KIT_ONLY_SAFE_CONTAINER = false;
@@ -503,11 +504,15 @@ namespace friendlyPMC.Components
 
             settings.FileSettings.Aiming.SHPERE_FRIENDY_FIRE_SIZE = 0.5f;
             settings.FileSettings.Aiming.AIMING_TYPE = 6; // the head is a priority
-            settings.FileSettings.Aiming.ANY_PART_SHOOT_TIME = 0.3f;
+            settings.FileSettings.Aiming.ANY_PART_SHOOT_TIME = 0.5f;
             settings.FileSettings.Aiming.ANYTIME_LIGHT_WHEN_AIM_100 = 70;
             settings.FileSettings.Aiming.BAD_SHOOTS_MAX = 2;
             settings.FileSettings.Aiming.BAD_SHOOTS_MIN = 1;
             settings.FileSettings.Aiming.FIRST_CONTACT_ADD_SEC = 0.01f;
+            // - hit disturbance settings
+            settings.FileSettings.Aiming.BASE_HIT_AFFECTION_DELAY_SEC = 0.2f;
+            settings.FileSettings.Aiming.BASE_HIT_AFFECTION_MAX_ANG = 10f;
+            settings.FileSettings.Aiming.BASE_HIT_AFFECTION_MIN_ANG = 2f;
 
 
             settings.FileSettings.Look.CAN_USE_LIGHT = true;
@@ -520,6 +525,7 @@ namespace friendlyPMC.Components
             settings.FileSettings.Look.LOOK_LAST_POSENEMY_IF_NO_DANGER_SEC = 25f;
             settings.FileSettings.Look.VISIBLE_ANG_LIGHT = 45.0f;
             settings.FileSettings.Look.VISIBLE_DISNACE_WITH_LIGHT = 65.0f;
+
 
             settings.FileSettings.Look.GOAL_TO_FULL_DISSAPEAR = 0.25f;
             settings.FileSettings.Look.GOAL_TO_FULL_DISSAPEAR_GREEN = 0.15f;
@@ -545,10 +551,16 @@ namespace friendlyPMC.Components
 
             settings.FileSettings.Boss.EFFECT_REGENERATION_PER_MIN = 40f;
 
+            settings.FileSettings.Grenade.NO_RUN_FROM_AI_GRENADES = false;
+
             bot.Settings = settings;
 
             bot.ENEMY_LOOK_AT_ME = Mathf.Cos(settings.FileSettings.Mind.ENEMY_LOOK_AT_ME_ANG * 0.017453292f);
             bot.GetPlayer.ActiveHealthController.SetDamageCoeff(settings.FileSettings.Core.DamageCoeff);
+
+            // counter SAIN
+            bot.LookSensor.ShootFromEyes = true;
+            bot.Settings.FileSettings.Look.SHOOT_FROM_EYES = true;
 
             // - friendly bot never gets tired
             bot.GetPlayer.Physical.Stamina.ForceMode = true;

@@ -24,8 +24,6 @@ namespace friendlyPMC.Components.Tactics
         protected float coverTimer = 0f;
         protected float holdTimer = 0f;
 
-        protected readonly float fightRange = 10f;
-
         private bool existingCommon = false;
 
         private FollowerCommonLayer commonLayer;
@@ -157,18 +155,20 @@ namespace friendlyPMC.Components.Tactics
                     }
                 }
             }
-            ShootPointClass shootPointClass = new ShootPointClass(enemyInfo.EnemyLastPositionReal + BotOwner.STAY_HEIGHT, 0.7f);
+
+            ShootPointClass shootPointClass = botOwner_0.CurrentEnemyTargetPosition(true);
             if (Utils.Utils.CanShootToTarget(shootPointClass, this.botOwner_0.WeaponRoot.position, this.botOwner_0.LookSensor.Mask, false))
             {
-                this.botOwner_0.SuppressShoot.Init(enemyInfo, null);
-                botOwner_0.Steering.LookToPoint(enemyInfo.GetCenterPart());
+                botOwner_0.Steering.LookToPoint(shootPointClass.Point);
+                this.botOwner_0.SuppressShoot.InitToPoint(enemyInfo.CurrPosition, null);
                 return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.suppressFire, "SupFire");
             }
+
             CustomNavigationPoint customNavigationPoint;
             if (!this.method_29(shootPointClass, this.botOwner_0.Settings.FileSettings.Boss.KILLA_DIST_TO_GO_TO_SUPPRESS, out customNavigationPoint) && customNavigationPoint != null)
             {
-                this.botOwner_0.SuppressShoot.Init(enemyInfo, customNavigationPoint);
-                botOwner_0.Steering.LookToPoint(enemyInfo.GetCenterPart());
+                botOwner_0.Steering.LookToPoint(shootPointClass.Point);
+                this.botOwner_0.SuppressShoot.InitToPoint(enemyInfo.CurrPosition, customNavigationPoint);
                 return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.suppressFire, "SupFire2");
             }
 
@@ -261,7 +261,7 @@ namespace friendlyPMC.Components.Tactics
             Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
             EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
 
-            if(goalEnemy == null) return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.GuardToCover, "coverBoss");
+            if (goalEnemy == null) return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.GuardToCover, "coverBoss");
 
             bool enemyVisible = goalEnemy.IsVisible;
             Vector3 enemyPos = goalEnemy.CurrPosition;
@@ -527,7 +527,6 @@ namespace friendlyPMC.Components.Tactics
                 if (goalEnemy == null) return;
 
                 List<string> decisions = new List<string> {
-                    "relocateFast",
                     "getInCloseSlow",
                     "getInCloseFast",
                     "pushEnemy"
@@ -560,7 +559,7 @@ namespace friendlyPMC.Components.Tactics
                     float_11 = Time.time + Utils.Utils.Random(3f, 5f);
                     // switch back to primary weapon if we are not in a close combat situation
                     if (
-                        (!isclose && !decisions.Contains(decision.Reason)) ||
+                        (!isclose && (enemyDistant > Enemy.EnemyDistance.Mid || !decisions.Contains(decision.Reason))) ||
                         (isclose && !closeDecisions.Contains(decision.Reason))
                     )
                     {

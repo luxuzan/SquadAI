@@ -86,6 +86,7 @@ import { IDeleteFriendRequest } from "@spt/models/eft/dialog/IDeleteFriendReques
 import { GameController } from "@spt/controllers/GameController";
 import { IAcceptFriendRequestData, IDeclineFriendRequestData } from "@spt/models/eft/dialog/IAcceptFriendRequestData";
 import { IGetOtherProfileResponse } from "@spt/models/eft/profile/IGetOtherProfileResponse";
+import { EquipmentSlots } from "@spt/models/enums/EquipmentSlots";
 
 class friendlyPMC {
 	config = {
@@ -145,6 +146,7 @@ class friendlyPMC {
 
 	private _raidGroups: { [key: string]: string[] } = {};
 	private _raidScavs: { [key: string]: IBotBase[] } = {};
+	private _raidBoses: { [key: string]: IBotBase[] } = {};
 
 	preSptLoad(container: DependencyContainer) {
 		this.dependencyContainer = container;
@@ -484,6 +486,14 @@ class friendlyPMC {
 					const conditionPromises: IBotBase[] = [];
 
 					for (const condition of info.Info.conditions) {
+						if (["bossKnight", "followerBigPipe", "followerBirdEye"].includes(condition.Role) && this._raidBoses[sessionID]) {
+							const existingBot = this._raidBoses[sessionID].find(b => b.Info.Settings.Role == condition.Role);
+							if (existingBot) {
+								conditionPromises.push(existingBot);
+								continue;
+							}
+						}
+
 						const raidSettings = botController["getMostRecentRaidSettings"]();
 
 						const botGenerationDetails = botController["getBotGenerationDetailsForWave"](condition, pmcProfile, false, raidSettings, botController["botConfig"].presetBatch[condition.Role], botController["botHelper"].isBotPmc(condition.Role));
@@ -600,6 +610,14 @@ class friendlyPMC {
 							}
 
 							RecoilControl.Progress = Math.max(4800, RecoilControl.Progress);
+
+							// ensure bosses have pristine weapons
+							bot.Inventory.items.forEach(item => {
+								if ([EquipmentSlots.FIRST_PRIMARY_WEAPON, EquipmentSlots.SECOND_PRIMARY_WEAPON, EquipmentSlots.HOLSTER].includes(item.slotId as any) && item.upd?.Repairable) {
+									item.upd.Repairable.Durability = 100;
+									item.upd.Repairable.MaxDurability = 100;
+								}
+							});
 						}
 
 						if (condition.Role == "bossKnight") {
@@ -687,6 +705,9 @@ class friendlyPMC {
 						if (!botGenerationDetails.isPmc && !["bossKnight", "followerBigPipe", "followerBirdEye"].includes(condition.Role)) {
 							this._raidScavs[sessionID] = this._raidScavs[sessionID] || [];
 							this._raidScavs[sessionID].push(bot);
+						} else if (["bossKnight", "followerBigPipe", "followerBirdEye"].includes(condition.Role)) {
+							this._raidBoses[sessionID] = this._raidBoses[sessionID] || [];
+							this._raidBoses[sessionID].push(bot);
 						}
 
 						conditionPromises.push(bot);
@@ -752,6 +773,7 @@ class friendlyPMC {
 					this.squadBot.clearRaidSquad(sessionID);
 					this._raidGroups[sessionID] = [];
 					this._raidScavs[sessionID] = [];
+					this._raidBoses[sessionID] = [];
 					return httpResponseUtil.emptyResponse();
 				}),
 
@@ -759,6 +781,7 @@ class friendlyPMC {
 					this.squadBot.clearRaidSquad(sessionID);
 					this._raidGroups[sessionID] = [];
 					this._raidScavs[sessionID] = [];
+					this._raidBoses[sessionID] = [];
 					this.squadBot.recruitNotice(sessionID);
 					return httpResponseUtil.emptyResponse();
 				}),
@@ -789,7 +812,6 @@ class friendlyPMC {
 					const list = dialogueController.getFriendList(sessionID);
 
 					const profile = profileHelper.getPmcProfile(sessionID);
-					const knightTrader = profile.TradersInfo["67768b19fa281ca31708b187"];
 
 					// Fika is removing the Squad from the friend list, so we need to add them back
 					let friend = this.squadBot.getChatBot();
@@ -814,9 +836,11 @@ class friendlyPMC {
 						}
 					});
 
-					if (knightTrader.disabled) {
+					if (!this.knightTrader.traderEnabled) {
 						return httpResponseUtil.getBody(list);
 					}
+
+					const knightTrader = profile.TradersInfo[this.knightTrader.traderId];
 
 					try {
 						const knightFriend = this.knightBot;
@@ -972,11 +996,6 @@ class friendlyPMC {
 
 		// add new traders to the database
 		this.knightTrader.AddToDb(tables);
-		objectForEach(saveServer.getProfiles(), profile => {
-			let knight = profile.characters.pmc.TradersInfo[this.knightTrader.traderBase._id];
-			knight.disabled = !this.knightTrader.traderSettings ? false : !this.knightTrader.traderSettings.enabled;
-			knight.unlocked = !this.knightTrader.traderSettings ? true : this.knightTrader.traderSettings.enabled;
-		});
 
 		// add new chat bots to the database
 		container.register<KnightChatBot>("KnightChatBot", KnightChatBot, {
@@ -1093,6 +1112,7 @@ class friendlyPMC {
 		this.squadBot.clearAutoRaidSquad(sessionID);
 		this._raidGroups[sessionID] = [];
 		this._raidScavs[sessionID] = [];
+		this._raidBoses[sessionID] = [];
 
 		const result = this.originalGameStart(url, info, sessionID);
 		const profile = this.profileHelper.getPmcProfile(sessionID);

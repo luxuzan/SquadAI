@@ -19,6 +19,10 @@ namespace friendlyPMC.Components.FollowerBossFollower
         private FollowerCommonLayer followerCommonLayer;
         private FollowerHolderLayer holderLayer;
 
+        private float hadEnemy = 0f;
+
+        private float recalled = 0f;
+
         protected bool ordersChanged
         {
             get
@@ -47,9 +51,14 @@ namespace friendlyPMC.Components.FollowerBossFollower
                     botOwner_0.BotRequestController.CurRequest.Complete();
                 }
 
+                if (hadEnemy > Time.time)
+                {
+                    return true;
+                }
+
                 return false;
             }
-
+            hadEnemy = Time.time + 1f;
             return true;
         }
 
@@ -77,6 +86,12 @@ namespace friendlyPMC.Components.FollowerBossFollower
 
         public override AICoreActionResultStruct<BotLogicDecision, StandardBrain> GetDecision()
         {
+            
+            if (!botOwner_0.Memory.HaveEnemy)
+            {
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.holdPosition, "enemy.None");
+            }
+
             try
             {
                 BotRequest request = botOwner_0.BotRequestController.CurRequest;
@@ -101,13 +116,21 @@ namespace friendlyPMC.Components.FollowerBossFollower
 
                 // player needs help or has call for a regroup
                 if (
-                    request != null &&
+                    (request != null &&
                     request.BotRequestType == (BotRequestType)CustomBotRequestType.Regroup &&
-                    Utils.Utils.GetNavDistance(botPosition, bossPosition) > followerCommonLayer.regroupMinDistance
+                    Utils.Utils.GetNavDistance(botPosition, bossPosition) > followerCommonLayer.regroupMinDistance)
+                    || recalled > Time.time
                 )
                 {
-                    if (!botOwner_0.Memory.HaveEnemy || !goalEnemy.IsVisible)
+                    if (!botOwner_0.Memory.HaveEnemy || !goalEnemy.CanShoot)
                     {
+                        
+                        if(request != null && request.BotRequestType == (BotRequestType)CustomBotRequestType.Regroup)
+                        {
+                            recalled = Time.time + 2f;
+                            request.Complete();
+                        }
+
                         aicoreActionResultStruct = followerCommonLayer.GetCloserToBoss(out customNavigationPoint_0);
                         if (aicoreActionResultStruct != null)
                             return (AICoreActionResultStruct<BotLogicDecision, StandardBrain>)aicoreActionResultStruct;
@@ -121,12 +144,20 @@ namespace friendlyPMC.Components.FollowerBossFollower
 
                 // come here request during fights
                 if (request != null && request.BotRequestType == BotRequestType.followMe)
-                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:comeHere");
+                {
+                    if (!botOwner_0.Memory.HaveEnemy || !botOwner_0.Memory.GoalEnemy.IsVisible)
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:comeHere");
+                    else
+                        request.Complete();
+                }
 
                 // go there request during fights
                 if (request != null && request.BotRequestType == BotRequestType.goToPoint)
                 {
-                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:goCheck");
+                    if (!botOwner_0.Memory.HaveEnemy || !botOwner_0.Memory.GoalEnemy.IsVisible)
+                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:goCheck");
+                    else
+                        request.Complete();
                 }
 
                 // do not pursue a marksman

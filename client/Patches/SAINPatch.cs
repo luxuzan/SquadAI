@@ -26,6 +26,8 @@ namespace friendlyPMC.Patches
 
         private static Type BotHearingClass = null;
 
+        private static Type BotDifficultyClass = null;
+
         private static Type EnemyListController = null;
 
         public static void PatchSAINIfInstalled(Harmony harmony)
@@ -61,6 +63,11 @@ namespace friendlyPMC.Patches
                     BotHearingClass = Type.GetType("SAIN.Components.BotControllerSpace.Classes.BotHearingClass, SAIN");
                 }
 
+                if (BotDifficultyClass == null)
+                {
+                    BotDifficultyClass = Type.GetType("SAIN.SAINComponent.Classes.BotDifficultyClass, SAIN");
+                }
+
                 if (EnemyListController == null)
                 {
                     EnemyListController = Type.GetType("SAIN.SAINComponent.Classes.EnemyClasses.EnemyListController, SAIN");
@@ -74,7 +81,10 @@ namespace friendlyPMC.Patches
 
                 if (SAINEnableClass != null)
                 {
-                    harmony.Patch(AccessTools.Method(SAINEnableClass, "isBotExcluded"), new HarmonyMethod(typeof(SAINPatch), nameof(PatchisBotExcluded)));
+                    harmony.Patch(AccessTools.Method(SAINEnableClass, "IsBotExcluded"), new HarmonyMethod(typeof(SAINPatch).GetMethod(nameof(PatchisBotExcluded), BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance)));
+
+                    //harmony.Patch(AccessTools.Method(SAINEnableClass, "IsSAINDisabledForBot"), new HarmonyMethod(typeof(SAINPatch).GetMethod(nameof(PatchisBotExcluded), BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance)));
+
                 }
 
                 if (enemyTalk != null)
@@ -88,9 +98,9 @@ namespace friendlyPMC.Patches
                 }
 
                 /*if (EnemyListController != null)
-                {
-                    harmony.Patch(AccessTools.Method(EnemyListController, "CheckAddEnemy"), new HarmonyMethod(typeof(SAINPatch).GetMethod(nameof(PatchCheckAddEnemy), BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance)));
-                }*/
+                    {
+                        harmony.Patch(AccessTools.Method(EnemyListController, "CheckAddEnemy"), new HarmonyMethod(typeof(SAINPatch).GetMethod(nameof(PatchCheckAddEnemy), BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance)));
+                    }*/
 
                 if (squadType != null && SAINEnableClass != null)
                 {

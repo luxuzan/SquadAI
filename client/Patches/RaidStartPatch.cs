@@ -17,6 +17,7 @@ using EFT.UI;
 using System.Threading.Tasks;
 using GPUInstancer;
 using TMPro;
+using EFT.Game.Spawning;
 
 namespace friendlyPMC.Patches
 {
@@ -40,6 +41,7 @@ namespace friendlyPMC.Patches
 
             Utils.SpawnHelper.spawnMemberIds.Clear();
             Utils.SpawnHelper.spawnMemberIdsScav.Clear();
+            Utils.SpawnHelper.spawnMemberIdsBoss.Clear();
             // has members selected for spawn
             if (MainMenuControllerPatch.GroupPlayers != null)
             {
@@ -47,22 +49,18 @@ namespace friendlyPMC.Patches
                 {
                     if (player.Id == "677c4e0cc7a538c4210d4d47")
                     {
-                        Utils.Utils.FlagSet("spawnKnight", true);
+                        Utils.SpawnHelper.spawnMemberIdsBoss.Add(WildSpawnType.bossKnight);
                     }
                     else if (player.Id == "677c4e0cc7a538c4210d4d48")
                     {
-                        Utils.Utils.FlagSet("spawnBigPipe", true);
+                        SpawnHelper.spawnMemberIdsBoss.Add(WildSpawnType.followerBigPipe);
                     }
                     else if (player.Id == "677c4e0cc7a538c4210d4d49")
                     {
-                        Utils.Utils.FlagSet("spawnBirdEye", true);
+                        SpawnHelper.spawnMemberIdsBoss.Add(WildSpawnType.followerBirdEye);
                     }
                     else
                     {
-                        Utils.Utils.FlagSet("spawnKnight", false);
-                        Utils.Utils.FlagSet("spawnBigPipe", false);
-                        Utils.Utils.FlagSet("spawnBirdEye", false);
-
                         if (!settings.IsPmc)
                         {
                             if (Utils.SpawnHelper.ScavSquad) Utils.SpawnHelper.spawnMemberIdsScav.AddRange(MainMenuControllerPatch.GroupPlayers.Select(x => x.AccountId));
@@ -76,7 +74,7 @@ namespace friendlyPMC.Patches
             }
 
             // spawning with a Goon will turn bad guy flag on
-            if (Utils.Utils.FlagGet("spawnKnight") || Utils.Utils.FlagGet("spawnBigPipe") || Utils.Utils.FlagGet("spawnBirdEye"))
+            if (SpawnHelper.spawnMemberIdsBoss.Count > 0)
             {
                 badGuy = true;
                 Utils.Utils.FlagSet("isBadGuy", true);
@@ -115,10 +113,7 @@ namespace friendlyPMC.Patches
                                     {
                                         Utils.Utils.FlagSet("questGoons", true);
                                         // - when doing Goons quests, we reset any other companions
-                                        Utils.Utils.FlagSet("spawnKnight", false);
-                                        Utils.Utils.FlagSet("spawnBigPipe", false);
-                                        Utils.Utils.FlagSet("spawnBirdEye", false);
-
+                                        SpawnHelper.spawnMemberIdsBoss.Clear();
                                         // - when doing Goons quests, we are always bad guys
                                         Utils.Utils.FlagSet("isBadGuy", true);
                                         badGuy = true;
@@ -160,15 +155,15 @@ namespace friendlyPMC.Patches
                 {
                     if (companion == "bossKnight")
                     {
-                        Utils.Utils.FlagSet("spawnKnight", true);
+                        SpawnHelper.spawnMemberIdsBoss.Add(WildSpawnType.bossKnight);
                     }
                     else if (companion == "followerBigPipe")
                     {
-                        Utils.Utils.FlagSet("spawnBigPipe", true);
+                        SpawnHelper.spawnMemberIdsBoss.Add(WildSpawnType.followerBigPipe);
                     }
                     else if (companion == "followerBirdEye")
                     {
-                        Utils.Utils.FlagSet("spawnBirdEye", true);
+                        SpawnHelper.spawnMemberIdsBoss.Add(WildSpawnType.followerBirdEye);
                     }
 
                 });
@@ -393,7 +388,7 @@ namespace friendlyPMC.Patches
         [PatchPrefix]
         private static void PatchPrefix(MatchmakerTimeHasCome __instance, ISession session, RaidSettings raidSettings, MatchmakerPlayerControllerClass matchmaker)
         {
- 
+
             if (!raidSettings.IsPmc) MainMenuControllerPatch.GroupPlayers.Clear();
 
 
@@ -447,73 +442,94 @@ namespace friendlyPMC.Patches
 
             // fetch current player visual representation for all bots part of the group
             Task.Run(async () =>
-             {
-                 playerGroup groupPlayers = new playerGroup();
-                 foreach (var teamer in MainMenuControllerPatch.GroupPlayers)
-                 {
-                     var result = await session.GetOtherPlayerProfile(teamer.AccountId);
-                     if (result.Succeed)
-                     {
-                         groupPlayers.Add(teamer);
-                         var health = teamer.PlayerVisualRepresentation.Info.Health;
-                         var preview = new GClass1345(result.Value);
-                         preview.PlayerVisualRepresentation.Info.Health = health;
-                         teamer.IsReady = true;
-                         teamer.Info.SavageNickname = teamer.Info.Nickname;
+            {
+                playerGroup groupPlayers = new playerGroup();
+                foreach (var teamer in MainMenuControllerPatch.GroupPlayers)
+                {
+                    var result = await session.GetOtherPlayerProfile(teamer.AccountId);
+                    if (result.Succeed)
+                    {
+                        groupPlayers.Add(teamer);
+                        var health = teamer.PlayerVisualRepresentation.Info.Health ?? MatchmakerPlayersController.CurrentPlayer.Info.Health.Clone();
+                        var preview = new GClass1345(result.Value);
+                        preview.PlayerVisualRepresentation.Info.Health = health;
+                        teamer.IsReady = true;
+                        teamer.Info.SavageNickname = teamer.Info.Nickname;
 
-                         teamer.method_2(preview.PlayerVisualRepresentation);
-                     }
-                 }
+                        teamer.method_2(preview.PlayerVisualRepresentation);
+                    }
+                }
 
-                 return groupPlayers;
+                return groupPlayers;
 
-             }).ContinueWith(r =>
-             {
-                 // MatchMakerPlayerPreview.method_0 replication so we do not turn on Online RaidMode
+            }).ContinueWith(r =>
+            {
+                // MatchMakerPlayerPreview.method_0 replication so we do not turn on Online RaidMode
 
-                 playerGroup groupPlayers = r.Result;
+                playerGroup groupPlayers = r.Result;
 
-                 if (groupPlayers.Count < 1)
-                 {
-                     _groupPreview.Close();
-                     return;
-                 }
+                if (groupPlayers.Count < 1)
+                {
+                    _groupPreview.Close();
+                    return;
+                }
 
-                 List<MatchMakerPlayerPreview> list_0 = AccessTools.Field(typeof(MatchMakerGroupPreview), "list_0").GetValue(_groupPreview) as List<MatchMakerPlayerPreview>;
-                 List<ComradeView> _comradesPositions = AccessTools.Field(typeof(MatchMakerGroupPreview), "_comradesPositions").GetValue(_groupPreview) as List<ComradeView>;
-                 Func<GClass1341, bool, bool, GClass3497> func_0 = AccessTools.Field(typeof(MatchMakerGroupPreview), "func_0").GetValue(_groupPreview) as Func<GClass1341, bool, bool, GClass3497>;
+                List<MatchMakerPlayerPreview> list_0 = AccessTools.Field(typeof(MatchMakerGroupPreview), "list_0").GetValue(_groupPreview) as List<MatchMakerPlayerPreview>;
+                List<ComradeView> _comradesPositions = AccessTools.Field(typeof(MatchMakerGroupPreview), "_comradesPositions").GetValue(_groupPreview) as List<ComradeView>;
+                Func<GClass1341, bool, bool, GClass3497> func_0 = AccessTools.Field(typeof(MatchMakerGroupPreview), "func_0").GetValue(_groupPreview) as Func<GClass1341, bool, bool, GClass3497>;
 
-                 List<GClass1341> list = Enumerable.ToList<GClass1341>(Enumerable.Where<GClass1341>(groupPlayers, new Func<GClass1341, bool>(_groupPreview.method_3)));
-                 for (int i = list_0.Count - 1; i >= list.Count; i--)
-                 {
-                     _groupPreview.method_2(i);
-                 }
-                 int num = 0;
-                 while (num < list.Count && num < _comradesPositions.Count)
-                 {
-                     MatchMakerPlayerPreview matchMakerPlayerPreview = _groupPreview.method_1(num);
-                     GClass1341 gclass = list[num];
-                     if (matchMakerPlayerPreview.PlayerAid != gclass.AccountId)
-                     {
-                         matchMakerPlayerPreview.Show(MatchmakerPlayersController, raidSettings, gclass, func_0.Invoke(gclass, false, true))
-                         .ContinueWith(t =>
-                         {
-                             TextMeshProUGUI _groupStatusField = AccessTools.Field(typeof(MatchMakerPlayerPreview), "_groupStatusField").GetValue(matchMakerPlayerPreview) as TextMeshProUGUI;
-                             _groupStatusField.text = string.Empty;
-                         })
-                         .HandleExceptions();
+                List<GClass1341> list = Enumerable.ToList<GClass1341>(Enumerable.Where<GClass1341>(groupPlayers, new Func<GClass1341, bool>(_groupPreview.method_3)));
+                for (int i = list_0.Count - 1; i >= list.Count; i--)
+                {
+                    _groupPreview.method_2(i);
+                }
+                int num = 0;
+                while (num < list.Count && num < _comradesPositions.Count)
+                {
+                    MatchMakerPlayerPreview matchMakerPlayerPreview = _groupPreview.method_1(num);
+                    GClass1341 gclass = list[num];
+                    if (matchMakerPlayerPreview.PlayerAid != gclass.AccountId)
+                    {
+                        matchMakerPlayerPreview.Show(MatchmakerPlayersController, raidSettings, gclass, func_0.Invoke(gclass, false, true))
+                        .ContinueWith(t =>
+                        {
+                            TextMeshProUGUI _groupStatusField = AccessTools.Field(typeof(MatchMakerPlayerPreview), "_groupStatusField").GetValue(matchMakerPlayerPreview) as TextMeshProUGUI;
+                            _groupStatusField.text = string.Empty;
+                        })
+                        .HandleExceptions();
 
-                         _comradesPositions[num].TogglePlaceholder(false);
-                     }
-                     else
-                     {
-                         _comradesPositions[num].TogglePlaceholder(false);
-                     }
-                     num++;
-                 }
+                        _comradesPositions[num].TogglePlaceholder(false);
+                    }
+                    else
+                    {
+                        _comradesPositions[num].TogglePlaceholder(false);
+                    }
+                    num++;
+                }
 
-             }, TaskScheduler.FromCurrentSynchronizationContext()).HandleExceptions();
+            }, TaskScheduler.FromCurrentSynchronizationContext()).HandleExceptions();
 
+        }
+    }
+
+    internal class SelectSpawnPointPatch : ModulePatch
+    {
+        protected override MethodBase GetTargetMethod()
+        {
+            return AccessTools.Method(typeof(SpawnSystemClass), "SelectSpawnPoint");
+        }
+        [PatchPrefix]
+        private static void PatchPrefix(ref ESpawnCategory category, EPlayerSide side, string groupId, string teamId, IPlayer person, string infiltration, string profileId)
+        {
+            if (!friendlyPMC.spawnPoint.Value) return;
+            // switch to coop mode if the player has followers
+            if (category == ESpawnCategory.Player && person == null)
+            {
+                if (SpawnHelper.spawnMemberIds.Count > 0 || SpawnHelper.spawnMemberIdsBoss.Count > 0)
+                {
+                    category = ESpawnCategory.Coop;
+                }
+            }
         }
     }
 }

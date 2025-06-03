@@ -31,6 +31,14 @@ export abstract class TraderBase {
 
 	public traderSettings: { enabled: boolean };
 
+	get traderId(): string {
+		return this.traderBase._id;
+	}
+
+	get traderEnabled(): boolean {
+		return !this.traderSettings || !("enabled" in this.traderSettings) || this.traderSettings.enabled;
+	}
+
 	constructor(
 		modName: string,
 		trader: {
@@ -55,6 +63,14 @@ export abstract class TraderBase {
 		this.traderBase = require(this.traderFiles.base);
 		this.traderAssort = require(this.traderFiles.assort);
 		this.traderQuests = require(this.traderFiles.quests);
+
+		if (this.traderFiles.settings) {
+			this.traderSettings = require(this.traderFiles.settings);
+		}
+
+		if (!this.traderEnabled) {
+			return;
+		}
 
 		this.traderHelper.registerProfileImage(this.traderBase, modName, preSptModLoader, imageRouter);
 		this.traderHelper.setTraderUpdateTime(this.traderConfig, this.traderBase, 3600, 7200);
@@ -86,13 +102,10 @@ export abstract class TraderBase {
 				}
 			}
 		}
-
-		if (this.traderFiles.settings) {
-			this.traderSettings = require(this.traderFiles.settings);
-		}
 	}
 
 	AddToDb(tables: IDatabaseTables) {
+		if (this.traderSettings && "enabled" in this.traderSettings && !this.traderSettings.enabled) return;
 		tables.traders[this.traderBase._id] = {
 			assort: this.traderAssort as ITraderAssort, // assorts are the 'offers' trader sells, can be a single item (e.g. carton of milk) or multiple items as a collection (e.g. a gun)
 			base: this.traderBase as ITraderBase, // Deserialise/serialise creates a copy of the json and allows us to cast it as an ITraderBase

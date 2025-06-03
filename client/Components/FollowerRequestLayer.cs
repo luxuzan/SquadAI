@@ -42,8 +42,11 @@ namespace friendlyPMC.Components
 
             if (botOwner_0.Memory.HaveEnemy)
             {
-                if (botOwner_0.BotRequestController.CurRequest?.BotRequestType == BotRequestType.wait)
+                BotRequest request = botOwner_0.BotRequestController.CurRequest;
+                if (request?.BotRequestType == BotRequestType.wait)
                     botOwner_0.BotRequestController.CurRequest.Complete();
+
+
                 return false;
             }
 

@@ -18,17 +18,17 @@ namespace friendlyPMC.Utils
 
         private static float STATIC_DISTANCE = 150f;
         private static float SQUARE_SIZE = 15f;
-        public static int MAX_COVERS_IRT = 22;
+        public static int MAX_COVERS_IRT = 20;
 
         public static void ResetMaxCoversIritation()
         {
-            MAX_COVERS_IRT = 22;
+            MAX_COVERS_IRT = 20;
             STATIC_DISTANCE = 150f;
         }
 
         public static void SetLowMaxCoversIritation()
         {
-            MAX_COVERS_IRT = 15;
+            MAX_COVERS_IRT = 10;
             STATIC_DISTANCE = 40f;
         }
 
@@ -114,7 +114,7 @@ namespace friendlyPMC.Utils
         /**
          * Get all cover poins around the center position
          */
-        public static List<CustomNavigationPoint> GetCoverPoints(BotOwner botOwner, Vector3 centerPosition, float searchRadius, Func<CustomNavigationPoint, bool> eligibilityCheck = null)
+        public static List<CustomNavigationPoint> GetCoverPoints(BotOwner botOwner, Vector3 centerPosition, float searchRadius, Func<CustomNavigationPoint, bool> eligibilityCheck = null, int iritations = -1)
         {
             List<CustomNavigationPoint> points = new List<CustomNavigationPoint>();
 
@@ -127,8 +127,10 @@ namespace friendlyPMC.Utils
 
             float radius = Mathf.Min(searchRadius * 1.2f, STATIC_DISTANCE);
 
+            int max_irt = iritations == -1 ? (int)Math.Round(MAX_COVERS_IRT * 1.2f) : iritations;
+
             List<CustomNavigationPoint> areaCovers = botOwner.Covers.GetClosePoints(targetArea, radius);
-            areaCovers = areaCovers.OrderBy(cover => (cover.Position - centerPosition).sqrMagnitude).Take((int)Math.Round(MAX_COVERS_IRT * 1.2f)).ToList();
+            areaCovers = areaCovers.OrderBy(cover => (cover.Position - centerPosition).sqrMagnitude).Take(max_irt).ToList();
 
             float searchRadiusSqr = searchRadius * searchRadius;
 

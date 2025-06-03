@@ -127,6 +127,7 @@ namespace friendlyPMC.Patches
                         {
                             return;
                         }
+                        
 
                         if(!bot.BotsGroup.AddEnemy(fl,EBotEnemyCause.initial))
                         {
@@ -146,7 +147,7 @@ namespace friendlyPMC.Patches
 
                             if(isInEnemyList) return;
 
-                            var botSettingsClass = new BotSettingsClass(fl.GetPlayer, bot.BotsGroup, EBotEnemyCause.initCauseEnemy);
+                            var botSettingsClass = new BotSettingsClass(fl.GetPlayer, bot.BotsGroup, EBotEnemyCause.initial);
 
                             bot.BotsGroup.Enemies.Add(fl,botSettingsClass);
                             if(isInNeutralList)

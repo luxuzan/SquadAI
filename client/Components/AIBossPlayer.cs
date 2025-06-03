@@ -7,6 +7,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 
@@ -38,6 +39,10 @@ namespace friendlyPMC.Components
 
         private List<BotOwner> bossEnemies = new List<BotOwner>();
 
+        //private CancellationTokenSource intervalToken;
+
+        //private FollowerCombatManager manager;
+
         public pitAIBossPlayer(Player player, BotsController botsController) : base(player)
         {
             realPlayer = player;
@@ -52,17 +57,42 @@ namespace friendlyPMC.Components
 
             _botsController.Bots.OnBotAdd += OnBotAdd;
 
+            /*intervalToken = new CancellationTokenSource();
+
+            manager = new FollowerCombatManager(this);
+
+            RunIntervalAsync(() =>
+            {
+                manager.ManualUpdate();
+            }, TimeSpan.FromSeconds(2), intervalToken.Token).HandleExceptions();*/
+
+        }
+
+
+        private async Task RunIntervalAsync(Action action, TimeSpan interval, CancellationToken token)
+        {
+            while (!token.IsCancellationRequested)
+            {
+                action();
+                try
+                {
+                    await Task.Delay(interval, token);
+                }
+                catch (TaskCanceledException)
+                {
+                    break;
+                }
+            }
         }
 
         public new void Dispose()
         {
-            // do nothing
-            Modules.Logger.LogInfo("pitAIBossPlayer Dispose called");
+            //intervalToken.Cancel();
         }
-
+        // disabled, no auto add
         public new void OfferBot(BotOwner bot)
         {
-            Modules.Logger.LogInfo("pitAIBossPlayer OfferBot called");
+            return;
         }
 
         /**
@@ -71,12 +101,22 @@ namespace friendlyPMC.Components
         public void OnBotAdd(BotOwner bot)
         {
             if (BossPlayers.IsFollower(bot)) return;
-            if (realPlayer.Side == EPlayerSide.Savage) return;
+
+            WildSpawnType role = bot.Profile.Info.Settings.Role;
+
+            if (realPlayer.Side == EPlayerSide.Savage)
+            {
+                if (Utils.Props.ZombieTypes.Contains(role) && bossGroup != null)
+                {
+                    AddEnemyToGroup(bot);
+                }
+                return;
+            }
 
             List<WildSpawnType> _rougeTypes = Utils.Props.BossFollowersType.ToList();
             _rougeTypes.Add(WildSpawnType.exUsec);
 
-            if (Utils.Utils.FlagGet("isBadGuy") && (!_rougeTypes.Contains(bot.Profile.Info.Settings.Role) || !Utils.Utils.PlayerHasKnightQuest(realPlayer.Profile)))
+            if (Utils.Utils.FlagGet("isBadGuy") && (!_rougeTypes.Contains(role) || !Utils.Utils.PlayerHasKnightQuest(realPlayer.Profile)))
             {
                 if (bossGroup != null)
                 {
@@ -283,6 +323,8 @@ namespace friendlyPMC.Components
                 bossGroup.RemoveInfo(Player());
             }
             aBossLogic.Dispose();
+            
+            //intervalToken.Cancel();
 
             Modules.Logger.LogInfo("Player Boss Disposed");
         }
@@ -300,7 +342,6 @@ namespace friendlyPMC.Components
 
             PatrolPointChooserBasic pointChooser = PatrollingData.GetPointChooser(bot, mode2, bot.SpawnProfileData);
             bot.PatrollingData.SetMode(mode, pointChooser);
-            //bot.BotFollower.BossFindAction();
         }
     }
     public class AIBossPlayerLogic : GClass420

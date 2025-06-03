@@ -162,6 +162,16 @@
 		"Description": "Pot sau nu însoțitorii să folosească grenăzi"
 	},
 
+    "botTalk": {
+        "Name": "Replici ale însoțitorului",
+        "Description": "Frecvența cu care însoțitorul va arunca replici către inamici în timpul luptei. Setează pe 0 pentru a dezactiva."
+    },
+
+    "spawnPoint": {
+        "Name": "Folosește punctul de reapariție Coop",
+        "Description": "Folosește punctele de reapariție Coop atunci când apari împreună cu însoțitori."
+    },
+
 	"squadManager": {
 		"help": {
 			"title": "Comenzi disponibile",

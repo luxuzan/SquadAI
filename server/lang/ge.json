@@ -164,6 +164,16 @@
 		"Description": "Können die Begleiter Granaten verwenden oder nicht"
 	},
 
+    "botTalk" : {
+        "Name": "Follower lästern",
+        "Description": "Wie oft dein Begleiter im Kampf feindliche Gegner verspottet. Auf 0 setzen, um zu deaktivieren."
+    },
+
+    "spawnPoint": {
+        "Name": "Koop-Spawnpunkt verwenden",
+        "Description": "Verwende Koop-Spawnpunkte, wenn du zusammen mit Begleitern spawnst."
+    },
+
 	"squadManager": {
 		"help": {
 			"title": "Verfügbare Befehle",

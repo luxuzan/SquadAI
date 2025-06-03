@@ -99,7 +99,7 @@ namespace friendlyPMC.Utils
                 return EnemyDistance.Mid;
             }
 
-            if (distance < 110f)
+            if (distance < 96f)
             {
                 return EnemyDistance.Distant;
             }

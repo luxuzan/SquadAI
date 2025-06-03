@@ -339,7 +339,9 @@ namespace friendlyPMC.Components
 
                     bool hadHold = botOwner_0.BotRequestController.CurRequest?.BotRequestType == BotRequestType.wait;
 
-                    StopCurrRequest(botOwner_0, playerRequester);
+                    StopCurrRequest(botOwner_0, playerRequester, botOwner_0.Memory.HaveEnemy);
+
+                    if(botOwner_0.Memory.HaveEnemy) (botOwner_0.Brain.BaseBrain as FollowerBrain).BossOrdersChanged();
 
                     FollowerGoCheck gclass = new FollowerGoCheck(data.Player, goThere ? BotRequestType.goToPoint : BotRequestType.followMe);
                     gclass.AddPossibleExecutors(botOwner_0);
@@ -357,7 +359,10 @@ namespace friendlyPMC.Components
                     else
                     {
                         botOwner_0.Gesture.TryGestus(EInteraction.NoGesture, false);
+                        if (botOwner_0.Memory.HaveEnemy) (botOwner_0.Brain.BaseBrain as FollowerBrain).BossOrdersReset();
                     }
+
+                    
                 }
                 return;
             }
@@ -651,7 +656,9 @@ namespace friendlyPMC.Components
                     {
                         botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, false);
                     }
-                }
+                } else
+                    (botOwner_0.Brain.BaseBrain as FollowerBrain).BossOrdersReset();
+
                 return;
             }
             // on Get Back follow at a distance
@@ -678,16 +685,22 @@ namespace friendlyPMC.Components
 
                 if (playerRequester.AIData.AskRequests.TryAdd(gclass, botOwner_0.BotsGroup.RequestsController))
                 {
-                    if (isClose && (notBusy || !botOwner_0.Memory.GoalEnemy.IsVisible))
+                    if (isClose && (notBusy || !botOwner_0.Memory.GoalEnemy.CanShoot))
                     {
                         botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, false);
                         botOwner_0.Gesture.TryGestus(EInteraction.OkGesture, false);
                     }
-                }
-                else if (isClose && (notBusy || !botOwner_0.Memory.GoalEnemy.IsVisible))
+                } 
+                else
                 {
-                    botOwner_0.BotRequestController.TrySayNegative(requester, gclass.BotRequestType);
+                    (botOwner_0.Brain.BaseBrain as FollowerBrain).BossOrdersReset();
+                
+                    if (isClose && (notBusy || !botOwner_0.Memory.GoalEnemy.IsVisible))
+                    {
+                        botOwner_0.BotRequestController.TrySayNegative(requester, gclass.BotRequestType);
+                    }
                 }
+
                 return;
             }
             // on Follow Me reset to follower patrol
@@ -749,7 +762,8 @@ namespace friendlyPMC.Components
                         gclass.AddPossibleExecutors(botOwner_0);
 
                         if (isClose) botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, false);
-                    }
+                    }else 
+                        (botOwner_0.Brain.BaseBrain as FollowerBrain).BossOrdersReset();
                 }
                 return;
             }
@@ -777,7 +791,9 @@ namespace friendlyPMC.Components
                     if (playerRequester.AIData.AskRequests.TryAdd(gclass, botOwner_0.BotsGroup.RequestsController))
                     {
                         if (isClose) botOwner_0.BotTalk.TrySay(EPhraseTrigger.Going, false);
+                        return;
                     }
+                    
                 }
                 // else move somewhere in front of the player
                 else
@@ -792,8 +808,11 @@ namespace friendlyPMC.Components
                             botOwner_0.BotTalk.TrySay(EPhraseTrigger.Going, true);
                             botOwner_0.Gesture.TryGestus(EInteraction.OkGesture, true);
                         }
+                        return;
                     }
                 }
+
+                (botOwner_0.Brain.BaseBrain as FollowerBrain).BossOrdersReset();
                 return;
             }
             // on Hold Position switch to hold tactic 

@@ -11,7 +11,7 @@ namespace friendlyPMC.Utils
     {
         private static float _def_coverSearchRadius = 80f;
         private static float _def_sprintDistance = 18f;
-        private static float _def_regroupMinDistance = 7f;
+        private static float _def_regroupMinDistance = 10f;
         private static float _def_searchRadius = 50f;
         private static float _def_nearSearchRadius = 30f;
 
@@ -73,6 +73,12 @@ namespace friendlyPMC.Utils
             WildSpawnType.followerBirdEye
         };
 
+        public static List<string> BossFriendsIds = new List<string> {
+            "1113579",
+            "1113580",
+            "1113581"
+        };
+
         public static List<WildSpawnType> ZombieTypes = new List<WildSpawnType> {
             WildSpawnType.infectedAssault,
             WildSpawnType.infectedCivil,
@@ -81,7 +87,7 @@ namespace friendlyPMC.Utils
             WildSpawnType.infectedTagilla
         };
 
-        public static String KnightTrader = "67768b19fa281ca31708b187";
+        public static string KnightTrader = "67768b19fa281ca31708b187";
 
         public static Dictionary<string, List<string>> Quests = new Dictionary<string, List<string>>
         {

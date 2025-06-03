@@ -106,6 +106,7 @@ namespace friendlyPMC.Patches
         private static void PatchPostfix(OtherPlayerProfileScreen __instance, OtherProfileController controller)
         {
 
+
             var fieldInfo = AccessTools.Field(typeof(OtherPlayerProfileScreen), "_playerModelWithStatsWindow");
             if (fieldInfo == null) return;
 
@@ -124,12 +125,6 @@ namespace friendlyPMC.Patches
                 return;
             }
 
-            if (controller.Profile.Info.MemberCategory != EMemberCategory.Group)
-            {
-                return;
-            }
-
-
             bool isFriend = false;
             foreach (var friend in PatchConstants.BackEndSession.SocialNetwork.FriendsList)
             {
@@ -141,6 +136,14 @@ namespace friendlyPMC.Patches
             }
 
             if (!isFriend) return;
+
+            var _hideoutButton = AccessTools.Field(typeof(OtherPlayerProfileScreen), "_hideoutButton");
+            if (_hideoutButton != null)
+            {
+                ((DefaultUIButton)_hideoutButton.GetValue(__instance))?.gameObject.SetActive(false);
+            }
+
+            if (Utils.Props.BossFriendsIds.Contains(controller.Profile.AccountId)) return; // bosses cannot be customized
 
             if (clothingPanel != null)
             {   // show the clothing dropdowns for the bot

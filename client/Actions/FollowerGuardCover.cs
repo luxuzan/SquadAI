@@ -123,7 +123,7 @@ namespace friendlyPMC.Actions
                             // if boss needs protection
                             if (protectBoss)
                             {
-                                // - get closest attack point to the boss
+                                // - get closest attack point from the bot's position
                                 shootPointClass = botOwner_0.CurrentEnemyTargetPosition(true);
                                 CustomNavigationPoint Spot3 = Utils.Covers.GetClosestCoverPoint(
                                     botOwner_0,

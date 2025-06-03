@@ -1,5 +1,6 @@
 ﻿using EFT;
 using EFT.InventoryLogic;
+using friendlyPMC.Components.Tactics;
 using friendlyPMC.Modules;
 using System;
 using System.Collections.Generic;
@@ -18,8 +19,6 @@ namespace friendlyPMC.Components
 
         protected CustomNavigationPoint customNavigationPoint_0;
 
-        protected float heal_time = 0f;
-
         protected bool _triedToSwitchToMain = false;
 
         protected bool _triedFillMagazines = false;
@@ -34,10 +33,23 @@ namespace friendlyPMC.Components
 
         protected float float_4 = 0f;
 
+        protected FollowerCommonLayer commonLayer;
+
         public FollowerLayer(BotOwner bot, int priority) : base(bot, priority)
         {
             float_5 = Time.time + 60f;
             float_3 = Time.time + 60f;
+            commonLayer = new FollowerCommonLayer(bot, priority);
+        }
+        public override void OnActivate()
+        {
+            base.OnActivate();
+            commonLayer?.OnActivate();
+        }
+        public override void Dispose()
+        {
+            base.Dispose();
+            commonLayer?.Dispose();
         }
         public override bool ShallUseNow()
         {
@@ -92,211 +104,190 @@ namespace friendlyPMC.Components
         public override AICoreActionResultStruct<BotLogicDecision, StandardBrain> GetDecision()
         {
 
-            if (!botOwner_0.Medecine.FirstAid.Have2Do && !botOwner_0.Medecine.SurgicalKit.HaveWork)
+            AICoreActionResultStruct<BotLogicDecision, StandardBrain>? aicoreActionResultStruct = commonLayer.NeedHeal(out customNavigationPoint_0);
+
+            if (aicoreActionResultStruct != null)
             {
-                var brain = botOwner_0.Brain.BaseBrain as FollowerBrain;
+                return (AICoreActionResultStruct<BotLogicDecision, StandardBrain>)aicoreActionResultStruct;
+            }
 
-                if (brain != null && brain.UnderFire && !botOwner_0.Memory.IsInCover)
+            var brain = botOwner_0.Brain.BaseBrain as FollowerBrain;
+
+            if (brain != null && brain.UnderFire && !botOwner_0.Memory.IsInCover)
+            {
+                GetCoverPoint(botOwner_0.GetPlayer.Transform.position, 50f);
+                if (customNavigationPoint_0 != null)
                 {
-                    GetCoverPoint(botOwner_0.GetPlayer.Transform.position, 50f);
-                    if (customNavigationPoint_0 != null)
-                    {
-                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "runHide");
-                    }
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "runHide");
                 }
+            }
 
-                // start auto healing process when not in combat
-                if (botOwner_0.Medecine.FirstAid.Using || botOwner_0.Medecine.SurgicalKit.Using)
-                {
-                    float_4 = Time.time + 10f;
-                }
-                else
-                {
-
-                    AICoreActionResultStruct<BotLogicDecision, StandardBrain> lastDecision = botOwner_0.Brain.Agent.LastResult();
-
-                    if (lastDecision.Action == BotLogicDecision.heal)
-                    {
-                        float_4 = Time.time + 10f;
-                    }
-                }
-                // - disabled for now
-                /* if (float_4 < Time.time)
-                 {
-                     float_4 = Time.time + 5f;
-                     try
-                     {
-                         Player player = botOwner_0.GetPlayer;
-
-                         List<EBodyPart> damagedParts = new List<EBodyPart>();
-
-                         foreach (var part in GClass2795.RealBodyParts)
-                         {
-                             if (!player.ActiveHealthController.GetBodyPartHealth(part, false).AtMaximum) damagedParts.Add(part);
-                         }
-
-                         EBodyPart randomPart = damagedParts.Random();
-
-                         if (damagedParts.Count > 0)
-                         {
-                             if(player.ActiveHealthController.IsBodyPartBroken(randomPart)) player.ActiveHealthController.RemoveNegativeEffects(randomPart);
-                             if (player.ActiveHealthController.IsBodyPartDestroyed(randomPart)) player.ActiveHealthController.RestoreBodyPart(randomPart, 0);
-                             player.ActiveHealthController.ChangeHealth(randomPart, 5f, GClass2788.StimulatorUse);
-                         }
-                     }
-                     catch (Exception e)
-                     {
-                         Modules.Logger.LogError(e);
-                     }
-                 }*/
-
-                if (botOwner_0.SmokeGrenade.IsInSmoke)
-                {
-                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.goToCoverPoint, "PeaceSmoke");
-                }
-                if (botOwner_0.PeaceHardAim.HaveActions())
-                {
-                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.peaceHardAim, "PeaceHardAi");
-                }
-                if (botOwner_0.PeaceLook.HaveActions())
-                {
-                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.peaceLook, "PeaceLook");
-                }
-
-                if (!HasBoss())
-                {
-                    if (botOwner_0.FriendlyTilt.HaveActions())
-                    {
-                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.friendlyTilt, "FriendlyTil");
-                    }
-                    if (botOwner_0.EatDrinkData.HaveActions())
-                    {
-                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.eatDrink, "EatDrinkDat");
-                    }
-                    if (botOwner_0.Gesture.HaveRequest())
-                    {
-                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.gesture, "Gesture");
-                    }
-                    if (botOwner_0.PeacefulActions.HaveActions())
-                    {
-                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.peaceful, "Peaceful");
-                    }
-                }
-
-                botOwner_0.PatrollingData.SetTargetMoveSpeed();
-                botOwner_0.PatrollingData.PointChooser.ShallChangeWay(false);
-
-
-                if (botOwner_0.PatrollingData.Way == null)
-                {
-                    botOwner_0.PatrollingData.PointChooser.ChooseStartWay();
-                }
-
-                PatrolWay way = botOwner_0.PatrollingData.Way;
-
-
-                if (float_6 < Time.time && botOwner_0.WeaponManager.IsWeaponReady && !botOwner_0.WeaponManager.Reload.Reloading)
-                {
-                    // try to reload secondary weapon when out of combat
-                    if (
-                        !_triedToReloadSecondary &&
-                        botOwner_0.WeaponManager.Selector.CanChangeToSecondWeapons &&
-                        botOwner_0.WeaponManager.Selector.SecondPrimaryWeaponItem != null &&
-                        botOwner_0.WeaponManager.Selector.LastEquipmentSlot != EquipmentSlot.SecondPrimaryWeapon &&
-                        botOwner_0.WeaponManager.Selector.SecondPrimaryWeaponItem.GetCurrentMagazine() != null &&
-                        botOwner_0.WeaponManager.Selector.SecondPrimaryWeaponItem.GetCurrentMagazine().MaxCount != (botOwner_0.WeaponManager.Selector.SecondPrimaryWeaponItem as Weapon).GetCurrentMagazineCount()
-                    )
-                    {
-                        botOwner_0.WeaponManager.Selector.TryChangeWeapon(true);
-
-                        _triedToReloadSecondary = true;
-                        _tryReloadSec = true;
-
-                        float_5 = Time.time + 5f;
-                        float_3 = Time.time + 5f;
-                    }
-
-                    // try switch to main weapon when out of combat - useful for bots that have launchers or shotguns as secondary weapon
-                    if (
-                        !_tryReloadSec && !_triedToSwitchToMain &&
-                        (botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EquipmentSlot.SecondPrimaryWeapon ||
-                         botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EquipmentSlot.Holster)
-                    )
-                    {
-                        botOwner_0.WeaponManager.Selector.TryChangeToMain();
-                        float_5 = Time.time + 5f;
-                        float_3 = Time.time + 5f;
-                        _triedToSwitchToMain = true;
-                    }
-
-                    // try reload current weapon
-                    if (
-                        float_5 < Time.time &&
-                        (
-                            botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EquipmentSlot.FirstPrimaryWeapon ||
-                            botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EquipmentSlot.SecondPrimaryWeapon ||
-                            botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EquipmentSlot.Holster
-                        ) &&
-                        botOwner_0.WeaponManager.IsWeaponReady && (float)botOwner_0.WeaponManager.Reload.BulletCount / (float)botOwner_0.WeaponManager.Reload.MaxBulletCount < 0.35f
-                    )
-                    {
-                        float_5 = Time.time + 30f;
-                        _tryReloadSec = botOwner_0.WeaponManager.Reload.TryReload();
-                        float_3 = Time.time + 10f;
-                    }
-
-                    // mark that reloading is done
-                    if (_tryReloadSec && !botOwner_0.WeaponManager.Reload.Reloading)
-                    {
-                        _tryReloadSec = false;
-                    }
-
-                    // try fill magazines of current weapon
-                    if (float_3 < Time.time && botOwner_0.WeaponManager.IsWeaponReady && !botOwner_0.WeaponManager.Reload.Reloading && !_triedFillMagazines)
-                    {
-                        botOwner_0.WeaponManager.Reload.TryFillMagazines();
-                        _triedFillMagazines = true;
-                        float_3 = Time.time + 20f;
-                    }
-                }
-
-
-
-                if (HasBoss())
-                {
-                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.followerPatrol, "BossFollow");
-                }
-
-                if (way != null && way.PatrolType == PatrolType.reserved && botOwner_0.Settings.FileSettings.Patrol.CAN_CHOOSE_RESERV)
-                {
-                    botOwner_0.PatrollingData.ComeToPoint();
-                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.alternativePatrol, "RESER");
-                }
-
-                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.simplePatrol, "Basic");
+            // start auto healing process when not in combat
+            if (botOwner_0.Medecine.FirstAid.Using || botOwner_0.Medecine.SurgicalKit.Using)
+            {
+                float_4 = Time.time + 10f;
             }
             else
             {
-                float_4 = Time.time + 10f;
+                AICoreActionResultStruct<BotLogicDecision, StandardBrain> lastDecision = botOwner_0.Brain.Agent.LastResult();
 
-                BotRequest request = botOwner_0.BotRequestController.CurRequest;
-                if (request != null && request.BotRequestType != BotRequestType.wait) request.Complete(); // cancel requests when needing to heal
-
-                if (botOwner_0.Memory.IsInCover)
+                if (lastDecision.Action == BotLogicDecision.heal)
                 {
-                    heal_time = Time.time;
-                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.heal, "first aid");
+                    float_4 = Time.time + 10f;
                 }
-                if (method_12(1f))
-                {
-                    GetCoverPoint(botOwner_0.GetPlayer.Transform.position, 50f);
-                    if (customNavigationPoint_0 != null)
-                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "goforheal");
-                }
-                heal_time = Time.time;
-                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.heal, "heal now");
-
             }
+            // - disabled for now
+            /* if (float_4 < Time.time)
+             {
+                 float_4 = Time.time + 5f;
+                 try
+                 {
+                     Player player = botOwner_0.GetPlayer;
+
+                     List<EBodyPart> damagedParts = new List<EBodyPart>();
+
+                     foreach (var part in GClass2795.RealBodyParts)
+                     {
+                         if (!player.ActiveHealthController.GetBodyPartHealth(part, false).AtMaximum) damagedParts.Add(part);
+                     }
+
+                     EBodyPart randomPart = damagedParts.Random();
+
+                     if (damagedParts.Count > 0)
+                     {
+                         if(player.ActiveHealthController.IsBodyPartBroken(randomPart)) player.ActiveHealthController.RemoveNegativeEffects(randomPart);
+                         if (player.ActiveHealthController.IsBodyPartDestroyed(randomPart)) player.ActiveHealthController.RestoreBodyPart(randomPart, 0);
+                         player.ActiveHealthController.ChangeHealth(randomPart, 5f, GClass2788.StimulatorUse);
+                     }
+                 }
+                 catch (Exception e)
+                 {
+                     Modules.Logger.LogError(e);
+                 }
+             }*/
+
+            if (botOwner_0.SmokeGrenade.IsInSmoke)
+            {
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.goToCoverPoint, "PeaceSmoke");
+            }
+            if (botOwner_0.PeaceHardAim.HaveActions())
+            {
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.peaceHardAim, "PeaceHardAi");
+            }
+            if (botOwner_0.PeaceLook.HaveActions())
+            {
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.peaceLook, "PeaceLook");
+            }
+
+            if (!HasBoss())
+            {
+                if (botOwner_0.FriendlyTilt.HaveActions())
+                {
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.friendlyTilt, "FriendlyTil");
+                }
+                if (botOwner_0.EatDrinkData.HaveActions())
+                {
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.eatDrink, "EatDrinkDat");
+                }
+                if (botOwner_0.Gesture.HaveRequest())
+                {
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.gesture, "Gesture");
+                }
+                if (botOwner_0.PeacefulActions.HaveActions())
+                {
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.peaceful, "Peaceful");
+                }
+            }
+
+            botOwner_0.PatrollingData.SetTargetMoveSpeed();
+            botOwner_0.PatrollingData.PointChooser.ShallChangeWay(false);
+
+
+            if (botOwner_0.PatrollingData.Way == null)
+            {
+                botOwner_0.PatrollingData.PointChooser.ChooseStartWay();
+            }
+
+            PatrolWay way = botOwner_0.PatrollingData.Way;
+
+
+            if (float_6 < Time.time && botOwner_0.WeaponManager.IsWeaponReady && !botOwner_0.WeaponManager.Reload.Reloading)
+            {
+                // try to reload secondary weapon when out of combat
+                if (
+                    !_triedToReloadSecondary &&
+                    botOwner_0.WeaponManager.Selector.CanChangeToSecondWeapons &&
+                    botOwner_0.WeaponManager.Selector.SecondPrimaryWeaponItem != null &&
+                    botOwner_0.WeaponManager.Selector.LastEquipmentSlot != EquipmentSlot.SecondPrimaryWeapon &&
+                    botOwner_0.WeaponManager.Selector.SecondPrimaryWeaponItem.GetCurrentMagazine() != null &&
+                    botOwner_0.WeaponManager.Selector.SecondPrimaryWeaponItem.GetCurrentMagazine().MaxCount != (botOwner_0.WeaponManager.Selector.SecondPrimaryWeaponItem as Weapon).GetCurrentMagazineCount()
+                )
+                {
+                    botOwner_0.WeaponManager.Selector.TryChangeWeapon(true);
+
+                    _triedToReloadSecondary = true;
+                    _tryReloadSec = true;
+
+                    float_5 = Time.time + 5f;
+                    float_3 = Time.time + 5f;
+                }
+
+                // try switch to main weapon when out of combat - useful for bots that have launchers or shotguns as secondary weapon
+                if (
+                    !_tryReloadSec && !_triedToSwitchToMain &&
+                    (botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EquipmentSlot.SecondPrimaryWeapon ||
+                     botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EquipmentSlot.Holster)
+                )
+                {
+                    botOwner_0.WeaponManager.Selector.TryChangeToMain();
+                    float_5 = Time.time + 5f;
+                    float_3 = Time.time + 5f;
+                    _triedToSwitchToMain = true;
+                }
+
+                // try reload current weapon
+                if (
+                    float_5 < Time.time &&
+                    (
+                        botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EquipmentSlot.FirstPrimaryWeapon ||
+                        botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EquipmentSlot.SecondPrimaryWeapon ||
+                        botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EquipmentSlot.Holster
+                    ) &&
+                    botOwner_0.WeaponManager.IsWeaponReady && (float)botOwner_0.WeaponManager.Reload.BulletCount / (float)botOwner_0.WeaponManager.Reload.MaxBulletCount < 0.35f
+                )
+                {
+                    float_5 = Time.time + 30f;
+                    _tryReloadSec = botOwner_0.WeaponManager.Reload.TryReload();
+                    float_3 = Time.time + 10f;
+                }
+
+                // mark that reloading is done
+                if (_tryReloadSec && !botOwner_0.WeaponManager.Reload.Reloading)
+                {
+                    _tryReloadSec = false;
+                }
+
+                // try fill magazines of current weapon
+                if (float_3 < Time.time && botOwner_0.WeaponManager.IsWeaponReady && !botOwner_0.WeaponManager.Reload.Reloading && !_triedFillMagazines)
+                {
+                    botOwner_0.WeaponManager.Reload.TryFillMagazines();
+                    _triedFillMagazines = true;
+                    float_3 = Time.time + 20f;
+                }
+            }
+
+            if (HasBoss())
+            {
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.followerPatrol, "BossFollow");
+            }
+
+            if (way != null && way.PatrolType == PatrolType.reserved && botOwner_0.Settings.FileSettings.Patrol.CAN_CHOOSE_RESERV)
+            {
+                botOwner_0.PatrollingData.ComeToPoint();
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.alternativePatrol, "RESER");
+            }
+
+            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.simplePatrol, "Basic");
 
         }
 
@@ -321,24 +312,7 @@ namespace friendlyPMC.Components
 
         public override AICoreActionEndStruct EndHeal()
         {
-            if (!botOwner_0.Medecine.FirstAid.Have2Do && !botOwner_0.Medecine.SurgicalKit.HaveWork)
-            {
-                if (botOwner_0.Medecine.FirstAid.Using) botOwner_0.Medecine.FirstAid.CancelCurrent();
-                else if (botOwner_0.Medecine.SurgicalKit.Using) botOwner_0.Medecine.SurgicalKit.CancelCurrent();
-
-                return new AICoreActionEndStruct("EndHeal", true);
-            }
-            else if (heal_time + 30f < Time.time)
-            {
-                if (botOwner_0.Medecine.FirstAid.Using) botOwner_0.Medecine.FirstAid.CancelCurrent();
-                else if (botOwner_0.Medecine.SurgicalKit.Using) botOwner_0.Medecine.SurgicalKit.CancelCurrent();
-
-                botOwner_0.AIData.Player.ActiveHealthController.RestoreFullHealth();
-
-                return new AICoreActionEndStruct("EndHealTimer", true);
-            }
-
-            return aICoreActionEndStruct_1;
+            return commonLayer.EndHeal();
         }
 
         public override AICoreActionEndStruct EndSuppressFire()

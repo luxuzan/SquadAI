@@ -212,6 +212,18 @@ export class SquadChatBot implements IDialogueChatBot {
                     setTimeout(() => {
                         this._sendMessage(sessionId, this._StringFormat(this._commandsLang.rename.success, nickname, newname));
                     },500);
+                    // update user's messages with the new nickname
+                    const player = this.profileHelper.getFullProfile(sessionId);
+                    if(player.dialogues)Object.keys(player.dialogues).forEach(dialogId => {
+                        const dialog = player.dialogues[dialogId];
+                        if(dialog.Users) {
+                            dialog.Users.forEach(user => {
+                                if(user.aid == bot.aid) {
+                                    user.Info.Nickname = newname;
+                                }
+                            });
+                        }
+                    });
                 } catch (e) {
                     setTimeout(() => {
                         this._sendMessage(sessionId,  e.message);
