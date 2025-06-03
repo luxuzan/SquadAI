@@ -259,7 +259,7 @@ namespace friendlyPMC.Components.BossFollower
             if (
                 (shouldRegroup &&
                 Utils.Utils.GetNavDistance(botPosition, bossPosition) > commonLayer.regroupMinDistance) ||
-                recalled > Time.time + 2f
+                recalled > Time.time
             )
             {
                 if (!botOwner_0.Memory.HaveEnemy || !botOwner_0.Memory.GoalEnemy.CanShoot)

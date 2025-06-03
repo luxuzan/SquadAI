@@ -119,7 +119,7 @@ namespace friendlyPMC.Components.FollowerBossFollower
                     (request != null &&
                     request.BotRequestType == (BotRequestType)CustomBotRequestType.Regroup &&
                     Utils.Utils.GetNavDistance(botPosition, bossPosition) > followerCommonLayer.regroupMinDistance)
-                    || recalled > Time.time + 2f
+                    || recalled > Time.time
                 )
                 {
                     if (!botOwner_0.Memory.HaveEnemy || !goalEnemy.CanShoot)

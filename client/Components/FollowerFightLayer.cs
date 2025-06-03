@@ -55,6 +55,8 @@ namespace friendlyPMC.Components
 
         private float hadEnemy = 0f;
 
+        private float recalled = 0f;
+
         public NavMeshPath NavMeshPath
         {
             get
@@ -424,7 +426,7 @@ namespace friendlyPMC.Components
                 ordersAreAttack = false;
             }
 
-            if (request != null && request.BotRequestType == (BotRequestType)CustomBotRequestType.Regroup)
+            if ((request != null && request.BotRequestType == (BotRequestType)CustomBotRequestType.Regroup) || recalled > Time.time)
             {
                 ordersAreReqroup = true;
             }
@@ -471,10 +473,16 @@ namespace friendlyPMC.Components
             // Check if the bot has received the regroup command
             if (ordersAreReqroup && GetNavDistance(bossPosition) > commonLayer.regroupMinDistance && (!botOwner_0.Memory.HaveEnemy || !botOwner_0.Memory.GoalEnemy.CanShoot))
             {
-                aicoreActionResultStruct = commonLayer.GetCloserToBoss(out customNavigationPoint_0);
+                if (!botOwner_0.Memory.HaveEnemy || !botOwner_0.Memory.GoalEnemy.CanShoot)
+                {
+                    recalled = Time.time + 2f;
+                    if(request != null && request.BotRequestType == (BotRequestType)CustomBotRequestType.Regroup)
+                    {
+                        request.Complete();
+                    }
+                }
 
-                if (aicoreActionResultStruct != null)
-                    return (AICoreActionResultStruct<BotLogicDecision, StandardBrain>)aicoreActionResultStruct;
+                return commonLayer.GetCloserToBoss(out customNavigationPoint_0);
             }
 
             // suppression fire request
