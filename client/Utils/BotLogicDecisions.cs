@@ -31,19 +31,32 @@ namespace friendlyPMC.Utils
 
             // try to find a valid position within the sphere
             Vector3? finPos = null;
+            NavMeshHit navMeshHit;
             for (int i = 0; i < 15; i++) // Adjust the number of attempts as needed
             {
                 Vector3 randomPosition = requestPos + UnityEngine.Random.insideUnitSphere * 20f;
 
-                NavMeshHit navMeshHit;
-
-                if (!NavMesh.SamplePosition(randomPosition, out navMeshHit, 1.0f, -1)) continue;
+                if (!NavMesh.SamplePosition(randomPosition, out navMeshHit, 2f, -1)) continue;
 
                 if (!finPos.HasValue)
                 {
                     finPos = navMeshHit.position;
                 }
                 else if ((requestPos - navMeshHit.position).sqrMagnitude < (requestPos - finPos.Value).sqrMagnitude)
+                {
+                    finPos = navMeshHit.position;
+                }
+            }
+
+            if (!finPos.HasValue)
+            {
+                float minR = Mathf.Min(1f, 10 * 0.19f);
+                float maxR = Mathf.Min(5f, 10 * 0.65f);
+                float num2 = (float)Utils.RandomSing() * Utils.Random(minR, maxR);
+                float num3 = (float)Utils.RandomSing() * Utils.Random(minR, maxR);
+                float x = num2 + requestPos.x;
+                float z = num3 + requestPos.z;
+                if (NavMesh.SamplePosition(new Vector3(x, requestPos.y, z), out navMeshHit, 2f, -1))
                 {
                     finPos = navMeshHit.position;
                 }

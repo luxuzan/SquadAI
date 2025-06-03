@@ -21,6 +21,8 @@ namespace friendlyPMC.Components.FollowerBossFollower
 
         private float hadEnemy = 0f;
 
+        private float recalled = 0f;
+
         protected bool ordersChanged
         {
             get
@@ -114,13 +116,21 @@ namespace friendlyPMC.Components.FollowerBossFollower
 
                 // player needs help or has call for a regroup
                 if (
-                    request != null &&
+                    (request != null &&
                     request.BotRequestType == (BotRequestType)CustomBotRequestType.Regroup &&
-                    Utils.Utils.GetNavDistance(botPosition, bossPosition) > followerCommonLayer.regroupMinDistance
+                    Utils.Utils.GetNavDistance(botPosition, bossPosition) > followerCommonLayer.regroupMinDistance)
+                    || recalled > Time.time + 2f
                 )
                 {
                     if (!botOwner_0.Memory.HaveEnemy || !goalEnemy.CanShoot)
                     {
+                        
+                        if(request != null && request.BotRequestType == (BotRequestType)CustomBotRequestType.Regroup)
+                        {
+                            recalled = Time.time + 2f;
+                            request.Complete();
+                        }
+
                         aicoreActionResultStruct = followerCommonLayer.GetCloserToBoss(out customNavigationPoint_0);
                         if (aicoreActionResultStruct != null)
                             return (AICoreActionResultStruct<BotLogicDecision, StandardBrain>)aicoreActionResultStruct;

@@ -504,7 +504,7 @@ namespace friendlyPMC.Components
 
             settings.FileSettings.Aiming.SHPERE_FRIENDY_FIRE_SIZE = 0.5f;
             settings.FileSettings.Aiming.AIMING_TYPE = 6; // the head is a priority
-            settings.FileSettings.Aiming.ANY_PART_SHOOT_TIME = 0.3f;
+            settings.FileSettings.Aiming.ANY_PART_SHOOT_TIME = 0.5f;
             settings.FileSettings.Aiming.ANYTIME_LIGHT_WHEN_AIM_100 = 70;
             settings.FileSettings.Aiming.BAD_SHOOTS_MAX = 2;
             settings.FileSettings.Aiming.BAD_SHOOTS_MIN = 1;

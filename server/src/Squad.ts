@@ -86,6 +86,7 @@ import { IDeleteFriendRequest } from "@spt/models/eft/dialog/IDeleteFriendReques
 import { GameController } from "@spt/controllers/GameController";
 import { IAcceptFriendRequestData, IDeclineFriendRequestData } from "@spt/models/eft/dialog/IAcceptFriendRequestData";
 import { IGetOtherProfileResponse } from "@spt/models/eft/profile/IGetOtherProfileResponse";
+import { EquipmentSlots } from "@spt/models/enums/EquipmentSlots";
 
 class friendlyPMC {
 	config = {
@@ -609,6 +610,14 @@ class friendlyPMC {
 							}
 
 							RecoilControl.Progress = Math.max(4800, RecoilControl.Progress);
+
+							// ensure bosses have pristine weapons
+							bot.Inventory.items.forEach(item => {
+								if ([EquipmentSlots.FIRST_PRIMARY_WEAPON, EquipmentSlots.SECOND_PRIMARY_WEAPON, EquipmentSlots.HOLSTER].includes(item.slotId as any) && item.upd?.Repairable) {
+									item.upd.Repairable.Durability = 100;
+									item.upd.Repairable.MaxDurability = 100;
+								}
+							});
 						}
 
 						if (condition.Role == "bossKnight") {

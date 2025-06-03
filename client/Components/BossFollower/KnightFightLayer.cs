@@ -40,6 +40,8 @@ namespace friendlyPMC.Components.BossFollower
 
         private float hadEnemy = 0f;
 
+        private float recalled = 0f;
+
         public KnightFightLayer(BotOwner bot, int priority) : base(bot, priority)
         {
             pusherLayer = new FollowerPusherLayer(bot, priority);
@@ -251,15 +253,19 @@ namespace friendlyPMC.Components.BossFollower
             Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
             Vector3 bossPosition = request != null ? botOwner_0.BotRequestController.CurRequest.Requester.Position : botPosition;
 
+            bool shouldRegroup = request != null && request.BotRequestType == (BotRequestType)CustomBotRequestType.Regroup;
+
             // player needs help or has call for a regroup
             if (
-                request != null &&
-                request.BotRequestType == (BotRequestType)CustomBotRequestType.Regroup &&
-                Utils.Utils.GetNavDistance(botPosition, bossPosition) > commonLayer.regroupMinDistance
+                (shouldRegroup &&
+                Utils.Utils.GetNavDistance(botPosition, bossPosition) > commonLayer.regroupMinDistance) ||
+                recalled > Time.time + 2f
             )
             {
                 if (!botOwner_0.Memory.HaveEnemy || !botOwner_0.Memory.GoalEnemy.CanShoot)
                 {
+                    recalled = Time.time + 2f;
+                    if (shouldRegroup) request.Complete();
                     return commonLayer.GetCloserToBoss(out customNavigationPoint_0);
                 }
                 else
@@ -269,9 +275,17 @@ namespace friendlyPMC.Components.BossFollower
                 }
             }
 
+            // is under fire ? - try to get in cover
+            if (
+                !shouldRegroup && commonLayer.UnderFireTakeCover(out var coverDecision)
+            )
+            {
+                return coverDecision.Value;
+            }
+
             // come here request during fights
             if (request != null && request.BotRequestType == BotRequestType.followMe)
-            { 
+            {
                 if (!botOwner_0.Memory.HaveEnemy || !botOwner_0.Memory.GoalEnemy.IsVisible)
                     return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:comeHere");
                 else
@@ -433,7 +447,10 @@ namespace friendlyPMC.Components.BossFollower
         {
             AICoreActionEndStruct? common = commonLayer.ShallEndCurrentDecisionAllies(curDecision);
 
-            if (common != null) return (AICoreActionEndStruct)common;
+            if (common != null)
+            {
+                return (AICoreActionEndStruct)common;
+            }
 
             if (curDecision.Reason == "assaultRush" && Utils.Enemy.Distance(botOwner_0) <= Utils.Enemy.EnemyDistance.VeryClose)
             {

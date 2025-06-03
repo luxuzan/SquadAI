@@ -6,6 +6,7 @@ using friendlyPMC.Modules;
 using friendlyPMC.Utils;
 using System;
 using System.Linq;
+using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -188,7 +189,7 @@ namespace friendlyPMC.Components
         {
             if (wantsToHeal)
             {
-                if(!botOwner_0.Memory.HaveEnemy && hadEnemy < Time.time - 5f)
+                if (!botOwner_0.Memory.HaveEnemy && hadEnemy < Time.time - 5f)
                 {
                     return false;
                 }
@@ -218,7 +219,7 @@ namespace friendlyPMC.Components
 
                 grSupport = false;
 
-                if(hadEnemy > Time.time)
+                if (hadEnemy > Time.time)
                 {
                     return true;
                 }
@@ -458,22 +459,10 @@ namespace friendlyPMC.Components
 
             // is under fire ? - try to get in cover
             if (
-                !ordersAreReqroup && !botOwner_0.Memory.IsInCover &&
-                (
-                    (botOwner_0.Memory.HaveEnemy && !botOwner_0.Memory.GoalEnemy.IsVisible && (botOwner_0.Memory.IsUnderFire || base.method_12(2f))) ||
-                    (Enemy.Distance(botOwner_0) > Enemy.EnemyDistance.Close && commonLayer.IsBeingDamaged)
-                )
+                !ordersAreReqroup && commonLayer.UnderFireTakeCover(out var coverDecision)
             )
             {
-                GetCoverPoint(botPosition, Props.coverSearchRadius);
-
-                if (customNavigationPoint_0 != null)
-                {
-                    if (botOwner_0.Memory.HaveEnemy && botOwner_0.Memory.GoalEnemy.CanShoot)
-                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.attackMoving, "goToCover");
-                    else
-                        return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "runToCover");
-                }
+                return coverDecision.Value;
             }
 
             AIBossPlayerLogic gclass363_0 = HasBoss() ? GetBoss().GetBossLogic() : null;
@@ -491,10 +480,10 @@ namespace friendlyPMC.Components
             // suppression fire request
             if (request != null && request.BotRequestType == BotRequestType.suppressionFire)
             {
-                if(sniperTactic)
+                if (sniperTactic)
                 {
                     request.Complete();
-                } 
+                }
                 else
                 {
                     if (grSupport && grSuppressTime > Time.time)
@@ -522,15 +511,15 @@ namespace friendlyPMC.Components
                     if (suppress.HasValue) return suppress.Value;
                     return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(guardLayer.SuppressFallback(), "No Sup");
                 }
-                
+
             }
 
             // throw grenade request
             if (request != null && request.BotRequestType == BotRequestType.throwGrenade)
             {
-                if (sniperTactic) 
+                if (sniperTactic)
                     request.Complete();
-                else 
+                else
                     return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.throwGrenadeFromPlace, "throwGrenadeRequest");
             }
 
@@ -639,7 +628,8 @@ namespace friendlyPMC.Components
                     }
                     // go check request
                     return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.MoveToPoint, "req:goCheck");
-                } else 
+                }
+                else
                     request.Complete();
             }
 

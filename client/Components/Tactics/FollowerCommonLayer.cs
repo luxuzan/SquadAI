@@ -235,6 +235,8 @@ namespace friendlyPMC.Components.Tactics
 
         private bool _reachedCover = false;
 
+        private float _triedCover = 0f;
+
         public bool ReachedCover
         {
             get
@@ -757,6 +759,14 @@ namespace friendlyPMC.Components.Tactics
             // Check if the bot needs to heal
             if (heal_block_time < Time.time && (botOwner_0.Medecine.FirstAid.Have2Do || botOwner_0.Medecine.SurgicalKit.HaveWork))
             {
+
+                if (!botOwner_0.Memory.HaveEnemy)
+                {
+                    heal_time = Time.time;
+                    _reachedCover = false;
+                    return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.heal, "healInCover");
+                }
+
                 float lastSeen = botOwner_0.Memory.HaveEnemy ? Time.time - botOwner_0.Memory.GoalEnemy.PersonalLastSeenTime : 0f;
                 if (!botOwner_0.Memory.HaveEnemy || (!botOwner_0.Memory.GoalEnemy.IsVisible && lastSeen > 3f))
                 {
@@ -892,6 +902,8 @@ namespace friendlyPMC.Components.Tactics
         {
             Vector3 bossPosition = HasBoss() ? GetBoss().Position : botOwner_0.GetPlayer.Transform.position;
             BotRequest request = botOwner_0.BotRequestController.CurRequest;
+            
+            ordersChanged = false;
 
             if (request != null)
             {
@@ -979,6 +991,43 @@ namespace friendlyPMC.Components.Tactics
                 return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(HoldFor(Utils.Utils.Random(2f, 5f)), "wait4it");
         }
 
+        public bool UnderFireTakeCover(out AICoreActionResultStruct<BotLogicDecision, StandardBrain>? decision)
+        {
+            decision = null;
+            if (_triedCover < Time.time + 5f) return false;
+            Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
+
+            // is under fire ? - try to get in cover
+            if (
+                !botOwner_0.Memory.IsInCover &&
+                (
+                    (botOwner_0.Memory.HaveEnemy && (!botOwner_0.Memory.GoalEnemy.IsVisible || !botOwner_0.Memory.GoalEnemy.CanShoot) && (botOwner_0.Memory.IsUnderFire || base.method_12(2f))) ||
+                    (
+                        IsBeingDamaged &&
+                        (
+                            Enemy.Distance(botOwner_0) > Enemy.EnemyDistance.VeryClose ||
+                            (botOwner_0.Memory.GoalEnemy.Person != null && botOwner_0.Memory.GoalEnemy.Person.IsAI && botOwner_0.Memory.GoalEnemy.Person.AIData.BotOwner.Memory.IsInCover)
+                        )
+                    )
+                )
+            )
+            {
+                _triedCover = Time.time + 5f;
+                GetCoverPoint(botPosition, Props.coverSearchRadius);
+
+                if (customNavigationPoint_0 != null)
+                {
+                    if (botOwner_0.Memory.HaveEnemy && botOwner_0.Memory.GoalEnemy.CanShoot)
+                        decision = new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.attackMoving, "goToCover");
+                    else
+                        decision = new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.runToCover, "runToCover");
+
+                    return true;
+                }
+            }
+
+            return false;
+        }
         public AICoreActionEndStruct? ShallEndCurrentDecisionCommon(AICoreActionResultStruct<BotLogicDecision, StandardBrain> curDecision)
         {
 
@@ -1257,7 +1306,7 @@ namespace friendlyPMC.Components.Tactics
                 return new AICoreActionEndStruct("EndGoTo", true);
             }
 
-            if (botOwner_0.Memory.GoalEnemy.CanShoot && botOwner_0.LookSensor.EnoughDistToShoot(out var info))
+            if (botOwner_0.Memory.GoalEnemy.IsVisible && botOwner_0.Memory.GoalEnemy.CanShoot && botOwner_0.LookSensor.EnoughDistToShoot(out var info))
             {
                 EndRegroupRequest();
                 return new AICoreActionEndStruct("enemy.canSh", true);
