@@ -257,7 +257,7 @@ namespace friendlyPMC.Utils
                     {
                         var decision = bt.Data.Brain.Agent.LastResult();
 
-                        if (decision.Action == BotLogicDecision.heal)
+                        if (decision.Action == BotLogicDecision.heal || decision.Action == BotLogicDecision.healStimulators)
                         {
                             stringBuilder.Append($" | " + friendlyPMC.optionsLang.botStatus["Heal"]);
                         }

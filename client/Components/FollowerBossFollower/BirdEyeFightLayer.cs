@@ -41,6 +41,12 @@ namespace friendlyPMC.Components.FollowerBossFollower
 
         public override bool ShallUseNow()
         {
+            if (botOwner_0.Medecine.FirstAid.Using || botOwner_0.Medecine.SurgicalKit.Using || botOwner_0.Medecine.Stimulators.Using)
+            {
+                hadEnemy = Time.time + 1f;
+                return true;
+            }
+
             if (!botOwner_0.Memory.HaveEnemy)
             {
                 if (
@@ -86,7 +92,7 @@ namespace friendlyPMC.Components.FollowerBossFollower
 
         public override AICoreActionResultStruct<BotLogicDecision, StandardBrain> GetDecision()
         {
-            
+
             if (!botOwner_0.Memory.HaveEnemy)
             {
                 return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.holdPosition, "enemy.None");
@@ -124,8 +130,8 @@ namespace friendlyPMC.Components.FollowerBossFollower
                 {
                     if (!botOwner_0.Memory.HaveEnemy || !goalEnemy.CanShoot)
                     {
-                        
-                        if(request != null && request.BotRequestType == (BotRequestType)CustomBotRequestType.Regroup)
+
+                        if (request != null && request.BotRequestType == (BotRequestType)CustomBotRequestType.Regroup)
                         {
                             recalled = Time.time + 2f;
                             request.Complete();

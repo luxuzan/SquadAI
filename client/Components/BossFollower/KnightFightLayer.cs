@@ -86,6 +86,12 @@ namespace friendlyPMC.Components.BossFollower
         public override bool ShallUseNow()
         {
 
+            if (botOwner_0.Medecine.FirstAid.Using || botOwner_0.Medecine.SurgicalKit.Using || botOwner_0.Medecine.Stimulators.Using)
+            {
+                hadEnemy = Time.time + 1f;
+                return true;
+            }
+
             if (!botOwner_0.Memory.HaveEnemy)
             {
                 if (

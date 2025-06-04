@@ -1,5 +1,6 @@
 -- === 4.4.7 === ---:
 - improve follower's aiming with SAIN
+- try to implement bots using heal stimulators
 -- === 4.5.0 === ---:
 - implement a Combat Mananger that help with team attack and team defense 
 --- === 4.6.0 === ---:
@@ -19,6 +20,7 @@
 
 ==================================================================================
 RELEASE NOTES (4.4.7):
+followers can now use heal stimulators - only in combat
 fixed pmc of same faction becoming friendly when transitioning with the Goons
 improved the aim of followers while using SAIN
 ==================================================================================

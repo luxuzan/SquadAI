@@ -749,17 +749,28 @@ namespace friendlyPMC.Components.Tactics
             if (!botOwner_0.Memory.HaveEnemy) heal_block_time = 0f;
 
             Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
-            // damaged and has healers
-            if (botOwner_0.Medecine.Stimulators.Using)
+            // damaged and has healers - only in combat
+            var stims = botOwner_0.Medecine?.Stimulators;
+            bool shoulUseStim = stims?.HaveSmt == true && Time.time - stims.LastEndUseTime > 3f && stims?.CanUseNow() == true && botOwner_0.GetPlayer.HealthStatus != ETagStatus.Healthy;
+            if (
+                (
+                    shoulUseStim &&
+                    botOwner_0.Memory.HaveEnemy &&
+                    (
+                        !botOwner_0.Memory.GoalEnemy.IsVisible ||
+                        Utils.Enemy.Distance(botOwner_0) > Enemy.EnemyDistance.Close
+                    )
+                ) ||
+                botOwner_0.Medecine.Stimulators.Using
+            )
             {
                 _reachedCover = false;
-                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.holdPosition, "usingStims");
+                return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.healStimulators, "healQuick", null);
             }
 
             // Check if the bot needs to heal
             if (heal_block_time < Time.time && (botOwner_0.Medecine.FirstAid.Have2Do || botOwner_0.Medecine.SurgicalKit.HaveWork))
             {
-
                 if (!botOwner_0.Memory.HaveEnemy)
                 {
                     heal_time = Time.time;
@@ -902,7 +913,7 @@ namespace friendlyPMC.Components.Tactics
         {
             Vector3 bossPosition = HasBoss() ? GetBoss().Position : botOwner_0.GetPlayer.Transform.position;
             BotRequest request = botOwner_0.BotRequestController.CurRequest;
-            
+
             ordersChanged = false;
 
             if (request != null)

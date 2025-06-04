@@ -47,8 +47,6 @@ namespace friendlyPMC.Components
         private bool sniperTactic = false;
         private bool guardTactic = false;
 
-        private bool wantsToHeal = false;
-
         private bool bossUnderAttack = false;
 
         private string tactic = "default";
@@ -189,12 +187,9 @@ namespace friendlyPMC.Components
         }
         public override bool ShallUseNow()
         {
-            if (wantsToHeal)
+            if (hadEnemy > Time.time && (botOwner_0.Medecine.FirstAid.Using || botOwner_0.Medecine.SurgicalKit.Using || botOwner_0.Medecine.Stimulators.Using))
             {
-                if (!botOwner_0.Memory.HaveEnemy && hadEnemy < Time.time - 5f)
-                {
-                    return false;
-                }
+                hadEnemy = Time.time + 1f;
                 return true;
             }
 
@@ -453,11 +448,9 @@ namespace friendlyPMC.Components
             aicoreActionResultStruct = commonLayer.NeedHeal(out customNavigationPoint_0);
             if (aicoreActionResultStruct != null)
             {
-                wantsToHeal = true;
                 if (request != null && request.BotRequestType != BotRequestType.wait) request.Complete(); // cancel requests when needing to heal
                 return (AICoreActionResultStruct<BotLogicDecision, StandardBrain>)aicoreActionResultStruct;
             }
-            wantsToHeal = false;
 
             // is under fire ? - try to get in cover
             if (
@@ -476,7 +469,7 @@ namespace friendlyPMC.Components
                 if (!botOwner_0.Memory.HaveEnemy || !botOwner_0.Memory.GoalEnemy.CanShoot)
                 {
                     recalled = Time.time + 2f;
-                    if(request != null && request.BotRequestType == (BotRequestType)CustomBotRequestType.Regroup)
+                    if (request != null && request.BotRequestType == (BotRequestType)CustomBotRequestType.Regroup)
                     {
                         request.Complete();
                     }
@@ -774,11 +767,7 @@ namespace friendlyPMC.Components
 
         public override AICoreActionEndStruct EndHeal()
         {
-            AICoreActionEndStruct result = commonLayer.EndHeal();
-
-            if (result.Value) wantsToHeal = false;
-
-            return result;
+            return commonLayer.EndHeal();
         }
 
         public override AICoreActionEndStruct EndTakeItem()
