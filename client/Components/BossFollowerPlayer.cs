@@ -48,9 +48,11 @@ namespace friendlyPMC.Components
             if (player.realPlayer.Side != EPlayerSide.Savage && (!Utils.Props.BossFollowersType.Contains(bossRole) || !Utils.Utils.FlagGet("questGoons")))
                 NpcMessage.AddNpc(bot, false, true);
 
+            settingModif.AccuratySpeedCoef = 1f;
+
             if (bossRole == WildSpawnType.followerBirdEye)
             {
-                settingModif.VisibleDistCoef = 1.2f; // tone down the visibility of BirdEye
+                settingModif.VisibleDistCoef = 0.8f; // tone down the visibility of BirdEye
             }
         }
 
@@ -88,22 +90,20 @@ namespace friendlyPMC.Components
                 WildSpawnType.bossZryachiy,
                 WildSpawnType.followerZryachiy,
             };
-            
-            Player botPlayer = Singleton<GameWorld>.Instance.GetAlivePlayerByProfileID(bot.ProfileId);
 
             foreach (var keyValuePair in bot.BotsController.BotSpawner.Groups)
             {
                 foreach (BotsGroup botsGroup in keyValuePair.Value.GetGroups(true))
                 {
-                    
-                    if((_player.bossGroup !=null && botsGroup.Id == _player.bossGroup.Id) || botsGroup.Id == bot.BotsGroup.Id) continue;
-                    
+
+                    if ((_player.bossGroup != null && botsGroup.Id == _player.bossGroup.Id) || botsGroup.Id == bot.BotsGroup.Id) continue;
+
                     WildSpawnType type = botsGroup.InitialBotType;
                     string t = type.ToString().ToLower();
 
                     if (!allies.Contains(type) && (t.StartsWith("boss") || t.StartsWith("follower")))
                     {
-                        botsGroup.AddEnemy(bot.GetPlayer,EBotEnemyCause.initial);
+                        botsGroup.AddEnemy(bot.GetPlayer, EBotEnemyCause.initial);
 
                         for (int i = 0; i < botsGroup.MembersCount; i++)
                         {

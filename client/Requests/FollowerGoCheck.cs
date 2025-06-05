@@ -6,7 +6,7 @@ namespace friendlyPMC.Actions
 {
     internal class FollowerGoCheck : BotRequest
     {
-        
+
         private bool _hasPoint = false;
         public bool HasPoint
         {
@@ -18,7 +18,7 @@ namespace friendlyPMC.Actions
 
         public FollowerGoCheck(IPlayer requester, BotRequestType request = BotRequestType.goToPoint) : base(requester, request)
         {
-            
+
         }
 
         public override void Activate()
@@ -62,7 +62,7 @@ namespace friendlyPMC.Actions
 
             if (NavMesh.SamplePosition(place, out var navMeshHit, 5f, -1))
             {
-                if (Executor.GoToPoint(navMeshHit.position, true, 0.5f) == NavMeshPathStatus.PathComplete)
+                if (Executor.GoToPoint(navMeshHit.position, true, 0.5f, false, false) == NavMeshPathStatus.PathComplete)
                 {
                     _hasPoint = true;
                 }
@@ -80,7 +80,7 @@ namespace friendlyPMC.Actions
 
                 Vector3 finalPosition = forwardPosition + lateralDirection * lateralOffset;
 
-                if (Executor.GoToPoint(finalPosition, true, 0.5f) == NavMeshPathStatus.PathComplete)
+                if (Executor.GoToPoint(finalPosition, true, 0.5f, false, false) == NavMeshPathStatus.PathComplete)
                 {
                     _hasPoint = true;
                 }

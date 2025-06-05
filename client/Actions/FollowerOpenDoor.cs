@@ -59,7 +59,7 @@ namespace friendlyPMC.Actions
                 Vector3 position = Door.transform.position;
 
                 NavMeshHit navMeshHit;
-                if (NavMesh.SamplePosition(position, out navMeshHit, 2f, -1) && botOwner_0.GoToPoint(navMeshHit.position, false, -1f, false, false, true, false) == NavMeshPathStatus.PathComplete)
+                if (NavMesh.SamplePosition(position, out navMeshHit, 2f, -1) && botOwner_0.GoToPoint(navMeshHit.position, false, -1f, false, false) == NavMeshPathStatus.PathComplete)
                 {
                     botOwner_0.GoToSomePointData.SetPoint(navMeshHit.position);
                     botOwner_0.Steering.LookToMovingDirection();

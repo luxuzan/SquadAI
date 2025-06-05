@@ -450,7 +450,7 @@ namespace friendlyPMC.Actions
 
                 if (!Utils.Utils.IsDangerPositionFarEnough(navMeshHit.position, finalcarePositions, 2f * 2f)) continue;
 
-                if (botOwner_0.GoToPoint(navMeshHit.position, true, -1f, false, true, true, false) == NavMeshPathStatus.PathComplete)
+                if (botOwner_0.GoToPoint(navMeshHit.position, true, -1f, false, false) == NavMeshPathStatus.PathComplete)
                 {
 
                     botOwner_0.Mover.Sprint(false, false);
@@ -516,7 +516,7 @@ namespace friendlyPMC.Actions
         /** Check if given position can be moved to, and move to it **/
         protected NavMeshPathStatus method_1(Vector3 v)
         {
-            NavMeshPathStatus navMeshPathStatus = botOwner_0.GoToPoint(v, true, -1f, false, true, true, false);
+            NavMeshPathStatus navMeshPathStatus = botOwner_0.GoToPoint(v, true, -1f, false, false);
             if (navMeshPathStatus == NavMeshPathStatus.PathComplete)
             {
                 if (!wasHit) botOwner_0.Steering.LookToMovingDirection();

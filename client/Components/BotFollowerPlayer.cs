@@ -50,7 +50,7 @@ namespace friendlyPMC.Components
 
             _IsSquadMate = isSquad;
 
-            settingModif = new GClass595(0.8f, 0.8f, 1f, 0.9f, 1f, 1f, 1f, 1f, 1f);
+            settingModif = new GClass595(1f, 1.3f, 1f, 0.9f, 1f, 1f, 1f, 1f, 1f);
 
             if (player.realPlayer.Side != EPlayerSide.Savage) NpcMessage.AddNpc(bot, isSquad);
 
@@ -326,16 +326,6 @@ namespace friendlyPMC.Components
 
             // apply the settings modifier
             _bot.Settings.Current.Apply(settingModif);
-            /*_bot.Settings.Current._hearingDistCoef = settingModif.HearingDistCoef;
-            _bot.Settings.Current._precicingSpeedCoef = settingModif.PrecicingSpeedCoef;
-            _bot.Settings.Current._accuratySpeedCoef = settingModif.AccuratySpeedCoef;
-            _bot.Settings.Current._scatteringCoef = settingModif.ScatteringCoef;
-            _bot.Settings.Current._visibleDistCoef = settingModif.VisibleDistCoef;
-            _bot.Settings.Current._layChanceDangerCoef = settingModif.LayChanceDangerCoef;
-            _bot.Settings.Current._priorityScatteringCoef = settingModif.PriorityScatteringCoef;
-            _bot.Settings.Current._gainSightCoef = settingModif.GainSightCoef;
-            _bot.Settings.Current._triggerDownDelay = settingModif.TriggerDownDelay;*/
-
 
             Utils.Utils.SetTimeout(() =>
             {
@@ -504,7 +494,7 @@ namespace friendlyPMC.Components
 
             // - faster aiming sett
             settings.FileSettings.Aiming.COEF_IF_MOVE = 0.7f;
-            settings.FileSettings.Aiming.BOTTOM_COEF = 0.03f;
+            settings.FileSettings.Aiming.BOTTOM_COEF = 0.1f;
             settings.FileSettings.Aiming.COEF_FROM_COVER = 0.2f;
             settings.FileSettings.Aiming.PANIC_COEF = 1f;
 
@@ -517,9 +507,8 @@ namespace friendlyPMC.Components
                 settings.FileSettings.Aiming.ANYTIME_LIGHT_WHEN_AIM_100 = 50;
                 settings.FileSettings.Aiming.BAD_SHOOTS_MAX = 3;
                 settings.FileSettings.Aiming.BAD_SHOOTS_MIN = 0;
+                settings.FileSettings.Aiming.FIRST_CONTACT_ADD_CHANCE_100 = 20f;
             }
-            settings.FileSettings.Aiming.FIRST_CONTACT_ADD_SEC = 0.01f;
-
             // - hit disturbance settings
             settings.FileSettings.Aiming.BASE_HIT_AFFECTION_DELAY_SEC = 0.2f;
             settings.FileSettings.Aiming.BASE_HIT_AFFECTION_MAX_ANG = 10f;

@@ -48,8 +48,7 @@ namespace friendlyPMC.Actions
             if (movementQueue.Count > 0)
             {
                 Vector3 nextMove = movementQueue.Dequeue();
-                botOwner_0.GoToPoint(nextMove, true, -1f, false, true, true, false);
-                isMoving = true;
+                isMoving = botOwner_0.GoToPoint(nextMove, true, -1f, false, false) == NavMeshPathStatus.PathComplete;
                 return;
             }
 

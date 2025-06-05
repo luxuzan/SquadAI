@@ -302,7 +302,6 @@ namespace friendlyPMC.Components.Tactics
                             botOwner_0.Memory.AttackImmediately && Enemy.GetEnemiesAtLocation(botOwner_0, botOwner_0.Memory.GoalEnemy, enemyPos) < 3)
                         {
                             getClose = true;
-                            botOwner_0.Tactic.SetTactic(BotsGroup.BotCurrentTactic.Attack);
                         }
 
                         if (getClose)
@@ -316,7 +315,7 @@ namespace friendlyPMC.Components.Tactics
                         }
 
                         if (customNavigationPoint_0 != null)
-                            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(getClose ? BotLogicDecision.attackMoving : BotLogicDecision.goToCoverPointTactical, getClose ? "getInCloseSlow" : "relocate");
+                            return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.attackMoving, "relocate");
                     }
                 }
             }

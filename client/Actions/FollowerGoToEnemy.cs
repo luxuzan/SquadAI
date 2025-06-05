@@ -164,7 +164,7 @@ namespace friendlyPMC.Actions
         public bool TryMoveToEnemy(Vector3 targetPoint)
         {
             Vector3 position;
-            if (botOwner_0.MoveToEnemyData.method_0(targetPoint, out position) && botOwner_0.GoToPoint(position, true, -1f, false, false, true, false) == NavMeshPathStatus.PathComplete)
+            if (botOwner_0.MoveToEnemyData.method_0(targetPoint, out position) && botOwner_0.GoToPoint(position, true, -1f, false, false) == NavMeshPathStatus.PathComplete)
             {
                 shouldSprint = !Utils.Utils.IsWithinDistance(position, botOwner_0.GetPlayer.Transform.position, 20f);
                 return true;
@@ -175,7 +175,7 @@ namespace friendlyPMC.Actions
             {
                 return true;
             }
-            if (botOwner_0.GoToPoint(targetPoint, true, -1f, false, false, true, false) == NavMeshPathStatus.PathComplete)
+            if (botOwner_0.GoToPoint(targetPoint, true, -1f, false, false) == NavMeshPathStatus.PathComplete)
             {
                 Vector3 curPathLastPoint = botOwner_0.Mover.TargetPoint.Value;
                 if ((targetPoint - curPathLastPoint).magnitude < 2f)
@@ -185,7 +185,7 @@ namespace friendlyPMC.Actions
             }
 
             NavMeshHit navMeshHit;
-            if (NavMesh.SamplePosition(targetPoint, out navMeshHit, 2.6f, -1) && botOwner_0.GoToPoint(navMeshHit.position, false, -1f, false, false, true, false) == NavMeshPathStatus.PathComplete)
+            if (NavMesh.SamplePosition(targetPoint, out navMeshHit, 2.6f, -1) && botOwner_0.GoToPoint(navMeshHit.position, false, -1f, false, false) == NavMeshPathStatus.PathComplete)
             {
                 shouldSprint = !Utils.Utils.IsWithinDistance(navMeshHit.position, botOwner_0.GetPlayer.Transform.position, 20f);
                 return true;
@@ -208,7 +208,7 @@ namespace friendlyPMC.Actions
                 }
             }
 
-            if (customNavigationPoint != null && Mathf.Abs(customNavigationPoint.Position.y - targetPoint.y) < 1f && this.botOwner_0.GoToPoint(customNavigationPoint.Position, true, -1f, false, false, true, false) == NavMeshPathStatus.PathComplete)
+            if (customNavigationPoint != null && Mathf.Abs(customNavigationPoint.Position.y - targetPoint.y) < 1f && this.botOwner_0.GoToPoint(customNavigationPoint.Position, true, -1f, false, false) == NavMeshPathStatus.PathComplete)
             {
                 shouldSprint = !Utils.Utils.IsWithinDistance(customNavigationPoint.Position, botOwner_0.GetPlayer.Transform.position, 20f);
                 return true;
