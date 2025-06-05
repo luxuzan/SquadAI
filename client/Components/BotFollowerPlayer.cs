@@ -50,7 +50,7 @@ namespace friendlyPMC.Components
 
             _IsSquadMate = isSquad;
 
-            settingModif = new GClass595(1f, 1.3f, 1f, 0.9f, 1f, 1f, 1f, 1f, 1f);
+            settingModif = new GClass595(1f, 1.4f, 1f, 0.9f, 1f, 1f, 1f, 1f, 1f);
 
             if (player.realPlayer.Side != EPlayerSide.Savage) NpcMessage.AddNpc(bot, isSquad);
 
@@ -493,27 +493,31 @@ namespace friendlyPMC.Components
             settings.FileSettings.Cover.SPOTTED_GRENADE_TIME = 7;
 
             // - faster aiming sett
-            settings.FileSettings.Aiming.COEF_IF_MOVE = 0.7f;
-            settings.FileSettings.Aiming.BOTTOM_COEF = 0.1f;
-            settings.FileSettings.Aiming.COEF_FROM_COVER = 0.2f;
+            settings.FileSettings.Aiming.COEF_IF_MOVE = 1f;
+            settings.FileSettings.Aiming.BOTTOM_COEF = 0.05f;
+            settings.FileSettings.Aiming.COEF_FROM_COVER = 0.3f;
             settings.FileSettings.Aiming.PANIC_COEF = 1f;
+            if(!isGoon)
+            {
+                settings.FileSettings.Aiming.MAX_AIMING_UPGRADE_BY_TIME = 0.15f;
+            }
 
             // - improved shooting settings
             settings.FileSettings.Aiming.SHPERE_FRIENDY_FIRE_SIZE = 0.5f;
             settings.FileSettings.Aiming.AIMING_TYPE = 6; // the head is a priority
-            settings.FileSettings.Aiming.ANY_PART_SHOOT_TIME = 1f;
             if (!isGoon)
             {
+                settings.FileSettings.Aiming.ANY_PART_SHOOT_TIME = 15f;
                 settings.FileSettings.Aiming.ANYTIME_LIGHT_WHEN_AIM_100 = 50;
-                settings.FileSettings.Aiming.BAD_SHOOTS_MAX = 3;
-                settings.FileSettings.Aiming.BAD_SHOOTS_MIN = 0;
+                settings.FileSettings.Aiming.BAD_SHOOTS_MAX = 2;
+                settings.FileSettings.Aiming.BAD_SHOOTS_MIN = 1;
                 settings.FileSettings.Aiming.FIRST_CONTACT_ADD_CHANCE_100 = 20f;
             }
             // - hit disturbance settings
             settings.FileSettings.Aiming.BASE_HIT_AFFECTION_DELAY_SEC = 0.2f;
             settings.FileSettings.Aiming.BASE_HIT_AFFECTION_MAX_ANG = 10f;
             settings.FileSettings.Aiming.BASE_HIT_AFFECTION_MIN_ANG = 2f;
-            settings.FileSettings.Aiming.DAMAGE_PANIC_TIME = 15f;
+            settings.FileSettings.Aiming.DAMAGE_PANIC_TIME = 10f;
             if (!isGoon)
             {
                 settings.FileSettings.Aiming.DAMAGE_TO_DISCARD_AIM_0_100 = 30f;
@@ -532,9 +536,8 @@ namespace friendlyPMC.Components
             settings.FileSettings.Look.VISIBLE_DISNACE_WITH_LIGHT = 65.0f;
 
 
-            settings.FileSettings.Look.GOAL_TO_FULL_DISSAPEAR = 0.25f;
-            settings.FileSettings.Look.GOAL_TO_FULL_DISSAPEAR_GREEN = 0.15f;
-            settings.FileSettings.Look.GOAL_TO_FULL_DISSAPEAR_SHOOT = 0.01f;
+            settings.FileSettings.Look.GOAL_TO_FULL_DISSAPEAR = 1.1f;
+            settings.FileSettings.Look.GOAL_TO_FULL_DISSAPEAR_GREEN = 2f;
             //settings.FileSettings.Look.LOOK_THROUGH_GRASS = true;
             settings.FileSettings.Look.MAX_VISION_GRASS_METERS = 1.0f;
             settings.FileSettings.Look.NO_GREEN_DIST = 4.0f;

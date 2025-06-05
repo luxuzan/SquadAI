@@ -22,7 +22,13 @@ namespace friendlyPMC.Patches
         {
             if (__instance.IsSilenced) return false;
 
-            if ((type == EPhraseTrigger.OnFight || type == EPhraseTrigger.OnRepeatedContact) && BossPlayers.IsFollower(__instance.botOwner_0))
+            if (
+                (
+                    type == EPhraseTrigger.OnFight || type == EPhraseTrigger.OnRepeatedContact ||
+                    (__instance.botOwner_0.Memory.HaveEnemy && (type == EPhraseTrigger.MumblePhrase || type == EPhraseTrigger.OnMutter))
+                ) &&
+                    BossPlayers.IsFollower(__instance.botOwner_0)
+                )
             {
                 int freq = friendlyPMC.botTalk.Value;
 
