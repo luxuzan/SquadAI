@@ -756,10 +756,8 @@ namespace friendlyPMC.Components.Tactics
                 (
                     shoulUseStim &&
                     botOwner_0.Memory.HaveEnemy &&
-                    (
-                        !botOwner_0.Memory.GoalEnemy.IsVisible ||
-                        Utils.Enemy.Distance(botOwner_0) > Enemy.EnemyDistance.Close
-                    )
+                    !botOwner_0.Memory.GoalEnemy.IsVisible &&
+                    Time.time - botOwner_0.Memory.GoalEnemy.PersonalLastSeenTime > 2f
                 ) ||
                 botOwner_0.Medecine.Stimulators.Using
             )
