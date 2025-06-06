@@ -757,7 +757,7 @@ namespace friendlyPMC.Components.Tactics
                     shoulUseStim &&
                     botOwner_0.Memory.HaveEnemy &&
                     !botOwner_0.Memory.GoalEnemy.IsVisible &&
-                    Time.time - botOwner_0.Memory.GoalEnemy.PersonalLastSeenTime > 2f
+                    Time.time - botOwner_0.Memory.GoalEnemy.PersonalLastSeenTime > 1.5f
                 ) ||
                 botOwner_0.Medecine.Stimulators.Using
             )
@@ -765,13 +765,23 @@ namespace friendlyPMC.Components.Tactics
                 _reachedCover = false;
                 return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.healStimulators, "healQuick", null);
             }
-
             // Check if the bot needs to heal
-            if (heal_block_time < Time.time && (botOwner_0.Medecine.FirstAid.Have2Do || botOwner_0.Medecine.SurgicalKit.HaveWork))
+            if (heal_block_time < Time.time && 
+                (
+                    botOwner_0.Medecine.FirstAid.Have2Do || 
+                    botOwner_0.Medecine.SurgicalKit.HaveWork ||
+                    botOwner_0.Medecine.FirstAid.Using ||
+                    botOwner_0.Medecine.SurgicalKit.Using
+                )
+            )
             {
-                if (!botOwner_0.Memory.HaveEnemy)
+                if (
+                    !botOwner_0.Memory.HaveEnemy ||
+                    botOwner_0.Medecine.FirstAid.Using ||
+                    botOwner_0.Medecine.SurgicalKit.Using
+                )
                 {
-                    heal_time = Time.time;
+                    if(!botOwner_0.Memory.HaveEnemy) heal_block_time = Time.time;
                     _reachedCover = false;
                     return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.heal, "healInCover");
                 }
