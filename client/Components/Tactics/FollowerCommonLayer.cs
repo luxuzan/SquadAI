@@ -896,6 +896,21 @@ namespace friendlyPMC.Components.Tactics
             return null;
         }
 
+        public bool IsHealing(out CustomNavigationPoint point, out AICoreActionResultStruct<BotLogicDecision, StandardBrain>? result)
+        {
+            point = null;
+            result = null;
+            AICoreActionResultStruct<BotLogicDecision, StandardBrain>? aicoreHealResultStruct = NeedHeal(out customNavigationPoint_0);
+            if (aicoreHealResultStruct != null)
+            {
+                point = customNavigationPoint_0;
+                result = aicoreHealResultStruct;
+                return true;
+            }
+
+            return false;
+        }
+
         public AICoreActionResultStruct<BotLogicDecision, StandardBrain> HoldPositionFor(float timer, string reason = "wait4it")
         {
             Utils.Utils.SetTimeout(() =>

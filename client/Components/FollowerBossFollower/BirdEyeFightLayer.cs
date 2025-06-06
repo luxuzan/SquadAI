@@ -41,12 +41,6 @@ namespace friendlyPMC.Components.FollowerBossFollower
 
         public override bool ShallUseNow()
         {
-            if (botOwner_0.Medecine.FirstAid.Using || botOwner_0.Medecine.SurgicalKit.Using || botOwner_0.Medecine.Stimulators.Using)
-            {
-                hadEnemy = Time.time + 1f;
-                return true;
-            }
-
             if (!botOwner_0.Memory.HaveEnemy)
             {
                 if (
@@ -95,6 +89,13 @@ namespace friendlyPMC.Components.FollowerBossFollower
 
             if (!botOwner_0.Memory.HaveEnemy)
             {
+                // is still healing?
+                if (followerCommonLayer.IsHealing(out customNavigationPoint_0, out var decision))
+                {
+                    hadEnemy = Time.time + 1f;
+                    return decision.Value;
+                }
+
                 return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.holdPosition, "enemy.None");
             }
 

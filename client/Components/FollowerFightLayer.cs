@@ -187,12 +187,6 @@ namespace friendlyPMC.Components
         }
         public override bool ShallUseNow()
         {
-            if (hadEnemy > Time.time && (botOwner_0.Medecine.FirstAid.Using || botOwner_0.Medecine.SurgicalKit.Using || botOwner_0.Medecine.Stimulators.Using))
-            {
-                hadEnemy = Time.time + 1f;
-                return true;
-            }
-
             if (commonLayer.CurrentDecision.HasValue && commonLayer.CurrentDecision.Value.Action == BotLogicDecision.suppressGrenade)
             {
                 return true;
@@ -399,6 +393,13 @@ namespace friendlyPMC.Components
 
             if (!botOwner_0.Memory.HaveEnemy)
             {
+                // is still healing?
+                if (commonLayer.IsHealing(out customNavigationPoint_0, out var decision))
+                {
+                    hadEnemy = Time.time + 1f;
+                    return decision.Value;
+                }
+
                 return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.holdPosition, "enemy.None");
             }
 
