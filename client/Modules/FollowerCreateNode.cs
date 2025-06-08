@@ -75,7 +75,7 @@ namespace friendlyPMC.Modules
                 return new FollowerGuardCover(bot);
 
             if (type == (BotLogicDecision)CustomBotDecisions.EnemySearch)
-                return new GClass228(bot);
+                return new FollowerEnemySearch(bot);
 
             return GClass522.CreateNode(type, bot);
         }
