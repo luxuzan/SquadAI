@@ -148,7 +148,8 @@ namespace friendlyPMC.Components.Tactics
             BotLogicDecision.goToCoverPointTactical,
             BotLogicDecision.goToPoint,
             BotLogicDecision.search,
-            (BotLogicDecision)CustomBotDecisions.attackRetreat
+            (BotLogicDecision)CustomBotDecisions.attackRetreat,
+            (BotLogicDecision)CustomBotDecisions.EnemySearch
         };
 
         public readonly List<BotLogicDecision> ordersIgnoreDecisions = new List<BotLogicDecision>
