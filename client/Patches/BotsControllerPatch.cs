@@ -31,6 +31,7 @@ using SPT.Common.Utils;
 using UnityEngine.Profiling;
 using EFT.Visual;
 using Comfort.Communication.Core;
+using System.Collections.Concurrent;
 
 namespace friendlyPMC.Patches
 {
@@ -326,7 +327,7 @@ namespace friendlyPMC.Patches
          * **/
         private async Task<Dictionary<string, Profile>> CreateProfilesJob(pitAIBossPlayer player)
         {
-            Dictionary<string, Profile> profiles = new Dictionary<string, Profile>();
+            ConcurrentDictionary<string, Profile> profiles = new ConcurrentDictionary<string, Profile>();
 
             var botSpawnerClass = Controller.BotSpawner;
             var botCreator = botSpawnerClass._botCreator as BotCreator;
@@ -367,7 +368,7 @@ namespace friendlyPMC.Patches
 
                         if (dt.Status == TaskStatus.RanToCompletion && dt.Result != null)
                         {
-                            profiles[id] = dt.Result;
+                            profiles.TryAdd(id, dt.Result);
                         }
                         else
                         {
@@ -389,7 +390,7 @@ namespace friendlyPMC.Patches
 
             Modules.Logger.LogInfo("Return follower profile data");
 
-            return profiles;
+            return profiles.ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
 
         }
         /** Promise of Follower Profiles that will be cached for faster use **/

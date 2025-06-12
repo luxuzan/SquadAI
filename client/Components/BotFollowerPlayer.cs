@@ -253,7 +253,15 @@ namespace friendlyPMC.Components
                 _bot.Settings.GetFriendlyBotTypes().AddRange(Utils.Props.friendlyBotTypes);
 
                 BotZone zone = _bot.BotsController.BotSpawner.GetClosestZone(_bot.GetPlayer.Transform.position, out var zoneDist);
-                BotsGroup group = _bot.BotsController.BotSpawner.GetGroupAndSetEnemies(_bot, zone);
+
+                List<BotOwner> activeEnemies = new List<BotOwner>();
+                foreach (BotOwner item2 in _bot.BotsController.BotSpawner.method_5(_bot))
+                {
+                    if (!Utils.Props.friendlyBotTypes.Contains(item2.Profile.Info.Settings.Role))
+                        activeEnemies.Add(item2);
+                }
+
+                BotsGroup group = new BotsGroupPlayer(zone, _bot.BotsController.BotGame, _bot, activeEnemies, _bot.BotsController.BotSpawner._deadBodiesController, _bot.BotsController.BotSpawner._allPlayers, _player);
 
                 _bot.BotsGroup = group;
 
@@ -497,7 +505,7 @@ namespace friendlyPMC.Components
             settings.FileSettings.Aiming.BOTTOM_COEF = 0.05f;
             settings.FileSettings.Aiming.COEF_FROM_COVER = 0.3f;
             settings.FileSettings.Aiming.PANIC_COEF = 1f;
-            if(!isGoon)
+            if (!isGoon)
             {
                 settings.FileSettings.Aiming.MAX_AIMING_UPGRADE_BY_TIME = 0.15f;
             }
@@ -581,7 +589,7 @@ namespace friendlyPMC.Components
             bot.GetPlayer.Profile.Info.GroupId = _player.realPlayer.GroupId;
             bot.GetPlayer.Profile.Info.TeamId = _player.realPlayer.Profile.Info.TeamId;
 
-            bot.Tactic.AggressionCoef = 1f;
+            bot.Tactic.AggressionChange(1f);
 
             // - take on the new vision values
             AccessTools.Field(typeof(LookSensor), "VISIBLE_ANGLE").SetValue(bot.LookSensor, Mathf.Cos(settings.FileSettings.Core.VisibleAngle * 0.017453292f));
@@ -590,6 +598,18 @@ namespace friendlyPMC.Components
 
             _bot.LookSensor.UpdateLook(1f);
 
+            // force bosses to not warn the follower (these will be exUsec and the Goons)
+            if(_player.realPlayer.Side != EPlayerSide.Savage && Utils.Utils.PlayerHasKnightQuest(_player.realPlayer.Profile))
+            {
+                var field = typeof(FenceLoyaltyLevel).GetField("HostileBosses", BindingFlags.Public | BindingFlags.Instance);
+                if (field != null)
+                {
+                    FieldInfo attrField = typeof(FieldInfo).GetField("m_fieldAttributes", BindingFlags.NonPublic | BindingFlags.Instance);
+                    attrField?.SetValue(field, field.Attributes & ~FieldAttributes.InitOnly);
+
+                    field.SetValue(_bot.Profile.FenceInfo.FenceLoyalty, false);
+                }
+            }
         }
 
         protected void AddExtraAmmo()

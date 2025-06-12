@@ -86,8 +86,10 @@ namespace friendlyPMC.Patches
                {
                     bot.Settings.FileSettings.Boss.SHALL_WARN = false;
                     bot.Settings.FileSettings.Patrol.MAX_YDIST_TO_START_WARN_REQUEST_TO_REQUESTER = 0f;
+                    bot.Settings.FileSettings.Patrol.MAX_YDIST_TO_START_WARN_REQUEST_TO_REQUESTER_ALLY = 0f;
                }
 
+               // force bosses to always be hostile to PMCs
                if(Utils.Props.BossFollowersType.Contains(bot.Profile.Info.Settings.Role))
                {
                    bot.Settings.FileSettings.Mind.DEFAULT_USEC_BEHAVIOUR = EWarnBehaviour.AlwaysEnemies;
@@ -122,12 +124,6 @@ namespace friendlyPMC.Patches
                         )
                     )
                     {
-                        // - skip rogues from this if BossPlayer is friendly with them
-                        if(isRogue && friendlyRogue)
-                        {
-                            return;
-                        }
-                        
 
                         if(!bot.BotsGroup.AddEnemy(fl,EBotEnemyCause.initial))
                         {

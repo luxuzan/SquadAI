@@ -70,6 +70,19 @@ namespace friendlyPMC.Modules
             GClass598.Core.MAX_WAIT_REQUESTS_PER_PLAYER = 999;
             GClass598.Core.MAX_GET_IN_COVER_REQUESTS_PER_PLAYER = 999;
 
+            // force bosses to not warn the player (these will be exUsec and the Goons)
+            if(player.Side != EPlayerSide.Savage && Utils.Utils.PlayerHasKnightQuest(player.Profile))
+            {
+                var field = typeof(FenceLoyaltyLevel).GetField("HostileBosses", BindingFlags.Public | BindingFlags.Instance);
+                if (field != null)
+                {
+                    FieldInfo attrField = typeof(FieldInfo).GetField("m_fieldAttributes", BindingFlags.NonPublic | BindingFlags.Instance);
+                    attrField?.SetValue(field, field.Attributes & ~FieldAttributes.InitOnly);
+
+                    field.SetValue(player.Profile.FenceInfo.FenceLoyalty, false);
+                }
+            }
+
             if (!playerBoss.IAmBoos)
             {
                 Logger.LogInfo($"Could not make player {player.Profile.Nickname} as BOSS");

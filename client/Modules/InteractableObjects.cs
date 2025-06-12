@@ -522,15 +522,43 @@ namespace friendlyPMC.Modules
                         if (!isenemy && boss.bossGroup.IsPlayerEnemy(enemy))
                         {
                             isenemy = true;
-                            // - ensure we do not pick up a friendly PMC as an enemy
-                            if (Utils.Utils.FlagGet("friendlyPMC") && !Utils.Utils.FlagGet("isBadGuy") && enemy.Side == player.Side)
-                            {
-                                isenemy = false;
-                            }
                         }
 
                         if (isenemy)
                         {
+                            // ignore friendly bots
+                            if (enemy.IsAI && Utils.Props.friendlyBotTypes.Contains(enemy.Profile.Info.Settings.Role)) { return; }
+
+                            if (!(enemy.IsAI && enemy.AIData != null && enemy.AIData.BotOwner != null && enemy.AIData.BotOwner.Memory.HaveEnemy && enemy.AIData.BotOwner.Memory.GoalEnemy.ProfileId == player.ProfileId))
+                            { 
+                                // do not mark as enemy an allly
+                                if (
+                                    enemy.Side == player.Side && new EPlayerSide[] { EPlayerSide.Bear, EPlayerSide.Usec }.Contains(enemy.Side) &&
+                                    Utils.Utils.FlagGet("friendlyPMC") && !Utils.Utils.FlagGet("isBadGuy") &&
+                                    enemy.IsAI &&
+                                    enemy.AIData != null &&
+                                    enemy.AIData.BotOwner != null &&
+                                    !enemy.AIData.BotOwner.BotsGroup.IsEnemy(player)
+                                )
+                                {
+                                    return;
+                                }
+                                // do not mark as enemy a boss allly
+                                var bossAllies = Utils.Props.BossFollowersType.ToList();
+                                bossAllies.Add(WildSpawnType.exUsec);
+                                if (
+                                    enemy.IsAI &&
+                                    enemy.AIData != null &&
+                                    enemy.AIData.BotOwner != null &&
+                                    !enemy.AIData.BotOwner.BotsGroup.IsEnemy(player) &&
+                                    bossAllies.Contains(enemy.Profile.Info.Settings.Role) &&
+                                    Utils.Utils.PlayerHasKnightQuest(player.Profile)
+                                )
+                                {
+                                    return;
+                                }
+                            }
+                           
                             Vector3 firePos = player.PlayerBones.WeaponRoot.position;
                             // - we check if any part of the enemy is visible to the player
                             if (

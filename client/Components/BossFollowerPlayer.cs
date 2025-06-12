@@ -29,12 +29,12 @@ namespace friendlyPMC.Components
 
             if (groupInfo == null)
             {
-                rival.BotsGroup.AddEnemy(enemy, EBotEnemyCause.initCauseEnemy);
+                rival.BotsGroup.AddEnemy(enemy, EBotEnemyCause.addPlayerToBoss);
                 rival.BotsGroup.Enemies.TryGetValue(enemy, out groupInfo);
             }
             if (groupInfo == null)
             {
-                groupInfo = new BotSettingsClass(enemy, rival.BotsGroup, EBotEnemyCause.initCauseEnemy);
+                groupInfo = new BotSettingsClass(enemy, rival.BotsGroup, EBotEnemyCause.addPlayerToBoss);
 
                 rival.Memory.AddEnemy(enemy, groupInfo, false);
             }
@@ -79,7 +79,7 @@ namespace friendlyPMC.Components
                 bot.Settings.FileSettings.Look.MAX_VISION_GRASS_METERS = 1.5f;
             }
 
-            bot.Tactic.AggressionChange(-1f);
+            //bot.Tactic.AggressionChange(-1f);
 
             // ensure Goons are enemies to other bosses - SAIN & MOAR fix
             List<WildSpawnType> allies = new List<WildSpawnType>

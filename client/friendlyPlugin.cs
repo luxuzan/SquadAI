@@ -182,8 +182,7 @@ namespace friendlyPMC
 
             // bot patches to help with various scenarios while being a follower of the player
             new BotGroupAddEnemyPatch().Enable();
-            new BotsGroupCheckAddPatch().Enable();
-            //new BotsGroupIsPlayerEnemyPatch().Enable();
+            //new BotsGroupCheckAddPatch().Enable();
             new BotGroupUsecEnemyPatch().Enable();
 
             new BotMemoryDamagePatch().Enable();

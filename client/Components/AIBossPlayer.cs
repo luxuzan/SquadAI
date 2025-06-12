@@ -39,10 +39,6 @@ namespace friendlyPMC.Components
 
         private List<BotOwner> bossEnemies = new List<BotOwner>();
 
-        //private CancellationTokenSource intervalToken;
-
-        //private FollowerCombatManager manager;
-
         public pitAIBossPlayer(Player player, BotsController botsController) : base(player)
         {
             realPlayer = player;
@@ -55,16 +51,7 @@ namespace friendlyPMC.Components
             Singleton<BotEventHandler>.Instance.OnPhraseSay += PhraseSaid;
             Singleton<BotEventHandler>.Instance.OnGestusShow += GestusShown;
 
-            _botsController.Bots.OnBotAdd += OnBotAdd;
-
-            /*intervalToken = new CancellationTokenSource();
-
-            manager = new FollowerCombatManager(this);
-
-            RunIntervalAsync(() =>
-            {
-                manager.ManualUpdate();
-            }, TimeSpan.FromSeconds(2), intervalToken.Token).HandleExceptions();*/
+            //_botsController.Bots.OnBotAdd += OnBotAdd;
 
         }
 
@@ -87,7 +74,7 @@ namespace friendlyPMC.Components
 
         public new void Dispose()
         {
-            //intervalToken.Cancel();
+            
         }
         // disabled, no auto add
         public new void OfferBot(BotOwner bot)
@@ -97,6 +84,7 @@ namespace friendlyPMC.Components
 
         /**
          * This it to help fix 0.16 bug where followers are not attacking same side players despite badguy flag being set
+         * to be removed
          */
         public void OnBotAdd(BotOwner bot)
         {
@@ -127,7 +115,7 @@ namespace friendlyPMC.Components
 
         public void AddEnemyToGroup(BotOwner bot)
         {
-            if (!bossGroup.AddEnemy(bot, EBotEnemyCause.initCauseEnemy))
+            if (!bossGroup.AddEnemy(bot, EBotEnemyCause.addPlayerToBoss))
             {
                 bool isInEnemyList = false;
                 bool isInNeutralList = false;
@@ -144,7 +132,7 @@ namespace friendlyPMC.Components
 
                 if (isInEnemyList) return;
 
-                var botSettingsClass = new BotSettingsClass(bot.GetPlayer, bossGroup, EBotEnemyCause.initCauseEnemy);
+                var botSettingsClass = new BotSettingsClass(bot.GetPlayer, bossGroup, EBotEnemyCause.addPlayerToBoss);
 
                 bossGroup.Enemies.Add(bot, botSettingsClass);
                 if (isInNeutralList)
@@ -316,15 +304,13 @@ namespace friendlyPMC.Components
             Singleton<BotEventHandler>.Instance.OnPhraseSay -= PhraseSaid;
             Singleton<BotEventHandler>.Instance.OnGestusShow -= GestusShown;
 
-            _botsController.Bots.OnBotAdd -= OnBotAdd;
+            //_botsController.Bots.OnBotAdd -= OnBotAdd;
 
             if (bossGroup != null)
             {
                 bossGroup.RemoveInfo(Player());
             }
             aBossLogic.Dispose();
-            
-            //intervalToken.Cancel();
 
             Modules.Logger.LogInfo("Player Boss Disposed");
         }
