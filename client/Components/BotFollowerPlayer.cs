@@ -560,10 +560,9 @@ namespace friendlyPMC.Components
 
             settings.FileSettings.Cover.SIT_DOWN_WHEN_HOLDING = true;
 
-            settings.FileSettings.Shoot.WAIT_NEXT_SINGLE_SHOT = 0.2f;
-            settings.FileSettings.Shoot.WAIT_NEXT_SINGLE_SHOT_LONG_MAX = 3f;
-            settings.FileSettings.Shoot.WAIT_NEXT_SINGLE_SHOT_LONG_MIN = 0.4f;
-            settings.FileSettings.Shoot.NEXT_SINGLE_SHOT_PAUSE = 4f;
+            settings.FileSettings.Shoot.WAIT_NEXT_SINGLE_SHOT = 0.1f;
+            settings.FileSettings.Shoot.WAIT_NEXT_SINGLE_SHOT_LONG_MAX = 1.8f;
+            settings.FileSettings.Shoot.NEXT_SINGLE_SHOT_PAUSE = 3f;
 
             settings.FileSettings.Boss.EFFECT_REGENERATION_PER_MIN = 40f;
 
@@ -599,7 +598,7 @@ namespace friendlyPMC.Components
             _bot.LookSensor.UpdateLook(1f);
 
             // force bosses to not warn the follower (these will be exUsec and the Goons)
-            if(_player.realPlayer.Side != EPlayerSide.Savage && Utils.Utils.PlayerHasKnightQuest(_player.realPlayer.Profile))
+            if (_player.realPlayer.Side != EPlayerSide.Savage && Utils.Utils.PlayerHasKnightQuest(_player.realPlayer.Profile))
             {
                 var field = typeof(FenceLoyaltyLevel).GetField("HostileBosses", BindingFlags.Public | BindingFlags.Instance);
                 if (field != null)

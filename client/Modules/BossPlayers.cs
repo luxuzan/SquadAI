@@ -71,7 +71,7 @@ namespace friendlyPMC.Modules
             GClass598.Core.MAX_GET_IN_COVER_REQUESTS_PER_PLAYER = 999;
 
             // force bosses to not warn the player (these will be exUsec and the Goons)
-            if(player.Side != EPlayerSide.Savage && Utils.Utils.PlayerHasKnightQuest(player.Profile))
+            if (player.Side != EPlayerSide.Savage && Utils.Utils.PlayerHasKnightQuest(player.Profile))
             {
                 var field = typeof(FenceLoyaltyLevel).GetField("HostileBosses", BindingFlags.Public | BindingFlags.Instance);
                 if (field != null)
@@ -256,8 +256,8 @@ namespace friendlyPMC.Modules
 
         private static double GetLevelFactor(int playerLevel, int botLevel)
         {
-            const double minValue = 0.5;
-            const double maxValue = 2;
+            const double minValue = 1;
+            const double maxValue = 4;
             const int threshold = 7; // Point where the decrease starts
 
             if (botLevel <= playerLevel - threshold)

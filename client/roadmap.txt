@@ -1,8 +1,10 @@
 -- === 4.4.8 === ---:
 - x - fixed issue with followers looking backward when going into "enemy search" mode
-- do not mark Rogues as enemies if you are friends with them, unless they turn hostile
-- rework the botgroup and botownder patches 
-- fix issue where if followers attack a Goon, it is ignored instead of being attacked
+- x - do not mark Rogues as enemies if you are friends with them, unless they turn hostile
+- testing - rework the botgroup and botownder patches 
+- x - fix issue where if followers attack a Goon, it is ignored instead of being attacked
+- go to cover point tactical has the bot looking in wierd directions
+- x - investigate why cover point was never reset in the case of when bot got stuck while doing GoToCoverPointTactical
 -- === 4.5.0 === ---:
 - implement a Combat Mananger that help with team attack and team defense 
 --- === 4.6.0 === ---:
@@ -25,6 +27,7 @@ RELEASE NOTES (4.4.8):
 - fixed issue with followers looking backward when going into "enemy search" mode
 - made followers heal more often by changing at what health percentage (per limb) they should heal
 - fixed marking Goons (when their friends) as enemies if they happen to be in sight while marking someone else as an enemy
+- other bug fixes
 ==================================================================================
 
 OPTIONAL:

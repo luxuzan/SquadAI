@@ -56,6 +56,7 @@ namespace friendlyPMC.Components.Tactics
         private float coverTimer_0 = 0f;
         private float coverTimer_1 = 0f;
         private float coverTimer_2 = 0f;
+        private float coverTimer_3 = 0f;
 
         private float heal_time = 0f;
         private float heal_block_time = 0f;
@@ -478,9 +479,10 @@ namespace friendlyPMC.Components.Tactics
         // customNavigationPoint_1
         public CustomNavigationPoint GetApproachableCover(bool inbetween = false)
         {
-            if (coverTimer_1 > Time.time) return customNavigationPoint_1;
+            if (coverTimer_3 > Time.time) return customNavigationPoint_1;
 
-            coverTimer_1 = 1f + Time.time;
+            coverTimer_3 = 1f + Time.time;
+            coverTimer_1 = 0f;
 
             GetClosestShootCover((botOwner_0.Position + botOwner_0.Memory.GoalEnemy.CurrPosition) / 2f, 120f, inbetween);
 
@@ -767,9 +769,9 @@ namespace friendlyPMC.Components.Tactics
                 return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.healStimulators, "healQuick", null);
             }
             // Check if the bot needs to heal
-            if (heal_block_time < Time.time && 
+            if (heal_block_time < Time.time &&
                 (
-                    botOwner_0.Medecine.FirstAid.Have2Do || 
+                    botOwner_0.Medecine.FirstAid.Have2Do ||
                     botOwner_0.Medecine.SurgicalKit.HaveWork ||
                     botOwner_0.Medecine.FirstAid.Using ||
                     botOwner_0.Medecine.SurgicalKit.Using
@@ -782,7 +784,7 @@ namespace friendlyPMC.Components.Tactics
                     botOwner_0.Medecine.SurgicalKit.Using
                 )
                 {
-                    if(!botOwner_0.Memory.HaveEnemy) heal_block_time = Time.time;
+                    if (!botOwner_0.Memory.HaveEnemy) heal_block_time = Time.time;
                     _reachedCover = false;
                     return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>(BotLogicDecision.heal, "healInCover");
                 }
@@ -1313,7 +1315,7 @@ namespace friendlyPMC.Components.Tactics
 
                 return new AICoreActionEndStruct("EndHeal", true);
             }
-            else if (heal_time + 30f < Time.time)
+            else if (heal_time + (botOwner_0.Medecine.SurgicalKit.Using ? 25f : 10f) < Time.time)
             {
                 if (botOwner_0.Medecine.FirstAid.Using) botOwner_0.Medecine.FirstAid.CancelCurrent();
                 else if (botOwner_0.Medecine.SurgicalKit.Using) botOwner_0.Medecine.SurgicalKit.CancelCurrent();
