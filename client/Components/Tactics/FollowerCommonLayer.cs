@@ -1,4 +1,5 @@
 ﻿using EFT;
+using EFT.InventoryLogic;
 using friendlyPMC.Modules;
 using friendlyPMC.Utils;
 using System;
@@ -1304,23 +1305,41 @@ namespace friendlyPMC.Components.Tactics
             return base.EndGoToEnemy();
         }
 
+        private void HealUnstuck()
+        {
+            if (botOwner_0.Medecine.FirstAid.Using) botOwner_0.Medecine.FirstAid.CancelCurrent();
+            else if (botOwner_0.Medecine.SurgicalKit.Using) botOwner_0.Medecine.SurgicalKit.CancelCurrent();
+
+            var player = botOwner_0.GetPlayer;
+            foreach (var part in GClass2862.RealBodyParts)
+            {
+                if (player.ActiveHealthController.IsBodyPartBroken(part)) player.ActiveHealthController.RemoveNegativeEffects(part);
+                if (player.ActiveHealthController.IsBodyPartDestroyed(part)) player.ActiveHealthController.RestoreBodyPart(part, 0);
+            }
+
+            botOwner_0.AIData.Player.ActiveHealthController.RestoreFullHealth();
+
+            (botOwner_0.Brain.BaseBrain as FollowerBrain).HandsReset();
+            botOwner_0.WeaponManager.Selector.TakePrevWeapon();
+
+            if (botOwner_0.WeaponManager.Selector.LastEquipmentSlot != EquipmentSlot.FirstPrimaryWeapon)
+            {
+                botOwner_0.WeaponManager.Selector.TryChangeToMain();
+            }
+        }
         public override AICoreActionEndStruct EndHeal()
         {
             if (!botOwner_0.Medecine.FirstAid.Have2Do && !botOwner_0.Medecine.SurgicalKit.HaveWork)
             {
-                if (botOwner_0.Medecine.FirstAid.Using) botOwner_0.Medecine.FirstAid.CancelCurrent();
-                else if (botOwner_0.Medecine.SurgicalKit.Using) botOwner_0.Medecine.SurgicalKit.CancelCurrent();
+                HealUnstuck();
 
                 heal_block_time = Time.time + 5f;
 
                 return new AICoreActionEndStruct("EndHeal", true);
             }
-            else if (heal_time + (botOwner_0.Medecine.SurgicalKit.Using ? 25f : 10f) < Time.time)
+            else if (heal_time + (botOwner_0.Medecine.SurgicalKit.Using ? 20f : 7f) < Time.time)
             {
-                if (botOwner_0.Medecine.FirstAid.Using) botOwner_0.Medecine.FirstAid.CancelCurrent();
-                else if (botOwner_0.Medecine.SurgicalKit.Using) botOwner_0.Medecine.SurgicalKit.CancelCurrent();
-
-                botOwner_0.AIData.Player.ActiveHealthController.RestoreFullHealth();
+                HealUnstuck();
 
                 heal_block_time = Time.time + 5f;
 
