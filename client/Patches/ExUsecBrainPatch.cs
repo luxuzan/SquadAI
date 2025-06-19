@@ -26,10 +26,17 @@ namespace friendlyPMC.Patches
         {
             IPlayerOwner player = damageinfo.Player;
             // this is original condition + does player have knight quest
-            if (player != null && victim != null && victim.Profile.Side == EPlayerSide.Usec && player.iPlayer.Profile.Side != EPlayerSide.Usec && Utils.Utils.PlayerHasKnightQuest(player.iPlayer.Profile))
+            if (
+                player != null && victim != null && victim.Profile.Side == EPlayerSide.Usec &&
+                (
+                    (player.iPlayer.Profile.Side != EPlayerSide.Usec && Utils.Utils.PlayerHasKnightQuest(player.iPlayer.Profile)) ||
+                    (player.iPlayer.Profile.Side == EPlayerSide.Usec && Utils.Utils.FlagGet("friendlyPMC"))
+                )
+            )
             {
                 return false;
             }
+
             return true;
         }
     }
