@@ -491,6 +491,12 @@ namespace friendlyPMC.Components.BossFollower
         {
             return commonLayer.EndHeal();
         }
+
+        public override AICoreActionEndStruct EndStimulators()
+        {
+            return commonLayer.EndStimulators();
+        }
+
         public override AICoreActionEndStruct EndTakeItem()
         {
             return commonLayer.EndTakeItem();

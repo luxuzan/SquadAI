@@ -472,6 +472,7 @@ class friendlyPMC {
 						const raidSquad = this.squadBot.getRaidSquad(sessionID);
 						const member = raidSquad.find(m => m.aid.toString() == info.MemberId);
 						if (!member) return httpResponseUtil.emptyResponse();
+						// health change - ensure health is adjusted during transits when bot profile is refreshed from database
 						if (custom?.Health) {
 							healthAdjust(member);
 						}
@@ -480,7 +481,13 @@ class friendlyPMC {
 						return httpResponseUtil.getBody([member]);
 					} else if (info.ScavId && this._raidScavs[sessionID]) {
 						const scav = this._raidScavs[sessionID].find(s => s.aid.toString() == info.ScavId);
-						if (scav) return httpResponseUtil.getBody([scav]);
+						if (scav) {
+							// health change - ensure health is adjusted during transits when bot profile is temporarily stored in _raidScavs
+							if (custom?.Health) {
+								healthAdjust(scav);
+							}
+							return httpResponseUtil.getBody([scav]);
+						}
 					}
 
 					const conditionPromises: IBotBase[] = [];
@@ -489,6 +496,10 @@ class friendlyPMC {
 						if (["bossKnight", "followerBigPipe", "followerBirdEye"].includes(condition.Role) && this._raidBoses[sessionID]) {
 							const existingBot = this._raidBoses[sessionID].find(b => b.Info.Settings.Role == condition.Role);
 							if (existingBot) {
+								// health change - ensure health is adjusted during transits when bot profile is temporarily stored in _raidBoses
+								if (custom?.Health) {
+									healthAdjust(existingBot);
+								}
 								conditionPromises.push(existingBot);
 								continue;
 							}

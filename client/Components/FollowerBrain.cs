@@ -157,8 +157,8 @@ namespace friendlyPMC.Components
                     if (CheckActionBusy(_owner.WeaponManager.Selector.IsChanging, TIME_TO_RESET_WEAPONS_SWAP))
                         return;
                 }
-
-                var meds = _owner.Medecine;
+                // this might not be needed since 3.11
+                /* var meds = _owner.Medecine;
                 if (meds != null)
                 {
                     if (CheckActionBusy(meds.Stimulators?.Using == true, TIME_TO_RESET_HEAL_STIMS)) return;
@@ -171,7 +171,7 @@ namespace friendlyPMC.Components
 
                 if (_isinteracting && CheckActionBusy(true, TIME_TO_RESET_HANDS)) return;
 
-                ResetBusyState();
+                ResetBusyState(); */
             }
             catch (Exception ex)
             {

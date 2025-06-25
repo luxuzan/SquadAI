@@ -1349,6 +1349,18 @@ namespace friendlyPMC.Components.Tactics
             return aICoreActionEndStruct_1;
         }
 
+        public override AICoreActionEndStruct EndStimulators()
+        {
+
+            if (!this.botOwner_0.Medecine.Stimulators.Using || heal_time > Time.time + 5f)
+            {
+                if (this.botOwner_0.Medecine.Stimulators.Using) this.botOwner_0.Medecine.Stimulators.CancelCurrent();
+                return new AICoreActionEndStruct("EndHealTimer", true);
+            }
+
+            return base.EndStimulators();
+        }
+
         public override AICoreActionEndStruct EndTakeItem()
         {
             return new AICoreActionEndStruct("enemy.Present", true);

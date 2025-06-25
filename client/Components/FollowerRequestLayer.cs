@@ -38,7 +38,12 @@ namespace friendlyPMC.Components
         public override bool ShallUseNow()
         {
 
-            if (botOwner_0.Medecine.FirstAid.Have2Do || botOwner_0.Medecine.SurgicalKit.HaveWork || botOwner_0.Medecine.Using) return false;
+            if (
+                botOwner_0.Medecine.FirstAid.Have2Do ||
+                botOwner_0.Medecine.SurgicalKit.HaveWork ||
+                botOwner_0.Medecine.Using ||
+                (botOwner_0.Medecine.Stimulators != null && botOwner_0.Medecine.Stimulators.Using)
+            ) return false;
 
             if (botOwner_0.Memory.HaveEnemy)
             {
@@ -203,21 +208,6 @@ namespace friendlyPMC.Components
                 return aICoreActionEndStruct_1;
             }
             return aICoreActionEndStruct;
-        }
-
-        public override AICoreActionEndStruct EndHeal()
-        {
-            if (heal_time + 30f < Time.time)
-            {
-                if (botOwner_0.Medecine.FirstAid.Using) botOwner_0.Medecine.FirstAid.CancelCurrent();
-                else if (botOwner_0.Medecine.SurgicalKit.Using) botOwner_0.Medecine.SurgicalKit.CancelCurrent();
-
-                botOwner_0.AIData.Player.ActiveHealthController.RestoreFullHealth();
-
-                return new AICoreActionEndStruct("EndHealTimer", true);
-            }
-
-            return aICoreActionEndStruct_1;
         }
 
         public override CustomNavigationPoint FindPoint(CoverSearchData data, Func<CoverSearchData, CustomNavigationPoint> p, bool checkCurrent)

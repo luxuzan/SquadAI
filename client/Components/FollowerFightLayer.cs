@@ -770,6 +770,10 @@ namespace friendlyPMC.Components
         {
             return commonLayer.EndHeal();
         }
+        public override AICoreActionEndStruct EndStimulators()
+        {
+            return commonLayer.EndStimulators();
+        }
 
         public override AICoreActionEndStruct EndTakeItem()
         {

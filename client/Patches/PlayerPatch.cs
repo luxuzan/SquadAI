@@ -298,14 +298,48 @@ namespace friendlyPMC.Patches
                 // - check if the kill is a quest kill
                 if ((teamDistance <= 80f || (teamDistance <= 120f && birdEyeKill)) && (knightKill || pipeKill || birdEyeKill || follower.IsSquadMate))
                 {
-                    list.ForEach(target =>
+                    try
                     {
-                        boss.realPlayer.AbstractQuestControllerClass.CheckKillConditionCounter(target, __instance.ProfileId, __instance.Inventory.EquippedInSlotsTemplateIds, weapon2, bodyPart, location, distance, __instance.Profile.Info.Settings.Role.ToStringNoBox<WildSpawnType>(), __instance.CurrentHour, __instance.HealthController.BodyPartEffects, enemyPlayer.HealthController.BodyPartEffects, __instance.TriggerZones, new string[] { });
-                    });
+                        // - - change profile that will be used for the quest kill so the correct equipment is counted (we do it like so as it's marked as readonly)
+                        var profileField = typeof(AbstractQuestControllerClass).GetField("Profile", BindingFlags.Public | BindingFlags.Instance);
+                        if (profileField != null)
+                        {
+                            FieldInfo attrField = typeof(FieldInfo).GetField("m_fieldAttributes", BindingFlags.NonPublic | BindingFlags.Instance);
+                            attrField?.SetValue(profileField, profileField.Attributes & ~FieldAttributes.InitOnly);
+
+                            profileField.SetValue(boss.realPlayer.AbstractQuestControllerClass, aggressor.Profile);
+                        }
+
+                        
+                        list.ForEach(target =>
+                        {
+                            try
+                            {
+                                boss.realPlayer.AbstractQuestControllerClass.CheckKillConditionCounter(target, __instance.ProfileId, __instance.Inventory.EquippedInSlotsTemplateIds, weapon2, bodyPart, location, distance, __instance.Profile.Info.Settings.Role.ToStringNoBox<WildSpawnType>(), __instance.CurrentHour, __instance.HealthController.BodyPartEffects, enemyPlayer.HealthController.BodyPartEffects, __instance.TriggerZones, new string[] { });
+                            }
+                            catch (Exception ex)
+                            {
+                                Modules.Logger.LogError(ex);
+                            }
+
+                        });
+                       
+                        // - - restore readonly profile
+                        if (profileField != null)
+                        {
+                            profileField.SetValue(boss.realPlayer.AbstractQuestControllerClass, boss.realPlayer.Profile);
+                        }
+
+                    } 
+                    catch (Exception ex)
+                    {
+                        Modules.Logger.LogError(ex);
+                    }
 
                     if (knightKill) Utils.Utils.FlagSet("knightKill_" + boss.realPlayer.ProfileId, false);
                     if (pipeKill) Utils.Utils.FlagSet("pipeKill_" + boss.realPlayer.ProfileId, false);
                     if (birdEyeKill) Utils.Utils.FlagSet("birdEyeKill_" + boss.realPlayer.ProfileId, false);
+
                 }
 
                 // - we are going to use the code that normally runs for the player but on the follower in order for his experience to be updated : LocationStatisticsCollectorAbstractClass.OnEnemyKill

@@ -315,6 +315,11 @@ namespace friendlyPMC.Components
             return commonLayer.EndHeal();
         }
 
+        public override AICoreActionEndStruct EndStimulators()
+        {
+            return commonLayer.EndStimulators();
+        }
+
         public override AICoreActionEndStruct EndSuppressFire()
         {
             return new AICoreActionEndStruct("enemy.None", true);
@@ -380,6 +385,11 @@ namespace friendlyPMC.Components
             )
             {
                 return EndHeal();
+            }
+
+            if (curDecision.Action == BotLogicDecision.healStimulators)
+            {
+                return EndStimulators();
             }
 
             if (curDecision.Action == BotLogicDecision.runToCover && (curDecision.Reason == "runToHeal" || curDecision.Reason == "relocateFast"))
