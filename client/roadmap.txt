@@ -1,8 +1,7 @@
--- === 4.4.9 === ---:
-- x - fix follower getting stuck in some cases when using stimulants
-- test - removing the "unstuck" code for detecting healing stuck
-- x - fix health modification not being applied to the Goons when doing transit
-- x - fix follower kill not counting towards a quest if, while the bot's equipment matched the quest requirements, the player's equipment did not match
+-- === 4.4.10 === ---:
+- test - fix compatibility issues with the latest QuestingBots
+- fix compatibility issues with the latest SAIN
+
 -- === 4.5.0 === ---:
 - implement a Combat Mananger that help with team attack and team defense 
 --- === 4.6.0 === ---:
@@ -21,10 +20,8 @@
 
 
 ==================================================================================
-RELEASE NOTES (4.4.9):
-- fixed follower getting stuck in some cases when using stimulants
-- fixed health modification not being applied to the Goons when doing transit
-- fixed follower kill not counting towards a quest if, while the bot's equipment matched the quest requirements, the player's equipment did not match
+RELEASE NOTES (4.4.10):
+
 ==================================================================================
 
 OPTIONAL:

@@ -115,7 +115,7 @@ namespace friendlyPMC
         public string[] friendlyEscaped { get; set; }
     }
 
-    [BepInPlugin("xyz.pit.friendlypmc", "friendlyPMC", "4.4.9")]
+    [BepInPlugin("xyz.pit.friendlypmc", "friendlyPMC", "4.4.10")]
     [BepInDependency("xyz.drakia.bigbrain")]
     public class friendlyPMC : BaseUnityPlugin
     {
@@ -271,7 +271,7 @@ namespace friendlyPMC
             // attempt to patch some sain methods
             SAINPatch.PatchSAINIfInstalled(harmony);
             // attempt to patch some questing methods
-            // QuestingPatch.PatchQuestingIfInstalled(harmony); - QuestingBots not yet released
+            QuestingPatch.PatchQuestingIfInstalled(harmony);
             // patch Donuts to prevent despawning
             DonutsPatch.PatchDonutsIfInstalled(harmony);
 

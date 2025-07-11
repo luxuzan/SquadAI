@@ -116,7 +116,27 @@ namespace friendlyPMC.Components
                 }
             }
 
-            // reset bot animation stances
+            // followers should not be questing, so stop it
+            if (QuestingPatch.isQuestingInstalled())
+            {
+                Type questingBrain = Type.GetType("SPTQuestingBots.Components.BotObjectiveManager, SPTQuestingBots");
+                if (questingBrain != null && _bot.GetPlayer.gameObject.TryGetComponent(questingBrain, out var component))
+                {
+                    try
+                    {
+                        MethodInfo stopMethod = questingBrain.GetMethod("StopQuesting", BindingFlags.Public | BindingFlags.Instance);
+                        stopMethod?.Invoke(component, null);
+                        Modules.Logger.LogInfo("Questing stopped for " + _bot.Profile.Nickname);
+                    }
+                    catch (Exception ex)
+                    {
+                        Modules.Logger.LogError("Failed to stop questing");
+                        Modules.Logger.LogError(ex);
+                    }
+                }
+            }
+
+            /// reset bot animation stances
             _bot.GetPlayer.MovementContext.SetPatrol(false);
             _bot.Tilt.Stop();
 
