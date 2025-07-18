@@ -81,9 +81,15 @@ namespace friendlyPMC.Patches
 
                 if (SAINEnableClass != null)
                 {
-                    harmony.Patch(AccessTools.Method(SAINEnableClass, "IsBotExcluded"), new HarmonyMethod(typeof(SAINPatch).GetMethod(nameof(PatchisBotExcluded), BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance)));
-
-                    //harmony.Patch(AccessTools.Method(SAINEnableClass, "IsSAINDisabledForBot"), new HarmonyMethod(typeof(SAINPatch).GetMethod(nameof(PatchisBotExcluded), BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance)));
+                    MethodInfo IsBotExcluded = AccessTools.Method(SAINEnableClass, "IsBotExcluded") 
+                      ?? AccessTools.Method(SAINEnableClass, "IsBotExluded");
+                    
+                    if (IsBotExcluded != null)
+                    {
+                        harmony.Patch(IsBotExcluded, new HarmonyMethod(typeof(SAINPatch).GetMethod(nameof(PatchisBotExcluded), BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance)));
+                    } else {
+                        Logger.LogError("Cannot find IsBotExcluded method in SAINEnableClass");
+                    }
 
                 }
 
