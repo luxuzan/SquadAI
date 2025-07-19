@@ -140,7 +140,7 @@ namespace friendlyPMC.Components
             _bot.GetPlayer.MovementContext.SetPatrol(false);
             _bot.Tilt.Stop();
 
-            if (SAINPatch.IsSAINInstalled())
+            /* if (SAINPatch.IsSAINInstalled())
             {
                 Type BotController = Type.GetType("SAIN.Components.BotController.BotSpawnController, SAIN");
 
@@ -180,7 +180,7 @@ namespace friendlyPMC.Components
                     }
 
                 }
-            }
+            } */
 
             // deactivate old brain
             if (baseBrain != null && baseBrain.CurLayerInfo != null && baseBrain.CurLayerInfo.IsActive)

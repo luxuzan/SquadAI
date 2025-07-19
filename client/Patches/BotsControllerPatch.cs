@@ -711,8 +711,6 @@ namespace friendlyPMC.Patches
                             owner.GetPlayer.Profile.Info.Side = side;
                         }
 
-                        BossPlayers.ShallBeFollower(owner);
-
                         botSpawnerClass.method_11(owner, bossAlly, new Action<BotOwner>((BotOwner follower) =>
                         {
                             Modules.Logger.LogInfo("Ally " + follower.Profile.Nickname + " spawned");
@@ -725,7 +723,8 @@ namespace friendlyPMC.Patches
                     {
                         return GetPlayerGroup(player, bt, zn, bossAlly.Count);
                     });
-
+                    // activate the boss bot
+                    BossPlayers.ShallBeFollower(profile.AccountId);
                     await ActivateBotFollower(
                         botCreator,
                         profile,
@@ -928,8 +927,6 @@ namespace friendlyPMC.Patches
                         owner.GetPlayer.Profile.Info.Side = side;
                     }
 
-                    BossPlayers.ShallBeFollower(owner);
-
                     botSpawnerClass.method_11(owner, botsData, new Action<BotOwner>((BotOwner follower) =>
                     {
                         Modules.Logger.LogInfo("Follower " + follower.Profile.Nickname + " spawned");
@@ -944,6 +941,7 @@ namespace friendlyPMC.Patches
                 botSpawnerClass._inSpawnProcess = _inSpawnProcess + 1;
 
                 // activate the bot
+                BossPlayers.ShallBeFollower(profile.AccountId);
                 try
                 {
                     await ActivateBotFollower(

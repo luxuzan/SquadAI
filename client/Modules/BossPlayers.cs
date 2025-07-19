@@ -595,5 +595,10 @@ namespace friendlyPMC.Modules
         {
             if (!Instance._shallBeFollower.Contains(bot.AccountId)) Instance._shallBeFollower.Add(bot.AccountId);
         }
+
+        public static void ShallBeFollower(string accountId)
+        {
+            if (!Instance._shallBeFollower.Contains(accountId)) Instance._shallBeFollower.Add(accountId);
+        }
     }
 }
