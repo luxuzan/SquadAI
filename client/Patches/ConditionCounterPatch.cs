@@ -1,14 +1,9 @@
 ﻿using Comfort.Common;
 using EFT;
-using EFT.HealthSystem;
-using EFT.InventoryLogic;
 using EFT.Quests;
 using friendlyPMC.Modules;
 using HarmonyLib;
-using JetBrains.Annotations;
 using SPT.Reflection.Patching;
-
-using System.Collections.Generic;
 
 using System.Reflection;
 using UnityEngine;

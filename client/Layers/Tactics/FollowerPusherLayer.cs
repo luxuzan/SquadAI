@@ -1,10 +1,13 @@
 ﻿using EFT;
 using System;
-using friendlyPMC.Modules;
-using UnityEngine;
-using StandardBrain = GClass26;
 using System.Collections.Generic;
-namespace friendlyPMC.Components.Tactics
+using UnityEngine;
+
+using friendlyPMC.Components;
+
+using StandardBrain = GClass26;
+
+namespace friendlyPMC.Layers.Tactics
 {
     /** 
      * This class is not meant to be used directly as a brain layer, but within one 

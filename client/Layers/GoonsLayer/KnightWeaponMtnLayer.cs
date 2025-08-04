@@ -2,9 +2,11 @@
 using System;
 using UnityEngine;
 
+using friendlyPMC.Components;
+
 using StandardBrain = GClass26;
 
-namespace friendlyPMC.Components.BossFollower
+namespace friendlyPMC.Layers.GoonsLayer
 {
     /**
      * Ovewrite Weapon Malfunction Layer for Knight to use our cover system

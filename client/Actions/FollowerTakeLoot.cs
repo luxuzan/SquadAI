@@ -1,20 +1,14 @@
 ﻿using EFT;
+using EFT.Interactive;
+using EFT.InventoryLogic;
 using friendlyPMC.Components;
 using friendlyPMC.Modules;
-
-using UnityEngine;
-
 using System;
-
-using EFT.InventoryLogic;
 using System.Collections.Generic;
-using System.Threading.Tasks;
-using HarmonyLib;
-using EFT.Interactive;
 using System.Linq;
-
+using System.Threading.Tasks;
+using UnityEngine;
 using StandardBrain = GClass26;
-using static LocationSettingsClass;
 
 namespace friendlyPMC.Actions
 {
@@ -23,7 +17,7 @@ namespace friendlyPMC.Actions
      */
     public class FollowerTakeLoot : GClass170<StandardBrain>
     {
-        private BotFollowerPlayer _follower;
+        private Components.BotFollowerPlayer _follower;
 
         private LootItem _lootItem = null;
 

@@ -1,18 +1,21 @@
 ﻿
 using EFT;
 using EFT.InventoryLogic;
-using friendlyPMC.Components.Tactics;
-using friendlyPMC.Modules;
-using friendlyPMC.Utils;
+
 using System;
-using System.Linq;
-using System.Runtime.InteropServices;
+
 using UnityEngine;
 using UnityEngine.AI;
 
+using friendlyPMC.Layers.Tactics;
+using friendlyPMC.Modules;
+using friendlyPMC.Brains;
+using friendlyPMC.Utils;
+using friendlyPMC.Components;
+
 using StandardBrain = GClass26;
 
-namespace friendlyPMC.Components
+namespace friendlyPMC.Layers
 {
     // GClass48 is followerBoar Fight layer
     /**

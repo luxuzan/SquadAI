@@ -1,24 +1,19 @@
 ﻿using BepInEx;
 using BepInEx.Configuration;
+using BepInEx.Logging;
 using Comfort.Common;
 using EFT;
-using EFT.UI;
-
-using friendlyPMC.Modules;
-using friendlyPMC.Patches;
+using EFT.InventoryLogic;
 using HarmonyLib;
-
+using SPT.Common.Http;
+using SPT.Common.Utils;
 using System.Collections.Generic;
 using UnityEngine;
 
+using friendlyPMC.Modules;
+using friendlyPMC.Brains;
 using friendlyPMC.Utils;
-using friendlyPMC.Components;
-
-using SPT.Common.Http;
-
-using SPT.Common.Utils;
-using EFT.InventoryLogic;
-using BepInEx.Logging;
+using friendlyPMC.Patches;
 
 namespace friendlyPMC
 {
@@ -115,7 +110,7 @@ namespace friendlyPMC
         public string[] friendlyEscaped { get; set; }
     }
 
-    [BepInPlugin("xyz.pit.friendlypmc", "friendlyPMC", "4.4.10")]
+    [BepInPlugin("xyz.pit.friendlypmc", "friendlyPMC", "4.4.11")]
     [BepInDependency("xyz.drakia.bigbrain")]
     public class friendlyPMC : BaseUnityPlugin
     {
@@ -123,11 +118,7 @@ namespace friendlyPMC
 
         internal static friendlyPMC Instance { get; private set; }
 
-        public static Dictionary<GameObject, HashSet<Material>> objectsMaterials = new Dictionary<GameObject, HashSet<Material>>();
-
         public static LanguageOptions optionsLang;
-
-        public static Dictionary<int, List<ConfigEntry<string>>> squadMembers = new Dictionary<int, List<ConfigEntry<string>>>();
 
         public static ConfigEntry<int> enemyRemember;
 
@@ -168,6 +159,8 @@ namespace friendlyPMC
 
         public static ManualLogSource Log => Instance.Logger;
 
+        public static bool IsSAINInstalled { get; private set; }
+
         private void Awake()
         {
 
@@ -176,6 +169,7 @@ namespace friendlyPMC
                 awaken = true;
                 Instance = this;
                 new Modules.Logger();
+                IsSAINInstalled = SAINPatch.IsSAINInstalled();
             }
 
             var harmony = new Harmony("xyz.pit.friendlypmc");
@@ -276,7 +270,7 @@ namespace friendlyPMC
             DonutsPatch.PatchDonutsIfInstalled(harmony);
 
             // fix patches
-            if (!SAINPatch.IsSAINInstalled())
+            if (IsSAINInstalled)
             {
                 new RotateClampPatch().Enable();
                 new TurnLightOffPatch().Enable();

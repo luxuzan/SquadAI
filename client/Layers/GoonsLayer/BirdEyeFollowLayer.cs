@@ -1,10 +1,9 @@
 ﻿using EFT;
 using EFT.InventoryLogic;
-using friendlyPMC.Components.BossFollower;
 
-namespace friendlyPMC.Components.FollowerBossFollower
+namespace friendlyPMC.Layers.GoonsLayer
 {
-    public class BirdEyeFollowLayer: BossFollowLayer
+    public class BirdEyeFollowLayer : BossFollowLayer
     {
         public BirdEyeFollowLayer(BotOwner bot, int priority) : base(bot, priority)
         {

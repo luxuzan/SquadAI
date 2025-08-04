@@ -1,12 +1,14 @@
 ﻿using EFT;
-using friendlyPMC.Components;
-using friendlyPMC.Requests;
 using HarmonyLib;
 using System;
 using System.Collections.Generic;
 
 using UnityEngine;
 using UnityEngine.AI;
+
+using friendlyPMC.Brains;
+using friendlyPMC.Components;
+using friendlyPMC.Requests;
 
 using StandardBrain = GClass26;
 

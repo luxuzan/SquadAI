@@ -2,12 +2,15 @@
 using Comfort.Common;
 using EFT;
 using EFT.HealthSystem;
-using friendlyPMC.Components;
-using friendlyPMC.Modules;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
+
+using friendlyPMC.Brains;
+using friendlyPMC.Components;
+using friendlyPMC.Modules;
 
 namespace friendlyPMC.Utils
 {
@@ -63,13 +66,13 @@ namespace friendlyPMC.Utils
 
             locationPing = false;
 
-            List<BotFollowerPlayer> followers = BossPlayers.GetFollowersByBoss(player.realPlayer.ProfileId);
+            List<Components.BotFollowerPlayer> followers = BossPlayers.GetFollowersByBoss(player.realPlayer.ProfileId);
 
             myPlayer = player.realPlayer;
 
             botMap.Clear();
 
-            foreach (BotFollowerPlayer fl in followers)
+            foreach (Components.BotFollowerPlayer fl in followers)
             {
                 if (!fl.GetBot().IsDead)
                 {

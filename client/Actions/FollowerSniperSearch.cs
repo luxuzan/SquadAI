@@ -1,13 +1,12 @@
 ﻿using EFT;
-using friendlyPMC.Components;
-using friendlyPMC.Modules;
-using HarmonyLib;
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 using UnityEngine;
+
+using friendlyPMC.Brains;
+using friendlyPMC.Components;
 
 using StandardBrain = GClass26;
 
@@ -243,7 +242,7 @@ namespace friendlyPMC.Actions
 
 
             if (_lastTarget.HasValue)
-            {   
+            {
                 ShootPointClass shootPointClass = botOwner_0.CurrentEnemyTargetPosition(true);
                 float _weaponShootDistMaxSqr = botOwner_0.LookSensor.MaxShootDist * botOwner_0.LookSensor.MaxShootDist;
 

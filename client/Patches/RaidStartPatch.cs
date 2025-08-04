@@ -1,23 +1,19 @@
 ﻿using EFT;
+using EFT.Game.Spawning;
 using EFT.UI.Matchmaker;
 using friendlyPMC.Utils;
 using HarmonyLib;
 using Newtonsoft.Json;
 using SPT.Common.Http;
+using SPT.Common.Utils;
 using SPT.Reflection.Patching;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-
-using SPT.Common.Utils;
-
-using playerGroup = GClass3868<GClass1341>;
-using EFT.UI;
 using System.Threading.Tasks;
-using GPUInstancer;
 using TMPro;
-using EFT.Game.Spawning;
+using playerGroup = GClass3868<GClass1341>;
 
 namespace friendlyPMC.Patches
 {

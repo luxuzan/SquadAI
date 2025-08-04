@@ -175,31 +175,31 @@
     <Compile Include="Actions\FollowerShootFromPlace.cs" />
     <Compile Include="Actions\FollowerSniperSearch.cs" />
     <Compile Include="Actions\FollowerSuppressionFire.cs" />
-    <Compile Include="Components\BossFollower\KnightFightLayer.cs" />
-    <Compile Include="Components\BossFollower\KnightWeaponMtnLayer.cs" />
+    <Compile Include="Layers\GoonsLayer\KnightFightLayer.cs" />
+    <Compile Include="Layers\GoonsLayer\KnightWeaponMtnLayer.cs" />
     <Compile Include="Actions\FollowerAttackMove.cs" />
     <Compile Include="Actions\FollowerEnemyCheck.cs" />
     <Compile Include="Actions\FollowerGoToPoint.cs" />
     <Compile Include="Actions\FollowerHoldPosition.cs" />
     <Compile Include="Components\BossFollowerPlayer.cs" />
-    <Compile Include="Components\BossFollower\BossFollowLayer.cs" />
-    <Compile Include="Components\BossFollower\KnightFollowerBrain.cs" />
+    <Compile Include="Layers\GoonsLayer\BossFollowLayer.cs" />
+    <Compile Include="Brains\GoonsBrain\KnightFollowerBrain.cs" />
     <Compile Include="Components\FollowerAIAgent.cs" />
-    <Compile Include="Components\FollowerAvoidDanger.cs" />
-    <Compile Include="Components\FollowerBossFollower\BigPipeArtilleryLayer.cs" />
-    <Compile Include="Components\FollowerBossFollower\BigPipeFollowerBrain.cs" />
-    <Compile Include="Components\FollowerBossFollower\BirdEyeFightLayer.cs" />
-    <Compile Include="Components\FollowerBossFollower\BirdEyeFollowerBrain.cs" />
-    <Compile Include="Components\FollowerBossFollower\BirdEyeFollowLayer.cs" />
+    <Compile Include="Layers\FollowerAvoidDanger.cs" />
+    <Compile Include="Layers\GoonsLayer\BigPipeArtilleryLayer.cs" />
+    <Compile Include="Brains\GoonsBrain\BigPipeFollowerBrain.cs" />
+    <Compile Include="Layers\GoonsLayer\BirdEyeFightLayer.cs" />
+    <Compile Include="Brains\GoonsBrain\BirdEyeFollowerBrain.cs" />
+    <Compile Include="Layers\GoonsLayer\BirdEyeFollowLayer.cs" />
     <Compile Include="Components\FollowerCombatManager.cs" />
-    <Compile Include="Components\FollowerDoorLayer.cs" />
-    <Compile Include="Components\Tactics\FollowerCommonLayer.cs" />
-    <Compile Include="Components\Tactics\FollowerGuard.cs" />
-    <Compile Include="Components\Tactics\FollowerHolderLayer.cs" />
-    <Compile Include="Components\Tactics\FollowerPusherLayer.cs" />
-    <Compile Include="Components\Tactics\FollowerSniperLayer.cs" />
+    <Compile Include="Layers\FollowerDoorLayer.cs" />
+    <Compile Include="Layers\Tactics\FollowerCommonLayer.cs" />
+    <Compile Include="Layers\Tactics\FollowerGuard.cs" />
+    <Compile Include="Layers\Tactics\FollowerHolderLayer.cs" />
+    <Compile Include="Layers\Tactics\FollowerPusherLayer.cs" />
+    <Compile Include="Layers\Tactics\FollowerSniperLayer.cs" />
     <Compile Include="ConfigurationManagerAttributes.cs" />
-    <Compile Include="Modules\FollowerCreateNode.cs" />
+    <Compile Include="Components\FollowerCreateNode.cs" />
     <Compile Include="Modules\NpcMessage.cs" />
     <Compile Include="Modules\RadioSound.cs" />
     <Compile Include="Patches\BotMemoryPatch.cs" />
@@ -232,12 +232,12 @@
     <Compile Include="Requests\FollowerTakeLootRequest.cs" />
     <Compile Include="Components\AIBossPlayer.cs" />
     <Compile Include="Components\BotFollowerPlayer.cs" />
-    <Compile Include="Components\FollowerBrain.cs" />
-    <Compile Include="Components\FollowerFightLayer.cs" />
-    <Compile Include="Components\FollowerLayer.cs" />
-    <Compile Include="Components\FollowerLootLayer.cs" />
+    <Compile Include="Brains\FollowerBrain.cs" />
+    <Compile Include="Layers\FollowerFightLayer.cs" />
+    <Compile Include="Layers\FollowerLayer.cs" />
+    <Compile Include="Layers\FollowerLootLayer.cs" />
     <Compile Include="Components\FollowerReceiver.cs" />
-    <Compile Include="Components\FollowerRequestLayer.cs" />
+    <Compile Include="Layers\FollowerRequestLayer.cs" />
     <Compile Include="Modules\Logger.cs" />
     <Compile Include="Modules\BossPlayers.cs" />
     <Compile Include="Modules\InteractableObjects.cs" />
@@ -262,9 +262,7 @@
     <Compile Include="Utils\SpawnHelper.cs" />
     <Compile Include="Utils\Utils.cs" />
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="Actions\BossFollower\" />
-  </ItemGroup>
+  <ItemGroup />
   <ItemGroup>
     <None Include=".editorconfig" />
   </ItemGroup>

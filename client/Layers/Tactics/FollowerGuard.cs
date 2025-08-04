@@ -1,19 +1,17 @@
 ﻿using Comfort.Common;
 using EFT;
 using EFT.InventoryLogic;
-using friendlyPMC.Utils;
-using HarmonyLib;
+
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
 using UnityEngine;
-using UnityEngine.AI;
-
-using StandardBrain = GClass26;
 using Selector = GClass454;
+using StandardBrain = GClass26;
 
-namespace friendlyPMC.Components.Tactics
+using friendlyPMC.Utils;
+using friendlyPMC.Components;
+
+namespace friendlyPMC.Layers.Tactics
 {
     /** 
      * This class is not meant to be used directly as a brain layer, but within one

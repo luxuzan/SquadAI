@@ -1,14 +1,15 @@
 ﻿using EFT;
 using EFT.InventoryLogic;
-using friendlyPMC.Components.Tactics;
-using friendlyPMC.Modules;
-using System;
-using System.Collections.Generic;
 using UnityEngine;
+
+using friendlyPMC.Modules;
+using friendlyPMC.Brains;
+using friendlyPMC.Layers.Tactics;
+using friendlyPMC.Components;
 
 using StandardBrain = GClass26;
 
-namespace friendlyPMC.Components
+namespace friendlyPMC.Layers
 {
     /**
      * Overwrite of the PatrolAssault layer to make our followers follow the player.

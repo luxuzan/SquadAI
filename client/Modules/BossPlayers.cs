@@ -1,15 +1,16 @@
 ﻿using EFT;
 using EFT.Counters;
-using friendlyPMC.Components;
+
 using HarmonyLib;
 using Newtonsoft.Json;
 using SPT.Common.Http;
-using SPT.Reflection.CodeWrapper;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using UnityEngine;
+
+using friendlyPMC.Components;
+using friendlyPMC.Brains;
 
 namespace friendlyPMC.Modules
 {
@@ -509,12 +510,6 @@ namespace friendlyPMC.Modules
             return Instance.IsBotFollower(bot, boss) || Instance._shallBeFollower.Contains(bot.AccountId);
         }
 
-        public static bool WillBeFollower(BotOwner bot)
-        {
-            if (Instance == null || bot == null) return false;
-            return Instance._shallBeFollower.Contains(bot.AccountId);
-        }
-
         public static void AddGroupToBoss(pitAIBossPlayer player, BotsGroup group)
         {
             player.bossGroup = group;
@@ -589,11 +584,6 @@ namespace friendlyPMC.Modules
         public static BotFollowerPlayer AddFollower(BotOwner bot, pitAIBossPlayer player, bool squadMate = false, WildSpawnType role = WildSpawnType.assault, string tactic = "Default")
         {
             return Instance.AddBotFollower(bot, player, squadMate, role, tactic);
-        }
-
-        public static void ShallBeFollower(BotOwner bot)
-        {
-            if (!Instance._shallBeFollower.Contains(bot.AccountId)) Instance._shallBeFollower.Add(bot.AccountId);
         }
 
         public static void ShallBeFollower(string accountId)

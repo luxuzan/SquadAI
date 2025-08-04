@@ -1,17 +1,12 @@
-﻿using SPT.Reflection.Patching;
-using EFT;
-
+﻿using EFT;
+using friendlyPMC.Components;
 using friendlyPMC.Modules;
-
 using HarmonyLib;
+using SPT.Reflection.Patching;
 using System;
 using System.Collections.Generic;
-using System.Reflection;
-using friendlyPMC.Components;
 using System.Linq;
-using static EFT.SpeedTree.TreeWind;
-using Comfort.Common;
-using EFT.InventoryLogic;
+using System.Reflection;
 
 
 namespace friendlyPMC.Patches

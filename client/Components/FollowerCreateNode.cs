@@ -1,13 +1,10 @@
 ﻿using EFT;
 using friendlyPMC.Actions;
-using HarmonyLib;
-using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 
 using Action = GClass168;
 
-namespace friendlyPMC.Modules
+namespace friendlyPMC.Components
 {
     // replication of GClass507
     public class FollowerCreateNode

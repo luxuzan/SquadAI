@@ -1,19 +1,15 @@
-﻿using SPT.Reflection.Patching;
-
+﻿using Comfort.Common;
 using EFT;
-
+using EFT.HealthSystem;
+using EFT.InventoryLogic;
+using friendlyPMC.Components;
 using friendlyPMC.Modules;
 using HarmonyLib;
+using SPT.Reflection.Patching;
 using System;
-using System.Reflection;
 using System.Collections.Generic;
-using friendlyPMC.Components;
-using Comfort.Common;
-using EFT.InventoryLogic;
+using System.Reflection;
 using UnityEngine;
-
-using EFT.HealthSystem;
-
 using GestureData = GClass516;
 
 namespace friendlyPMC.Patches
@@ -231,7 +227,7 @@ namespace friendlyPMC.Patches
 
                 EPlayerSide playerSide = __instance.Side;
 
-                BotFollowerPlayer follower = BossPlayers.GetFollowers().Find((fl) => fl.GetBot().ProfileId == enemyPlayer.ProfileId);
+                Components.BotFollowerPlayer follower = BossPlayers.GetFollowers().Find((fl) => fl.GetBot().ProfileId == enemyPlayer.ProfileId);
 
                 if (follower == null) return;
 
@@ -310,7 +306,7 @@ namespace friendlyPMC.Patches
                             profileField.SetValue(boss.realPlayer.AbstractQuestControllerClass, aggressor.Profile);
                         }
 
-                        
+
                         list.ForEach(target =>
                         {
                             try
@@ -323,14 +319,14 @@ namespace friendlyPMC.Patches
                             }
 
                         });
-                       
+
                         // - - restore readonly profile
                         if (profileField != null)
                         {
                             profileField.SetValue(boss.realPlayer.AbstractQuestControllerClass, boss.realPlayer.Profile);
                         }
 
-                    } 
+                    }
                     catch (Exception ex)
                     {
                         Modules.Logger.LogError(ex);

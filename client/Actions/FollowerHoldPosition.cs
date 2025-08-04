@@ -1,8 +1,7 @@
 ﻿using EFT;
-using friendlyPMC.Components;
 using UnityEngine;
 
-using StandardBrain = GClass26;
+using friendlyPMC.Brains;
 
 namespace friendlyPMC.Actions
 {

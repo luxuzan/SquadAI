@@ -1,5 +1,4 @@
 ﻿using EFT;
-using friendlyPMC.Modules;
 
 namespace friendlyPMC.Requests
 {

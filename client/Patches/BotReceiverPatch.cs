@@ -1,10 +1,10 @@
-﻿using SPT.Reflection.Patching;
-using EFT;
+﻿using EFT;
 using friendlyPMC.Components;
 using friendlyPMC.Modules;
 using HarmonyLib;
-using System.Reflection;
+using SPT.Reflection.Patching;
 using System.Collections.Generic;
+using System.Reflection;
 
 namespace friendlyPMC.Patches
 {
@@ -96,7 +96,7 @@ namespace friendlyPMC.Patches
                             // - if goons are friendly, refuse to follow
                             if (requester != null && botOwner.BotsGroup.IsAlly(requester))
                             {
-                                foreach(var role in goonRole)
+                                foreach (var role in goonRole)
                                 {
                                     if (botOwner.IsRole(role))
                                     {
@@ -107,13 +107,13 @@ namespace friendlyPMC.Patches
                             }
 
                             // - this will switch the BotReceiver to our own, so the rest can be altered there
-                            if(botOwner.BotsGroup.RequestsController.TryAskFollowMeRequest(requester, botOwner))
+                            if (botOwner.BotsGroup.RequestsController.TryAskFollowMeRequest(requester, botOwner))
                             {
                                 Utils.Utils.SetTimeout(() =>
                                 {
                                     botOwner.BotTalk.TrySay(EPhraseTrigger.Roger, false);
                                 }, 1000);
-                            } 
+                            }
                             else
                             {
                                 botOwner.BotTalk.TrySay(EPhraseTrigger.DontKnow, false);
@@ -140,7 +140,7 @@ namespace friendlyPMC.Patches
         [PatchPrefix]
         private static bool PatchPrefix(BotReceiver __instance, GClass516 data)
         {
-            if(data == null)
+            if (data == null)
             {
                 return true;
             }
@@ -153,9 +153,9 @@ namespace friendlyPMC.Patches
                     return true;
                 }
 
-                if(data.Player != null && BossPlayers.IsPlayerBoss(data.Player.ProfileId) && BotReceiverPhrasePatch.goonRole.Contains(botOwner.Profile.Info.Settings.Role))
+                if (data.Player != null && BossPlayers.IsPlayerBoss(data.Player.ProfileId) && BotReceiverPhrasePatch.goonRole.Contains(botOwner.Profile.Info.Settings.Role))
                 {
-                    
+
                 }
             }
             return true;

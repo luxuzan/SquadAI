@@ -1,6 +1,8 @@
 ﻿using EFT;
 
-namespace friendlyPMC.Components.BossFollower
+using friendlyPMC.Layers;
+
+namespace friendlyPMC.Layers.GoonsLayer
 {
     public class BossFollowLayer : FollowerLayer
     {

@@ -1,17 +1,11 @@
-﻿using SPT.Reflection.Patching;
-using EFT.UI.Gestures;
+﻿using EFT.UI.Gestures;
 using HarmonyLib;
-
+using SPT.Reflection.Patching;
 using System;
 using System.Collections.Generic;
-
 using System.Reflection;
-using EFT;
-using UnityEngine;
-using Comfort.Common;
-
-using GestureMenuItem = EFT.UI.Gestures.GesturesMenu.Class3218;
 using GestureAction = EFT.UI.Gestures.GestureBaseItem.GStruct438;
+using GestureMenuItem = EFT.UI.Gestures.GesturesMenu.Class3218;
 
 namespace friendlyPMC.Patches
 {

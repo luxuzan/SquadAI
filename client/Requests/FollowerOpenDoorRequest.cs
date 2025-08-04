@@ -15,7 +15,7 @@ namespace friendlyPMC.Requests
 
         public Door Door
         {
-            get { return _door; } 
+            get { return _door; }
         }
 
         public override EBotRequestMode RequestMode

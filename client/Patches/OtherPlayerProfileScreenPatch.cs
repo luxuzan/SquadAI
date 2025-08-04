@@ -1,9 +1,8 @@
 ﻿using Comfort.Common;
 using EFT;
-
 using EFT.InventoryLogic;
 using EFT.UI;
-
+using friendlyPMC.Utils;
 using HarmonyLib;
 using Newtonsoft.Json;
 using SPT.Common.Http;
@@ -11,21 +10,17 @@ using SPT.Common.Utils;
 using SPT.Reflection.Patching;
 using SPT.Reflection.Utils;
 using System;
-using System.IO;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
-using UnityEngine;
-
-using friendlyPMC.Utils;
-
-using dropDownItem = GClass3398;
-using OtherProfileController = EFT.UI.OtherPlayerProfileScreen.GClass3593;
-
-using ViewProfile = GClass1345;
-using ResultProfile = GClass1981;
-using LastPlayerStateClass = GClass1952;
 using System.Threading.Tasks;
+using UnityEngine;
+using dropDownItem = GClass3398;
+using LastPlayerStateClass = GClass1952;
+using OtherProfileController = EFT.UI.OtherPlayerProfileScreen.GClass3593;
+using ResultProfile = GClass1981;
+using ViewProfile = GClass1345;
 
 namespace friendlyPMC.Patches
 {

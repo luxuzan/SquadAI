@@ -1,14 +1,15 @@
 ﻿using EFT;
 using EFT.InventoryLogic;
-using friendlyPMC.Components.Tactics;
-using friendlyPMC.Utils;
-using friendlyPMC.Modules;
 using System;
 using UnityEngine;
 
+using friendlyPMC.Layers.Tactics;
+using friendlyPMC.Utils;
+using friendlyPMC.Components;
+
 using StandardBrain = GClass26;
 
-namespace friendlyPMC.Components.FollowerBossFollower
+namespace friendlyPMC.Layers.GoonsLayer
 {
     /**
      * Overwrite of BirdEye's fight layer

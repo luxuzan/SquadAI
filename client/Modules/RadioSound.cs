@@ -1,12 +1,10 @@
-using UnityEngine;
-using System.IO;
-using System.Collections;
-using UnityEngine.Networking;
 using Comfort.Common;
 using EFT.UI;
-using System.Threading.Tasks;
-using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Threading.Tasks;
+using UnityEngine;
+using UnityEngine.Networking;
 
 namespace friendlyPMC.Modules
 {
@@ -31,7 +29,7 @@ namespace friendlyPMC.Modules
             string dllPath = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
 
             string soundFilePath = Path.Combine(dllPath, "radiochat.ogg");
-            
+
             audioClips.Add(await LoadAudioClip("file://" + soundFilePath));
 
             soundFilePath = Path.Combine(dllPath, "locationping.ogg");
@@ -86,7 +84,7 @@ namespace friendlyPMC.Modules
             catch (System.Exception e)
             {
                 Logger.LogError(e);
-            }   
+            }
         }
 
         public async void PlayLocationSound(float pan)

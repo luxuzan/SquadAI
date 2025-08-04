@@ -1,37 +1,28 @@
-﻿using SPT.Reflection.Patching;
+﻿using Comfort.Common;
 using EFT;
+using EFT.Quests;
 using friendlyPMC.Components;
 using friendlyPMC.Modules;
-
+using friendlyPMC.Utils;
 using HarmonyLib;
+using SPT.Common.Http;
+using SPT.Common.Utils;
+using SPT.Reflection.Patching;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Reflection;
 using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
-using friendlyPMC.Utils;
-using Comfort.Common;
-using System.Linq;
-
+using BotCreator = GClass898;
 using IProfileData = GClass663;
-
 using ProfileEndPoint = ProfileEndpointFactoryAbstractClass;
 using ProfileEndPointHelper = GClass1321;
 using ProfileResult = GClass1998;
-
-using BotCreator = GClass898;
-
 using spawnPosition = GClass660;
-
-using System.Threading.Tasks;
-using SPT.Common.Http;
-using EFT.Quests;
-using SPT.Common.Utils;
-using UnityEngine.Profiling;
-using EFT.Visual;
-using Comfort.Communication.Core;
-using System.Collections.Concurrent;
 
 namespace friendlyPMC.Patches
 {

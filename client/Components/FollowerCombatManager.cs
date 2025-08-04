@@ -1,10 +1,7 @@
 ﻿using EFT;
 using friendlyPMC.Modules;
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace friendlyPMC.Components
 {
@@ -30,8 +27,8 @@ namespace friendlyPMC.Components
         public void ManualUpdate()
         {
             bool inCombat = false;
-            
-            Dictionary<EnemyInfo,List<BotFollowerPlayer>> squads = new Dictionary<EnemyInfo, List<BotFollowerPlayer>>();
+
+            Dictionary<EnemyInfo, List<BotFollowerPlayer>> squads = new Dictionary<EnemyInfo, List<BotFollowerPlayer>>();
 
             foreach (BotFollowerPlayer follower in BossPlayers.GetFollowersByBoss(boss.realPlayer.ProfileId))
             {

@@ -1,14 +1,10 @@
 ﻿using EFT;
-
+using friendlyPMC.Components;
 using System;
 using System.Collections.Generic;
-
-using UnityEngine.AI;
-using UnityEngine;
-using friendlyPMC.Components;
-using friendlyPMC.Modules;
-using System.Diagnostics;
 using System.Linq;
+using UnityEngine;
+using UnityEngine.AI;
 
 namespace friendlyPMC.Utils
 {

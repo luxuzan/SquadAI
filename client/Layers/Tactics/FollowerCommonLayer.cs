@@ -1,16 +1,18 @@
 ﻿using EFT;
 using EFT.InventoryLogic;
-using friendlyPMC.Modules;
-using friendlyPMC.Utils;
 using System;
 using System.Collections.Generic;
 
 using UnityEngine;
 using UnityEngine.AI;
 
+using friendlyPMC.Utils;
+using friendlyPMC.Brains;
+using friendlyPMC.Components;
+
 using StandardBrain = GClass26;
 
-namespace friendlyPMC.Components.Tactics
+namespace friendlyPMC.Layers.Tactics
 {
     /** 
      * This class is not meant to be used directly as a brain layer, but within one 

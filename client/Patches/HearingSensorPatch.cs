@@ -1,11 +1,13 @@
 ﻿using Comfort.Common;
 using EFT;
-using friendlyPMC.Components;
-using friendlyPMC.Modules;
+
 using HarmonyLib;
 using SPT.Reflection.Patching;
 using System.Reflection;
 using UnityEngine;
+
+using friendlyPMC.Modules;
+using friendlyPMC.Brains;
 
 namespace friendlyPMC.Patches
 {

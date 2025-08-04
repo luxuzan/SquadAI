@@ -1,12 +1,16 @@
 ﻿using EFT;
+using EFT.InventoryLogic;
+
 using System;
 using UnityEngine;
-using EFT.InventoryLogic;
-using friendlyPMC.Components.Tactics;
+
+using friendlyPMC.Brains;
+using friendlyPMC.Layers.Tactics;
+using friendlyPMC.Components;
 
 using StandardBrain = GClass26;
 
-namespace friendlyPMC.Components.BossFollower
+namespace friendlyPMC.Layers.GoonsLayer
 {
     /**
      * Ovewrite the fight layer for Knight to user our cover system and stay around the player boss

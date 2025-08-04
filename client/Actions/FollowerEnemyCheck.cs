@@ -1,8 +1,11 @@
 ﻿using EFT;
-using friendlyPMC.Components;
-using friendlyPMC.Modules;
+
 using System;
 using UnityEngine;
+
+using friendlyPMC.Modules;
+using friendlyPMC.Brains;
+
 namespace friendlyPMC.Actions
 {
     /**

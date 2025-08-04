@@ -1,10 +1,8 @@
-﻿using SPT.Reflection.Patching;
-
+﻿using friendlyPMC.Modules;
 using HarmonyLib;
+using SPT.Reflection.Patching;
 using System;
-
 using System.Reflection;
-using friendlyPMC.Modules;
 
 namespace friendlyPMC.Patches
 {

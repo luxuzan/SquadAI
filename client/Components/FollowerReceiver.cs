@@ -1,15 +1,17 @@
 ﻿using Comfort.Common;
 using EFT;
 using EFT.Interactive;
-using friendlyPMC.Actions;
-using friendlyPMC.Requests;
-using friendlyPMC.Modules;
-using System;
-
-using UnityEngine;
-using System.Collections.Generic;
-using HarmonyLib;
 using EFT.InventoryLogic;
+
+using HarmonyLib;
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+using friendlyPMC.Actions;
+using friendlyPMC.Modules;
+using friendlyPMC.Requests;
+using friendlyPMC.Brains;
 
 namespace friendlyPMC.Components
 {
@@ -341,7 +343,7 @@ namespace friendlyPMC.Components
 
                     StopCurrRequest(botOwner_0, playerRequester, botOwner_0.Memory.HaveEnemy);
 
-                    if(botOwner_0.Memory.HaveEnemy) (botOwner_0.Brain.BaseBrain as FollowerBrain).BossOrdersChanged();
+                    if (botOwner_0.Memory.HaveEnemy) (botOwner_0.Brain.BaseBrain as FollowerBrain).BossOrdersChanged();
 
                     FollowerGoCheck gclass = new FollowerGoCheck(data.Player, goThere ? BotRequestType.goToPoint : BotRequestType.followMe);
                     gclass.AddPossibleExecutors(botOwner_0);
@@ -362,7 +364,7 @@ namespace friendlyPMC.Components
                         if (botOwner_0.Memory.HaveEnemy) (botOwner_0.Brain.BaseBrain as FollowerBrain).BossOrdersReset();
                     }
 
-                    
+
                 }
                 return;
             }
@@ -656,7 +658,8 @@ namespace friendlyPMC.Components
                     {
                         botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, false);
                     }
-                } else
+                }
+                else
                     (botOwner_0.Brain.BaseBrain as FollowerBrain).BossOrdersReset();
 
                 return;
@@ -690,11 +693,11 @@ namespace friendlyPMC.Components
                         botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, false);
                         botOwner_0.Gesture.TryGestus(EInteraction.OkGesture, false);
                     }
-                } 
+                }
                 else
                 {
                     (botOwner_0.Brain.BaseBrain as FollowerBrain).BossOrdersReset();
-                
+
                     if (isClose && (notBusy || !botOwner_0.Memory.GoalEnemy.IsVisible))
                     {
                         botOwner_0.BotRequestController.TrySayNegative(requester, gclass.BotRequestType);
@@ -762,7 +765,8 @@ namespace friendlyPMC.Components
                         gclass.AddPossibleExecutors(botOwner_0);
 
                         if (isClose) botOwner_0.BotTalk.TrySay(EPhraseTrigger.Roger, false);
-                    }else 
+                    }
+                    else
                         (botOwner_0.Brain.BaseBrain as FollowerBrain).BossOrdersReset();
                 }
                 return;
@@ -793,7 +797,7 @@ namespace friendlyPMC.Components
                         if (isClose) botOwner_0.BotTalk.TrySay(EPhraseTrigger.Going, false);
                         return;
                     }
-                    
+
                 }
                 // else move somewhere in front of the player
                 else

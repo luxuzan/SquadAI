@@ -1,8 +1,10 @@
 ﻿using EFT;
-using friendlyPMC.Utils;
 using System;
 
 using UnityEngine;
+
+using friendlyPMC.Brains;
+using friendlyPMC.Utils;
 
 using StandardBrain = GClass26;
 

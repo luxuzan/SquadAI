@@ -1,21 +1,19 @@
-﻿using Comfort.Common;
+﻿using BepInEx.Bootstrap;
+using Comfort.Common;
+using DrakiaXYZ.BigBrain.Brains;
 using EFT;
-using friendlyPMC.Actions;
-using friendlyPMC.Modules;
-using HarmonyLib;
+using EFT.InventoryLogic;
 
+using HarmonyLib;
 using System;
 using System.Collections.Generic;
-
-using UnityEngine;
-using EFT.InventoryLogic;
 using System.Linq;
-
-using BepInEx.Bootstrap;
-
-using DrakiaXYZ.BigBrain.Brains;
 using System.Reflection;
+using UnityEngine;
+
+using friendlyPMC.Modules;
 using friendlyPMC.Patches;
+using friendlyPMC.Brains;
 
 namespace friendlyPMC.Components
 {

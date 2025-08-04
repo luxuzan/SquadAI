@@ -1,21 +1,10 @@
 ﻿
 using EFT;
-
-using HarmonyLib;
-
-using System;
-
-using friendlyPMC.Components.BossFollower;
-using friendlyPMC.Components.FollowerBossFollower;
-using friendlyPMC.Actions;
-
-using System.Linq;
-using friendlyPMC.Modules;
 using System.Collections.Generic;
-using UnityEngine;
-using friendlyPMC.Utils;
-using Sirenix.Serialization.Utilities;
-using Comfort.Common;
+
+using friendlyPMC.Modules;
+using friendlyPMC.Brains;
+using friendlyPMC.Brains.GoonsBrain;
 
 namespace friendlyPMC.Components
 {

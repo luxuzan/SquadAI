@@ -23,7 +23,7 @@ namespace friendlyPMC.Patches
             }
 
 
-            if(registrationType == null)
+            if (registrationType == null)
             {
                 registrationType = Type.GetType("SPTQuestingBots.Controllers.BotRegistrationManager, SPTQuestingBots");
             }
@@ -43,7 +43,7 @@ namespace friendlyPMC.Patches
         [HarmonyPrefix]
         private static bool UpdateHostileGroupEnemiesPatch(BotsGroup group)
         {
-            if(BossPlayers.IsBossGroup(group.Id))
+            if (BossPlayers.IsBossGroup(group.Id))
             {
                 return false;
             }

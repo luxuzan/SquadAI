@@ -1,11 +1,13 @@
 ﻿using EFT;
-using friendlyPMC.Modules;
 
 using UnityEngine;
 
+using friendlyPMC.Modules;
+using friendlyPMC.Brains;
+
 using StandardBrain = GClass26;
 
-namespace friendlyPMC.Components
+namespace friendlyPMC.Layers
 {
     /**
      * Better handler for door opening for our followers to prevent them from getting stuck.

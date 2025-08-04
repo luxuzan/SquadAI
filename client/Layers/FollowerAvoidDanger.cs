@@ -1,11 +1,8 @@
 ﻿using EFT;
+using friendlyPMC.Layers.Tactics;
 using System;
-using UnityEngine;
-using friendlyPMC.Components.Tactics;
 
-using StandardBrain = GClass26;
-
-namespace friendlyPMC.Components
+namespace friendlyPMC.Layers
 {
     /**
      * Ovewrite of the default avoid danger layer to regroup with the boss if needed - this is for BTR case when they run from it

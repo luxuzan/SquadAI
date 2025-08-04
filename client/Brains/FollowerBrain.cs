@@ -1,13 +1,17 @@
 ﻿using Comfort.Common;
 using EFT;
 using EFT.InventoryLogic;
-using friendlyPMC.Actions;
-using friendlyPMC.Modules;
+
 using HarmonyLib;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+
+using friendlyPMC.Modules;
+using friendlyPMC.Layers;
+using friendlyPMC.Components;
+
 using static EFT.Player;
 
 using HandEvent = GEventArgs1;
@@ -15,7 +19,7 @@ using HandEvent = GEventArgs1;
 using LauncherSelector = GClass454;
 using WeaponSelector = GClass455;
 
-namespace friendlyPMC.Components
+namespace friendlyPMC.Brains
 {
     public class FollowerBrain : BaseBrain
     {

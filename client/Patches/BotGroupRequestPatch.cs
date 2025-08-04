@@ -1,13 +1,11 @@
-﻿using SPT.Reflection.Patching;
-
-using EFT;
-
+﻿using EFT;
 using friendlyPMC.Components;
 using friendlyPMC.Modules;
 using HarmonyLib;
+using SPT.Reflection.Patching;
 using System;
-using System.Reflection;
 using System.Collections.Generic;
+using System.Reflection;
 
 
 namespace friendlyPMC.Patches
@@ -60,7 +58,7 @@ namespace friendlyPMC.Patches
                 if (player.Side == posibleExecuter.Side)
                 {
                     bool canPickup = false;
-                    List<BotFollowerPlayer> followers = BossPlayers.GetFollowersByBoss(player.ProfileId);
+                    List<Components.BotFollowerPlayer> followers = BossPlayers.GetFollowersByBoss(player.ProfileId);
                     int pickLimit = Utils.SpawnHelper.Pickups + followers.FindAll(f => f.IsSquadMate).Count;
                     int hardPickupLimit = Math.Min(10, Utils.SpawnHelper.Pickups);
                     int currentPickups = followers.FindAll(f => !f.IsSquadMate).Count;

@@ -2,11 +2,8 @@
 using friendlyPMC.Modules;
 using HarmonyLib;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace friendlyPMC.Patches
 {
@@ -78,7 +75,7 @@ namespace friendlyPMC.Patches
 
             if (BossPlayers.IsFollower(bot))
             {
-                return false; 
+                return false;
             }
 
             return true;

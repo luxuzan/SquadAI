@@ -1,10 +1,8 @@
 ﻿using Comfort.Common;
 using EFT;
 using friendlyPMC.Modules;
-using friendlyPMC.Patches;
 using friendlyPMC.Utils;
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -74,7 +72,7 @@ namespace friendlyPMC.Components
 
         public new void Dispose()
         {
-            
+
         }
         // disabled, no auto add
         public new void OfferBot(BotOwner bot)

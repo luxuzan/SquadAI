@@ -1,12 +1,12 @@
-﻿using SPT.Reflection.Patching;
-using EFT;
+﻿using EFT;
 using friendlyPMC.Components;
 using friendlyPMC.Modules;
 using HarmonyLib;
+using SPT.Reflection.Patching;
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using System.Linq;
+using System.Reflection;
 
 namespace friendlyPMC.Patches
 {
@@ -102,7 +102,7 @@ namespace friendlyPMC.Patches
 
             // if friendly PMC side is on, prevent groups from adding same side players as enemies
             if (
-                isInitialCause && person.Profile.Info.Side == __instance.Side && isFriendlyPMC                                                                                                        
+                isInitialCause && person.Profile.Info.Side == __instance.Side && isFriendlyPMC
             )
             {
                 __result = false;
@@ -247,10 +247,11 @@ namespace friendlyPMC.Patches
                     for (int i = 0; i < __instance.MembersCount; i++)
                     {
                         var item = __instance.Member(i);
-                        if(cause == EBotEnemyCause.AddNewMember)
+                        if (cause == EBotEnemyCause.AddNewMember)
                         {
                             bossGroup.AddEnemy(item, cause);
-                        } else 
+                        }
+                        else
                             bossGroup.AddEnemy(item, EBotEnemyCause.addPlayerToBoss);
                     }
             }

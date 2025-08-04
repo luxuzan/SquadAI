@@ -1,10 +1,11 @@
 ﻿using EFT;
 using System;
 using System.Collections.Generic;
-
-using UnityEngine.AI;
 using UnityEngine;
+using UnityEngine.AI;
+
 using friendlyPMC.Modules;
+using friendlyPMC.Brains;
 using friendlyPMC.Components;
 
 using StandardBrain = GClass26;

@@ -1,13 +1,14 @@
 ﻿using EFT;
-using friendlyPMC.Components.BossFollower;
-using friendlyPMC.Modules;
+
 using JetBrains.Annotations;
 using System;
-using UnityEngine;
+
+
+using friendlyPMC.Brains;
 
 using StandardBrain = GClass26;
 
-namespace friendlyPMC.Components.FollowerBossFollower
+namespace friendlyPMC.Layers.GoonsLayer
 {
     /**
      * BigPipe's artillery support layer

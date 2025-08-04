@@ -1,5 +1,4 @@
 ﻿using EFT;
-using EFT.InventoryLogic;
 using HarmonyLib;
 using Newtonsoft.Json;
 using SPT.Common.Http;

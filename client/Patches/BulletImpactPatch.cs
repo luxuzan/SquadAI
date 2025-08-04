@@ -1,9 +1,10 @@
-﻿using friendlyPMC.Components;
-using friendlyPMC.Modules;
-using HarmonyLib;
+﻿using HarmonyLib;
 using SPT.Reflection.Patching;
 using System.Reflection;
 using Systems.Effects;
+
+using friendlyPMC.Modules;
+using friendlyPMC.Brains;
 
 namespace friendlyPMC.Patches
 {
@@ -16,19 +17,21 @@ namespace friendlyPMC.Patches
         }
 
         [PatchPostfix]
-        public static void PatchPostfix(EffectsCommutator __instance,EftBulletClass info, ShotInfoClass playerHitInfo)
+        public static void PatchPostfix(EffectsCommutator __instance, EftBulletClass info, ShotInfoClass playerHitInfo)
         {
             var player = info.Player;
 
             if (!__instance.IsHitPointAlreadyProcessed(info.HitPoint))
             {
-                if(info.Player != null)
+                if (info.Player != null)
                 {
-                    BossPlayers.GetFollowers().ForEach(follower =>{
+                    BossPlayers.GetFollowers().ForEach(follower =>
+                    {
                         var brain = follower.GetBot().Brain.BaseBrain as FollowerBrain;
-                        if(brain != null) {
+                        if (brain != null)
+                        {
                             brain.BulletFelt(info);
-                        } 
+                        }
                     });
                 }
                 return;

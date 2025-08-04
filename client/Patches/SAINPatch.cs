@@ -1,13 +1,9 @@
-﻿using Diz.Skinning;
-using EFT;
+﻿using EFT;
 using friendlyPMC.Modules;
 using HarmonyLib;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace friendlyPMC.Patches
 {
@@ -23,12 +19,6 @@ namespace friendlyPMC.Patches
 
         private static Type enemyTalk = null;
         private static Type GroupClass = null;
-
-        private static Type BotHearingClass = null;
-
-        private static Type BotDifficultyClass = null;
-
-        private static Type EnemyListController = null;
 
         public static void PatchSAINIfInstalled(Harmony harmony)
         {
@@ -46,7 +36,6 @@ namespace friendlyPMC.Patches
                 }
 
 
-
                 if (enemyTalk == null)
                 {
                     enemyTalk = Type.GetType("SAIN.SAINComponent.Classes.Talk.EnemyTalk, SAIN");
@@ -58,36 +47,24 @@ namespace friendlyPMC.Patches
                     GroupClass = Type.GetType("SAIN.SAINComponent.Classes.Talk.GroupTalk, SAIN");
                 }
 
-                if (BotHearingClass == null)
-                {
-                    BotHearingClass = Type.GetType("SAIN.Components.BotControllerSpace.Classes.BotHearingClass, SAIN");
-                }
 
-                if (BotDifficultyClass == null)
-                {
-                    BotDifficultyClass = Type.GetType("SAIN.SAINComponent.Classes.BotDifficultyClass, SAIN");
-                }
-
-                if (EnemyListController == null)
-                {
-                    EnemyListController = Type.GetType("SAIN.SAINComponent.Classes.EnemyClasses.EnemyListController, SAIN");
-                }
-
-                if (squadType != null)
+                /* if (squadType != null)
                 {
                     // disable this for followers
                     harmony.Patch(AccessTools.Method(squadType, "clearPlayerPlace"), new HarmonyMethod(typeof(SAINPatch).GetMethod(nameof(PatchClearPlayerPlace), BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance)));
-                }
+                } */
 
                 if (SAINEnableClass != null)
                 {
-                    MethodInfo IsBotExcluded = AccessTools.Method(SAINEnableClass, "IsBotExcluded") 
-                      ?? AccessTools.Method(SAINEnableClass, "IsBotExluded");
-                    
+                    MethodInfo IsBotExcluded = AccessTools.Method(SAINEnableClass, "IsBotExcluded", new Type[] { typeof(BotOwner) });
+
                     if (IsBotExcluded != null)
                     {
-                        harmony.Patch(IsBotExcluded, new HarmonyMethod(typeof(SAINPatch).GetMethod(nameof(PatchisBotExcluded), BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance)));
-                    } else {
+                        harmony.Patch(IsBotExcluded, new HarmonyMethod(typeof(SAINPatch).GetMethod(nameof(PatchisBotExcluded), BindingFlags.NonPublic | BindingFlags.Static)));
+                        Logger.LogInfo("Successfully patched IsBotExcluded(BotOwner)");
+                    }
+                    else
+                    {
                         Logger.LogError("Cannot find IsBotExcluded method in SAINEnableClass");
                     }
 
@@ -103,10 +80,6 @@ namespace friendlyPMC.Patches
                     harmony.Patch(AccessTools.Method(GroupClass, "EnemyConversation"), new HarmonyMethod(typeof(SAINPatch).GetMethod(nameof(PatchEnemyConvesation), BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance)));
                 }
 
-                /*if (EnemyListController != null)
-                    {
-                        harmony.Patch(AccessTools.Method(EnemyListController, "CheckAddEnemy"), new HarmonyMethod(typeof(SAINPatch).GetMethod(nameof(PatchCheckAddEnemy), BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance)));
-                    }*/
 
                 if (squadType != null && SAINEnableClass != null)
                 {
@@ -197,17 +170,6 @@ namespace friendlyPMC.Patches
         }
 
 
-        [HarmonyPrefix]
-        private static bool PatchCheckAddEnemy(object __instance, IPlayer IPlayer)
-        {
-            BotOwner botOwner = EnemyListController.GetProperty("BotOwner").GetValue(__instance) as BotOwner;
-            if (botOwner != null && BossPlayers.IsFollower(botOwner))
-            {
-                return false;
-            }
-
-            return true;
-        }
 
         [HarmonyPrefix]
         private static bool PatchisBotExcluded(BotOwner botOwner, ref bool __result)

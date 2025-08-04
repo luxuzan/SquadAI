@@ -1,26 +1,17 @@
-﻿using EFT;
+﻿using Comfort.Common;
+using EFT;
 using EFT.Interactive;
 using EFT.InventoryLogic;
-
-using SPT.Common.Http;
-
+using friendlyPMC.Components;
 using HarmonyLib;
-using Comfort.Common;
-
-using UnityEngine;
-
+using Newtonsoft.Json;
+using SPT.Common.Http;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Collections.Generic;
-
-using Newtonsoft.Json;
-
-using friendlyPMC.Components;
-
+using UnityEngine;
 using UnityEngine.AI;
-using UnityEngine.Profiling;
-using friendlyPMC.Utils;
 
 
 namespace friendlyPMC.Modules
@@ -34,7 +25,7 @@ namespace friendlyPMC.Modules
 
         private LootItem _lootItem;
         private Vector3? _lootPosition;
-        private BotFollowerPlayer _botToLoot;
+        private Components.BotFollowerPlayer _botToLoot;
 
         private bool IsDisposed = false;
 
@@ -365,7 +356,7 @@ namespace friendlyPMC.Modules
             if (Instance == null) return;
 
 
-            BotFollowerPlayer follower = BossPlayers.Instance.GetFollower(bot);
+            Components.BotFollowerPlayer follower = BossPlayers.Instance.GetFollower(bot);
 
             if (follower != null && Instance._botToLoot == follower)
             {
@@ -524,7 +515,7 @@ namespace friendlyPMC.Modules
                             isenemy = true;
                         }
 
-                        if(isenemy)
+                        if (isenemy)
                         {
                             BotOwner enemyBot = enemy.GetComponent<BotOwner>();
                             if (enemyBot != null)

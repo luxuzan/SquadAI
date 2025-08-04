@@ -1,17 +1,16 @@
-﻿using SPT.Reflection.Patching;
-using EFT;
+﻿using EFT;
 using EFT.Interactive;
 using EFT.InventoryLogic;
 using EFT.UI.Gestures;
 using friendlyPMC.Modules;
 using HarmonyLib;
+using SPT.Reflection.Patching;
 using System;
 using System.Reflection;
-using UnityEngine.Playables;
 
 namespace friendlyPMC.Patches
 {
-    internal class QuickPanelPatch: ModulePatch
+    internal class QuickPanelPatch : ModulePatch
     {
         protected override MethodBase GetTargetMethod()
         {
@@ -47,10 +46,10 @@ namespace friendlyPMC.Patches
                     __instance.method_7(EPhraseTrigger.CheckHim, false);
                     __instance.method_7(EPhraseTrigger.LootContainer, false);
                 }
-                catch (Exception e) 
-                { 
-                    Logger.LogError("Loot Command Failed:"); 
-                    Logger.LogError(e); 
+                catch (Exception e)
+                {
+                    Logger.LogError("Loot Command Failed:");
+                    Logger.LogError(e);
                 }
 
                 // modification here - open door command

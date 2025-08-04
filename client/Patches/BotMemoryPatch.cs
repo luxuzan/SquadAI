@@ -1,10 +1,11 @@
-﻿using SPT.Reflection.Patching;
-using EFT;
-using friendlyPMC.Components;
-using friendlyPMC.Modules;
-using HarmonyLib;
+﻿using EFT;
 
+using HarmonyLib;
+using SPT.Reflection.Patching;
 using System.Reflection;
+
+using friendlyPMC.Modules;
+using friendlyPMC.Brains;
 
 namespace friendlyPMC.Patches
 {
