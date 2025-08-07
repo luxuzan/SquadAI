@@ -270,7 +270,7 @@ namespace friendlyPMC
             DonutsPatch.PatchDonutsIfInstalled(harmony);
 
             // fix patches
-            if (IsSAINInstalled)
+            if (!IsSAINInstalled)
             {
                 new RotateClampPatch().Enable();
                 new TurnLightOffPatch().Enable();
