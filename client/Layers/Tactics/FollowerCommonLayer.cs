@@ -621,6 +621,11 @@ namespace friendlyPMC.Layers.Tactics
             try
             {
                 if (!botOwner_0.Memory.HaveEnemy || botOwner_0.Memory.GoalEnemy.Person == null || !botOwner_0.Memory.GoalEnemy.Person.HealthController.IsAlive) return null;
+                if (botOwner_0.GetPlayer == null || botOwner_0.GetPlayer.Transform == null) return null;
+
+                FollowerBrain followerBrain = botOwner_0.Brain.BaseBrain as FollowerBrain;
+
+                if (followerBrain == null) return null;
 
                 EnemyInfo goalEnemy = botOwner_0.Memory.GoalEnemy;
                 Vector3 botPosition = botOwner_0.GetPlayer.Transform.position;
@@ -630,12 +635,13 @@ namespace friendlyPMC.Layers.Tactics
                 if (distance < 18f && distance > botOwner_0.Settings?.FileSettings?.Mind?.DOG_FIGHT_IN && goalEnemy.IsVisible)
                     return new AICoreActionResultStruct<BotLogicDecision, StandardBrain>((BotLogicDecision)CustomBotDecisions.DogFight, "cdg");
 
-                var dogFightState = botOwner_0.DogFight?.DogFightState;
+                var dogFight = botOwner_0.DogFight;
+                BotDogFightStatus dogFightState = dogFight != null ? dogFight.DogFightState : BotDogFightStatus.none;
                 if (dogFightState == BotDogFightStatus.dogFight)
                 {
                     _reachedCover = false;
                     if (
-                        (botOwner_0.Brain.BaseBrain as FollowerBrain).defaultTactic.ToLower() == "marksman" &&
+                        followerBrain.defaultTactic != null && followerBrain.defaultTactic.ToLower() == "marksman" &&
                         botOwner_0.WeaponManager.Selector.LastEquipmentSlot == EFT.InventoryLogic.EquipmentSlot.FirstPrimaryWeapon &&
                         Utils.Enemy.Distance(botOwner_0) > Enemy.EnemyDistance.Mid
                     )
