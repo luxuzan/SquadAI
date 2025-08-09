@@ -413,6 +413,7 @@ namespace friendlyPMC.Patches
 #if DEBUG
             throw new NotImplementedException("Stub for reverse patching.");
 #endif
+            return 0;
         }
 
         [HarmonyPriority(Priority.First)]
@@ -483,6 +484,7 @@ namespace friendlyPMC.Patches
 #if DEBUG
             throw new NotImplementedException("Stub for reverse patching.");
 #endif
+            return UnityEngine.Vector3.zero;
         }
 
         [HarmonyPriority(Priority.First)]
