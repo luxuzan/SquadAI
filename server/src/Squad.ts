@@ -148,6 +148,8 @@ class friendlyPMC {
 	private _raidScavs: { [key: string]: IBotBase[] } = {};
 	private _raidBoses: { [key: string]: IBotBase[] } = {};
 
+	private _bearVoices: { [key: string]: number } = {};
+
 	preSptLoad(container: DependencyContainer) {
 		this.dependencyContainer = container;
 		this.Logger = container.resolve("WinstonLogger");
@@ -417,19 +419,20 @@ class friendlyPMC {
 						}
 					}
 
+					// ensure we go back to original voices if switching from English Bear to non-English Bear mid-session
+					if (!this._bearVoices) {
+						objectForEach(this.botsTable.types["bear"].appearance.voice, (v, k) => {
+							this._bearVoices[k] = v;
+						});
+					}
+
 					if (this.config.englishBear) {
 						this.botsTable.types["bear"].appearance.voice = {
 							Bear_1_Eng: 1,
 							Bear_2_Eng: 1,
 						};
 					} else {
-						this.botsTable.types["bear"].appearance.voice = {
-							Bear_1: 1,
-							Bear_2: 1,
-							Bear_3: 1,
-							Bear_1_Eng: 1,
-							Bear_2_Eng: 1,
-						};
+						this.botsTable.types["bear"].appearance.voice = this._bearVoices;
 					}
 
 					return httpResponseUtil.noBody(Object.assign({}, this.squadBot.getScavSett(sessionID)));

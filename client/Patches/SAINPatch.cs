@@ -100,7 +100,7 @@ namespace friendlyPMC.Patches
                 Logger.LogInfo("SAIN Prevent Patch BotAimingClass.method_11");
             }
 
-            target = AccessTools.Method(typeof(BotAimingClass), nameof(BotAimingClass.LoseTarget));
+            /*target = AccessTools.Method(typeof(BotAimingClass), nameof(BotAimingClass.LoseTarget));
             if (target != null)
             {
                 stub = new HarmonyMethod(typeof(SAINPatch).GetMethod(nameof(BotAimingClassLoseTarget), BindingFlags.Public | BindingFlags.Static));
@@ -111,7 +111,7 @@ namespace friendlyPMC.Patches
                     prefix: new HarmonyMethod(typeof(SAINPatch).GetMethod(nameof(PatchLooseTarget), BindingFlags.NonPublic | BindingFlags.Static))
                 );
                 Logger.LogInfo("SAIN Prevent Patch BotAimingClass.LoseTarget");
-            }
+            }*/
 
             target = AccessTools.PropertySetter(typeof(BotAimingClass), nameof(BotAimingClass.Status));
             if (target != null)
