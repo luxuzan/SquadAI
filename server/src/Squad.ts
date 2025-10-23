@@ -187,19 +187,6 @@ class friendlyPMC {
 		this.hashUtil = container.resolve<HashUtil>("HashUtil");
 		this.httpResponseUtil = httpResponseUtil;
 
-		// patch generateBot so that the Goons have meds
-		this.generateBot = this.generateBot.bind(this);
-		container.afterResolution(
-			"BotGenerator",
-			(_t, result: BotGenerator) => {
-				if (!this.originalGenerateBot) {
-					this.originalGenerateBot = result["generateBot"].bind(result);
-
-					result["generateBot"] = this.generateBot;
-				}
-			},
-			{ frequency: "Always" }
-		);
 		// patch getOtherProfile so that we can show our followers when "viewing other profiles"
 		this.getOtherProfile = this.getOtherProfile.bind(this);
 		container.afterResolution(
@@ -545,6 +532,12 @@ class friendlyPMC {
 								botJsonTemplateClone.appearance.voice["Bear_2_Eng"] = 1;
 								preparedBotBase.Info.Voice = this.randomUtil.getArrayValue(["Bear_1_Eng", "Bear_2_Eng"]);
 							}
+						} else if (["bossKnight", "followerBigPipe", "followerBirdEye"].includes(condition.Role)) {
+							botJsonTemplateClone.generation.items.healing.weights = {
+								"0": 0,
+								"1": 2,
+								"2": 6,
+							};
 						}
 
 						const bot = botGenerator["generateBot"](sessionID, preparedBotBase, botJsonTemplateClone, botGenerationDetails);
@@ -939,9 +932,6 @@ class friendlyPMC {
 
 		const databaseServer = container.resolve<DatabaseServer>("DatabaseServer");
 		this.databaseServer = databaseServer;
-		const databaseImporter = container.resolve<ImporterUtil>("ImporterUtil");
-
-		const saveServer = container.resolve<SaveServer>("SaveServer");
 
 		const tables = databaseServer.getTables();
 		// get the language files - english is default
@@ -1047,23 +1037,6 @@ class friendlyPMC {
 		container.resolve<DialogueController>("DialogueController").registerChatBot(this.squadBot);
 
 		this.questItemEvent.setKnightChatBot(knightBot, this.knightTrader);
-	}
-
-	originalGenerateBot: BotGenerator["generateBot"];
-	generateBot(sessionId: string, bot: IBotBase, botJsonTemplate: IBotType, botGenerationDetails: IBotGenerationDetails) {
-		const role = botGenerationDetails.role.toLowerCase();
-		// ensure goons have high chance of meds
-		if (role == "followerbirdeye" || role == "followerbigpipe" || role == "bossknight") {
-			botJsonTemplate.generation.items.healing.weights = {
-				"0": 0,
-				"1": 2,
-				"2": 6,
-			};
-		}
-
-		const result = this.originalGenerateBot(sessionId, bot, botJsonTemplate, botGenerationDetails);
-
-		return result;
 	}
 
 	originalGetOtherProfile: ProfileController["getOtherProfile"];

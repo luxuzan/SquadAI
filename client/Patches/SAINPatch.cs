@@ -100,19 +100,6 @@ namespace friendlyPMC.Patches
                 Logger.LogInfo("SAIN Prevent Patch BotAimingClass.method_11");
             }
 
-            /*target = AccessTools.Method(typeof(BotAimingClass), nameof(BotAimingClass.LoseTarget));
-            if (target != null)
-            {
-                stub = new HarmonyMethod(typeof(SAINPatch).GetMethod(nameof(BotAimingClassLoseTarget), BindingFlags.Public | BindingFlags.Static));
-                harmony.CreateReversePatcher(target, stub).Patch();
-
-                harmony.Patch(
-                    target,
-                    prefix: new HarmonyMethod(typeof(SAINPatch).GetMethod(nameof(PatchLooseTarget), BindingFlags.NonPublic | BindingFlags.Static))
-                );
-                Logger.LogInfo("SAIN Prevent Patch BotAimingClass.LoseTarget");
-            }*/
-
             target = AccessTools.PropertySetter(typeof(BotAimingClass), nameof(BotAimingClass.Status));
             if (target != null)
             {
@@ -343,20 +330,6 @@ namespace friendlyPMC.Patches
 #if DEBUG
             throw new NotImplementedException("Stub for reverse patching.");
 #endif
-        }
-
-        [HarmonyPriority(Priority.First)]
-        [HarmonyPrefix]
-        private static bool PatchLooseTarget(BotAimingClass __instance)
-        {
-            var botOwner = __instance?.botOwner_0;
-            if (botOwner != null && BossPlayers.IsFollower(botOwner))
-            {
-                BotAimingClassLoseTarget(__instance);
-                return false;
-            }
-
-            return true;
         }
 
 
